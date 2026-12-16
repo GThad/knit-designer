@@ -1,0 +1,51 @@
+{
+ "v": 3,
+ "attachments": {},
+ "boards": {
+  "Main.dc.html": {
+   "h": 900,
+   "is_interactive": true,
+   "title": "App prototype v23: a men's vest in inches",
+   "w": 1440,
+   "x": 0,
+   "y": 0
+  }
+ },
+ "createdOnFiles": {
+  "at": "2026-12-10T05:01:45Z",
+  "v": 1
+ },
+ "designSystems": [],
+ "launch": {
+  "view": "canvas"
+ },
+ "noteOrder": [
+  "howto",
+  "assume"
+ ],
+ "notes": {
+  "howto": {
+   "w": 420,
+   "x": 1520,
+   "y": 0,
+   "text": "New in v23: the vest is a men's sweater vest, size M, in inches\n• Inches by default (grid 1 in, in quarters; gauge per 4 in). Worsted yarn, 18 sts × 24 rows / 4 in. M: 42 in chest finished (40 in body + 2 in ease), 25.75 in long, 2.5 in of 2×2 rib, 14.5 in cross-back, 7 in neck. S and L are 38 and 46 in.\n• The neck is straight (a boat neck): a V or scoop neck needs two side-by-side segments, which the chart can't show yet.\n• Big charts: zoomed out (below 60%), a chart is drawn as one picture that still takes clicks, drags and painting; zoomed in, only the stitches on screen are drawn. Zoom goes down to 5%.\n\nNew in v21: grading runs through Shaping (no Grading workspace)\n• Shaping has an All sizes panel under the canvas. Measurements is the design table: body, ease and garment measurement per size, each bound to the schematic (Bound to column). Type a value in M (★, the reference) and the shape moves; reshape a bound dimension in M and the table follows. S and L take bound dimensions from the table; points in between move in proportion. Try: cross-back 16 in L, or chest ease 4 in M.\n• Chest is a circumference: back + front widths. Dragging the back's chest point changes the total; the front stays.\n• Bind in Properties (Shaping, M): select a point for Width (to its mirror) or Height (from the cast-on), or a segment for Height. \"New measurement…\" makes one from the shape.\n• Nest tab: every size's outline stacked. Charts tab: every size's chart side by side. Both read-only. Colorwork has them too.\n• The canvas edits one size at a time. Pick S or L: dragging a point overrides it in that size (orange ring; red if the reference or table changed since). Properties has Reset to derived. Chart edits in S or L are that size's overrides (orange outline). Other shape changes are refused outside M.\n• Swatching has no sizes.\n\nTools per workspace (v19): each workspace has only its own tools\n• Swatching: Fill stitches, Fill yarn, Eraser. Shaping: Shape, Fill stitches, Stamp, Eraser. Colorwork (chart only): Fill yarn, Brush. Select, Hand/Zoom and Eyedropper everywhere.\n• Pressing a tool's key in a workspace without it: the status bar says where it is.\n\nChart tools (from v18)\n• The libraries are on the canvas: a bar at the bottom of the chart shows stitches, yarns or stitch patterns, depending on the tool.\n• Fill stitches (F) and Fill yarn (G): click fills one stitch, drag a rectangle, Shift whole rows, Ctrl/⌘ whole columns. Right button: secondary yarn (right-click a yarn in the bar to make it secondary; X swaps).\n• Eraser (E): same gestures, removes stitches. Undo takes back an edit.\n• Stamp (P): pick a stitch pattern in the bar, drag a rectangle. It tiles from the bottom-right corner (where rows start), and its width snaps to whole repeats plus the edge stitches.\n• Brush (B): pixel-art brush, size 1–7 stitches, round or square tip. Fast strokes leave no gaps; Shift-click draws a line from the last point; right button paints the secondary yarn.\n• Eyedropper (I), or hold Alt with any painting tool: takes the stitch, yarn and stitch pattern.\n• Mirror (M, on by default): edits are copied across the centre, with K2tog↔SSK and M1L↔M1R swapped.\n• Shape (S) works in the chart too and snaps to whole stitches and rows (Ctrl/⌘: no snap).\n• Stitch edits to garment pieces are kept over the derived stitches and follow the segment's rows. Yarn painted in Colorwork stays in its chart cell (v20).\n\nHow to try it (press Play, then click the canvas so keys work)\n\n• Open Vest. Swatching is the first workspace (title bar). Its canvas has the stitch patterns and the swatches, side by side; move them where you like.\n• A stitch pattern is a chart only. Its repeat box (pink) shows what repeats; stitches outside it are edge stitches, worked once at the end of the row. 2×2 rib is k k p p | k k: a multiple of 4 plus 2. Select one to see this in Properties, where its size and repeat can be typed too.\n• Drag a stitch pattern's left edge (stitches), top edge (rows) or the repeat box's left side (repeat) to resize it.\n• Paint a stitch pattern with Fill stitches (F) or Fill yarn (G): every swatch and segment using it follows. Fill on a swatch edits its stitch pattern. Try it on 2×2 rib, then look at its swatch and at the vest's rib in Shaping.\n• Structure has Stitch patterns (all on the canvas) and Swatches. \"+ New\" beside Stitch patterns adds one (4 × 4 stockinette to start from). \"Make a swatch of it\" in its Properties adds its swatch.\n• Swatches: select one for its stitch pattern, yarn, needle, gauge (typing one marks it measured) and size in stitches and rows. Swatching has the chart only.\n• Drag a stitch pattern from Structure onto a segment in Shaping, in either view, to make it the segment's base stitch pattern.\n• Open Vest. Shaping opens in Schematic: each piece is its ideal shape on one grid (1 cm in halves; change it under Project settings ▾), drawn as segments of points. The dashed orange line is the knitted shape: what the derived stitches actually make at each segment's gauge, softened the way the fabric looks (tension evens out the edge stitches, so shaping reads as slants and curves, not steps). The Stitches layer still shows where each stitch is. Overlays ▾ has Knitted shape and Stitches (one stitch × one row).\n• Shape tool (S, in the toolbox under Hand/Zoom). The status bar says what a drag will do for whatever is under the pointer:\n  – Drag on empty canvas: a new piece (cast-on, body, bind-off).\n  – Drag a top or bottom edge up or down: a new segment. Dragging the cast-on edge down puts the new segment first.\n  – Double-click an edge: add a point. Then drag the part of the top edge between points up: a segment over just those stitches.\n  – Drag a point: move it. A point on a segment boundary moves the whole boundary (boundaries are rows). The chart, stitch counts and the knitted shape follow; the app picks increases, decreases or steps.\n  – Alt-drag an edge: curve it. Select a point or curved edge to get its handles.\n  – Select a segment first (click inside it), then drag one of its corners or sides: only that segment changes, so the boundary row changes width there. The short ledge that appears is where the app spreads the increases or decreases across the row. The vest's rib is drawn this way: 15 cm on the body's 18 stitches, at the rib's relaxed gauge, so the knitted shape pulls in.\n  – Stitch guides: while dragging a side or corner, it snaps (with a pink guide) where that segment's row has as many stitches as its neighbour's, e.g. \"18 sts, same as Body\". Ctrl/⌘ turns snapping off.\n  – Mirror (M, on by default): moving a point, a side or a curve, adding or deleting a point also does it to the reflection across the centre line (shown dashed). The status bar says whether it's on.\n  – Stitch counts: with a piece selected or under the pointer, labels beside it give the cast-on, the count on each side of every boundary (18 → 16 sts), and the bind-off. They update while you drag.\n  – Alt-click a side edge: split the segment there. Delete on a boundary (or right-click a segment): merge.\n  – Drag an edge onto an edge of another piece: a seam (or a pick-up for the neckband). Shift-click edges first to seam a run.\n  – Everything snaps to the grid; hold Ctrl/⌘ while dragging to place freely.\n• What isn't allowed is refused, with the reason in the status bar: crossing shapes, a row cut in two, sloped boundaries, growing sideways (that's a new piece, seamed).\n• Select (V) still selects without shaping. Properties: an edge shows its ideal length and its knitted one; a point's Across and Up are editable; a segment can be merged or split.\n• Try: in Swatching, type 10 stitches / 10 cm for the stockinette swatch, then look at the body in Shaping: same size, more stitches.\n• Deleting: right-click, the Structure trash icon, Delete, or Edit › Delete. A segment in the middle of a piece can't be deleted (merge it instead). Each change is one undo step.\n• Navigating: two-finger scroll or the wheel pans, pinch or Ctrl/⌘ + wheel zooms, Space or Hand (H) pans. Tab switches Schematic and Chart."
+  },
+  "assume": {
+   "fill": "gray",
+   "w": 420,
+   "x": 1520,
+   "y": 700,
+   "text": "What v13 to v23 change, and what they assume\n\n• Swatching comes first. Gauge belongs to swatches, not yarns: a segment has a base stitch pattern and a yarn, and takes its gauge from the matching swatch, or from an estimate (yarn weight and kind of stitch pattern).\n• Pieces have one of three roles: garment piece, swatch (defined in stitches and rows, not shaped) or stitch pattern (a chart only: no gauge, shape, cast-on, bind-off or segments).\n• Stitch counts round to the stitch pattern's repeat, plus its edge stitches.\n• Stitch edits made in Shaping (fills, stamps, erasing) follow their segment's rows. Yarn painted in Colorwork (v20) stays in its chart cell: row from the cast-on, stitch from the centre. Try it: paint in Colorwork, then lengthen the hem in Shaping. Either is cut off where its stitches are gone. Stamped stitches are stored stitch by stitch, not as a link to the stitch pattern.\n• Not yet: sizing mixed stitch patterns in one row; a stitch pattern's repeat spans all its rows.\n• From v12: the schematic is the definition and the stitches are derived from it; side-by-side segments stack in the chart.\n• v21: unbound parts of S and L still scale from M by fixed factors. Hand-painted colorwork in M applies to every size in the same chart cell. The vest's S and L derive from M through the table; unbound parts (shoulder slope, the neckband) scale by small fixed factors."
+  }
+ },
+ "order": [
+  "Main.dc.html"
+ ],
+ "pages": [
+  {
+   "id": "page-1",
+   "name": "Page 1"
+  }
+ ],
+ "title": "Knitting app prototype"
+}

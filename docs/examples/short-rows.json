@@ -1,0 +1,334 @@
+{
+  "version": 11,
+  "slug": "short-rows",
+  "label": "Short rows (German)",
+  "description": "Two short rows build extra height at the right edge. Each turn makes a double stitch (ds), counted as two loops until it is worked together on the closing row.",
+  "construction": "flat",
+  "yarns": [
+    {
+      "slug": "mc",
+      "label": "Main color",
+      "color": "rust"
+    }
+  ],
+  "operations": [
+    {
+      "slug": "ds",
+      "label": "Double stitch",
+      "motions": [
+        {
+          "do": "slip",
+          "as": "purlwise",
+          "yarn_held": "front"
+        },
+        {
+          "do": "yarn_over"
+        }
+      ]
+    },
+    {
+      "slug": "fasten-off",
+      "label": "Fasten off",
+      "motions": [
+        {
+          "do": "cut_yarn"
+        },
+        {
+          "do": "pull_through"
+        }
+      ]
+    },
+    {
+      "slug": "k",
+      "label": "Knit",
+      "motions": [
+        {
+          "do": "knit",
+          "loops": 1,
+          "through": "front"
+        }
+      ]
+    },
+    {
+      "slug": "k2tog",
+      "label": "Knit two together",
+      "motions": [
+        {
+          "do": "knit",
+          "loops": 2,
+          "through": "front"
+        }
+      ]
+    },
+    {
+      "slug": "long-tail",
+      "label": "Long tail cast on",
+      "motions": [
+        {
+          "do": "form_loop",
+          "yarn": "tail",
+          "on": "thumb"
+        },
+        {
+          "do": "knit_held",
+          "yarn": "working"
+        }
+      ]
+    },
+    {
+      "slug": "p",
+      "label": "Purl",
+      "motions": [
+        {
+          "do": "purl",
+          "loops": 1,
+          "through": "front"
+        }
+      ]
+    },
+    {
+      "slug": "pso",
+      "label": "Pass over",
+      "motions": [
+        {
+          "do": "pass_over"
+        }
+      ]
+    },
+    {
+      "slug": "slip-knot",
+      "label": "Slip knot",
+      "motions": [
+        {
+          "do": "slip_knot"
+        }
+      ]
+    }
+  ],
+  "pieces": [
+    {
+      "slug": "panel",
+      "label": "Panel",
+      "segments": [
+        {
+          "type": "cast_on",
+          "slug": "long-tail-cast-on",
+          "label": "Long tail cast on",
+          "rows": [
+            {
+              "join": "mc"
+            },
+            {
+              "stitches": [
+                {
+                  "operation": "slip-knot",
+                  "yarn": "mc"
+                },
+                {
+                  "repeat": [
+                    {
+                      "operation": "long-tail",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": 11
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "pattern",
+          "slug": "short-rows",
+          "label": "Short rows",
+          "rows": [
+            {
+              "stitches": [
+                {
+                  "repeat": [
+                    {
+                      "operation": "k",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "until_remaining": 0
+                  }
+                }
+              ]
+            },
+            {
+              "stitches": [
+                {
+                  "repeat": [
+                    {
+                      "operation": "p",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "until_remaining": 0
+                  }
+                }
+              ]
+            },
+            {
+              "stitches": [
+                {
+                  "repeat": [
+                    {
+                      "operation": "k",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": 8
+                }
+              ],
+              "short": true
+            },
+            {
+              "stitches": [
+                {
+                  "operation": "ds",
+                  "yarn": "mc"
+                },
+                {
+                  "repeat": [
+                    {
+                      "operation": "p",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "until_remaining": 0
+                  }
+                }
+              ]
+            },
+            {
+              "stitches": [
+                {
+                  "repeat": [
+                    {
+                      "operation": "k",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": 5
+                }
+              ],
+              "short": true
+            },
+            {
+              "stitches": [
+                {
+                  "operation": "ds",
+                  "yarn": "mc"
+                },
+                {
+                  "repeat": [
+                    {
+                      "operation": "p",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "until_remaining": 0
+                  }
+                }
+              ]
+            },
+            {
+              "stitches": [
+                {
+                  "repeat": [
+                    {
+                      "operation": "k",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": 4
+                },
+                {
+                  "operation": "k2tog",
+                  "yarn": "mc"
+                },
+                {
+                  "operation": "k",
+                  "yarn": "mc"
+                },
+                {
+                  "operation": "k",
+                  "yarn": "mc"
+                },
+                {
+                  "operation": "k2tog",
+                  "yarn": "mc"
+                },
+                {
+                  "repeat": [
+                    {
+                      "operation": "k",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "until_remaining": 0
+                  }
+                }
+              ]
+            },
+            {
+              "stitches": [
+                {
+                  "repeat": [
+                    {
+                      "operation": "p",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "until_remaining": 0
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "bind_off",
+          "slug": "standard-bind-off",
+          "label": "Standard bind off",
+          "rows": [
+            {
+              "stitches": [
+                {
+                  "operation": "k",
+                  "yarn": "mc"
+                },
+                {
+                  "repeat": [
+                    {
+                      "operation": "k",
+                      "yarn": "mc"
+                    },
+                    {
+                      "operation": "pso"
+                    }
+                  ],
+                  "times": {
+                    "until_remaining": 0
+                  }
+                },
+                {
+                  "operation": "fasten-off",
+                  "yarn": "mc"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
