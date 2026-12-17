@@ -1,13 +1,56 @@
 # pattern-core
 
 The library for Knit Designer's JSON pattern format (see [`docs/format-spec.md`](../docs/format-spec.md)).
-It reads and writes pattern files, and will hold everything derived from a pattern.
-
-Today it exports:
-
-- `parse`: reads a pattern file's text into a `Pattern`, returning diagnostics instead of throwing.
-- `serialize`: writes a `Pattern` back out in the format's stable layout.
-- `FORMAT_VERSION` and the `Pattern` type.
+It reads and writes pattern files, and works out what a pattern makes.
 
 It is pure TypeScript: its `src/` can't use Node or DOM APIs, so it runs anywhere, including the
-desktop app's renderer. Import it only through its entry point, `src/index.ts`.
+desktop app's renderer and, later, web workers. Every function is deterministic and synchronous.
+Import it only through its entry point, `src/index.ts`.
+
+## API
+
+- `parse(text)`: reads a pattern file's text into a `Pattern`. It never throws: text that isn't
+  JSON, a different format version or a document that doesn't match the schema comes back as
+  diagnostics, each with a JSON Pointer to where it is.
+- `serialize(pattern)`: writes a `Pattern` in the format's stable layout: two-space indentation,
+  a final newline and every object's keys in schema order, so the same pattern always gives the
+  same text. Every example in `docs/examples/` round-trips byte for byte.
+- `resolve(pattern, size)`: runs a pattern's rows on a model of the needles, for one size
+  (`undefined` for a pattern without sizes), piece by piece. It returns a `ResolvedPattern`: every
+  row and loop with its operation, yarn and the loops it was made from, laid out across the fabric
+  (`x`) and up it (`level`), with each piece's edges and the seams between pieces. This is the
+  shared input of the views.
+- `FORMAT_VERSION`, and the `Pattern` and `ResolvedPattern` types. Everything in a `Pattern` is
+  read-only: changing a pattern makes a new one.
+
+The exports are what the app and tests use today; more are added as they are needed.
+
+## Not yet
+
+- **Validation.** `resolve` assumes a valid pattern: references resolve, counts come out whole,
+  repeats reach their stop condition. An invalid pattern can resolve to nonsense or never finish.
+  Validation rules, diagnostics with sizes and resolved positions, and resolving invalid
+  patterns as far as possible (architecture section 3) come next.
+- Standard edits, migrations, the operation catalog and source maps from resolved rows back to the
+  document.
+
+## Layout
+
+- `schema/`: the format as TypeBox definitions, one file per area, merged in `pattern.ts`;
+  `types.ts` has the static types. Every definition is an object and unions are written inline,
+  because TypeBox infers `any` where a union refers back to itself.
+- `parse.ts`, `serialize.ts`: file encoding. `serialize` walks the JSON Schema to order keys.
+- `evaluate.ts`: counts from expressions (`per_size`, formulas, measurements, gauges, arithmetic
+  with units, explicit rounding).
+- `resolve/`: the needle simulation, ported from the reference engine in `docs/spec.html`.
+  `model.ts` is the read-only output; `state.ts` is the mutable state it is built in; the other
+  files work motions, stitch entries and rows, lay out rows and derive edges.
+
+## Tests
+
+`test/unit/` covers each part. `resolve-examples.test.ts` checks every example in every size
+against `fixtures/reference-results.json`: what the reference engine in `docs/spec.html` derives
+(stitch and row counts, edges, seams, and a digest of every loop's position and every row). A
+change there means the resolver no longer agrees with the reference engine.
+
+Resolving takes about 1.5 to 3.5 µs per loop (a 400-stitch by 1,000-row piece in about 1 s).

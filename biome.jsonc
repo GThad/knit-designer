@@ -58,6 +58,19 @@
 			}
 		},
 		{
+			// Test data and expected results are literal numbers on purpose:
+			// naming each one would hide what a test checks. A describe
+			// callback is a list of test cases, not logic, so its length
+			// says nothing about complexity.
+			"includes": ["**/test/**"],
+			"linter": {
+				"rules": {
+					"complexity": { "noExcessiveLinesPerFunction": "off" },
+					"style": { "noMagicNumbers": "off" }
+				}
+			}
+		},
+		{
 			// Tests and repo tooling (configs, scripts/) run in Node.
 			// Library and renderer code stays free of Node built-ins.
 			"includes": ["**/test/**", "*.config.ts", "**/*.config.ts", "scripts/**"],
@@ -77,6 +90,29 @@
 			"linter": {
 				"rules": {
 					"correctness": { "noNodejsModules": "off" }
+				}
+			}
+		},
+		{
+			// The pattern format names its properties in snake_case (first_row,
+			// until_remaining, per_size, ...), and pattern-core builds its schema
+			// and test patterns from object literals with those names.
+			"includes": ["pattern-core/**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"useNamingConvention": {
+							"level": "error",
+							"options": {
+								"conventions": [
+									{
+										"selector": { "kind": "objectLiteralProperty" },
+										"formats": ["camelCase", "snake_case"]
+									}
+								]
+							}
+						}
+					}
 				}
 			}
 		},

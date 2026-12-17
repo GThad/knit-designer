@@ -1,0 +1,165 @@
+import type { EdgeName, EdgeStretch } from "../schema/types.ts";
+import {
+	type EdgePointState,
+	END_EDGE,
+	type LoopState,
+	type PieceState,
+	type RowState,
+	type Simulation,
+	START_EDGE,
+} from "./state.ts";
+
+/** Tolerance when comparing positions along an edge. */
+const EPSILON = 1e-6;
+
+/** How far above its row a bound-off loop's edge point sits. */
+const BOUND_OFFSET = 0.8;
+
+/** Half a stitch: row ends sit this far beyond the outermost loops. */
+const HALF = 0.5;
+
+/** What positions points along each edge: the row on a side, else across. */
+const POSITION_KEY = {
+	left: "row",
+	right: "row",
+	top: "x",
+	bottom: "x",
+} as const satisfies Record<EdgeName, "row" | "x">;
+
+const isPlaced = (loop: LoopState): boolean => !Number.isNaN(loop.x);
+
+const rowEnds = (
+	piece: PieceState,
+	row: RowState,
+	previous: RowState | undefined,
+	edges: Record<EdgeName, EdgePointState[]>,
+): void => {
+	const xs = [...row.rightSideOrder, ...row.created]
+		.filter(isPlaced)
+		.map((loop) => loop.x);
+	if (xs.length === 0) {
+		return;
+	}
+	const bounds = {
+		left: Math.min(...xs) - HALF,
+		right: Math.max(...xs) + HALF,
+	};
+	const point = (edge: "left" | "right"): EdgePointState => ({
+		piece: piece.index,
+		edge,
+		row: row.index,
+		kind: "row-end",
+		x: bounds[edge],
+		y: row.level + HALF,
+		loop: undefined,
+	});
+	// A short row ends inside the fabric, and the row after it starts there.
+	const start = START_EDGE[row.side];
+	const end = END_EDGE[row.side];
+	if (previous?.short !== true) {
+		edges[start].push(point(start));
+	}
+	if (!row.short) {
+		edges[end].push(point(end));
+	}
+};
+
+const boundPoint = (
+	piece: PieceState,
+	row: RowState,
+	loop: LoopState,
+): EdgePointState => {
+	const closing =
+		piece.rows.find((candidate) => candidate.index === loop.closedInRow) ?? row;
+	// Loops bound off in a bind off segment make the top edge. Loops bound off
+	// at the start of a pattern row (a stepped armhole) belong to that row's
+	// starting edge.
+	let edge: EdgeName = START_EDGE[closing.side];
+	if (closing.segmentType === "bind_off") {
+		edge = "top";
+	}
+	return {
+		piece: piece.index,
+		edge,
+		row: closing.index,
+		kind: "bound",
+		x: loop.x,
+		y: loop.level + BOUND_OFFSET,
+		loop,
+	};
+};
+
+/** Derives a piece's edges from its laid-out rows. */
+export const deriveEdges = (
+	piece: PieceState,
+): Record<EdgeName, EdgePointState[]> => {
+	const edges: Record<EdgeName, EdgePointState[]> = {
+		left: [],
+		right: [],
+		top: [],
+		bottom: [],
+	};
+	piece.rows.forEach((row, index) => {
+		rowEnds(piece, row, piece.rows[index - 1], edges);
+		if (row.segmentType === "cast_on" || row.segmentType === "pick_up") {
+			for (const loop of row.created) {
+				edges.bottom.push({
+					piece: piece.index,
+					edge: "bottom",
+					row: row.index,
+					kind: "stitch",
+					x: loop.x,
+					y: row.level,
+					loop,
+				});
+			}
+		}
+	});
+	for (const row of piece.rows) {
+		for (const loop of row.created) {
+			if (loop.bound || loop.fastened) {
+				const point = boundPoint(piece, row, loop);
+				edges[point.edge].push(point);
+			}
+		}
+	}
+	edges.top.sort((a, b) => a.x - b.x);
+	edges.bottom.sort((a, b) => a.x - b.x);
+	edges.left.sort((a, b) => a.row - b.row);
+	edges.right.sort((a, b) => a.row - b.row);
+	return edges;
+};
+
+/**
+ * The points of a stretch of an earlier piece's edge, between removable
+ * markers, in the stretch's direction.
+ */
+export const edgeStretch = (
+	simulation: Simulation,
+	stretch: EdgeStretch,
+): EdgePointState[] => {
+	const piece = simulation.pieces.find(
+		(candidate) => candidate.slug === stretch.piece,
+	);
+	if (piece === undefined) {
+		return [];
+	}
+	// On a side edge a marker selects its row; on the top or bottom, its position.
+	const key = POSITION_KEY[stretch.edge];
+	const position = (point: EdgePointState): number => point[key];
+	const markerPosition = (slug: string): number =>
+		piece.markers.get(slug)?.[key] ?? Number.NaN;
+	let points = piece.edges[stretch.edge];
+	if (stretch.from !== undefined) {
+		const from = markerPosition(stretch.from);
+		points = points.filter((point) => position(point) >= from - EPSILON);
+	}
+	if (stretch.to !== undefined) {
+		const to = markerPosition(stretch.to);
+		points = points.filter((point) => position(point) <= to + EPSILON);
+	}
+	if (stretch.reversed === true) {
+		return points.toReversed();
+	}
+	return points;
+};

@@ -1,0 +1,123 @@
+import Type, { type Static } from "typebox";
+import { closed, commonDefinitions, label, slug } from "./common.ts";
+import { expression, expressionDefinitions } from "./expressions.ts";
+import { finishingDefinitions } from "./finishing.ts";
+import { operationDefinitions } from "./operations.ts";
+import { rowDefinitions } from "./rows.ts";
+import { stitchDefinitions } from "./stitches.ts";
+
+/** The pattern format version this library reads and writes. */
+const FORMAT_VERSION = 11;
+
+/** The US needle sizes the format accepts, smallest first. */
+const US_NEEDLE_SIZES = [
+	"0000",
+	"000",
+	"00",
+	"0",
+	"1",
+	"1.5",
+	"2",
+	"2.5",
+	"3",
+	"4",
+	"5",
+	"6",
+	"7",
+	"8",
+	"9",
+	"10",
+	"10.5",
+	"10.75",
+	"11",
+	"13",
+	"15",
+	"17",
+	"19",
+	"35",
+	"50",
+] as const;
+
+const definitions = {
+	...commonDefinitions,
+	...expressionDefinitions,
+	...operationDefinitions,
+	...stitchDefinitions,
+	...rowDefinitions,
+	...finishingDefinitions,
+	size: Type.Object(
+		{
+			slug: slug(),
+			label: label(),
+			measurements: Type.Optional(Type.Record(slug(), Type.Ref("length"))),
+		},
+		closed,
+	),
+	gauge: Type.Object(
+		{
+			slug: slug(),
+			label: label(),
+			needle: Type.Object(
+				{
+					metric: Type.Optional(Type.Ref("length")),
+					us: Type.Optional(Type.Enum(US_NEEDLE_SIZES)),
+				},
+				closed,
+			),
+			stitches: Type.Number({ exclusiveMinimum: 0 }),
+			width: Type.Ref("length"),
+			rows: Type.Number({ exclusiveMinimum: 0 }),
+			height: Type.Ref("length"),
+		},
+		closed,
+	),
+	formula: Type.Object(
+		{ slug: slug(), label: label(), expression: expression() },
+		closed,
+	),
+	yarn: Type.Object(
+		{ slug: slug(), label: label(), color: Type.Optional(Type.String()) },
+		closed,
+	),
+	pattern: Type.Object(
+		{
+			version: Type.Literal(FORMAT_VERSION),
+			slug: Type.Optional(slug()),
+			label: label(),
+			description: Type.Optional(Type.String()),
+			sizes: Type.Optional(Type.Array(Type.Ref("size"))),
+			gauges: Type.Optional(Type.Array(Type.Ref("gauge"))),
+			measurements: Type.Optional(Type.Array(Type.Ref("definition"))),
+			formulas: Type.Optional(Type.Array(Type.Ref("formula"))),
+			construction: Type.Literal("flat"),
+			first_row: Type.Optional(Type.Enum(["rs", "ws"])),
+			yarns: Type.Array(Type.Ref("yarn")),
+			operations: Type.Array(Type.Ref("operation")),
+			pieces: Type.Array(Type.Ref("piece")),
+			seam_methods: Type.Optional(Type.Array(Type.Ref("seamMethod"))),
+			finishing: Type.Optional(Type.Array(Type.Ref("seam"))),
+		},
+		closed,
+	),
+};
+
+type DefinitionName = keyof typeof definitions;
+
+/** The schema of one definition, with every reference it makes resolvable. */
+const schemaOf = <const Name extends DefinitionName>(name: Name) =>
+	Type.Cyclic(definitions, name);
+
+/** The JSON Schema of a whole pattern document. */
+const PatternSchema = schemaOf("pattern");
+
+/** Makes every property and array of a type read-only, at every depth. */
+type DeepReadonly<Value> = Value extends object
+	? { readonly [Key in keyof Value]: DeepReadonly<Value[Key]> }
+	: Value;
+
+/** The read-only static type of one definition. */
+export type Infer<Name extends DefinitionName> = DeepReadonly<
+	Static<ReturnType<typeof schemaOf<Name>>>
+>;
+
+export { FORMAT_VERSION, PatternSchema };
