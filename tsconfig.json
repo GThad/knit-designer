@@ -13,6 +13,6 @@
 		{ "path": "./knit-designer-desktop/test" },
 		{ "path": "./scripts/pr-template" },
 		{ "path": "./scripts/clean" },
-		{ "path": "./scripts/commit-status" }
+		{ "path": "./scripts/report-ci-status" }
 	]
 }

@@ -16,11 +16,20 @@ saveExact: true
 hoistPattern:
   - "*"
 
-# Pipelines run every task in each project that has its script, so each
-# result is a project's own (check:pre-merge posts a commit status per project
-# and task). Each package checks its own files; the root project's scripts
-# check only the files outside the packages, and lockfile:check and
-# pr-template:check, which cover the whole workspace, are root tasks.
+# `tasks` and `pipelines` name scripts; they hold no commands. A pipeline runs
+# over the projects it selects: the check:* scripts pass --full (every
+# workspace project) and --include-workspace-root (the root too). For each
+# selected project and each task in the pipeline, pnpm runs that project's
+# package.json script of the same name, from the project's folder; a project
+# without the script reports the task skipped. So `lint` runs pattern-core's
+# lint script in pattern-core, the desktop app's in knit-designer-desktop, and
+# so on, and each result is a project's own (check:pre-merge posts a commit
+# status per project and task). The settings under `tasks` apply to that task
+# in every project.
+#
+# Each package's scripts check its own files; the root project's scripts check
+# only the files outside the packages. lockfile:check and pr-template:check,
+# which cover the whole workspace, are scripts of the root only.
 #
 # The pipeline's own frozen install covers only the selected projects, so
 # lockfile:check verifies the lockfile for the whole workspace.

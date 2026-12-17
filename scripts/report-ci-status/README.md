@@ -1,4 +1,4 @@
-# commit-status
+# report-ci-status
 
 Runs the `pre-merge` pipeline for `pnpm check:pre-merge`, then posts a GitHub commit status to the
 pull request's head commit for each task the pipeline ran: one per project and check, named

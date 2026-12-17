@@ -33,7 +33,7 @@ display: WSLg provides one; elsewhere, run them under `xvfb-run` (`sudo apt inst
 - `pattern-core`: the pattern format and everything derived from it. Pure TypeScript.
 - `knit-designer-desktop`: the Electron app (`src/main`, `src/preload`, `src/renderer`, `src/shared`).
 - `scripts/pr-template`: the PR description check that `pnpm check:pre-merge` runs.
-- `scripts/commit-status`: runs the pre-merge checks for `pnpm check:pre-merge` and posts their commit statuses.
+- `scripts/report-ci-status`: runs the pre-merge checks for `pnpm check:pre-merge` and posts their commit statuses.
 - `scripts/clean`: removes what the tools generate, for `pnpm clean`.
 - `tsconfig.base.json`: the one shared TypeScript config; each project's tsconfig extends it.
 - Each project keeps its tests in its own `test/` folder: `test/unit/`, and `test/e2e/` for the desktop app.

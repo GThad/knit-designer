@@ -26,7 +26,7 @@ const run = (command: string, args: readonly string[]) =>
 	spawnSync(command, args, { cwd: repoRoot, encoding: "utf8" });
 
 const report = (message: string): void => {
-	process.stderr.write(`commit-status: ${message}\n`);
+	process.stderr.write(`report-ci-status: ${message}\n`);
 };
 
 const readJson = (file: string): unknown =>
@@ -142,7 +142,7 @@ const main = (): boolean => {
 	const statuses = statusesOf(dir);
 	const posted = statuses.filter((status) => post(head, status));
 	process.stdout.write(
-		`commit-status: posted ${posted.length} of ${statuses.length} statuses to ${head}\n`,
+		`report-ci-status: posted ${posted.length} of ${statuses.length} statuses to ${head}\n`,
 	);
 	return (
 		pipelineRun.status === 0 &&

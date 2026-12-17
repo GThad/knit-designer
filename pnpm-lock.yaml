@@ -263,7 +263,7 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
 
-  scripts/commit-status:
+  scripts/pr-template:
     devDependencies:
       '@types/node':
         specifier: 26.6.12
@@ -272,7 +272,7 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
 
-  scripts/pr-template:
+  scripts/report-ci-status:
     devDependencies:
       '@types/node':
         specifier: 26.6.12
