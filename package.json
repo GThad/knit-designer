@@ -1,0 +1,33 @@
+{
+	"name": "knit-designer",
+	"private": true,
+	"type": "module",
+	"packageManager": "pnpm@12.29.0",
+	"engines": {
+		"node": ">=26"
+	},
+	"scripts": {
+		"prepare": "git config core.hooksPath .githooks",
+		"lint": "biome check --formatter-enabled=false --assist-enabled=false",
+		"format": "biome check --linter-enabled=false --assist-enabled=false --write",
+		"format:check": "biome check --linter-enabled=false --assist-enabled=false",
+		"assist": "biome check --linter-enabled=false --formatter-enabled=false --write",
+		"assist:check": "biome check --linter-enabled=false --formatter-enabled=false",
+		"typecheck": "tsc -b",
+		"knip": "knip",
+		"lockfile:check": "pnpm install --frozen-lockfile --lockfile-only",
+		"test": "vitest run",
+		"test:e2e": "pnpm -r --if-present run test:e2e",
+		"build": "pnpm -r --if-present run build",
+		"check:pre-push": "pnpm pipeline pre-push --full --include-workspace-root --filter knit-designer",
+		"check:pre-merge": "pnpm pipeline pre-merge --full --include-workspace-root --filter knit-designer",
+		"pr-template:check": "pnpm --filter @knit-designer/pr-template run check"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.6.11",
+		"@types/node": "26.6.12",
+		"knip": "6.56.0",
+		"typescript": "7.0.2",
+		"vitest": "5.1.2"
+	}
+}
