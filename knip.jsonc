@@ -1,7 +1,4 @@
 {
 	"$schema": "https://unpkg.com/knip@6/schema.json",
-	"includeEntryExports": true,
-	// `pnpm pipeline` is a pnpm command, not a binary Knip can find in a
-	// package; Knip reads any unknown `pnpm <word>` as one.
-	"ignoreBinaries": ["pipeline"]
+	"includeEntryExports": true
 }

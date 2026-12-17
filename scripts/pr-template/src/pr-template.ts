@@ -31,3 +31,27 @@ export const templateProblems = (template: string, body: string): string[] => {
 	}
 	return problems;
 };
+
+/**
+ * The pull request description in a GitHub Actions `pull_request` event
+ * payload (the JSON file at `GITHUB_EVENT_PATH`). A description left empty is
+ * `null` in the payload and comes back as `""`; a payload without a pull
+ * request gives `undefined`.
+ */
+export const eventBody = (event: unknown): string | undefined => {
+	if (
+		typeof event !== "object" ||
+		event === null ||
+		!("pull_request" in event)
+	) {
+		return;
+	}
+	const { pull_request: pullRequest } = event;
+	if (typeof pullRequest !== "object" || pullRequest === null) {
+		return;
+	}
+	if ("body" in pullRequest && typeof pullRequest.body === "string") {
+		return pullRequest.body;
+	}
+	return "";
+};
