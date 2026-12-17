@@ -10,5 +10,13 @@
 	},
 	"devDependencies": {
 		"vitest": "5.1.2"
+	},
+	"scripts": {
+		"lint": "biome check --formatter-enabled=false --assist-enabled=false",
+		"format:check": "biome check --linter-enabled=false --assist-enabled=false",
+		"assist:check": "biome check --linter-enabled=false --formatter-enabled=false",
+		"typecheck": "tsc -b . test",
+		"knip": "knip --directory .. --workspace pattern-core",
+		"test": "vitest run"
 	}
 }

@@ -4,6 +4,12 @@
 	"type": "module",
 	"description": "Checks that the pull request description follows the template",
 	"scripts": {
+		"lint": "biome check --formatter-enabled=false --assist-enabled=false",
+		"format:check": "biome check --linter-enabled=false --assist-enabled=false",
+		"assist:check": "biome check --linter-enabled=false --formatter-enabled=false",
+		"typecheck": "tsc -b",
+		"knip": "knip --directory ../.. --workspace scripts/pr-template",
+		"test": "vitest run",
 		"check": "node src/check.ts"
 	},
 	"devDependencies": {

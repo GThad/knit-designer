@@ -16,30 +16,33 @@ saveExact: true
 hoistPattern:
   - "*"
 
-# Pipelines run over the root project only (the check:* scripts select it).
-# Its build and test:e2e scripts fan out to the packages, and a task can only
-# depend on tasks in its own project. The root's cache key covers files in the
-# packages too, so cached results are reused only when nothing changed.
+# Pipelines run every task in each project that has its script, so each
+# result is a project's own (check:pre-merge posts a commit status per project
+# and task). Each package checks its own files; the root project's scripts
+# check only the files outside the packages, and lockfile:check and
+# pr-template:check, which cover the whole workspace, are root tasks.
 #
-# The pipeline's own frozen install covers only the selected root project, so
+# The pipeline's own frozen install covers only the selected projects, so
 # lockfile:check verifies the lockfile for the whole workspace.
 #
-# Read-only checks declare empty outputs, which makes them cacheable. build,
-# test:e2e, lockfile:check and pr-template:check (which reads the PR from
-# GitHub) declare none, so they run every time.
+# No task declares outputs, so none is cached: a package's cache key covers
+# only its own files, not the root configs its checks read (biome.jsonc,
+# tsconfig.base.json, ...), and `+` input globs are relative to each project,
+# so one list can't name those files for projects at different depths.
+# Knip's result for a project also depends on the projects that import it.
+#
+# typecheck and test wait for the same task in the projects a project depends
+# on: `tsc -b` builds their declarations, which two runs at once would both
+# write, and a package's tests run its dependencies' code.
 tasks:
-  lint:
-    outputs: []
-  format:check:
-    outputs: []
-  assist:check:
-    outputs: []
+  lint: {}
+  format:check: {}
+  assist:check: {}
   typecheck:
-    outputs: []
-  knip:
-    outputs: []
+    dependsOn: [^typecheck]
+  knip: {}
   test:
-    outputs: []
+    dependsOn: [^test]
   lockfile:check: {}
   build: {}
   test:e2e:

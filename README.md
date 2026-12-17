@@ -33,6 +33,7 @@ display: WSLg provides one; elsewhere, run them under `xvfb-run` (`sudo apt inst
 - `pattern-core`: the pattern format and everything derived from it. Pure TypeScript.
 - `knit-designer-desktop`: the Electron app (`src/main`, `src/preload`, `src/renderer`, `src/shared`).
 - `scripts/pr-template`: the PR description check that `pnpm check:pre-merge` runs.
+- `scripts/commit-status`: runs the pre-merge checks for `pnpm check:pre-merge` and posts their commit statuses.
 - `scripts/clean`: removes what the tools generate, for `pnpm clean`.
 - `tsconfig.base.json`: the one shared TypeScript config; each project's tsconfig extends it.
 - Each project keeps its tests in its own `test/` folder: `test/unit/`, and `test/e2e/` for the desktop app.
@@ -42,8 +43,8 @@ display: WSLg provides one; elsewhere, run them under `xvfb-run` (`sudo apt inst
 | Command                | What it does                                                                                                             |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | `pnpm check:pre-push`  | Lint, format and assist checks, typecheck, dead-code check (Knip), unit tests, lockfile check, build (the pre-push hook) |
-| `pnpm test:e2e`        | The e2e tests (run `pnpm build` first)                                                                                   |
-| `pnpm check:pre-merge` | The pre-push checks, the e2e tests and the PR template check                                                             |
+| `pnpm -r run test:e2e` | The e2e tests (run `pnpm -r run build` first)                                                                            |
+| `pnpm check:pre-merge` | The pre-push checks, the e2e tests and the PR template check; posts a commit status per check to the PR                  |
 | `pnpm format`          | Apply Biome formatting                                                                                                   |
 | `pnpm assist`          | Apply Biome assists (import sorting)                                                                                     |
 | `pnpm clean`           | Remove everything the tools generate (`node_modules/`, build and test output), keeping local ignored files like `.env`   |
@@ -71,9 +72,19 @@ description follows `.github/pull_request_template.md`. Together they become the
 
 **Pre-push and pre-merge checks.** There's no hosted CI. The pre-commit hook checks staged files
 with Biome, and the pre-push hook runs `pnpm check:pre-push`. Both checks are pnpm pipelines,
-defined in `pnpm-workspace.yaml`; the read-only checks are cached and rerun only when files change. Before merging, run `pnpm check:pre-merge` with a clean working
-tree, the branch pushed and its PR open: it adds the e2e tests and checks that the PR description
-follows the template. Merge only when it passes.
+defined in `pnpm-workspace.yaml`. Each project runs its own checks on its own files (the root
+project checks the files outside the packages). Before merging, run `pnpm check:pre-merge` with a
+clean working tree, the branch pushed and its PR open: it adds the e2e tests and checks that the
+PR description follows the template. Merge only when it passes.
+
+**Commit statuses.** `pnpm check:pre-merge` posts a GitHub commit status to the PR's head commit
+for each check of each project, named `<project> / <check>`, such as `pattern-core / lint` or
+`root / pr-template:check`. A status is `success`, `failure`, or `error` when the check was
+skipped because a check it depends on failed (`test:e2e` needs `build`). The statuses don't block
+merging, but before merging, check on the PR that every status is there and passed on its latest
+commit. A missing or failed status means the checks didn't pass on the commit being merged. The
+command posts nothing, and fails, when the branch has no PR, the PR's head isn't the local commit,
+or the working tree has changes.
 
 **Dependencies.** Versions are pinned exactly, and the lockfile is committed. pnpm refuses
 versions published less than a day ago and runs no install scripts; keep it that way. Update

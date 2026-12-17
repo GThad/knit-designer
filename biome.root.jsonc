@@ -1,0 +1,17 @@
+{
+	// The root project's lint, format:check and assist:check use this config:
+	// each workspace package checks its own files, so the root checks only the
+	// files outside them. biome.jsonc stays the config for everything else,
+	// such as editors, `pnpm format` and the pre-commit hook.
+	"$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+	"extends": ["./biome.jsonc"],
+	"files": {
+		"includes": [
+			"**",
+			"!docs",
+			"!pattern-core",
+			"!knit-designer-desktop",
+			"!scripts"
+		]
+	}
+}

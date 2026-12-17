@@ -10,6 +10,6 @@ fi
 
 . "$HOME/.nvm/nvm.sh"
 nvm use
-pnpm run lint --staged --no-errors-on-unmatched
-pnpm run format:check --staged --no-errors-on-unmatched
-pnpm run assist:check --staged --no-errors-on-unmatched
+# Biome directly: the root's lint, format:check and assist:check scripts cover
+# only the files outside the workspace packages. This runs all three checks.
+pnpm exec biome check --staged --no-errors-on-unmatched

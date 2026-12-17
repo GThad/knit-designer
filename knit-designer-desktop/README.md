@@ -11,4 +11,4 @@ Today it opens one window showing the pattern format version and the app version
 - `src/shared`: code used by more than one of the above, such as the IPC channel names.
 
 Run it with `pnpm --filter @knit-designer/desktop start`. Its tests are in `test/unit` and
-`test/e2e` (Playwright; run `pnpm build` first).
+`test/e2e` (Playwright; run `pnpm build` in this folder first).

@@ -1,0 +1,19 @@
+{
+	"name": "@knit-designer/commit-status",
+	"private": true,
+	"type": "module",
+	"description": "Runs the pre-merge pipeline and posts a commit status per check to the pull request",
+	"scripts": {
+		"lint": "biome check --formatter-enabled=false --assist-enabled=false",
+		"format:check": "biome check --linter-enabled=false --assist-enabled=false",
+		"assist:check": "biome check --linter-enabled=false --formatter-enabled=false",
+		"typecheck": "tsc -b",
+		"knip": "knip --directory ../.. --workspace scripts/commit-status",
+		"test": "vitest run",
+		"pre-merge": "node src/pre-merge.ts"
+	},
+	"devDependencies": {
+		"@types/node": "26.6.12",
+		"vitest": "5.1.2"
+	}
+}
