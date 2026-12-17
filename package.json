@@ -19,9 +19,8 @@
 		"test:e2e": "pnpm -r --if-present run test:e2e",
 		"build": "pnpm -r --if-present run build",
 		"check:pre-push": "pnpm pipeline pre-push --full --include-workspace-root --filter knit-designer",
-		"check:pre-merge": "pnpm pipeline pre-merge --full --include-workspace-root --filter knit-designer; pnpm status:checks",
-		"status:checks": "pnpm --filter @knit-designer/pr-status run report-checks",
-		"status:pr-template": "pnpm --filter @knit-designer/pr-status run pr-template"
+		"check:pre-merge": "pnpm pipeline pre-merge --full --include-workspace-root --filter knit-designer",
+		"pr-template:check": "pnpm --filter @knit-designer/pr-template run check"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.11",

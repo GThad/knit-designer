@@ -19,13 +19,13 @@ Linux/WSL: Electron needs `libnss3 libasound2t64 libxss1`; e2e tests need a disp
 ## Layout
 
 `pattern-core` (pure TS format library), `knit-designer-desktop` (Electron: main, preload,
-renderer, shared), `scripts/pr-status`, `tsconfig.base.json` (the one shared TS config; each
+renderer, shared), `scripts/pr-template`, `tsconfig.base.json` (the one shared TS config; each
 project's tsconfig extends it). Tests per project in `test/unit/`, `test/e2e/`.
 
 ## Commands
 
 `pnpm check:pre-push` (lint, format, assist, typecheck, Knip, unit tests, build) ·
-`pnpm check:pre-merge` (pre-push checks + e2e tests + PR template check; posts statuses) ·
+`pnpm check:pre-merge` (pre-push checks + e2e tests + PR template check) ·
 `pnpm test:e2e` (after build) · `pnpm format` · `pnpm assist` (pipelines in `pnpm-workspace.yaml`)
 
 ## Contributing
@@ -39,8 +39,8 @@ project's tsconfig extends it). Tests per project in `test/unit/`, `test/e2e/`.
   saying why.
 - PRs: one topic; title follows the commit subject rules; description fills every section of
   `.github/pull_request_template.md` (`gh pr create` doesn't apply it on its own).
-- Before asking to merge: `pnpm check:pre-merge` with a clean tree, pushed branch and open PR.
-  Every check's status and `pr-template` must be green.
+- Before asking to merge: `pnpm check:pre-merge` with a clean tree, pushed branch and open PR;
+  it must pass.
 - Pin dependency versions exactly; keep pnpm's one-day release age and no install scripts;
   update dependencies in their own PR.
 - Changing README.md or AGENTS.md: update both.

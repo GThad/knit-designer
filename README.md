@@ -32,7 +32,7 @@ display: WSLg provides one; elsewhere, run them under `xvfb-run` (`sudo apt inst
 
 - `pattern-core`: the pattern format and everything derived from it. Pure TypeScript.
 - `knit-designer-desktop`: the Electron app (`src/main`, `src/preload`, `src/renderer`, `src/shared`).
-- `scripts/pr-status`: the PR template check and status posting used by `pnpm check:pre-merge`.
+- `scripts/pr-template`: the PR description check that `pnpm check:pre-merge` runs.
 - `tsconfig.base.json`: the one shared TypeScript config; each project's tsconfig extends it.
 - Each project keeps its tests in its own `test/` folder: `test/unit/`, and `test/e2e/` for the desktop app.
 
@@ -42,7 +42,7 @@ display: WSLg provides one; elsewhere, run them under `xvfb-run` (`sudo apt inst
 | ---------------------- | -------------------------------------------------------------------------------------------------------- |
 | `pnpm check:pre-push`  | Lint, format and assist checks, typecheck, dead-code check (Knip), unit tests, build (the pre-push hook) |
 | `pnpm test:e2e`        | The e2e tests (run `pnpm build` first)                                                                   |
-| `pnpm check:pre-merge` | The pre-push checks and the e2e tests, then the PR template check; posts the results to the PR           |
+| `pnpm check:pre-merge` | The pre-push checks, the e2e tests and the PR template check                                             |
 | `pnpm format`          | Apply Biome formatting                                                                                   |
 | `pnpm assist`          | Apply Biome assists (import sorting)                                                                     |
 
@@ -68,9 +68,8 @@ description follows `.github/pull_request_template.md`. Together they become the
 **Pre-push and pre-merge checks.** There's no hosted CI. The pre-commit hook checks staged files
 with Biome, and the pre-push hook runs `pnpm check:pre-push`. Both checks are pnpm pipelines,
 defined in `pnpm-workspace.yaml`. Before merging, run `pnpm check:pre-merge` with a clean working
-tree, the branch pushed and its PR open. It posts a status to the PR for each check (`lint`,
-`typecheck`, `test:e2e` and so on: passed, failed, or skipped because a check it depends on
-failed) and `pr-template` (the description follows the template). Merge only when all are green.
+tree, the branch pushed and its PR open: it adds the e2e tests and checks that the PR description
+follows the template. Merge only when it passes.
 
 **Dependencies.** Versions are pinned exactly, and the lockfile is committed. pnpm refuses
 versions published less than a day ago and runs no install scripts; keep it that way. Update
