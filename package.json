@@ -21,7 +21,8 @@
 		"build": "pnpm -r --if-present run build",
 		"check:pre-push": "pnpm pipeline pre-push --full --include-workspace-root --filter knit-designer",
 		"check:pre-merge": "pnpm pipeline pre-merge --full --include-workspace-root --filter knit-designer",
-		"pr-template:check": "pnpm --filter @knit-designer/pr-template run check"
+		"pr-template:check": "pnpm --filter @knit-designer/pr-template run check",
+		"clean": "pnpm purge --yes && pnpm --config.verify-deps-before-run=false --dir scripts/clean run clean"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.11",
