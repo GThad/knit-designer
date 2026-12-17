@@ -19,7 +19,9 @@ hoistPattern:
 # Pipelines run over the root project only (the check:* scripts select it).
 # Its build and test:e2e scripts fan out to the packages, and a task can only
 # depend on tasks in its own project. No task declares outputs, so none is
-# restored from cache.
+# restored from cache. check:pre-merge then runs status:checks, which posts a
+# status per check from the run's summary: a task that depends on a failed
+# check never runs, so failures can only be reported after the pipeline.
 tasks:
   lint: {}
   format:check: {}
@@ -30,10 +32,6 @@ tasks:
   build: {}
   test:e2e:
     dependsOn: [build]
-  # A failed check skips this task, so it only ever posts success.
-  status:pre-merge:
-    dependsOn:
-      [lint, format:check, assist:check, typecheck, knip, test, build, test:e2e]
   status:pr-template: {}
 pipelines:
   pre-push: [lint, format:check, assist:check, typecheck, knip, test, build]
@@ -47,6 +45,5 @@ pipelines:
       test,
       build,
       test:e2e,
-      status:pre-merge,
       status:pr-template,
     ]

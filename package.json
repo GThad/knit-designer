@@ -19,8 +19,8 @@
 		"test:e2e": "pnpm -r --if-present run test:e2e",
 		"build": "pnpm -r --if-present run build",
 		"check:pre-push": "pnpm pipeline pre-push --full --include-workspace-root --filter knit-designer",
-		"check:pre-merge": "pnpm pipeline pre-merge --full --include-workspace-root --filter knit-designer",
-		"status:pre-merge": "pnpm --filter @knit-designer/pr-status run post-pre-merge",
+		"check:pre-merge": "pnpm pipeline pre-merge --full --include-workspace-root --filter knit-designer; pnpm status:checks",
+		"status:checks": "pnpm --filter @knit-designer/pr-status run report-checks",
 		"status:pr-template": "pnpm --filter @knit-designer/pr-status run pr-template"
 	},
 	"devDependencies": {

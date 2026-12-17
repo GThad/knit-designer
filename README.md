@@ -68,9 +68,9 @@ description follows `.github/pull_request_template.md`. Together they become the
 **Pre-push and pre-merge checks.** There's no hosted CI. The pre-commit hook checks staged files
 with Biome, and the pre-push hook runs `pnpm check:pre-push`. Both checks are pnpm pipelines,
 defined in `pnpm-workspace.yaml`. Before merging, run `pnpm check:pre-merge` with a clean working
-tree, the branch pushed and its PR open. It posts two statuses to the PR: `pre-merge` (every check
-passed; nothing is posted when one fails) and `pr-template` (the description follows the
-template). Merge only when both are green.
+tree, the branch pushed and its PR open. It posts a status to the PR for each check (`lint`,
+`typecheck`, `test:e2e` and so on: passed, failed, or skipped because a check it depends on
+failed) and `pr-template` (the description follows the template). Merge only when all are green.
 
 **Dependencies.** Versions are pinned exactly, and the lockfile is committed. pnpm refuses
 versions published less than a day ago and runs no install scripts; keep it that way. Update

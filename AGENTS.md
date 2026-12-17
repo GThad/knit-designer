@@ -40,7 +40,7 @@ project's tsconfig extends it). Tests per project in `test/unit/`, `test/e2e/`.
 - PRs: one topic; title follows the commit subject rules; description fills every section of
   `.github/pull_request_template.md` (`gh pr create` doesn't apply it on its own).
 - Before asking to merge: `pnpm check:pre-merge` with a clean tree, pushed branch and open PR.
-  `pre-merge` and `pr-template` statuses must be green.
+  Every check's status and `pr-template` must be green.
 - Pin dependency versions exactly; keep pnpm's one-day release age and no install scripts;
   update dependencies in their own PR.
 - Changing README.md or AGENTS.md: update both.
