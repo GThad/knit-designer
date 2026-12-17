@@ -15,6 +15,7 @@
 		"assist:check": "biome check --linter-enabled=false --formatter-enabled=false",
 		"typecheck": "tsc -b",
 		"knip": "knip",
+		"lockfile:check": "pnpm install --frozen-lockfile --lockfile-only",
 		"test": "vitest run",
 		"test:e2e": "pnpm -r --if-present run test:e2e",
 		"build": "pnpm -r --if-present run build",

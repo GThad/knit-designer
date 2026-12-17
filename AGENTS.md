@@ -24,7 +24,7 @@ project's tsconfig extends it). Tests per project in `test/unit/`, `test/e2e/`.
 
 ## Commands
 
-`pnpm check:pre-push` (lint, format, assist, typecheck, Knip, unit tests, build) ·
+`pnpm check:pre-push` (lint, format, assist, typecheck, Knip, unit tests, lockfile, build) ·
 `pnpm check:pre-merge` (pre-push checks + e2e tests + PR template check) ·
 `pnpm test:e2e` (after build) · `pnpm format` · `pnpm assist` (pipelines in `pnpm-workspace.yaml`)
 
@@ -37,7 +37,8 @@ project's tsconfig extends it). Tests per project in `test/unit/`, `test/e2e/`.
   `--no-verify`.
 - Commits: plain, imperative, capitalized subject ≤72 chars with no period; blank line; body
   saying why.
-- PRs: one topic; title follows the commit subject rules; description fills every section of
+- PRs: one topic; each addresses a GitHub issue (open one first if needed), linked in the
+  description's Issue section with a closing keyword ("Closes #12"); title follows the commit subject rules; description fills every section of
   `.github/pull_request_template.md` (`gh pr create` doesn't apply it on its own).
 - Before asking to merge: `pnpm check:pre-merge` with a clean tree, pushed branch and open PR;
   it must pass.

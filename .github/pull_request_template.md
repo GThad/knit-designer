@@ -1,3 +1,7 @@
+## Issue
+
+<!-- The issue this PR addresses, with a closing keyword: "Closes #12". -->
+
 ## Summary
 
 <!-- What changes and why, in a few sentences. -->

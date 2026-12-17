@@ -38,13 +38,13 @@ display: WSLg provides one; elsewhere, run them under `xvfb-run` (`sudo apt inst
 
 ## Commands
 
-| Command                | What it does                                                                                             |
-| ---------------------- | -------------------------------------------------------------------------------------------------------- |
-| `pnpm check:pre-push`  | Lint, format and assist checks, typecheck, dead-code check (Knip), unit tests, build (the pre-push hook) |
-| `pnpm test:e2e`        | The e2e tests (run `pnpm build` first)                                                                   |
-| `pnpm check:pre-merge` | The pre-push checks, the e2e tests and the PR template check                                             |
-| `pnpm format`          | Apply Biome formatting                                                                                   |
-| `pnpm assist`          | Apply Biome assists (import sorting)                                                                     |
+| Command                | What it does                                                                                                             |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `pnpm check:pre-push`  | Lint, format and assist checks, typecheck, dead-code check (Knip), unit tests, lockfile check, build (the pre-push hook) |
+| `pnpm test:e2e`        | The e2e tests (run `pnpm build` first)                                                                                   |
+| `pnpm check:pre-merge` | The pre-push checks, the e2e tests and the PR template check                                                             |
+| `pnpm format`          | Apply Biome formatting                                                                                                   |
+| `pnpm assist`          | Apply Biome assists (import sorting)                                                                                     |
 
 ## Contributing
 
@@ -61,13 +61,15 @@ pushes to `main`; `pnpm install` turns them on. Don't bypass them with `--no-ver
 characters or fewer, with no trailing period ("Add pattern parser"). Then a blank line and a body
 that explains why, wrapped at 72 characters.
 
-**Pull requests.** One topic per PR. The title follows the commit subject rules and the
+**Pull requests.** One topic per PR, and every PR addresses a GitHub issue: open one first if
+there isn't one, and link it from the description's Issue section with a closing keyword
+("Closes #12") so merging closes it. The title follows the commit subject rules and the
 description follows `.github/pull_request_template.md`. Together they become the squash commit on
 `main`.
 
 **Pre-push and pre-merge checks.** There's no hosted CI. The pre-commit hook checks staged files
 with Biome, and the pre-push hook runs `pnpm check:pre-push`. Both checks are pnpm pipelines,
-defined in `pnpm-workspace.yaml`. Before merging, run `pnpm check:pre-merge` with a clean working
+defined in `pnpm-workspace.yaml`; the read-only checks are cached and rerun only when files change. Before merging, run `pnpm check:pre-merge` with a clean working
 tree, the branch pushed and its PR open: it adds the e2e tests and checks that the PR description
 follows the template. Merge only when it passes.
 
