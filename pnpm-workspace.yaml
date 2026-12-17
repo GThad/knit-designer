@@ -16,17 +16,16 @@ saveExact: true
 hoistPattern:
   - "*"
 
-# Pipelines run over the root project only (the check:* scripts select it).
-# Its build and test:e2e scripts fan out to the packages, and a task can only
-# depend on tasks in its own project. The root's cache key covers files in the
+# The pre-push pipeline runs over the root project only (check:pre-push selects
+# it). Its build script fans out to the packages, and a task can only depend on
+# tasks in its own project. The root's cache key covers files in the
 # packages too, so cached results are reused only when nothing changed.
 #
 # The pipeline's own frozen install covers only the selected root project, so
 # lockfile:check verifies the lockfile for the whole workspace.
 #
-# Read-only checks declare empty outputs, which makes them cacheable. build,
-# test:e2e, lockfile:check and pr-template:check (which reads the PR from
-# GitHub) declare none, so they run every time.
+# Read-only checks declare empty outputs, which makes them cacheable. build and
+# lockfile:check declare none, so they run every time.
 tasks:
   lint:
     outputs: []
@@ -42,9 +41,6 @@ tasks:
     outputs: []
   lockfile:check: {}
   build: {}
-  test:e2e:
-    dependsOn: [build]
-  pr-template:check: {}
 pipelines:
   pre-push:
     [
@@ -56,17 +52,4 @@ pipelines:
       test,
       lockfile:check,
       build,
-    ]
-  pre-merge:
-    [
-      lint,
-      format:check,
-      assist:check,
-      typecheck,
-      knip,
-      test,
-      lockfile:check,
-      build,
-      test:e2e,
-      pr-template:check,
     ]

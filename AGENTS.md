@@ -19,31 +19,30 @@ Linux/WSL: Electron needs `libnss3 libasound2t64 libxss1`; e2e tests need a disp
 ## Layout
 
 `pattern-core` (pure TS format library), `knit-designer-desktop` (Electron: main, preload,
-renderer, shared), `scripts/pr-template`, `scripts/clean`, `tsconfig.base.json` (the one shared
+renderer, shared), `scripts/pr-template` (PR description check), `scripts/clean`, `tsconfig.base.json` (the one shared
 TS config; each project's tsconfig extends it). Tests per project in `test/unit/`, `test/e2e/`.
 
 ## Commands
 
 `pnpm check:pre-push` (lint, format, assist, typecheck, Knip, unit tests, lockfile, build) ·
-`pnpm check:pre-merge` (pre-push checks + e2e tests + PR template check) ·
-`pnpm test:e2e` (after build) · `pnpm format` · `pnpm assist` (pipelines in `pnpm-workspace.yaml`) ·
+`pnpm test:e2e` (after build) · `pnpm pr-template:check` (PR description vs template) · `pnpm format` · `pnpm assist` (pre-push pipeline in `pnpm-workspace.yaml`) ·
 `pnpm clean` (removes `node_modules/` and build/test output; keeps local ignored files like `.env`)
 
 ## Contributing
 
 - Code style is enforced by Biome, TypeScript and Knip, not documented. Fix what they report;
   change their config only in a PR that says why, with a comment on each exception.
-- Never commit or push to `main`; branch `<type>/<short-name>`
-  (feat|fix|chore|docs|refactor|test), open a PR, squash-merge. Commits are signed. Never use
-  `--no-verify`.
+- Never commit or push to `main` (a GitHub ruleset enforces PR-only, signed, squash-only, linear
+  history); branch `<type>/<short-name>` (feat|fix|chore|docs|refactor|test), open a PR,
+  squash-merge. Commits are signed. Never use `--no-verify`.
 - Commits: plain, imperative, capitalized subject ≤72 chars with no period; blank line; body
   saying why.
 - PRs: one topic; each addresses a GitHub issue (open one first if needed), linked in the
   description's Issue section with a closing keyword ("Closes #12"); title follows the commit
   subject rules; description fills every section of `.github/pull_request_template.md`
   (`gh pr create` doesn't apply it on its own).
-- Before asking to merge: `pnpm check:pre-merge` with a clean tree, pushed branch and open PR;
-  it must pass.
+- Before asking to merge: `pnpm build && pnpm test:e2e` and, with the PR open,
+  `pnpm pr-template:check`; both must pass (not enforced yet).
 - Pin dependency versions exactly; keep pnpm's one-day release age and no install scripts;
   update dependencies in their own PR.
 - Changing README.md or AGENTS.md: update both.

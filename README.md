@@ -32,21 +32,21 @@ display: WSLg provides one; elsewhere, run them under `xvfb-run` (`sudo apt inst
 
 - `pattern-core`: the pattern format and everything derived from it. Pure TypeScript.
 - `knit-designer-desktop`: the Electron app (`src/main`, `src/preload`, `src/renderer`, `src/shared`).
-- `scripts/pr-template`: the PR description check that `pnpm check:pre-merge` runs.
+- `scripts/pr-template`: the PR description check that `pnpm pr-template:check` runs.
 - `scripts/clean`: removes what the tools generate, for `pnpm clean`.
 - `tsconfig.base.json`: the one shared TypeScript config; each project's tsconfig extends it.
 - Each project keeps its tests in its own `test/` folder: `test/unit/`, and `test/e2e/` for the desktop app.
 
 ## Commands
 
-| Command                | What it does                                                                                                             |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `pnpm check:pre-push`  | Lint, format and assist checks, typecheck, dead-code check (Knip), unit tests, lockfile check, build (the pre-push hook) |
-| `pnpm test:e2e`        | The e2e tests (run `pnpm build` first)                                                                                   |
-| `pnpm check:pre-merge` | The pre-push checks, the e2e tests and the PR template check                                                             |
-| `pnpm format`          | Apply Biome formatting                                                                                                   |
-| `pnpm assist`          | Apply Biome assists (import sorting)                                                                                     |
-| `pnpm clean`           | Remove everything the tools generate (`node_modules/`, build and test output), keeping local ignored files like `.env`   |
+| Command                  | What it does                                                                                                             |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| `pnpm check:pre-push`    | Lint, format and assist checks, typecheck, dead-code check (Knip), unit tests, lockfile check, build (the pre-push hook) |
+| `pnpm test:e2e`          | The e2e tests (run `pnpm build` first)                                                                                   |
+| `pnpm pr-template:check` | Check that the branch's PR description follows the PR template                                                           |
+| `pnpm format`            | Apply Biome formatting                                                                                                   |
+| `pnpm assist`            | Apply Biome assists (import sorting)                                                                                     |
+| `pnpm clean`             | Remove everything the tools generate (`node_modules/`, build and test output), keeping local ignored files like `.env`   |
 
 ## Contributing
 
@@ -56,8 +56,9 @@ carries a comment explaining itself.
 
 **Workflow.** `main` only changes by merging a pull request. Work on a branch named
 `<type>/<short-name>`, where type is `feat`, `fix`, `chore`, `docs`, `refactor` or `test`. PRs are
-squash-merged, and every commit is signed. Git hooks in `.githooks/` refuse commits on `main` and
-pushes to `main`; `pnpm install` turns them on. Don't bypass them with `--no-verify`.
+squash-merged, and every commit is signed. A ruleset on GitHub enforces this on `main`: it requires
+a pull request, signed commits and a linear history, allows only squash merges, and blocks force
+pushes and deleting the branch.
 
 **Commit messages.** Plain, with no type prefixes. A capitalized, imperative subject of 72
 characters or fewer, with no trailing period ("Add pattern parser"). Then a blank line and a body
@@ -69,11 +70,12 @@ there isn't one, and link it from the description's Issue section with a closing
 description follows `.github/pull_request_template.md`. Together they become the squash commit on
 `main`.
 
-**Pre-push and pre-merge checks.** There's no hosted CI. The pre-commit hook checks staged files
-with Biome, and the pre-push hook runs `pnpm check:pre-push`. Both checks are pnpm pipelines,
-defined in `pnpm-workspace.yaml`; the read-only checks are cached and rerun only when files change. Before merging, run `pnpm check:pre-merge` with a clean working
-tree, the branch pushed and its PR open: it adds the e2e tests and checks that the PR description
-follows the template. Merge only when it passes.
+**Checks.** There's no hosted CI. Git hooks in `.githooks/`, which `pnpm install` turns on, run
+the checks locally: the pre-commit hook checks staged files with Biome, and the pre-push hook runs
+`pnpm check:pre-push`, a pnpm pipeline defined in `pnpm-workspace.yaml` whose read-only checks are
+cached and rerun only when files change. Don't bypass the hooks with `--no-verify`. Before merging,
+run `pnpm test:e2e` (after `pnpm build`) and, with the PR open, `pnpm pr-template:check`; nothing
+enforces these two yet.
 
 **Dependencies.** Versions are pinned exactly, and the lockfile is committed. pnpm refuses
 versions published less than a day ago and runs no install scripts; keep it that way. Update

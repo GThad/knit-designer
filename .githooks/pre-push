@@ -1,15 +1,6 @@
 #!/usr/bin/env bash
-# Local stand-in for branch protection: main changes only by merging a pull
-# request on GitHub. Then run the pre-push checks.
+# Run the pre-push checks.
 set -e
-
-# git passes one line per ref: <local ref> <local sha> <remote ref> <remote sha>
-while read -r _ _ remote_ref _; do
-  if [ "$remote_ref" = "refs/heads/main" ]; then
-    echo "pre-push: don't push to main; push a branch and open a pull request." >&2
-    exit 1
-  fi
-done
 
 . "$HOME/.nvm/nvm.sh"
 nvm use
