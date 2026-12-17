@@ -38,12 +38,13 @@ display: WSLg provides one; elsewhere, run them under `xvfb-run` (`sudo apt inst
 
 ## Commands
 
-| Command         | What it does                                                                   |
-| --------------- | ------------------------------------------------------------------------------ |
-| `pnpm verify`   | Lint, typecheck, dead-code check (Knip), unit tests, build                     |
-| `pnpm test:e2e` | The e2e tests (run `pnpm build` first)                                         |
-| `pnpm local-ci` | `verify`, the e2e tests and the PR template check; posts the results to the PR |
-| `pnpm format`   | Apply Biome formatting and safe fixes                                          |
+| Command         | What it does                                                                         |
+| --------------- | ------------------------------------------------------------------------------------ |
+| `pnpm verify`   | Lint, format and assist checks, typecheck, dead-code check (Knip), unit tests, build |
+| `pnpm test:e2e` | The e2e tests (run `pnpm build` first)                                               |
+| `pnpm local-ci` | `verify`, the e2e tests and the PR template check; posts the results to the PR       |
+| `pnpm format`   | Apply Biome formatting                                                               |
+| `pnpm assist`   | Apply Biome assists (import sorting)                                                 |
 
 ## Contributing
 

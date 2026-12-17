@@ -25,7 +25,7 @@ renderer, shared), `tooling/local-ci`, `tooling/tsconfig`. Tests per project in 
 ## Commands
 
 `pnpm verify` (lint, typecheck, Knip, unit tests, build) · `pnpm test:e2e` (after build) ·
-`pnpm local-ci` (verify + e2e tests + PR template check; posts statuses) · `pnpm format`
+`pnpm local-ci` (verify + e2e tests + PR template check; posts statuses) · `pnpm format` · `pnpm assist`
 
 ## Contributing
 

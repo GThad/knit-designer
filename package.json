@@ -8,15 +8,17 @@
 	},
 	"scripts": {
 		"prepare": "git config core.hooksPath .githooks",
-		"lint": "biome check",
-		"lint:staged": "biome check --staged --no-errors-on-unmatched",
-		"format": "biome check --write",
+		"lint": "biome check --formatter-enabled=false --assist-enabled=false",
+		"format": "biome check --linter-enabled=false --assist-enabled=false --write",
+		"format:check": "biome check --linter-enabled=false --assist-enabled=false",
+		"assist": "biome check --linter-enabled=false --formatter-enabled=false --write",
+		"assist:check": "biome check --linter-enabled=false --formatter-enabled=false",
 		"typecheck": "tsc -b",
 		"knip": "knip",
 		"test": "vitest run",
 		"test:e2e": "pnpm -r --if-present run test:e2e",
 		"build": "pnpm -r --if-present run build",
-		"verify": "pnpm lint && pnpm typecheck && pnpm knip && pnpm test && pnpm build",
+		"verify": "pnpm lint && pnpm format:check && pnpm assist:check && pnpm typecheck && pnpm knip && pnpm test && pnpm build",
 		"local-ci": "node tooling/local-ci/src/main.ts"
 	},
 	"devDependencies": {
