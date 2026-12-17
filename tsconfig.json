@@ -1,11 +1,16 @@
 {
 	"$schema": "https://json.schemastore.org/tsconfig",
-	"files": [],
+	"extends": "./tsconfig.base.json",
+	"compilerOptions": {
+		"types": ["node"]
+	},
+	"include": ["*.config.ts"],
 	"references": [
-		{ "path": "./tsconfig.tools.json" },
 		{ "path": "./pattern-core" },
 		{ "path": "./pattern-core/test" },
-		{ "path": "./knit-designer-desktop" },
+		{ "path": "./knit-designer-desktop/tsconfig.main.json" },
+		{ "path": "./knit-designer-desktop/tsconfig.renderer.json" },
+		{ "path": "./knit-designer-desktop/test" },
 		{ "path": "./scripts/pr-status" }
 	]
 }

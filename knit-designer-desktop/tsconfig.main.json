@@ -5,5 +5,5 @@
 		"types": ["node"],
 		"outDir": "${configDir}/.tsbuild/main"
 	},
-	"include": ["src/main", "src/preload", "src/shared"]
+	"include": ["src/main", "src/preload", "src/shared", "*.config.ts"]
 }
