@@ -19,14 +19,15 @@ Linux/WSL: Electron needs `libnss3 libasound2t64 libxss1`; e2e tests need a disp
 ## Layout
 
 `pattern-core` (pure TS format library), `knit-designer-desktop` (Electron: main, preload,
-renderer, shared), `scripts/pr-template`, `tsconfig.base.json` (the one shared TS config; each
-project's tsconfig extends it). Tests per project in `test/unit/`, `test/e2e/`.
+renderer, shared), `scripts/pr-template`, `scripts/clean`, `tsconfig.base.json` (the one shared
+TS config; each project's tsconfig extends it). Tests per project in `test/unit/`, `test/e2e/`.
 
 ## Commands
 
 `pnpm check:pre-push` (lint, format, assist, typecheck, Knip, unit tests, lockfile, build) ·
 `pnpm check:pre-merge` (pre-push checks + e2e tests + PR template check) ·
-`pnpm test:e2e` (after build) · `pnpm format` · `pnpm assist` (pipelines in `pnpm-workspace.yaml`)
+`pnpm test:e2e` (after build) · `pnpm format` · `pnpm assist` (pipelines in `pnpm-workspace.yaml`) ·
+`pnpm clean` (removes `node_modules/` and build/test output; keeps local ignored files like `.env`)
 
 ## Contributing
 
