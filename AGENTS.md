@@ -12,3 +12,9 @@ UX is settled). Design docs and a working prototype are in `docs/`:
 - `docs/ideas.md`: an unfiltered log of ideas, not committed scope
 - `docs/examples/*.json`: example patterns in format v11
 - `docs/prototype/`: the design prototype. Port its logic; don't ship it (see its README).
+
+## Workflow
+
+Never commit or push to `main`. Work on a feature branch and open a PR; PRs are squash-merged, and
+every commit is signed. The local hooks in `.githooks/` enforce this; never bypass them with
+`--no-verify`.
