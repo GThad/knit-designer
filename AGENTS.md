@@ -1,20 +1,45 @@
 # AGENTS.md
 
+<!-- Concise mirror of README.md, for coding agents. Keep the two in sync: any change to one goes
+     into the other in the same PR. Same content, fewer words; nothing that README lacks. -->
+
 ## What it is
 
-A local desktop app (Electron + TypeScript) for designing hand-knit garments, built around the
-owner's own JSON knitting pattern format (format v11; the schema will be revisited once the app's
-UX is settled). Design docs and a working prototype are in `docs/`:
+Local Electron + TypeScript desktop app for designing hand-knit garments around a custom JSON
+pattern format (v11). Design docs and the prototype are in `docs/` (format-spec, requirements,
+architecture, ideas, examples, prototype). Port the prototype's logic; don't ship it.
 
-- `docs/format-spec.md`: the pattern format. `docs/spec.html` is the original page and the source the Markdown was converted from.
-- `docs/requirements.md`: what the app does (decided and draft areas)
-- `docs/architecture.md`: how it is built (decided and draft sections)
-- `docs/ideas.md`: an unfiltered log of ideas, not committed scope
-- `docs/examples/*.json`: example patterns in format v11
-- `docs/prototype/`: the design prototype. Port its logic; don't ship it (see its README).
+## Setup
 
-## Workflow
+Node per `.nvmrc` (nvm); pnpm via corepack (`npm install -g corepack && corepack enable pnpm`).
+`pnpm install` (also enables hooks). Run the app: `pnpm --filter @knit-designer/desktop start`.
+Linux/WSL: Electron needs `libnss3 libasound2t64 libxss1`; e2e tests need a display (WSLg, or
+`xvfb-run`).
 
-Never commit or push to `main`. Work on a feature branch and open a PR; PRs are squash-merged, and
-every commit is signed. The local hooks in `.githooks/` enforce this; never bypass them with
-`--no-verify`.
+## Layout
+
+`packages/pattern-core` (pure TS format library), `apps/desktop` (Electron: main, preload,
+renderer, shared), `tooling/local-ci`, `tooling/tsconfig`. Tests per project in `test/unit/`,
+`test/e2e/`.
+
+## Commands
+
+`pnpm verify` (lint, typecheck, Knip, unit tests, build) · `pnpm test:e2e` (after build) ·
+`pnpm local-ci` (verify + e2e tests + PR template check; posts statuses) · `pnpm format`
+
+## Contributing
+
+- Code style is enforced by Biome, TypeScript and Knip, not documented. Fix what they report;
+  change their config only in a PR that says why, with a comment on each exception.
+- Never commit or push to `main`; branch `<type>/<short-name>`
+  (feat|fix|chore|docs|refactor|test), open a PR, squash-merge. Commits are signed. Never use
+  `--no-verify`.
+- Commits: plain, imperative, capitalized subject ≤72 chars with no period; blank line; body
+  saying why.
+- PRs: one topic; title follows the commit subject rules; description fills every section of
+  `.github/pull_request_template.md` (`gh pr create` doesn't apply it on its own).
+- Before asking to merge: `pnpm local-ci` with a clean tree, pushed branch and open PR. `local-ci`
+  and `pr-template` statuses must be green.
+- Pin dependency versions exactly; keep pnpm's one-day release age and no install scripts;
+  update dependencies in their own PR.
+- Changing README.md or AGENTS.md: update both.

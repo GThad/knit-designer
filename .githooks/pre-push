@@ -1,7 +1,7 @@
-#!/bin/sh
-# Local stand-in for branch protection (GitHub's is not available on this plan):
+#!/usr/bin/env bash
+# Local stand-in for branch protection (GitHub's isn't available on this plan):
 # main changes only by merging a pull request on GitHub, so never push to it.
-# Emergency override: git push --no-verify
+# Then run `pnpm verify`: lint, typecheck, Knip, unit tests and build.
 #
 # git passes one line per ref being pushed on stdin:
 #   <local ref> <local sha> <remote ref> <remote sha>
@@ -14,5 +14,10 @@ while read -r local_ref local_sha remote_ref remote_sha; do
     status=1
   fi
 done
+[ $status -eq 0 ] || exit $status
 
-exit $status
+. "$(dirname "$0")/_env.sh"
+pnpm verify || {
+  echo "pre-push: pnpm verify failed; fix it before pushing." >&2
+  exit 1
+}

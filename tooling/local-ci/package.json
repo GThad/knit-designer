@@ -1,0 +1,10 @@
+{
+	"name": "@knit-designer/local-ci",
+	"private": true,
+	"type": "module",
+	"description": "Runs the checks hosted CI would run, and reports them to the pull request",
+	"devDependencies": {
+		"@types/node": "26.6.12",
+		"vitest": "5.1.2"
+	}
+}
