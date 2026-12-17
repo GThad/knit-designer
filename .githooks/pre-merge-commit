@@ -1,0 +1,3 @@
+#!/bin/sh
+# Same rule as pre-commit, for `git merge` creating a merge commit on main.
+exec "$(dirname "$0")/pre-commit"

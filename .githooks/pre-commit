@@ -1,0 +1,12 @@
+#!/bin/sh
+# Local stand-in for branch protection (GitHub's is not available on this plan):
+# changes reach main only through pull requests, so never commit on main.
+# Emergency override: git commit --no-verify
+
+branch=$(git symbolic-ref --quiet --short HEAD)
+
+if [ "$branch" = "main" ]; then
+  echo "pre-commit: refusing to commit directly on main." >&2
+  echo "Create a feature branch first:  git switch -c <type>/<short-name>" >&2
+  exit 1
+fi

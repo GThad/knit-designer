@@ -11,3 +11,16 @@ There's no app code yet. Design documents and a working prototype are in [docs/]
 - [docs/ideas.md](docs/ideas.md): an unfiltered log of ideas
 - [docs/examples/](docs/examples/): example patterns in format v11
 - [docs/prototype/](docs/prototype/): the interactive design prototype (reference only)
+
+## Workflow
+
+`main` only changes by merging a pull request (squash merge). Work on a feature branch and open a
+PR with `gh pr create`. Commits are signed.
+
+GitHub branch protection isn't available on this plan, so git hooks in [.githooks/](.githooks/)
+enforce the rule locally: they refuse commits on `main` and pushes to `main`. Turn them on once
+per clone:
+
+```sh
+git config core.hooksPath .githooks
+```
