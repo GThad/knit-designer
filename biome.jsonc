@@ -1,0 +1,38 @@
+{
+	"$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+	"vcs": {
+		"enabled": true,
+		"clientKind": "git",
+		"useIgnoreFile": true
+	},
+	"files": {
+		// docs/ holds imported design material (the spec page, the prototype
+		// and example patterns in the pattern file layout), not source code.
+		"includes": ["**", "!docs"]
+	},
+	"linter": {
+		"rules": {
+			// Every stable rule, at error level. Nursery rules are left out
+			// because they are unstable and can change in any release.
+			"preset": "all",
+			"a11y": "error",
+			"complexity": "error",
+			"correctness": "error",
+			"performance": "error",
+			"security": "error",
+			"style": "error",
+			"suspicious": "error"
+		}
+	},
+	"overrides": [
+		{
+			// Tools load these config files through their default export.
+			"includes": ["**/*.config.ts"],
+			"linter": {
+				"rules": {
+					"style": { "noDefaultExport": "off" }
+				}
+			}
+		}
+	]
+}

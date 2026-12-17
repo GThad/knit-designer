@@ -1,0 +1,7 @@
+packages:
+  - apps/*
+  - packages/*
+
+# pnpm 12 reads its settings from this file (it ignores them in .npmrc).
+engineStrict: true
+saveExact: true
