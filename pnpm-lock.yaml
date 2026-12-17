@@ -201,6 +201,16 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
 
+  packages/pattern-core:
+    dependencies:
+      typebox:
+        specifier: 1.4.9
+        version: 1.4.9
+    devDependencies:
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
+
 packages:
 
   '@biomejs/biome@2.6.11':
@@ -1002,6 +1012,9 @@ packages:
   tslib@2.9.1:
     resolution: {integrity: sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==}
 
+  typebox@1.4.9:
+    resolution: {integrity: sha512-ZGAzjd4RT7qn4w1XmZ/J9tp8xM3rhBUcdJICsFcDhuGIaptSNJ8wbkvWDmi/1Q5Tt7ci41J2Zo4TWibq5F+tsw==}
+
   typescript@7.0.2:
     resolution: {integrity: sha512-8FYau96o3NKOhbjKi/qNvG/W5jhzxkbdm5sj9AbZ/5T5sWqn3hJgLfGx27sRKZWTvyzCP8dLRBTf5tBTSRVUNA==}
     engines: {node: '>=16.20.0'}
@@ -1681,6 +1694,8 @@ snapshots:
 
   tslib@2.9.1:
     optional: true
+
+  typebox@1.4.9: {}
 
   typescript@7.0.2:
     optionalDependencies:

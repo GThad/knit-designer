@@ -1,5 +1,9 @@
 {
 	"$schema": "https://json.schemastore.org/tsconfig",
 	"files": [],
-	"references": [{ "path": "./tsconfig.tools.json" }]
+	"references": [
+		{ "path": "./tsconfig.tools.json" },
+		{ "path": "./packages/pattern-core" },
+		{ "path": "./packages/pattern-core/test" }
+	]
 }

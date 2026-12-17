@@ -26,6 +26,26 @@
 	},
 	"overrides": [
 		{
+			// Tests and repo tooling run in Node and read files from disk.
+			// Library and renderer code stays free of Node built-ins.
+			"includes": ["**/test/**", "*.config.ts", "**/*.config.ts"],
+			"linter": {
+				"rules": {
+					"correctness": { "noNodejsModules": "off" }
+				}
+			}
+		},
+		{
+			// A package's src/index.ts is its single public entry point, and
+			// other packages may import only from it, so it re-exports.
+			"includes": ["packages/*/src/index.ts"],
+			"linter": {
+				"rules": {
+					"performance": { "noBarrelFile": "off" }
+				}
+			}
+		},
+		{
 			// Tools load these config files through their default export.
 			"includes": ["**/*.config.ts"],
 			"linter": {
