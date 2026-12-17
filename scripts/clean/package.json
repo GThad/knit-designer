@@ -1,0 +1,13 @@
+{
+	"name": "@knit-designer/clean",
+	"private": true,
+	"type": "module",
+	"description": "Removes what the repo's tools generate, for pnpm clean",
+	"scripts": {
+		"clean": "node src/clean.ts"
+	},
+	"devDependencies": {
+		"@types/node": "26.6.12",
+		"vitest": "5.1.2"
+	}
+}
