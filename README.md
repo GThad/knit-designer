@@ -32,24 +32,24 @@ display: WSLg provides one; elsewhere, run them under `xvfb-run` (`sudo apt inst
 
 - `packages/pattern-core`: the pattern format and everything derived from it. Pure TypeScript.
 - `apps/desktop`: the Electron app (`src/main`, `src/preload`, `src/renderer`, `src/shared`).
-- `tooling/local-ci`: the local CI runner behind `pnpm local-ci`.
+- `tooling/pr-status`: the PR template check and status posting used by `pnpm check:pre-merge`.
 - `tooling/tsconfig`: shared TypeScript configs.
 - Each project keeps its tests in its own `test/` folder: `test/unit/`, and `test/e2e/` for apps.
 
 ## Commands
 
-| Command         | What it does                                                                         |
-| --------------- | ------------------------------------------------------------------------------------ |
-| `pnpm verify`   | Lint, format and assist checks, typecheck, dead-code check (Knip), unit tests, build |
-| `pnpm test:e2e` | The e2e tests (run `pnpm build` first)                                               |
-| `pnpm local-ci` | `verify`, the e2e tests and the PR template check; posts the results to the PR       |
-| `pnpm format`   | Apply Biome formatting                                                               |
-| `pnpm assist`   | Apply Biome assists (import sorting)                                                 |
+| Command                | What it does                                                                                             |
+| ---------------------- | -------------------------------------------------------------------------------------------------------- |
+| `pnpm check:pre-push`  | Lint, format and assist checks, typecheck, dead-code check (Knip), unit tests, build (the pre-push hook) |
+| `pnpm test:e2e`        | The e2e tests (run `pnpm build` first)                                                                   |
+| `pnpm check:pre-merge` | The pre-push checks and the e2e tests, then the PR template check; posts the results to the PR           |
+| `pnpm format`          | Apply Biome formatting                                                                                   |
+| `pnpm assist`          | Apply Biome assists (import sorting)                                                                     |
 
 ## Contributing
 
 Code style isn't documented: Biome (formatting and linting), TypeScript and Knip enforce it, and
-`pnpm verify` runs them. Change their configuration in a PR that says why; each exception in it
+`pnpm check:pre-push` runs them. Change their configuration in a PR that says why; each exception in it
 carries a comment explaining itself.
 
 **Workflow.** `main` only changes by merging a pull request. Work on a branch named
@@ -65,11 +65,12 @@ that explains why, wrapped at 72 characters.
 description follows `.github/pull_request_template.md`. Together they become the squash commit on
 `main`.
 
-**Local CI.** There's no hosted CI. The pre-commit hook checks staged files with Biome, and the
-pre-push hook runs `pnpm verify`. Before merging, run `pnpm local-ci` with a clean working tree,
-the branch pushed and its PR open. It posts two statuses to the PR: `local-ci` (verify and e2e
-tests passed) and `pr-template` (the description follows the template). Merge only when both are
-green.
+**Pre-push and pre-merge checks.** There's no hosted CI. The pre-commit hook checks staged files
+with Biome, and the pre-push hook runs `pnpm check:pre-push`. Both checks are pnpm pipelines,
+defined in `pnpm-workspace.yaml`. Before merging, run `pnpm check:pre-merge` with a clean working
+tree, the branch pushed and its PR open. It posts two statuses to the PR: `pre-merge` (every check
+passed; nothing is posted when one fails) and `pr-template` (the description follows the
+template). Merge only when both are green.
 
 **Dependencies.** Versions are pinned exactly, and the lockfile is committed. pnpm refuses
 versions published less than a day ago and runs no install scripts; keep it that way. Update

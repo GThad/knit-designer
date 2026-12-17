@@ -2,7 +2,7 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
 	test: {
-		name: "local-ci",
+		name: "pr-status",
 		include: ["test/unit/**/*.test.ts"],
 	},
 });

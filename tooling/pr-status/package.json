@@ -1,0 +1,10 @@
+{
+	"name": "@knit-designer/pr-status",
+	"private": true,
+	"type": "module",
+	"description": "Checks the pull request and posts the pre-merge statuses to it",
+	"devDependencies": {
+		"@types/node": "26.6.12",
+		"vitest": "5.1.2"
+	}
+}

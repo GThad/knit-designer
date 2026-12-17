@@ -19,13 +19,14 @@ Linux/WSL: Electron needs `libnss3 libasound2t64 libxss1`; e2e tests need a disp
 ## Layout
 
 `packages/pattern-core` (pure TS format library), `apps/desktop` (Electron: main, preload,
-renderer, shared), `tooling/local-ci`, `tooling/tsconfig`. Tests per project in `test/unit/`,
+renderer, shared), `tooling/pr-status`, `tooling/tsconfig`. Tests per project in `test/unit/`,
 `test/e2e/`.
 
 ## Commands
 
-`pnpm verify` (lint, typecheck, Knip, unit tests, build) · `pnpm test:e2e` (after build) ·
-`pnpm local-ci` (verify + e2e tests + PR template check; posts statuses) · `pnpm format` · `pnpm assist`
+`pnpm check:pre-push` (lint, format, assist, typecheck, Knip, unit tests, build) ·
+`pnpm check:pre-merge` (pre-push checks + e2e tests + PR template check; posts statuses) ·
+`pnpm test:e2e` (after build) · `pnpm format` · `pnpm assist` (pipelines in `pnpm-workspace.yaml`)
 
 ## Contributing
 
@@ -38,8 +39,8 @@ renderer, shared), `tooling/local-ci`, `tooling/tsconfig`. Tests per project in 
   saying why.
 - PRs: one topic; title follows the commit subject rules; description fills every section of
   `.github/pull_request_template.md` (`gh pr create` doesn't apply it on its own).
-- Before asking to merge: `pnpm local-ci` with a clean tree, pushed branch and open PR. `local-ci`
-  and `pr-template` statuses must be green.
+- Before asking to merge: `pnpm check:pre-merge` with a clean tree, pushed branch and open PR.
+  `pre-merge` and `pr-template` statuses must be green.
 - Pin dependency versions exactly; keep pnpm's one-day release age and no install scripts;
   update dependencies in their own PR.
 - Changing README.md or AGENTS.md: update both.

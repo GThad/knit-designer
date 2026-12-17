@@ -15,3 +15,38 @@ saveExact: true
 # (non-hoisted) layout can stay.
 hoistPattern:
   - "*"
+
+# Pipelines run over the root project only (the check:* scripts select it).
+# Its build and test:e2e scripts fan out to the packages, and a task can only
+# depend on tasks in its own project. No task declares outputs, so none is
+# restored from cache.
+tasks:
+  lint: {}
+  format:check: {}
+  assist:check: {}
+  typecheck: {}
+  knip: {}
+  test: {}
+  build: {}
+  test:e2e:
+    dependsOn: [build]
+  # A failed check skips this task, so it only ever posts success.
+  status:pre-merge:
+    dependsOn:
+      [lint, format:check, assist:check, typecheck, knip, test, build, test:e2e]
+  status:pr-template: {}
+pipelines:
+  pre-push: [lint, format:check, assist:check, typecheck, knip, test, build]
+  pre-merge:
+    [
+      lint,
+      format:check,
+      assist:check,
+      typecheck,
+      knip,
+      test,
+      build,
+      test:e2e,
+      status:pre-merge,
+      status:pr-template,
+    ]

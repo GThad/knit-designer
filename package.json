@@ -18,8 +18,10 @@
 		"test": "vitest run",
 		"test:e2e": "pnpm -r --if-present run test:e2e",
 		"build": "pnpm -r --if-present run build",
-		"verify": "pnpm lint && pnpm format:check && pnpm assist:check && pnpm typecheck && pnpm knip && pnpm test && pnpm build",
-		"local-ci": "node tooling/local-ci/src/main.ts"
+		"check:pre-push": "pnpm pipeline pre-push --full --include-workspace-root --filter knit-designer",
+		"check:pre-merge": "pnpm pipeline pre-merge --full --include-workspace-root --filter knit-designer",
+		"status:pre-merge": "node tooling/pr-status/src/post-pre-merge.ts",
+		"status:pr-template": "node tooling/pr-status/src/check-pr-template.ts"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.11",

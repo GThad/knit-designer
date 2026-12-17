@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Local stand-in for branch protection: main changes only by merging a pull
-# request on GitHub. Then run pnpm verify.
+# request on GitHub. Then run the pre-push checks.
 set -e
 
 # git passes one line per ref: <local ref> <local sha> <remote ref> <remote sha>
@@ -13,4 +13,4 @@ done
 
 . "$HOME/.nvm/nvm.sh"
 nvm use
-pnpm run verify
+pnpm run check:pre-push
