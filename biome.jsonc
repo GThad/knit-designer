@@ -70,7 +70,7 @@
 		{
 			// The Electron main process is Node by design. Forge's Vite plugin
 			// defines the two MAIN_WINDOW_VITE_* constants at build time.
-			"includes": ["apps/desktop/src/main/**"],
+			"includes": ["knit-designer-desktop/src/main/**"],
 			"javascript": {
 				"globals": ["MAIN_WINDOW_VITE_DEV_SERVER_URL", "MAIN_WINDOW_VITE_NAME"]
 			},
@@ -81,9 +81,9 @@
 			}
 		},
 		{
-			// A package's src/index.ts is its single public entry point, and
+			// pattern-core's src/index.ts is its single public entry point, and
 			// other packages may import only from it, so it re-exports.
-			"includes": ["packages/*/src/index.ts"],
+			"includes": ["pattern-core/src/index.ts"],
 			"linter": {
 				"rules": {
 					"performance": { "noBarrelFile": "off" }

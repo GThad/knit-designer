@@ -1,6 +1,6 @@
 packages:
-  - apps/*
-  - packages/*
+  - pattern-core
+  - knit-designer-desktop
   - scripts/*
 
 # pnpm 12 reads its settings from this file (it ignores them in .npmrc).

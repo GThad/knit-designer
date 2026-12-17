@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parse, serialize } from "../../src/index.ts";
 
-const examplesDir = join(import.meta.dirname, "../../../../docs/examples");
+const examplesDir = join(import.meta.dirname, "../../../docs/examples");
 const examples = readdirSync(examplesDir).filter((name) =>
 	name.endsWith(".json"),
 );

@@ -3,9 +3,9 @@
 	"files": [],
 	"references": [
 		{ "path": "./tsconfig.tools.json" },
-		{ "path": "./packages/pattern-core" },
-		{ "path": "./packages/pattern-core/test" },
-		{ "path": "./apps/desktop" },
+		{ "path": "./pattern-core" },
+		{ "path": "./pattern-core/test" },
+		{ "path": "./knit-designer-desktop" },
 		{ "path": "./scripts/pr-status" }
 	]
 }

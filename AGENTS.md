@@ -18,7 +18,7 @@ Linux/WSL: Electron needs `libnss3 libasound2t64 libxss1`; e2e tests need a disp
 
 ## Layout
 
-`packages/pattern-core` (pure TS format library), `apps/desktop` (Electron: main, preload,
+`pattern-core` (pure TS format library), `knit-designer-desktop` (Electron: main, preload,
 renderer, shared), `scripts/pr-status`, `tsconfig.base.json` (the one shared TS config; each
 project's tsconfig extends it). Tests per project in `test/unit/`, `test/e2e/`.
 

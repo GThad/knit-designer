@@ -1,11 +1,11 @@
 {
 	"$schema": "https://json.schemastore.org/tsconfig",
-	"extends": "../../tsconfig.base.json",
+	"extends": "../tsconfig.base.json",
 	"compilerOptions": {
 		"lib": ["es2024", "dom", "dom.iterable"],
 		"jsx": "react-jsx",
 		"outDir": "${configDir}/.tsbuild/renderer"
 	},
 	"include": ["src/renderer", "src/shared"],
-	"references": [{ "path": "../../packages/pattern-core" }]
+	"references": [{ "path": "../pattern-core" }]
 }

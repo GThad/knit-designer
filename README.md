@@ -30,11 +30,11 @@ display: WSLg provides one; elsewhere, run them under `xvfb-run` (`sudo apt inst
 
 ## Repository layout
 
-- `packages/pattern-core`: the pattern format and everything derived from it. Pure TypeScript.
-- `apps/desktop`: the Electron app (`src/main`, `src/preload`, `src/renderer`, `src/shared`).
+- `pattern-core`: the pattern format and everything derived from it. Pure TypeScript.
+- `knit-designer-desktop`: the Electron app (`src/main`, `src/preload`, `src/renderer`, `src/shared`).
 - `scripts/pr-status`: the PR template check and status posting used by `pnpm check:pre-merge`.
 - `tsconfig.base.json`: the one shared TypeScript config; each project's tsconfig extends it.
-- Each project keeps its tests in its own `test/` folder: `test/unit/`, and `test/e2e/` for apps.
+- Each project keeps its tests in its own `test/` folder: `test/unit/`, and `test/e2e/` for the desktop app.
 
 ## Commands
 
