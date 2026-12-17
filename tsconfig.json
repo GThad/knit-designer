@@ -6,6 +6,6 @@
 		{ "path": "./packages/pattern-core" },
 		{ "path": "./packages/pattern-core/test" },
 		{ "path": "./apps/desktop" },
-		{ "path": "./tooling/pr-status" }
+		{ "path": "./scripts/pr-status" }
 	]
 }

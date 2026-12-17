@@ -58,9 +58,9 @@
 			}
 		},
 		{
-			// Tests and repo tooling (configs, tooling/) run in Node.
+			// Tests and repo tooling (configs, scripts/) run in Node.
 			// Library and renderer code stays free of Node built-ins.
-			"includes": ["**/test/**", "*.config.ts", "**/*.config.ts", "tooling/**"],
+			"includes": ["**/test/**", "*.config.ts", "**/*.config.ts", "scripts/**"],
 			"linter": {
 				"rules": {
 					"correctness": { "noNodejsModules": "off" }
