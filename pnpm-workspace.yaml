@@ -4,4 +4,13 @@ packages:
 
 # pnpm 12 reads its settings from this file (it ignores them in .npmrc).
 engineStrict: true
+# Fail instead of silently adding an exception when a version is newer than
+# pnpm's minimum release age (a supply-chain safeguard).
+minimumReleaseAgeStrict: true
 saveExact: true
+# pnpm's default, stated explicitly: Electron Forge refuses to package unless a
+# hoist pattern is set or node-linker is "hoisted". Its Vite plugin packages
+# only the bundled .vite/ folder, so no node_modules ship and the strict
+# (non-hoisted) layout can stay.
+hoistPattern:
+  - "*"

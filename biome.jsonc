@@ -11,6 +11,28 @@
 		"includes": ["**", "!docs"]
 	},
 	"linter": {
+		// Framework rule domains: every rule for the tools this repo uses, and
+		// none for frameworks it doesn't (their rules misfire on our code).
+		// Turn a domain on when its tool is adopted (astro for the website).
+		"domains": {
+			"playwright": "all",
+			"project": "all",
+			"react": "all",
+			"test": "all",
+			"types": "all",
+			"astro": "none",
+			"convex": "none",
+			"drizzle": "none",
+			"next": "none",
+			"qwik": "none",
+			"reactNative": "none",
+			"solid": "none",
+			"svelte": "none",
+			"tailwind": "none",
+			"tanstackQuery": "none",
+			"turborepo": "none",
+			"vue": "none"
+		},
 		"rules": {
 			// Every stable rule, at error level. Nursery rules are left out
 			// because they are unstable and can change in any release.
@@ -26,9 +48,32 @@
 	},
 	"overrides": [
 		{
+			// TypeScript already fails on any import that doesn't resolve, and
+			// this rule misreads `export =` type declarations such as React's.
+			"includes": ["**"],
+			"linter": {
+				"rules": {
+					"correctness": { "noUnresolvedImports": "off" }
+				}
+			}
+		},
+		{
 			// Tests and repo tooling run in Node and read files from disk.
 			// Library and renderer code stays free of Node built-ins.
 			"includes": ["**/test/**", "*.config.ts", "**/*.config.ts"],
+			"linter": {
+				"rules": {
+					"correctness": { "noNodejsModules": "off" }
+				}
+			}
+		},
+		{
+			// The Electron main process is Node by design. Forge's Vite plugin
+			// defines the two MAIN_WINDOW_VITE_* constants at build time.
+			"includes": ["apps/desktop/src/main/**"],
+			"javascript": {
+				"globals": ["MAIN_WINDOW_VITE_DEV_SERVER_URL", "MAIN_WINDOW_VITE_NAME"]
+			},
 			"linter": {
 				"rules": {
 					"correctness": { "noNodejsModules": "off" }

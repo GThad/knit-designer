@@ -4,6 +4,7 @@
 	"references": [
 		{ "path": "./tsconfig.tools.json" },
 		{ "path": "./packages/pattern-core" },
-		{ "path": "./packages/pattern-core/test" }
+		{ "path": "./packages/pattern-core/test" },
+		{ "path": "./apps/desktop" }
 	]
 }
