@@ -1,6 +1,10 @@
 ## Summary
 
-<!-- What changes and why, in a few sentences. This becomes the squash commit body. -->
+<!-- What changes and why, in a few sentences. -->
+
+## Motivation
+
+<!-- Why this change is needed, in more depth: the problem, its context, and why this approach. -->
 
 ## Changes
 
@@ -8,4 +12,4 @@
 
 ## Testing
 
-<!-- What was tested and how, beyond pnpm local-ci. -->
+<!-- What was tested and how, beyond CI checks. -->
