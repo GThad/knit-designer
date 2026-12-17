@@ -9,6 +9,7 @@
 	"scripts": {
 		"prepare": "git config core.hooksPath .githooks",
 		"lint": "biome check",
+		"lint:staged": "biome check --staged --no-errors-on-unmatched",
 		"format": "biome check --write",
 		"typecheck": "tsc -b",
 		"knip": "knip",

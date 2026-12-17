@@ -1,18 +1,13 @@
 #!/usr/bin/env bash
-# Local stand-in for branch protection (GitHub's isn't available on this plan):
-# changes reach main only through pull requests, so never commit on main.
-# Then check the staged files with Biome (check only; nothing is rewritten).
+# Local stand-in for branch protection: changes reach main only through pull
+# requests. Then lint the staged files.
+set -e
 
-branch=$(git symbolic-ref --quiet --short HEAD)
-
-if [ "$branch" = "main" ]; then
-  echo "pre-commit: refusing to commit directly on main." >&2
-  echo "Create a feature branch first:  git switch -c <type>/<short-name>" >&2
+if [ "$(git branch --show-current)" = "main" ]; then
+  echo "pre-commit: don't commit on main; create a branch first." >&2
   exit 1
 fi
 
-. "$(dirname "$0")/_env.sh"
-pnpm exec biome check --staged --no-errors-on-unmatched || {
-  echo "pre-commit: fix the problems above (pnpm format fixes formatting)." >&2
-  exit 1
-}
+. "$HOME/.nvm/nvm.sh"
+nvm use
+pnpm run lint:staged

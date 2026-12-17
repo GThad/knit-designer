@@ -1,23 +1,16 @@
 #!/usr/bin/env bash
-# Local stand-in for branch protection (GitHub's isn't available on this plan):
-# main changes only by merging a pull request on GitHub, so never push to it.
-# Then run `pnpm verify`: lint, typecheck, Knip, unit tests and build.
-#
-# git passes one line per ref being pushed on stdin:
-#   <local ref> <local sha> <remote ref> <remote sha>
+# Local stand-in for branch protection: main changes only by merging a pull
+# request on GitHub. Then run pnpm verify.
+set -e
 
-status=0
-while read -r local_ref local_sha remote_ref remote_sha; do
+# git passes one line per ref: <local ref> <local sha> <remote ref> <remote sha>
+while read -r _ _ remote_ref _; do
   if [ "$remote_ref" = "refs/heads/main" ]; then
-    echo "pre-push: refusing to push to main ($local_ref -> $remote_ref)." >&2
-    echo "Push a feature branch and open a pull request:  gh pr create" >&2
-    status=1
+    echo "pre-push: don't push to main; push a branch and open a pull request." >&2
+    exit 1
   fi
 done
-[ $status -eq 0 ] || exit $status
 
-. "$(dirname "$0")/_env.sh"
-pnpm verify || {
-  echo "pre-push: pnpm verify failed; fix it before pushing." >&2
-  exit 1
-}
+. "$HOME/.nvm/nvm.sh"
+nvm use
+pnpm run verify
