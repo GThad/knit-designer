@@ -11,6 +11,7 @@
 		{ "path": "./knit-designer-desktop/tsconfig.main.json" },
 		{ "path": "./knit-designer-desktop/tsconfig.renderer.json" },
 		{ "path": "./knit-designer-desktop/test" },
-		{ "path": "./scripts/pr-template" }
+		{ "path": "./scripts/pr-template" },
+		{ "path": "./scripts/clean" }
 	]
 }
