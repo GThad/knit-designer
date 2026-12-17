@@ -20,8 +20,8 @@
 		"build": "pnpm -r --if-present run build",
 		"check:pre-push": "pnpm pipeline pre-push --full --include-workspace-root --filter knit-designer",
 		"check:pre-merge": "pnpm pipeline pre-merge --full --include-workspace-root --filter knit-designer",
-		"status:pre-merge": "node scripts/pr-status/src/post-pre-merge.ts",
-		"status:pr-template": "node scripts/pr-status/src/check-pr-template.ts"
+		"status:pre-merge": "pnpm --filter @knit-designer/pr-status run post-pre-merge",
+		"status:pr-template": "pnpm --filter @knit-designer/pr-status run pr-template"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.11",

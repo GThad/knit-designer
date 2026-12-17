@@ -3,6 +3,10 @@
 	"private": true,
 	"type": "module",
 	"description": "Checks the pull request and posts the pre-merge statuses to it",
+	"scripts": {
+		"pr-template": "node src/check-pr-template.ts",
+		"post-pre-merge": "node src/post-pre-merge.ts"
+	},
 	"devDependencies": {
 		"@types/node": "26.6.12",
 		"vitest": "5.1.2"
