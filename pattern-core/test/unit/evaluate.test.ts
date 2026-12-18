@@ -1,0 +1,109 @@
+import { describe, expect, it } from "vitest";
+import { createEvaluator } from "../../src/evaluate.ts";
+import { FORMAT_VERSION, type Pattern } from "../../src/index.ts";
+
+const sized: Pattern = {
+	version: FORMAT_VERSION,
+	sizes: [
+		{
+			slug: "s",
+			measurements: { width: { value: 18, unit: "cm" } },
+		},
+		{
+			slug: "m",
+			measurements: { width: { value: 8, unit: "in" } },
+		},
+	],
+	gauges: [
+		{
+			slug: "stockinette",
+			needle: { us: "6" },
+			stitches: 22,
+			width: { value: 4, unit: "in" },
+			rows: 30,
+			height: { value: 4, unit: "in" },
+		},
+	],
+	measurements: [{ slug: "width" }],
+	formulas: [
+		{
+			slug: "width-stitches",
+			expression: {
+				divide: [
+					{
+						multiply: [
+							{ measurement: "width" },
+							{ gauge: "stockinette", of: "stitches" },
+						],
+					},
+					{ gauge: "stockinette", of: "width" },
+				],
+			},
+		},
+		{
+			slug: "cast-on",
+			expression: {
+				add: [
+					{
+						round: { formula: "width-stitches" },
+						to: 4,
+						direction: "nearest",
+					},
+					2,
+				],
+			},
+		},
+	],
+	construction: "flat",
+	yarns: [],
+	operations: [],
+	pieces: [],
+};
+
+describe("createEvaluator", () => {
+	it("evaluates numbers and the current size's per_size entry", () => {
+		const small = createEvaluator(sized, "s");
+		const medium = createEvaluator(sized, "m");
+		const plain = 7;
+		const perSize = { per_size: { s: 3, m: 5 } };
+		expect({
+			plain: small.count(plain),
+			small: small.count(perSize),
+			medium: medium.count(perSize),
+		}).toEqual({ plain: 7, small: 3, medium: 5 });
+	});
+
+	it("converts units, so a length over a length is a count", () => {
+		const castOn = (size: string) =>
+			createEvaluator(sized, size).count({ formula: "cast-on" });
+		// S: 18 cm at 22 stitches per 4 in is 38.98 stitches, rounded to 40.
+		// M: 8 in at 22 stitches per 4 in is exactly 44 stitches.
+		// Each then adds 2.
+		expect({ s: castOn("s"), m: castOn("m") }).toEqual({ s: 42, m: 46 });
+	});
+
+	it("rounds to a multiple in the given direction", () => {
+		const evaluator = createEvaluator(sized, "s");
+		const round = (direction: "nearest" | "up" | "down") =>
+			evaluator.count({ round: 9, to: 4, direction });
+		expect({
+			nearest: round("nearest"),
+			up: round("up"),
+			down: round("down"),
+		}).toEqual({ nearest: 8, up: 12, down: 8 });
+	});
+
+	it("doesn't let floating-point error move an exact multiple", () => {
+		const evaluator = createEvaluator(sized, "s");
+		// 0.3 / 0.1 is 2.9999999999999996 in floating point.
+		const tenths = { divide: [0.3, 0.1] } as const;
+		expect(evaluator.count({ round: tenths, to: 1, direction: "down" })).toBe(
+			3,
+		);
+	});
+
+	it("subtracts the rest from the first term", () => {
+		const evaluator = createEvaluator(sized, "s");
+		expect(evaluator.count({ subtract: [10, 3, 2] })).toBe(5);
+	});
+});

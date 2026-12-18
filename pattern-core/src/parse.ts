@@ -1,6 +1,7 @@
 import Value from "typebox/value";
 import type { Diagnostic } from "./diagnostics.ts";
-import { FORMAT_VERSION, type Pattern, PatternSchema } from "./schema.ts";
+import { FORMAT_VERSION, PatternSchema } from "./schema/pattern.ts";
+import type { Pattern } from "./schema/types.ts";
 
 type JsonResult =
 	| { readonly ok: true; readonly value: unknown }
