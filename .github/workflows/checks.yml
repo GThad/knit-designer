@@ -3,7 +3,7 @@
 # workspace and runs its checks as parallel steps, each through that part's
 # pnpm script: the same commands run locally. A failing check doesn't stop the
 # job's other checks. The unit tests print each package's coverage to the
-# log. The e2e tests aren't run here; run `pnpm test:e2e` before merging.
+# log. The e2e tests run in their own workflow (e2e-tests.yml).
 name: Checks
 
 on:
