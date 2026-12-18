@@ -21,20 +21,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # The tests open a real window: this adds Electron's download cache,
+      # xvfb and the libraries Electron loads.
       - uses: ./.github/actions/setup
-      # The tests open a real window, so they need a virtual display (xvfb)
-      # and the libraries Electron loads.
-      - name: Install Electron's System Libraries
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes --no-install-recommends xvfb libnss3 libasound2t64 libxss1
-      # electron-forge package downloads Electron's binary for its version.
-      - name: Restore Electron's Download Cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: ~/.cache/electron
-          key: electron-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
-          restore-keys: electron-${{ runner.os }}-
+          electron: run
       - name: Build
         run: pnpm --filter "./knit-designer-desktop" run build
       - name: E2E Tests
