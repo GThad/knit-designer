@@ -7,6 +7,7 @@ export default defineConfig({
 			"knit-designer-desktop",
 			"scripts/pr-template-check",
 			"scripts/clean",
+			"scripts/rule-exceptions",
 		],
 	},
 });

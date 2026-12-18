@@ -10,11 +10,12 @@
 		"assist:check": "biome check --linter-enabled=false --formatter-enabled=false",
 		"typecheck": "tsc -b",
 		"knip": "knip",
-		"test": "vitest run"
+		"test": "vitest run --coverage"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.11",
 		"@types/node": "26.6.12",
+		"@vitest/coverage-v8": "5.1.2",
 		"knip": "6.56.0",
 		"typescript": "7.0.2",
 		"vitest": "5.1.2"

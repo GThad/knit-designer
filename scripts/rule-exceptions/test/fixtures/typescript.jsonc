@@ -1,0 +1,9 @@
+{
+	"compilerOptions": {
+		"strict": true,
+		/* Generated code. */
+		"noUnusedLocals": false,
+		"allowUnreachableCode": true,
+		"target": "es2024"
+	}
+}

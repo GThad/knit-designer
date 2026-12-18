@@ -1,0 +1,8 @@
+{
+	"includeEntryExports": true,
+	// Loaded by name.
+	"ignoreDependencies": ["dep"],
+	"ignoreExportsUsedInFile": true,
+	"rules": { "types": "warn", "files": "error" },
+	"workspaces": { "app": { "ignore": ["gen"] } }
+}

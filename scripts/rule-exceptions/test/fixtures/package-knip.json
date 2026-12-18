@@ -1,0 +1,5 @@
+{
+	"name": "app",
+	"ignore": ["other"],
+	"knip": { "exclude": ["types"] }
+}

@@ -1,0 +1,16 @@
+{
+	// Imported material, not code.
+	"files": { "includes": ["**", "!docs"] },
+	"linter": {
+		"rules": {
+			"preset": "all",
+			"style": "error",
+			"nursery": "warn",
+			"suspicious": {
+				// Logs are the output.
+				"noConsole": { "level": "off" },
+				"noDebugger": "error"
+			}
+		}
+	}
+}

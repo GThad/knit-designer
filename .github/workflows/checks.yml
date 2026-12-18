@@ -2,8 +2,8 @@
 # demand from the Actions tab for any branch. Each job covers one part of the
 # workspace and runs its checks as parallel steps, each through that part's
 # pnpm script: the same commands run locally. A failing check doesn't stop the
-# job's other checks. The e2e tests aren't run here; run `pnpm test:e2e` before
-# merging.
+# job's other checks. The unit tests print each package's coverage to the
+# log. The e2e tests aren't run here; run `pnpm test:e2e` before merging.
 name: Checks
 
 on:
@@ -42,6 +42,10 @@ jobs:
             run: pnpm run typecheck
           - name: Find Dead Code
             run: pnpm run knip
+          # Lists every rule switched off in the workspace, for reviewers to
+          # read in the log. It reports only, so it never fails.
+          - name: Report Rule Exceptions
+            run: pnpm run rule-exceptions
 
   pattern-core:
     runs-on: ubuntu-24.04
