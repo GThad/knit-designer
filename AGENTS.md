@@ -47,7 +47,7 @@ covering only its own files: `pnpm --filter <project> run <script>`.
   (`gh pr create` doesn't apply it on its own).
 - CI (GitHub Actions, Linux): `Checks` workflow (also manual, any branch), one job per part
   (`repository-root`, `pattern-core`, `knit-designer-desktop`, `scripts`), one parallel step per
-  pnpm script; `PR template check` workflow on description edits and pushes. The `main` ruleset
+  pnpm script; `PR Template Check` workflow on description edits and pushes. The `main` ruleset
   requires all five from GitHub Actions; branches needn't be up to date. Run `pnpm check` before
   pushing; pre-commit hook runs Biome on staged files.
 - Before asking to merge: `pnpm build && pnpm test:e2e` must pass (not in CI).
