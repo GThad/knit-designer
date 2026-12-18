@@ -90,6 +90,11 @@ build` and `pnpm test:e2e` before merging. Locally, run `pnpm check` before push
 hook in `.githooks/`, which `pnpm install` turns on, checks staged files with Biome; don't bypass it
 with `--no-verify`.
 
+**Coverage.** Each package's `test` script runs Vitest with V8 coverage and prints a table of the
+statements, branches, functions and lines of its `src/` that the unit tests run. CI's `Unit Tests`
+steps print it to their logs, which GitHub Actions keeps with each run. It reports only and never
+fails a check.
+
 **Dependencies.** Versions are pinned exactly, and the lockfile is committed. pnpm refuses
 versions published less than a day ago and runs no install scripts; keep it that way. Update
 dependencies in their own PR.

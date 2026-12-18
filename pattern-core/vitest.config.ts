@@ -4,5 +4,10 @@ export default defineConfig({
 	test: {
 		name: "pattern-core",
 		include: ["test/unit/**/*.test.ts"],
+		coverage: {
+			provider: "v8",
+			include: ["src/**"],
+			reporter: ["text"],
+		},
 	},
 });
