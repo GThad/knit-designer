@@ -5,7 +5,7 @@ export default defineConfig({
 		projects: [
 			"pattern-core",
 			"knit-designer-desktop",
-			"scripts/pr-template",
+			"scripts/pr-template-check",
 			"scripts/clean",
 		],
 	},

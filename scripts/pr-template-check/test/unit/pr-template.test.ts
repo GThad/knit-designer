@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { templateProblems } from "../../src/pr-template.ts";
+import { eventBody, templateProblems } from "../../src/pr-template.ts";
 
 const template = [
 	"## Summary",
@@ -35,5 +35,24 @@ describe("templateProblems", () => {
 
 	it("reports a description that ignores the template", () => {
 		expect(templateProblems(template, "Small fix.")).toHaveLength(2);
+	});
+});
+
+// Payloads are built from JSON text, as Actions writes them, because their
+// keys are snake_case.
+describe("eventBody", () => {
+	it("reads the description from a pull_request event", () => {
+		const event = JSON.parse('{"pull_request":{"body":"## Summary"}}');
+		expect(eventBody(event)).toBe("## Summary");
+	});
+
+	it("reads an empty description, which the payload gives as null", () => {
+		const event = JSON.parse('{"pull_request":{"body":null}}');
+		expect(eventBody(event)).toBe("");
+	});
+
+	it("finds no description in an event without a pull request", () => {
+		const event = JSON.parse('{"ref":"refs/heads/main"}');
+		expect(eventBody(event)).toBeUndefined();
 	});
 });

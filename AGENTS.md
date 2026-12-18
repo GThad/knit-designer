@@ -12,38 +12,50 @@ architecture, ideas, examples, prototype). Port the prototype's logic; don't shi
 ## Setup
 
 Node per `.nvmrc` (nvm); pnpm via corepack (`npm install -g corepack && corepack enable pnpm`).
-`pnpm install` (also enables hooks). Run the app: `pnpm --filter @knit-designer/desktop start`.
+`pnpm install` (also enables the hook). Run the app: `pnpm --filter @knit-designer/desktop start`.
 Linux/WSL: Electron needs `libnss3 libasound2t64 libxss1`; e2e tests need a display (WSLg, or
 `xvfb-run`).
 
 ## Layout
 
-`pattern-core` (pure TS format library), `knit-designer-desktop` (Electron: main, preload,
-renderer, shared), `scripts/pr-template`, `scripts/clean`, `tsconfig.base.json` (the one shared
-TS config; each project's tsconfig extends it). Tests per project in `test/unit/`, `test/e2e/`.
+`pattern-core` (pure TS format library), `knit-designer-desktop` (Electron: main, preload, renderer,
+shared), `scripts/pr-template-check` (PR description check), `scripts/clean`, `.github/workflows/`
+(CI; shared setup in `.github/actions/setup`), `tsconfig.base.json` (the one shared TS config; each
+project's tsconfig extends it). Tests per project in `test/unit/`, `test/e2e/`.
 
 ## Commands
 
-`pnpm check:pre-push` (lint, format, assist, typecheck, Knip, unit tests, lockfile, build) ·
-`pnpm check:pre-merge` (pre-push checks + e2e tests + PR template check) ·
-`pnpm test:e2e` (after build) · `pnpm format` · `pnpm assist` (pipelines in `pnpm-workspace.yaml`) ·
-`pnpm clean` (removes `node_modules/` and build/test output; keeps local ignored files like `.env`)
+`pnpm check` (every project: lint, format, assist, typecheck, Knip, unit tests, build) ·
+`pnpm test:e2e` (after build) · `pnpm pr-template:check` (PR description vs template) ·
+`pnpm format` · `pnpm assist` (fix the whole workspace) · `pnpm clean` (removes `node_modules/`
+and build/test output; keeps local ignored files like `.env`). Each project, root included, has
+`lint`, `format:check`, `assist:check`, `typecheck`, `knip` (+ `test`, `build` where present)
+covering only its own files: `pnpm --filter <project> run <script>`.
 
 ## Contributing
 
 - Code style is enforced by Biome, TypeScript and Knip, not documented. Fix what they report;
   change their config only in a PR that says why, with a comment on each exception.
-- Never commit or push to `main`; branch `<type>/<short-name>`
-  (feat|fix|chore|docs|refactor|test), open a PR, squash-merge. Commits are signed. Never use
-  `--no-verify`.
+- Never commit or push to `main` (a GitHub ruleset enforces PR-only, signed, squash-only, linear
+  history); branch `<type>/<short-name>` (feat|fix|chore|docs|refactor|test), open a PR,
+  squash-merge. Commits are signed. Never use `--no-verify`.
 - Commits: plain, imperative, capitalized subject ≤72 chars with no period; blank line; body
   saying why.
 - PRs: one topic; each addresses a GitHub issue (open one first if needed), linked in the
   description's Issue section with a closing keyword ("Closes #12"); title follows the commit
   subject rules; description fills every section of `.github/pull_request_template.md`
   (`gh pr create` doesn't apply it on its own).
-- Before asking to merge: `pnpm check:pre-merge` with a clean tree, pushed branch and open PR;
-  it must pass.
+- CI (GitHub Actions, Linux): `Checks` workflow (also manual, any branch), one job per part
+  (`repository-root`, `pattern-core`, `knit-designer-desktop`, `scripts`), one parallel step per
+  pnpm script; `PR Template Check` workflow on description edits and pushes; `E2E Tests` workflow
+  (whole e2e suite, xvfb, `--reporter=github`) on pushes to `main` and manual, not on PRs. The
+  `main` ruleset requires the five `Checks` and `PR Template Check` jobs from GitHub Actions;
+  branches needn't be up to date. Run `pnpm check` before pushing; pre-commit hook runs Biome on
+  staged files.
+- Each package's `test` runs Vitest with V8 coverage and prints the table (CI logs keep it; it
+  never fails a check).
+- Before asking to merge: `pnpm build && pnpm test:e2e` must pass (CI runs them only after merge).
+  Locally Playwright writes an HTML report to `playwright-report/`.
 - Pin dependency versions exactly; keep pnpm's one-day release age and no install scripts;
   update dependencies in their own PR.
 - Changing README.md or AGENTS.md: update both.

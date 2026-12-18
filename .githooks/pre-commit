@@ -1,15 +1,7 @@
 #!/usr/bin/env bash
-# Local stand-in for branch protection: changes reach main only through pull
-# requests. Then lint the staged files.
+# Lint, format and assist checks on the staged files.
 set -e
-
-if [ "$(git branch --show-current)" = "main" ]; then
-  echo "pre-commit: don't commit on main; create a branch first." >&2
-  exit 1
-fi
 
 . "$HOME/.nvm/nvm.sh"
 nvm use
-pnpm run lint --staged --no-errors-on-unmatched
-pnpm run format:check --staged --no-errors-on-unmatched
-pnpm run assist:check --staged --no-errors-on-unmatched
+pnpm exec biome check --staged --no-errors-on-unmatched
