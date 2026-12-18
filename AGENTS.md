@@ -47,12 +47,15 @@ covering only its own files: `pnpm --filter <project> run <script>`.
   (`gh pr create` doesn't apply it on its own).
 - CI (GitHub Actions, Linux): `Checks` workflow (also manual, any branch), one job per part
   (`repository-root`, `pattern-core`, `knit-designer-desktop`, `scripts`), one parallel step per
-  pnpm script; `PR Template Check` workflow on description edits and pushes. The `main` ruleset
-  requires all five from GitHub Actions; branches needn't be up to date. Run `pnpm check` before
-  pushing; pre-commit hook runs Biome on staged files.
+  pnpm script; `PR Template Check` workflow on description edits and pushes; `E2E Tests` workflow
+  (whole e2e suite, xvfb, `--reporter=github`) on pushes to `main` and manual, not on PRs. The
+  `main` ruleset requires the five `Checks` and `PR Template Check` jobs from GitHub Actions;
+  branches needn't be up to date. Run `pnpm check` before pushing; pre-commit hook runs Biome on
+  staged files.
 - Each package's `test` runs Vitest with V8 coverage and prints the table (CI logs keep it; it
   never fails a check).
-- Before asking to merge: `pnpm build && pnpm test:e2e` must pass (not in CI).
+- Before asking to merge: `pnpm build && pnpm test:e2e` must pass (CI runs them only after merge).
+  Locally Playwright writes an HTML report to `playwright-report/`.
 - Pin dependency versions exactly; keep pnpm's one-day release age and no install scripts;
   update dependencies in their own PR.
 - Changing README.md or AGENTS.md: update both.
