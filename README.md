@@ -106,5 +106,10 @@ fails a check.
 versions published less than a day ago and runs no install scripts; keep it that way. Update
 dependencies in their own PR.
 
+**Claude.** Mentioning `@claude` in an issue or PR asks Claude to do the work: the `Claude` workflow
+(`.github/workflows/claude.yml`) runs Claude Code as `claude[bot]`, which opens its own PR and waits
+for its checks. Only people with write access can trigger it. The Claude GitHub App can't change
+files under `.github/workflows/`, so that work has to be done locally.
+
 **README and AGENTS.md.** AGENTS.md is a concise copy of this README for coding agents. Change both
 in the same PR.
