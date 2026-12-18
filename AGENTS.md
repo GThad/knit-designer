@@ -45,10 +45,11 @@ covering only its own files: `pnpm --filter <project> run <script>`.
   description's Issue section with a closing keyword ("Closes #12"); title follows the commit
   subject rules; description fills every section of `.github/pull_request_template.md`
   (`gh pr create` doesn't apply it on its own).
-- CI (GitHub Actions, Linux): `Checks` workflow, one job per part (`workspace`, `pattern-core`,
-  `knit-designer-desktop`, `scripts`), one step per pnpm script; `PR template` workflow on
-  description edits and pushes. The `main` ruleset requires all five from GitHub Actions; branches
-  needn't be up to date. Run `pnpm check` before pushing; pre-commit hook runs Biome on staged files.
+- CI (GitHub Actions, Linux): `Checks` workflow (also manual, any branch), one job per part
+  (`repository-root`, `pattern-core`, `knit-designer-desktop`, `scripts`), one step per pnpm script;
+  `PR template` workflow on description edits and pushes. The `main` ruleset requires all five from
+  GitHub Actions; branches needn't be up to date. Run `pnpm check` before pushing; pre-commit hook
+  runs Biome on staged files.
 - Before asking to merge: `pnpm build && pnpm test:e2e` must pass (not in CI).
 - Pin dependency versions exactly; keep pnpm's one-day release age and no install scripts;
   update dependencies in their own PR.
