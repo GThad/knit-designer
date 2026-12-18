@@ -12,21 +12,25 @@ architecture, ideas, examples, prototype). Port the prototype's logic; don't shi
 ## Setup
 
 Node per `.nvmrc` (nvm); pnpm via corepack (`npm install -g corepack && corepack enable pnpm`).
-`pnpm install` (also enables hooks). Run the app: `pnpm --filter @knit-designer/desktop start`.
+`pnpm install` (also enables the hook). Run the app: `pnpm --filter @knit-designer/desktop start`.
 Linux/WSL: Electron needs `libnss3 libasound2t64 libxss1`; e2e tests need a display (WSLg, or
 `xvfb-run`).
 
 ## Layout
 
 `pattern-core` (pure TS format library), `knit-designer-desktop` (Electron: main, preload,
-renderer, shared), `scripts/pr-template` (PR description check), `scripts/clean`, `tsconfig.base.json` (the one shared
+renderer, shared), `scripts/pr-template` (PR description check), `scripts/clean`, `.github/workflows/` (CI;
+shared setup in `.github/actions/setup`), `tsconfig.base.json` (the one shared
 TS config; each project's tsconfig extends it). Tests per project in `test/unit/`, `test/e2e/`.
 
 ## Commands
 
-`pnpm check:pre-push` (lint, format, assist, typecheck, Knip, unit tests, lockfile, build) ·
-`pnpm test:e2e` (after build) · `pnpm pr-template:check` (PR description vs template) · `pnpm format` · `pnpm assist` (pre-push pipeline in `pnpm-workspace.yaml`) ·
-`pnpm clean` (removes `node_modules/` and build/test output; keeps local ignored files like `.env`)
+`pnpm check` (every project: lint, format, assist, typecheck, Knip, unit tests, build) ·
+`pnpm test:e2e` (after build) · `pnpm pr-template:check` (PR description vs template) ·
+`pnpm format` · `pnpm assist` (fix the whole workspace) · `pnpm clean` (removes `node_modules/`
+and build/test output; keeps local ignored files like `.env`). Each project, root included, has
+`lint`, `format:check`, `assist:check`, `typecheck`, `knip` (+ `test`, `build` where present)
+covering only its own files: `pnpm --filter <project> run <script>`.
 
 ## Contributing
 
@@ -41,8 +45,12 @@ TS config; each project's tsconfig extends it). Tests per project in `test/unit/
   description's Issue section with a closing keyword ("Closes #12"); title follows the commit
   subject rules; description fills every section of `.github/pull_request_template.md`
   (`gh pr create` doesn't apply it on its own).
-- Before asking to merge: `pnpm build && pnpm test:e2e` and, with the PR open,
-  `pnpm pr-template:check`; both must pass (not enforced yet).
+- CI (GitHub Actions, Linux): `Checks` workflow (also manual, any branch), one job per part
+  (`repository-root`, `pattern-core`, `knit-designer-desktop`, `scripts`), one parallel step per
+  pnpm script; `PR template` workflow on description edits and pushes. The `main` ruleset requires
+  all five from GitHub Actions; branches needn't be up to date. Run `pnpm check` before pushing;
+  pre-commit hook runs Biome on staged files.
+- Before asking to merge: `pnpm build && pnpm test:e2e` must pass (not in CI).
 - Pin dependency versions exactly; keep pnpm's one-day release age and no install scripts;
   update dependencies in their own PR.
 - Changing README.md or AGENTS.md: update both.

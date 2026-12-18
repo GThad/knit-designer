@@ -4,6 +4,4 @@ set -e
 
 . "$HOME/.nvm/nvm.sh"
 nvm use
-pnpm run lint --staged --no-errors-on-unmatched
-pnpm run format:check --staged --no-errors-on-unmatched
-pnpm run assist:check --staged --no-errors-on-unmatched
+pnpm exec biome check --staged --no-errors-on-unmatched

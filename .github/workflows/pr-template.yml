@@ -1,0 +1,28 @@
+# Checks that the pull request description follows
+# .github/pull_request_template.md. It runs again when the description is
+# edited, and on each push so that every head commit carries the result.
+name: PR template
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  pr-template:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      # The description comes from the event's payload, so no token is needed.
+      - name: Check the description
+        run: pnpm run pr-template:check --event "$GITHUB_EVENT_PATH"

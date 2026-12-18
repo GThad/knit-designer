@@ -2,6 +2,14 @@
 	"name": "@knit-designer/pattern-core",
 	"private": true,
 	"type": "module",
+	"scripts": {
+		"lint": "biome check --formatter-enabled=false --assist-enabled=false",
+		"format:check": "biome check --linter-enabled=false --assist-enabled=false",
+		"assist:check": "biome check --linter-enabled=false --formatter-enabled=false",
+		"typecheck": "tsc -b tsconfig.json test",
+		"knip": "knip",
+		"test": "vitest run"
+	},
 	"exports": {
 		".": "./src/index.ts"
 	},
@@ -9,6 +17,9 @@
 		"typebox": "1.4.9"
 	},
 	"devDependencies": {
+		"@biomejs/biome": "2.6.11",
+		"knip": "6.56.0",
+		"typescript": "7.0.2",
 		"vitest": "5.1.2"
 	}
 }

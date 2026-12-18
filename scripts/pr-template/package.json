@@ -4,10 +4,19 @@
 	"type": "module",
 	"description": "Checks that the pull request description follows the template",
 	"scripts": {
-		"check": "node src/check.ts"
+		"check": "node src/check.ts",
+		"lint": "biome check --formatter-enabled=false --assist-enabled=false",
+		"format:check": "biome check --linter-enabled=false --assist-enabled=false",
+		"assist:check": "biome check --linter-enabled=false --formatter-enabled=false",
+		"typecheck": "tsc -b",
+		"knip": "knip",
+		"test": "vitest run"
 	},
 	"devDependencies": {
+		"@biomejs/biome": "2.6.11",
 		"@types/node": "26.6.12",
+		"knip": "6.56.0",
+		"typescript": "7.0.2",
 		"vitest": "5.1.2"
 	}
 }

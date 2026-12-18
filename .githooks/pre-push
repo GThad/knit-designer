@@ -1,7 +1,0 @@
-#!/usr/bin/env bash
-# Run the pre-push checks.
-set -e
-
-. "$HOME/.nvm/nvm.sh"
-nvm use
-pnpm run check:pre-push

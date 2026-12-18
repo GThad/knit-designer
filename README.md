@@ -20,7 +20,7 @@ Node no longer ships with since version 25):
 ```sh
 nvm install
 npm install -g corepack && corepack enable pnpm
-pnpm install                                 # also turns on the git hooks
+pnpm install                                 # also turns on the git hook
 pnpm --filter @knit-designer/desktop start   # run the app
 ```
 
@@ -32,26 +32,33 @@ display: WSLg provides one; elsewhere, run them under `xvfb-run` (`sudo apt inst
 
 - `pattern-core`: the pattern format and everything derived from it. Pure TypeScript.
 - `knit-designer-desktop`: the Electron app (`src/main`, `src/preload`, `src/renderer`, `src/shared`).
-- `scripts/pr-template`: the PR description check that `pnpm pr-template:check` runs.
+- `scripts/pr-template`: the PR description check that `pnpm pr-template:check` and CI run.
 - `scripts/clean`: removes what the tools generate, for `pnpm clean`.
+- `.github/workflows/`: the CI workflows, and `.github/actions/setup` the setup steps they share.
 - `tsconfig.base.json`: the one shared TypeScript config; each project's tsconfig extends it.
 - Each project keeps its tests in its own `test/` folder: `test/unit/`, and `test/e2e/` for the desktop app.
 
 ## Commands
 
-| Command                  | What it does                                                                                                             |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
-| `pnpm check:pre-push`    | Lint, format and assist checks, typecheck, dead-code check (Knip), unit tests, lockfile check, build (the pre-push hook) |
-| `pnpm test:e2e`          | The e2e tests (run `pnpm build` first)                                                                                   |
-| `pnpm pr-template:check` | Check that the branch's PR description follows the PR template                                                           |
-| `pnpm format`            | Apply Biome formatting                                                                                                   |
-| `pnpm assist`            | Apply Biome assists (import sorting)                                                                                     |
-| `pnpm clean`             | Remove everything the tools generate (`node_modules/`, build and test output), keeping local ignored files like `.env`   |
+| Command                  | What it does                                                                                                           |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| `pnpm check`             | Every check on every project: lint, format and assist checks, typecheck, dead-code check (Knip), unit tests, build     |
+| `pnpm test:e2e`          | The e2e tests (run `pnpm build` first)                                                                                 |
+| `pnpm pr-template:check` | Check that the branch's PR description follows the PR template                                                         |
+| `pnpm format`            | Apply Biome formatting                                                                                                 |
+| `pnpm assist`            | Apply Biome assists (import sorting)                                                                                   |
+| `pnpm clean`             | Remove everything the tools generate (`node_modules/`, build and test output), keeping local ignored files like `.env` |
+
+Each project (`pattern-core`, `knit-designer-desktop`, each of `scripts/*`, and the root) has its
+own `lint`, `format:check`, `assist:check`, `typecheck` and `knip` scripts, plus `test` and `build`
+where it has them. They cover only that project's files; the root's cover the config files at the
+repository root. Run one with `pnpm --filter <project> run <script>`, or at the root for the
+root's. `pnpm format` and `pnpm assist` fix the whole workspace.
 
 ## Contributing
 
 Code style isn't documented: Biome (formatting and linting), TypeScript and Knip enforce it, and
-`pnpm check:pre-push` runs them. Change their configuration in a PR that says why; each exception in it
+`pnpm check` and CI run them. Change their configuration in a PR that says why; each exception in it
 carries a comment explaining itself.
 
 **Workflow.** `main` only changes by merging a pull request. Work on a branch named
@@ -70,12 +77,18 @@ there isn't one, and link it from the description's Issue section with a closing
 description follows `.github/pull_request_template.md`. Together they become the squash commit on
 `main`.
 
-**Checks.** There's no hosted CI. Git hooks in `.githooks/`, which `pnpm install` turns on, run
-the checks locally: the pre-commit hook checks staged files with Biome, and the pre-push hook runs
-`pnpm check:pre-push`, a pnpm pipeline defined in `pnpm-workspace.yaml` whose read-only checks are
-cached and rerun only when files change. Don't bypass the hooks with `--no-verify`. Before merging,
-run `pnpm test:e2e` (after `pnpm build`) and, with the PR open, `pnpm pr-template:check`; nothing
-enforces these two yet.
+**Checks.** GitHub Actions runs the checks on every pull request and every push to `main`, on
+GitHub-hosted Linux runners. The `Checks` workflow (`.github/workflows/checks.yml`), which can also
+be run by hand on any branch from the Actions tab, has one job per part of the workspace:
+`repository-root` (the config files at the repository root), `pattern-core`, `knit-designer-desktop`
+and `scripts`. Each check is a step that runs that part's pnpm script, and a job's checks run in
+parallel, so a check runs the same command locally and in CI, and a failing check doesn't stop the
+others. The `PR template` workflow runs `pnpm pr-template:check` each time the description is edited
+or the branch is pushed. The ruleset on `main` requires all five jobs to pass, reported by GitHub
+Actions; branches needn't be up to date with `main`. The e2e tests don't run in CI: run `pnpm build`
+and `pnpm test:e2e` before merging. Locally, run `pnpm check` before pushing. The pre-commit hook in
+`.githooks/`, which `pnpm install` turns on, checks staged files with Biome; don't bypass it with
+`--no-verify`.
 
 **Dependencies.** Versions are pinned exactly, and the lockfile is committed. pnpm refuses
 versions published less than a day ago and runs no install scripts; keep it that way. Update
