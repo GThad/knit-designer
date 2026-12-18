@@ -34,8 +34,6 @@ display: WSLg provides one; elsewhere, run them under `xvfb-run` (`sudo apt inst
 - `knit-designer-desktop`: the Electron app (`src/main`, `src/preload`, `src/renderer`, `src/shared`).
 - `scripts/pr-template-check`: the PR description check that `pnpm pr-template:check` and CI run.
 - `scripts/clean`: removes what the tools generate, for `pnpm clean`.
-- `scripts/rule-exceptions`: lists every lint, type and dead-code rule switched off, for
-  `pnpm rule-exceptions` and CI.
 - `.github/workflows/`: the CI workflows, and `.github/actions/setup` the setup steps they share.
 - `tsconfig.base.json`: the one shared TypeScript config; each project's tsconfig extends it.
 - Each project keeps its tests in its own `test/` folder: `test/unit/`, and `test/e2e/` for the desktop app.
@@ -47,7 +45,6 @@ display: WSLg provides one; elsewhere, run them under `xvfb-run` (`sudo apt inst
 | `pnpm check`             | Every check on every project: lint, format and assist checks, typecheck, dead-code check (Knip), unit tests, build     |
 | `pnpm test:e2e`          | The e2e tests (run `pnpm build` first)                                                                                 |
 | `pnpm pr-template:check` | Check that the branch's PR description follows the PR template                                                         |
-| `pnpm rule-exceptions`   | List every place a Biome, TypeScript or Knip rule is switched off, with its reason                                     |
 | `pnpm format`            | Apply Biome formatting                                                                                                 |
 | `pnpm assist`            | Apply Biome assists (import sorting)                                                                                   |
 | `pnpm clean`             | Remove everything the tools generate (`node_modules/`, build and test output), keeping local ignored files like `.env` |
@@ -93,14 +90,10 @@ build` and `pnpm test:e2e` before merging. Locally, run `pnpm check` before push
 hook in `.githooks/`, which `pnpm install` turns on, checks staged files with Biome; don't bypass it
 with `--no-verify`.
 
-**Reports.** CI also prints two reports to its logs, which GitHub Actions keeps with each run. They
-report only and never fail a check. The `repository-root` job's `Report Rule Exceptions` step runs
-`pnpm rule-exceptions`: every `biome-ignore` comment, `@ts-expect-error`, `@ts-ignore` and
-`@ts-nocheck`, Knip export tag such as `@public`, Biome rule turned off or lowered and path
-excluded, weakened TypeScript strictness option and Knip `ignore*` entry, each with its file, line
-and the reason written next to it. Each package's `Unit Tests` step prints its unit test coverage
-(statements, branches, functions and lines of `src/`, from Vitest's V8 coverage), as `test` does
-locally.
+**Coverage.** Each package's `test` script runs Vitest with V8 coverage and prints a table of the
+statements, branches, functions and lines of its `src/` that the unit tests run. CI's `Unit Tests`
+steps print it to their logs, which GitHub Actions keeps with each run. It reports only and never
+fails a check.
 
 **Dependencies.** Versions are pinned exactly, and the lockfile is committed. pnpm refuses
 versions published less than a day ago and runs no install scripts; keep it that way. Update

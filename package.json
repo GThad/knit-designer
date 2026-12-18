@@ -19,7 +19,6 @@
 		"assist": "biome check --linter-enabled=false --formatter-enabled=false --write",
 		"test:e2e": "pnpm -r --if-present run test:e2e",
 		"pr-template:check": "pnpm --filter @knit-designer/pr-template-check run check",
-		"rule-exceptions": "pnpm --filter @knit-designer/rule-exceptions run report",
 		"clean": "pnpm purge --yes && pnpm --config.verify-deps-before-run=false --dir scripts/clean run clean"
 	},
 	"devDependencies": {

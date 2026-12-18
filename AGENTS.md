@@ -19,16 +19,14 @@ Linux/WSL: Electron needs `libnss3 libasound2t64 libxss1`; e2e tests need a disp
 ## Layout
 
 `pattern-core` (pure TS format library), `knit-designer-desktop` (Electron: main, preload, renderer,
-shared), `scripts/pr-template-check` (PR description check), `scripts/clean`,
-`scripts/rule-exceptions` (rule exceptions report), `.github/workflows/` (CI; shared setup in
-`.github/actions/setup`), `tsconfig.base.json` (the one shared TS config; each project's tsconfig
-extends it). Tests per project in `test/unit/`, `test/e2e/`.
+shared), `scripts/pr-template-check` (PR description check), `scripts/clean`, `.github/workflows/`
+(CI; shared setup in `.github/actions/setup`), `tsconfig.base.json` (the one shared TS config; each
+project's tsconfig extends it). Tests per project in `test/unit/`, `test/e2e/`.
 
 ## Commands
 
 `pnpm check` (every project: lint, format, assist, typecheck, Knip, unit tests, build) ·
 `pnpm test:e2e` (after build) · `pnpm pr-template:check` (PR description vs template) ·
-`pnpm rule-exceptions` (lists every rule switched off, with its reason) ·
 `pnpm format` · `pnpm assist` (fix the whole workspace) · `pnpm clean` (removes `node_modules/`
 and build/test output; keeps local ignored files like `.env`). Each project, root included, has
 `lint`, `format:check`, `assist:check`, `typecheck`, `knip` (+ `test`, `build` where present)
@@ -52,8 +50,8 @@ covering only its own files: `pnpm --filter <project> run <script>`.
   pnpm script; `PR Template Check` workflow on description edits and pushes. The `main` ruleset
   requires all five from GitHub Actions; branches needn't be up to date. Run `pnpm check` before
   pushing; pre-commit hook runs Biome on staged files.
-- CI logs two reports, never failing: rule exceptions (`pnpm rule-exceptions`, `repository-root`
-  job) and each package's unit test coverage (`test` runs Vitest with V8 coverage).
+- Each package's `test` runs Vitest with V8 coverage and prints the table (CI logs keep it; it
+  never fails a check).
 - Before asking to merge: `pnpm build && pnpm test:e2e` must pass (not in CI).
 - Pin dependency versions exactly; keep pnpm's one-day release age and no install scripts;
   update dependencies in their own PR.

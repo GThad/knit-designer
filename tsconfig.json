@@ -12,7 +12,6 @@
 		{ "path": "./knit-designer-desktop/tsconfig.renderer.json" },
 		{ "path": "./knit-designer-desktop/test" },
 		{ "path": "./scripts/pr-template-check" },
-		{ "path": "./scripts/clean" },
-		{ "path": "./scripts/rule-exceptions" }
+		{ "path": "./scripts/clean" }
 	]
 }

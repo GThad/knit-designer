@@ -42,10 +42,6 @@ jobs:
             run: pnpm run typecheck
           - name: Find Dead Code
             run: pnpm run knip
-          # Lists every rule switched off in the workspace, for reviewers to
-          # read in the log. It reports only, so it never fails.
-          - name: Report Rule Exceptions
-            run: pnpm run rule-exceptions
 
   pattern-core:
     runs-on: ubuntu-24.04
