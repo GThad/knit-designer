@@ -58,4 +58,6 @@ covering only its own files: `pnpm --filter <project> run <script>`.
   Locally Playwright writes an HTML report to `playwright-report/`.
 - Pin dependency versions exactly; keep pnpm's one-day release age and no install scripts;
   update dependencies in their own PR.
+- `@claude` in an issue or PR asks Claude (`claude[bot]`) to do the work; only people with write
+  access can trigger it. It can't change `.github/workflows/`; do that locally.
 - Changing README.md or AGENTS.md: update both.
