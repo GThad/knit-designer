@@ -32,7 +32,7 @@ display: WSLg provides one; elsewhere, run them under `xvfb-run` (`sudo apt inst
 
 - `pattern-core`: the pattern format and everything derived from it. Pure TypeScript.
 - `knit-designer-desktop`: the Electron app (`src/main`, `src/preload`, `src/renderer`, `src/shared`).
-- `scripts/pr-template`: the PR description check that `pnpm pr-template:check` and CI run.
+- `scripts/pr-template-check`: the PR description check that `pnpm pr-template:check` and CI run.
 - `scripts/clean`: removes what the tools generate, for `pnpm clean`.
 - `.github/workflows/`: the CI workflows, and `.github/actions/setup` the setup steps they share.
 - `tsconfig.base.json`: the one shared TypeScript config; each project's tsconfig extends it.
@@ -83,12 +83,12 @@ be run by hand on any branch from the Actions tab, has one job per part of the w
 `repository-root` (the config files at the repository root), `pattern-core`, `knit-designer-desktop`
 and `scripts`. Each check is a step that runs that part's pnpm script, and a job's checks run in
 parallel, so a check runs the same command locally and in CI, and a failing check doesn't stop the
-others. The `PR template` workflow runs `pnpm pr-template:check` each time the description is edited
-or the branch is pushed. The ruleset on `main` requires all five jobs to pass, reported by GitHub
-Actions; branches needn't be up to date with `main`. The e2e tests don't run in CI: run `pnpm build`
-and `pnpm test:e2e` before merging. Locally, run `pnpm check` before pushing. The pre-commit hook in
-`.githooks/`, which `pnpm install` turns on, checks staged files with Biome; don't bypass it with
-`--no-verify`.
+others. The `PR Template Check` workflow runs `pnpm pr-template:check` each time the description is
+edited or the branch is pushed. The ruleset on `main` requires all five jobs to pass, reported by
+GitHub Actions; branches needn't be up to date with `main`. The e2e tests don't run in CI: run `pnpm
+build` and `pnpm test:e2e` before merging. Locally, run `pnpm check` before pushing. The pre-commit
+hook in `.githooks/`, which `pnpm install` turns on, checks staged files with Biome; don't bypass it
+with `--no-verify`.
 
 **Dependencies.** Versions are pinned exactly, and the lockfile is committed. pnpm refuses
 versions published less than a day ago and runs no install scripts; keep it that way. Update

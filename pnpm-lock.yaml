@@ -290,7 +290,7 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
 
-  scripts/pr-template:
+  scripts/pr-template-check:
     devDependencies:
       '@biomejs/biome':
         specifier: 2.6.11

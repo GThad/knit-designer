@@ -1,5 +1,5 @@
 {
-	"name": "@knit-designer/pr-template",
+	"name": "@knit-designer/pr-template-check",
 	"private": true,
 	"type": "module",
 	"description": "Checks that the pull request description follows the template",

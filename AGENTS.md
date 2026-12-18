@@ -18,10 +18,10 @@ Linux/WSL: Electron needs `libnss3 libasound2t64 libxss1`; e2e tests need a disp
 
 ## Layout
 
-`pattern-core` (pure TS format library), `knit-designer-desktop` (Electron: main, preload,
-renderer, shared), `scripts/pr-template` (PR description check), `scripts/clean`, `.github/workflows/` (CI;
-shared setup in `.github/actions/setup`), `tsconfig.base.json` (the one shared
-TS config; each project's tsconfig extends it). Tests per project in `test/unit/`, `test/e2e/`.
+`pattern-core` (pure TS format library), `knit-designer-desktop` (Electron: main, preload, renderer,
+shared), `scripts/pr-template-check` (PR description check), `scripts/clean`, `.github/workflows/`
+(CI; shared setup in `.github/actions/setup`), `tsconfig.base.json` (the one shared TS config; each
+project's tsconfig extends it). Tests per project in `test/unit/`, `test/e2e/`.
 
 ## Commands
 
@@ -47,9 +47,9 @@ covering only its own files: `pnpm --filter <project> run <script>`.
   (`gh pr create` doesn't apply it on its own).
 - CI (GitHub Actions, Linux): `Checks` workflow (also manual, any branch), one job per part
   (`repository-root`, `pattern-core`, `knit-designer-desktop`, `scripts`), one parallel step per
-  pnpm script; `PR template` workflow on description edits and pushes. The `main` ruleset requires
-  all five from GitHub Actions; branches needn't be up to date. Run `pnpm check` before pushing;
-  pre-commit hook runs Biome on staged files.
+  pnpm script; `PR Template Check` workflow on description edits and pushes. The `main` ruleset
+  requires all five from GitHub Actions; branches needn't be up to date. Run `pnpm check` before
+  pushing; pre-commit hook runs Biome on staged files.
 - Before asking to merge: `pnpm build && pnpm test:e2e` must pass (not in CI).
 - Pin dependency versions exactly; keep pnpm's one-day release age and no install scripts;
   update dependencies in their own PR.
