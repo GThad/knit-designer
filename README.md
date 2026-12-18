@@ -67,6 +67,11 @@ squash-merged, and every commit is signed. A ruleset on GitHub enforces this on 
 a pull request, signed commits and a linear history, allows only squash merges, and blocks force
 pushes and deleting the branch.
 
+**Worktrees.** To work on several branches at once, give each its own worktree next to the main
+clone, named after the branch: `git worktree add -b docs/foo ../knit-designer-foo origin/main`.
+Each worktree has its own `node_modules/`, so run `pnpm install` in it first. Remove it with
+`git worktree remove ../knit-designer-foo` once the PR is merged.
+
 **Commit messages.** Plain, with no type prefixes. A capitalized, imperative subject of 72
 characters or fewer, with no trailing period ("Add pattern parser"). Then a blank line and a body
 that explains why, wrapped at 72 characters.

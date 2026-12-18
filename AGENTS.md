@@ -39,6 +39,8 @@ covering only its own files: `pnpm --filter <project> run <script>`.
 - Never commit or push to `main` (a GitHub ruleset enforces PR-only, signed, squash-only, linear
   history); branch `<type>/<short-name>` (feat|fix|chore|docs|refactor|test), open a PR,
   squash-merge. Commits are signed. Never use `--no-verify`.
+- Parallel branches: one worktree each, beside the clone (`git worktree add -b docs/foo
+  ../knit-designer-foo origin/main`); `pnpm install` in it first; `git worktree remove` after merge.
 - Commits: plain, imperative, capitalized subject ≤72 chars with no period; blank line; body
   saying why.
 - PRs: one topic; each addresses a GitHub issue (open one first if needed), linked in the
