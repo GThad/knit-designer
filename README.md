@@ -32,7 +32,7 @@ display: WSLg provides one; elsewhere, run them under `xvfb-run` (`sudo apt inst
 
 - `pattern-core`: the pattern format and everything derived from it. Pure TypeScript.
 - `knit-designer-desktop`: the Electron app (`src/main`, `src/preload`, `src/renderer`, `src/shared`).
-- `scripts/pr-template`: the PR description check that `pnpm pr-template:check` and CI run.
+- `scripts/pr-template-check`: the PR description check that `pnpm pr-template:check` and CI run.
 - `scripts/clean`: removes what the tools generate, for `pnpm clean`.
 - `.github/workflows/`: the CI workflows, and `.github/actions/setup` the setup steps they share.
 - `tsconfig.base.json`: the one shared TypeScript config; each project's tsconfig extends it.

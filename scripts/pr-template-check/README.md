@@ -1,4 +1,4 @@
-# pr-template
+# pr-template-check
 
 Checks that a pull request description fills every section of `.github/pull_request_template.md`,
 with text beyond the template's placeholder comments.

@@ -97,7 +97,7 @@ jobs:
             run: pnpm --filter "./knit-designer-desktop" run build
 
   scripts:
-    # The repository's tooling: scripts/pr-template and scripts/clean.
+    # The repository's tooling: scripts/pr-template-check and scripts/clean.
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

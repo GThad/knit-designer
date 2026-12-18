@@ -36,7 +36,7 @@ const body = pullRequestBody();
 
 if (body === undefined) {
 	process.stderr.write(
-		"pr-template: there is no pull request to check; open one with `gh pr create`.\n",
+		"pr-template-check: there is no pull request to check; open one with `gh pr create`.\n",
 	);
 	process.exitCode = 1;
 } else {
@@ -46,10 +46,12 @@ if (body === undefined) {
 	);
 	const problems = templateProblems(template, body);
 	for (const problem of problems) {
-		process.stderr.write(`pr-template: ${problem}\n`);
+		process.stderr.write(`pr-template-check: ${problem}\n`);
 	}
 	if (problems.length === 0) {
-		process.stdout.write("pr-template: the description follows the template\n");
+		process.stdout.write(
+			"pr-template-check: the description follows the template\n",
+		);
 	} else {
 		process.exitCode = 1;
 	}
