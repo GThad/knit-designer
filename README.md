@@ -81,13 +81,14 @@ description follows `.github/pull_request_template.md`. Together they become the
 GitHub-hosted Linux runners. The `Checks` workflow (`.github/workflows/checks.yml`), which can also
 be run by hand on any branch from the Actions tab, has one job per part of the workspace:
 `repository-root` (the config files at the repository root), `pattern-core`, `knit-designer-desktop`
-and `scripts`. Each check is a step that runs that part's pnpm script, so a check runs the same
-command locally and in CI, and a failing check doesn't stop the others. The `PR template` workflow
-runs `pnpm pr-template:check` each time the description is edited or the branch is pushed. The
-ruleset on `main` requires all five jobs to pass, reported by GitHub Actions; branches needn't be up
-to date with `main`. The e2e tests don't run in CI: run `pnpm build` and `pnpm test:e2e` before
-merging. Locally, run `pnpm check` before pushing. The pre-commit hook in `.githooks/`, which `pnpm
-install` turns on, checks staged files with Biome; don't bypass it with `--no-verify`.
+and `scripts`. Each check is a step that runs that part's pnpm script, and a job's checks run in
+parallel, so a check runs the same command locally and in CI, and a failing check doesn't stop the
+others. The `PR template` workflow runs `pnpm pr-template:check` each time the description is edited
+or the branch is pushed. The ruleset on `main` requires all five jobs to pass, reported by GitHub
+Actions; branches needn't be up to date with `main`. The e2e tests don't run in CI: run `pnpm build`
+and `pnpm test:e2e` before merging. Locally, run `pnpm check` before pushing. The pre-commit hook in
+`.githooks/`, which `pnpm install` turns on, checks staged files with Biome; don't bypass it with
+`--no-verify`.
 
 **Dependencies.** Versions are pinned exactly, and the lockfile is committed. pnpm refuses
 versions published less than a day ago and runs no install scripts; keep it that way. Update

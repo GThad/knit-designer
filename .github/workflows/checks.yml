@@ -1,9 +1,9 @@
 # Runs every check on each pull request and on each push to main, and on
-# demand from the Actions tab for any branch. Each job
-# covers one part of the workspace and runs each check as its own step, through
-# that part's pnpm scripts: the same commands run locally. A failing check
-# doesn't stop the job's other checks. The e2e tests aren't run here; run
-# `pnpm test:e2e` before merging.
+# demand from the Actions tab for any branch. Each job covers one part of the
+# workspace and runs its checks as parallel steps, each through that part's
+# pnpm script: the same commands run locally. A failing check doesn't stop the
+# job's other checks. The e2e tests aren't run here; run `pnpm test:e2e` before
+# merging.
 name: Checks
 
 on:
@@ -30,23 +30,18 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - id: setup
-        uses: ./.github/actions/setup
-      - name: Lint
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: pnpm run lint
-      - name: Check formatting
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: pnpm run format:check
-      - name: Check assists
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: pnpm run assist:check
-      - name: Typecheck
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: pnpm run typecheck
-      - name: Find dead code
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: pnpm run knip
+      - uses: ./.github/actions/setup
+      - parallel:
+          - name: Lint
+            run: pnpm run lint
+          - name: Check formatting
+            run: pnpm run format:check
+          - name: Check assists
+            run: pnpm run assist:check
+          - name: Typecheck
+            run: pnpm run typecheck
+          - name: Find dead code
+            run: pnpm run knip
 
   pattern-core:
     runs-on: ubuntu-24.04
@@ -55,26 +50,20 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - id: setup
-        uses: ./.github/actions/setup
-      - name: Lint
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: pnpm --filter "./pattern-core" run lint
-      - name: Check formatting
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: pnpm --filter "./pattern-core" run format:check
-      - name: Check assists
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: pnpm --filter "./pattern-core" run assist:check
-      - name: Typecheck
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: pnpm --filter "./pattern-core" run typecheck
-      - name: Find dead code
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: pnpm --filter "./pattern-core" run knip
-      - name: Unit tests
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: pnpm --filter "./pattern-core" run test
+      - uses: ./.github/actions/setup
+      - parallel:
+          - name: Lint
+            run: pnpm --filter "./pattern-core" run lint
+          - name: Check formatting
+            run: pnpm --filter "./pattern-core" run format:check
+          - name: Check assists
+            run: pnpm --filter "./pattern-core" run assist:check
+          - name: Typecheck
+            run: pnpm --filter "./pattern-core" run typecheck
+          - name: Find dead code
+            run: pnpm --filter "./pattern-core" run knip
+          - name: Unit tests
+            run: pnpm --filter "./pattern-core" run test
 
   knit-designer-desktop:
     runs-on: ubuntu-24.04
@@ -83,8 +72,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - id: setup
-        uses: ./.github/actions/setup
+      - uses: ./.github/actions/setup
       # electron-forge package downloads Electron's binary for its version.
       - name: Restore Electron's download cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -92,27 +80,21 @@ jobs:
           path: ~/.cache/electron
           key: electron-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
           restore-keys: electron-${{ runner.os }}-
-      - name: Lint
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: pnpm --filter "./knit-designer-desktop" run lint
-      - name: Check formatting
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: pnpm --filter "./knit-designer-desktop" run format:check
-      - name: Check assists
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: pnpm --filter "./knit-designer-desktop" run assist:check
-      - name: Typecheck
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: pnpm --filter "./knit-designer-desktop" run typecheck
-      - name: Find dead code
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: pnpm --filter "./knit-designer-desktop" run knip
-      - name: Unit tests
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: pnpm --filter "./knit-designer-desktop" run test
-      - name: Build
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: pnpm --filter "./knit-designer-desktop" run build
+      - parallel:
+          - name: Lint
+            run: pnpm --filter "./knit-designer-desktop" run lint
+          - name: Check formatting
+            run: pnpm --filter "./knit-designer-desktop" run format:check
+          - name: Check assists
+            run: pnpm --filter "./knit-designer-desktop" run assist:check
+          - name: Typecheck
+            run: pnpm --filter "./knit-designer-desktop" run typecheck
+          - name: Find dead code
+            run: pnpm --filter "./knit-designer-desktop" run knip
+          - name: Unit tests
+            run: pnpm --filter "./knit-designer-desktop" run test
+          - name: Build
+            run: pnpm --filter "./knit-designer-desktop" run build
 
   scripts:
     # The repository's tooling: scripts/pr-template and scripts/clean.
@@ -122,23 +104,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - id: setup
-        uses: ./.github/actions/setup
-      - name: Lint
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: pnpm --filter "./scripts/*" run lint
-      - name: Check formatting
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: pnpm --filter "./scripts/*" run format:check
-      - name: Check assists
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: pnpm --filter "./scripts/*" run assist:check
-      - name: Typecheck
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: pnpm --filter "./scripts/*" run typecheck
-      - name: Find dead code
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: pnpm --filter "./scripts/*" run knip
-      - name: Unit tests
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: pnpm --filter "./scripts/*" run test
+      - uses: ./.github/actions/setup
+      - parallel:
+          - name: Lint
+            run: pnpm --filter "./scripts/*" run lint
+          - name: Check formatting
+            run: pnpm --filter "./scripts/*" run format:check
+          - name: Check assists
+            run: pnpm --filter "./scripts/*" run assist:check
+          - name: Typecheck
+            run: pnpm --filter "./scripts/*" run typecheck
+          - name: Find dead code
+            run: pnpm --filter "./scripts/*" run knip
+          - name: Unit tests
+            run: pnpm --filter "./scripts/*" run test
