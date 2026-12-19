@@ -9,6 +9,8 @@ Design documents and a working prototype are in [docs/](docs/):
 - [docs/requirements.md](docs/requirements.md): what the app does
 - [docs/architecture.md](docs/architecture.md): how it is built
 - [docs/ideas.md](docs/ideas.md): an unfiltered log of ideas
+- [docs/adr/](docs/adr/): architecture decision records, one file per decision
+  ([0000-template.md](docs/adr/0000-template.md) to start from)
 - [docs/examples/](docs/examples/): example patterns in format v11
 - [docs/prototype/](docs/prototype/): the interactive design prototype (reference only)
 

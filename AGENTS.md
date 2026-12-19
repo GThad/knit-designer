@@ -7,7 +7,8 @@
 
 Local Electron + TypeScript desktop app for designing hand-knit garments around a custom JSON
 pattern format (v11). Design docs and the prototype are in `docs/` (format-spec, requirements,
-architecture, ideas, examples, prototype). Port the prototype's logic; don't ship it.
+architecture, ideas, adr, examples, prototype). `docs/adr/`: one architecture decision record per
+file, from `0000-template.md`. Port the prototype's logic; don't ship it.
 
 ## Setup
 
