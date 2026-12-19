@@ -1,4 +1,4 @@
-# Reviews each pull request with Claude Code, as claude[bot], on every push.
+# Reviews each pull request with Claude Code on every push.
 # The prompt is .github/claude/code-review.md, a copy of the code-review
 # plugin's command adapted to this repository. Claude posts its findings on
 # the pull request and gives the number of issues it found; the check fails
@@ -31,8 +31,6 @@ jobs:
       contents: read
       # Claude posts its review as comments on the pull request.
       pull-requests: write
-      # The action exchanges the workflow's OIDC token for the app's token.
-      id-token: write
     steps:
       # The action skips pull requests from forks and would pass the check
       # without a review, so they fail here instead.
@@ -49,6 +47,12 @@ jobs:
         uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # The workflow's own token, so comments come from
+          # github-actions[bot]. Without it the action exchanges an OIDC token
+          # for the Claude app's, which it refuses while this file differs
+          # from main's: a pull request changing this workflow could then
+          # never pass its review.
+          github_token: ${{ github.token }}
           # Pull requests opened by Claude through the @claude workflow are
           # reviewed too.
           allowed_bots: claude
@@ -67,6 +71,10 @@ jobs:
         env:
           RESULT: ${{ steps.review.outputs.structured_output }}
         run: |
+          if [ -z "$RESULT" ]; then
+            echo "::error::The review gave no result; see the Review step's log."
+            exit 1
+          fi
           jq -r '.summary' <<<"$RESULT" >>"$GITHUB_STEP_SUMMARY"
           issues="$(jq -r '.issues' <<<"$RESULT")"
           if [ "$issues" != "0" ]; then

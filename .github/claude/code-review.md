@@ -101,7 +101,8 @@ To do this, follow these steps precisely:
    If NO issues were found, post a summary comment using `gh pr comment` and
    go to step 11.
 
-8. Read the comments Claude left on this pull request in earlier runs
+8. Read the comments that earlier runs of this review left on this pull
+   request, which post as `github-actions[bot]`
    (`gh pr view <PR> --comments`, and the inline comments in
    `gh api repos/<owner>/<repo>/pulls/<PR>/comments`). An issue that one of
    them already describes, and that still applies, is not commented on again,
