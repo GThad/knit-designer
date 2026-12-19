@@ -1,0 +1,166 @@
+# Determines each pull request's risk, and with it how the pull request
+# merges. A low-risk pull request gets auto-merge, so GitHub merges it once
+# every required check passes, the AI review included; a high-risk one has
+# auto-merge turned off and waits for the maintainer to merge it by hand.
+#
+# Risk is decided here, never by the implementing agent or the issue's
+# author:
+# - Deterministically: a pull request from a fork, or one that changes a file
+#   owned in .github/CODEOWNERS, is high risk.
+# - Otherwise agentically: Claude reads the diff and the linked issue and
+#   judges them by .github/claude/determine-risk.md, which allows only a few
+#   kinds of change to be low risk.
+#
+# It runs on pull_request_target, so the workflow, the CODEOWNERS file, the
+# script and the prompt all come from the base branch: a pull request can't
+# change how its own risk is determined. It never checks out or runs the pull
+# request's code.
+#
+# The verdict is the `determine-risk` commit status on the pull request's head
+# commit, posted with the gate app's token: success with the risk as its
+# description (both risks pass, as a high-risk pull request must still be
+# mergeable by hand), or error if the gate failed. The ruleset requires that
+# status from the gate app, so nothing else can post it. The app's token also
+# turns auto-merge on or off; a merge made with GITHUB_TOKEN wouldn't start
+# the workflows that run on main.
+name: Determine Risk
+
+on:
+  pull_request_target:
+    # edited: the description names the issue that the verdict depends on.
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+
+permissions:
+  contents: read
+
+# A new event cancels the previous run's verdict for the pull request.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+      # The Claude action exchanges the workflow's OIDC token for its app's
+      # token.
+      id-token: write
+    env:
+      GH_REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Get the Gate App's Token
+        id: gate-app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ secrets.GATE_APP_ID }}
+          private-key: ${{ secrets.GATE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-statuses: write
+      - name: Mark the Verdict Pending
+        env:
+          GH_TOKEN: ${{ steps.gate-app.outputs.token }}
+        run: >-
+          gh api "repos/$GH_REPO/statuses/$HEAD_SHA" --silent
+          -f state=pending -f context=determine-risk
+          -f description="Determining risk" -f target_url="$RUN_URL"
+      # The base branch: the default for pull_request_target.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Check the Deterministic Rules
+        id: rules
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          CHANGED_FILES: ${{ github.event.pull_request.changed_files }}
+        run: |
+          if [ "$HEAD_REPO" != "$GH_REPO" ]; then
+            echo "reason=It comes from a fork." >>"$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # The files API lists at most 3,000 files.
+          if [ "$CHANGED_FILES" -ge 3000 ]; then
+            echo "reason=It changes too many files to check." >>"$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # A renamed file counts under its old path as well as its new one.
+          gh api --paginate "repos/$GH_REPO/pulls/$PR/files" \
+            --jq '.[] | .filename, (.previous_filename // empty)' \
+            >"$RUNNER_TEMP/changed-files"
+          node scripts/determine-risk/src/owned.ts --codeowners .github/CODEOWNERS \
+            <"$RUNNER_TEMP/changed-files" >"$RUNNER_TEMP/owned-files"
+          if [ -s "$RUNNER_TEMP/owned-files" ]; then
+            {
+              echo "### Files owned in CODEOWNERS"
+              sed 's/^/- `/; s/$/`/' "$RUNNER_TEMP/owned-files"
+            } >>"$GITHUB_STEP_SUMMARY"
+            echo "reason=It changes files owned in CODEOWNERS." >>"$GITHUB_OUTPUT"
+          fi
+      - name: Judge the Changes
+        id: judge
+        if: steps.rules.outputs.reason == ''
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # Pull requests opened by Claude through the @claude workflow are
+          # judged too.
+          allowed_bots: claude
+          prompt: |
+            Follow the instructions in .github/claude/determine-risk.md for pull request ${{ github.event.pull_request.number }} in ${{ github.repository }}, at commit ${{ github.event.pull_request.head.sha }}.
+          # Claude may only read the pull request and its issue. The JSON
+          # schema gives the step's structured_output.
+          claude_args: |
+            --model claude-opus-5-5
+            --allowedTools "Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh issue view:*)"
+            --json-schema '{"type":"object","properties":{"risk":{"type":"string","enum":["low","high"]},"reason":{"type":"string"}},"required":["risk","reason"],"additionalProperties":false}'
+      # Turns auto-merge on for a low-risk pull request and off for any other,
+      # and only then posts the verdict. The head commit can't merge without
+      # it, so auto-merge is always set for that commit's risk first. Enabling
+      # is tied to the judged commit, so it fails if a newer one was pushed.
+      - name: Apply the Verdict
+        env:
+          GH_TOKEN: ${{ steps.gate-app.outputs.token }}
+          RULES_REASON: ${{ steps.rules.outputs.reason }}
+          JUDGEMENT: ${{ steps.judge.outputs.structured_output }}
+        run: |
+          if [ -n "$RULES_REASON" ]; then
+            risk=high
+            reason="$RULES_REASON"
+          else
+            risk="$(jq -er '.risk' <<<"$JUDGEMENT")"
+            reason="$(jq -er '.reason' <<<"$JUDGEMENT")"
+          fi
+          if [ "$risk" = low ]; then
+            gh pr merge "$PR" --auto --squash --match-head-commit "$HEAD_SHA"
+            description="Low risk: merges by itself once the checks pass"
+          else
+            if [ "$(gh pr view "$PR" --json autoMergeRequest --jq '.autoMergeRequest != null')" = true ]; then
+              gh pr merge "$PR" --disable-auto
+            fi
+            description="High risk: the maintainer merges it by hand"
+          fi
+          echo "### ${description}"$'\n\n'"${reason}" >>"$GITHUB_STEP_SUMMARY"
+          gh api "repos/$GH_REPO/statuses/$HEAD_SHA" --silent \
+            -f state=success -f context=determine-risk \
+            -f description="$description" -f target_url="$RUN_URL"
+      # Without a verdict the pull request mustn't merge by itself: auto-merge
+      # goes off and the status reports the error, which blocks merging until
+      # a later run succeeds.
+      - name: Report a Failure
+        if: failure() && steps.gate-app.outputs.token != ''
+        env:
+          GH_TOKEN: ${{ steps.gate-app.outputs.token }}
+        run: |
+          gh pr merge "$PR" --disable-auto || true
+          gh api "repos/$GH_REPO/statuses/$HEAD_SHA" --silent \
+            -f state=error -f context=determine-risk \
+            -f description="Couldn't determine risk; see the run" -f target_url="$RUN_URL"

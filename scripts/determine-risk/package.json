@@ -1,0 +1,23 @@
+{
+	"name": "@knit-designer/determine-risk",
+	"private": true,
+	"type": "module",
+	"description": "Finds the files of a pull request that CODEOWNERS owns, for the Determine Risk workflow",
+	"scripts": {
+		"owned": "node src/owned.ts",
+		"lint": "biome check --formatter-enabled=false --assist-enabled=false",
+		"format:check": "biome check --linter-enabled=false --assist-enabled=false",
+		"assist:check": "biome check --linter-enabled=false --formatter-enabled=false",
+		"typecheck": "tsc -b",
+		"knip": "knip",
+		"test": "vitest run --coverage"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.6.11",
+		"@types/node": "26.6.12",
+		"@vitest/coverage-v8": "5.1.2",
+		"knip": "6.56.0",
+		"typescript": "7.0.2",
+		"vitest": "5.1.2"
+	}
+}
