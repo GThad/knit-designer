@@ -89,6 +89,13 @@ GitHub Actions; branches needn't be up to date with `main`. Run `pnpm check` bef
 pre-commit hook in `.githooks/`, which `pnpm install` turns on, checks staged files with Biome; don't
 bypass it with `--no-verify`.
 
+**AI review.** The `AI Review` workflow (`.github/workflows/ai-review.yml`) has Claude review every
+push to a PR, as `claude[bot]`, with the prompt in `.github/claude/code-review.md`: a copy of the
+code-review plugin's command, adapted to check against AGENTS.md and to give a result. Claude posts
+what it finds on the PR, and its `ai-review` check fails while it reports issues, so the PR is
+iterated on until a review of its latest commit passes. It doesn't affect the PR's risk. PRs from
+forks fail it, as they get no review.
+
 **E2E tests.** The `E2E Tests` workflow (`.github/workflows/e2e-tests.yml`) builds the desktop app
 and runs the whole e2e suite under `xvfb-run` on every push to `main`, and can be run by hand on any
 branch from the Actions tab. Playwright's GitHub reporter annotates failures on the run and prints
