@@ -18,6 +18,7 @@
 		"format": "biome check --linter-enabled=false --assist-enabled=false --write",
 		"assist": "biome check --linter-enabled=false --formatter-enabled=false --write",
 		"test:e2e": "pnpm -r --if-present run test:e2e",
+		"test:smoke": "pnpm -r --if-present run test:smoke",
 		"pr-template:check": "pnpm --filter @knit-designer/pr-template-check run check",
 		"clean": "pnpm purge --yes && pnpm --config.verify-deps-before-run=false --dir scripts/clean run clean"
 	},

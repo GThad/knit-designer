@@ -44,6 +44,7 @@ display: WSLg provides one; elsewhere, run them under `xvfb-run` (`sudo apt inst
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
 | `pnpm check`             | Every check on every project: lint, format and assist checks, typecheck, dead-code check (Knip), unit tests, build     |
 | `pnpm test:e2e`          | The e2e tests (run `pnpm build` first)                                                                                 |
+| `pnpm test:smoke`        | The smoke tests: the e2e tests tagged `@smoke` (run `pnpm build` first)                                                |
 | `pnpm pr-template:check` | Check that the branch's PR description follows the PR template                                                         |
 | `pnpm format`            | Apply Biome formatting                                                                                                 |
 | `pnpm assist`            | Apply Biome assists (import sorting)                                                                                   |
@@ -81,10 +82,10 @@ description follows `.github/pull_request_template.md`. Together they become the
 GitHub-hosted Linux runners. The `Checks` workflow (`.github/workflows/checks.yml`), which can also
 be run by hand on any branch from the Actions tab, has one job per part of the workspace:
 `repository-root` (the config files at the repository root), `pattern-core`, `knit-designer-desktop`
-and `scripts`. Each check is a step that runs that part's pnpm script, and a job's checks run in
+and `scripts`, plus `smoke-tests` (see below). Each check is a step that runs that part's pnpm script, and a job's checks run in
 parallel, so a check runs the same command locally and in CI, and a failing check doesn't stop the
 others. The `PR Template Check` workflow runs `pnpm pr-template:check` each time the description is
-edited or the branch is pushed. The ruleset on `main` requires those five jobs to pass, reported by
+edited or the branch is pushed. The ruleset on `main` requires those six jobs to pass, reported by
 GitHub Actions; branches needn't be up to date with `main`. Run `pnpm check` before pushing. The
 pre-commit hook in `.githooks/`, which `pnpm install` turns on, checks staged files with Biome; don't
 bypass it with `--no-verify`.
@@ -93,7 +94,13 @@ bypass it with `--no-verify`.
 and runs the whole e2e suite under `xvfb-run` on every push to `main`, and can be run by hand on any
 branch from the Actions tab. Playwright's GitHub reporter annotates failures on the run and prints
 each error to the log; nothing is uploaded. It doesn't run on pull requests, so it doesn't gate
-merging: run `pnpm build` and `pnpm test:e2e` before merging. Locally, Playwright lists the tests as
+merging: run `pnpm build` and `pnpm test:e2e` before merging.
+
+**Smoke tests.** The e2e tests tagged `@smoke` (Playwright's `{ tag: "@smoke" }`) are the smoke
+suite, which gates every pull request: the `Checks` workflow's `smoke-tests` job builds the desktop
+app and runs them with `pnpm test:smoke` under `xvfb-run`, reporting like the `E2E Tests` workflow.
+Tag only fast tests of the app's core paths (it starts, a pattern opens, saving works), so the suite
+stays within a few minutes. Locally, Playwright lists the tests as
 they run and writes an HTML report to `knit-designer-desktop/playwright-report/`, which opens when a
 test fails.
 
