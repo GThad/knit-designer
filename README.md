@@ -72,8 +72,9 @@ characters or fewer, with no trailing period ("Add pattern parser"). Then a blan
 that explains why, wrapped at 72 characters.
 
 **Pull requests.** One topic per PR, and every PR addresses a GitHub issue: open one first if
-there isn't one, and link it from the description's Issue section with a closing keyword
-("Closes #12") so merging closes it. The title follows the commit subject rules and the
+there isn't one, and link it from the description's Issue section. An issue can take several
+PRs: the PR that finishes it uses a closing keyword ("Closes #12") so merging closes it, and the
+ones before it say "Part of #12". The title follows the commit subject rules and the
 description follows `.github/pull_request_template.md`. Together they become the squash commit on
 `main`.
 
