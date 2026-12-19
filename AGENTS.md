@@ -42,8 +42,8 @@ covering only its own files: `pnpm --filter <project> run <script>`.
 - Commits: plain, imperative, capitalized subject ≤72 chars with no period; blank line; body
   saying why.
 - PRs: one topic; each addresses a GitHub issue (open one first if needed), linked in the
-  description's Issue section with a closing keyword ("Closes #12"); title follows the commit
-  subject rules; description fills every section of `.github/pull_request_template.md`
+  description's Issue section; an issue may take several PRs: the last one closes it ("Closes
+  #12"), earlier ones say "Part of #12"; title follows the commit subject rules; description fills every section of `.github/pull_request_template.md`
   (`gh pr create` doesn't apply it on its own).
 - CI (GitHub Actions, Linux): `Checks` workflow (also manual, any branch), one job per part
   (`repository-root`, `pattern-core`, `knit-designer-desktop`, `scripts`), one parallel step per
