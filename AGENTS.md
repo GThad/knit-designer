@@ -51,12 +51,13 @@ covering only its own files: `pnpm --filter <project> run <script>`.
   pnpm script, plus `smoke-tests` (build, then `pnpm test:smoke` under xvfb, `--reporter=github`);
   `PR Template Check` workflow on description edits and pushes; `E2E Tests` workflow
   (whole e2e suite, xvfb, `--reporter=github`) on pushes to `main` and manual, not on PRs. The
-  `main` ruleset requires the six `Checks` and `PR Template Check` jobs from GitHub Actions;
+  `main` ruleset requires the four part jobs and `pr-template-check` from GitHub Actions;
   branches needn't be up to date. Run `pnpm check` before pushing; pre-commit hook runs Biome on
   staged files.
 - Each package's `test` runs Vitest with V8 coverage and prints the table (CI logs keep it; it
   never fails a check).
-- Smoke suite = e2e tests tagged `{ tag: "@smoke" }`; gates every PR. Tag only fast tests of
+- Smoke suite = e2e tests tagged `{ tag: "@smoke" }`; runs on every PR, meant to gate merging
+  but not required by the ruleset until it has run reliably for a while. Tag only fast tests of
   core paths (starts, a pattern opens, saving works); keep it within a few minutes.
 - Before asking to merge: `pnpm build && pnpm test:e2e` must pass (CI runs the full e2e suite only
   after merge). Locally Playwright writes an HTML report to `playwright-report/`.

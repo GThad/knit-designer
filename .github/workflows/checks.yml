@@ -95,7 +95,8 @@ jobs:
 
   smoke-tests:
     # The e2e tests tagged @smoke, against the built desktop app: the part of
-    # the e2e suite that gates pull requests. The whole suite runs after merge
+    # the e2e suite that runs on pull requests. It is meant to gate merging,
+    # but the ruleset doesn't require it yet. The whole suite runs after merge
     # (e2e-tests.yml). Playwright's GitHub reporter annotates failures on the
     # run and prints each error to the log; nothing is uploaded.
     runs-on: ubuntu-24.04

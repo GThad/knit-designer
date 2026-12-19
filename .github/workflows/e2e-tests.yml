@@ -1,8 +1,9 @@
 # Runs the whole e2e test suite against the built desktop app on each push to
 # main, and on demand from the Actions tab for any branch. It doesn't run on
-# pull requests: only the smoke tests (the smoke-tests job in checks.yml) gate
-# merging, so run `pnpm build` and `pnpm test:e2e` before merging. Playwright's GitHub reporter annotates
-# failures on the run and prints each error to the log; nothing is uploaded.
+# pull requests (only the smoke tests do: the smoke-tests job in checks.yml),
+# so run `pnpm build` and `pnpm test:e2e` before merging. Playwright's GitHub
+# reporter annotates failures on the run and prints each error to the log;
+# nothing is uploaded.
 name: E2E Tests
 
 on:
