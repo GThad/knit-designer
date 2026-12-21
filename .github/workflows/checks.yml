@@ -3,7 +3,8 @@
 # workspace and runs its checks as parallel steps, each through that part's
 # pnpm script: the same commands run locally. A failing check doesn't stop the
 # job's other checks. The unit tests print each package's coverage to the
-# log. The e2e tests run in their own workflow (e2e-tests.yml).
+# log. The smoke-tests job runs the e2e tests tagged @smoke; the whole e2e
+# suite runs in its own workflow (e2e-tests.yml).
 name: Checks
 
 on:
@@ -91,6 +92,28 @@ jobs:
             run: pnpm --filter "./knit-designer-desktop" run test
           - name: Build
             run: pnpm --filter "./knit-designer-desktop" run build
+
+  smoke-tests:
+    # The e2e tests tagged @smoke, against the built desktop app: the part of
+    # the e2e suite that runs on pull requests. It is meant to gate merging,
+    # but the ruleset doesn't require it yet. The whole suite runs after merge
+    # (e2e-tests.yml). Playwright's GitHub reporter annotates failures on the
+    # run and prints each error to the log; nothing is uploaded.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The tests open a real window: this adds Electron's download cache,
+      # xvfb and the libraries Electron loads.
+      - uses: ./.github/actions/setup
+        with:
+          electron: run
+      - name: Build
+        run: pnpm --filter "./knit-designer-desktop" run build
+      - name: Smoke Tests
+        run: xvfb-run --auto-servernum pnpm --filter "./knit-designer-desktop" run test:smoke --reporter=github
 
   scripts:
     # The repository's tooling: scripts/pr-template-check and scripts/clean.
