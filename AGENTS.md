@@ -52,6 +52,9 @@ covering only its own files: `pnpm --filter <project> run <script>`.
   `main` ruleset requires the five `Checks` and `PR Template Check` jobs from GitHub Actions;
   branches needn't be up to date. Run `pnpm check` before pushing; pre-commit hook runs Biome on
   staged files.
+- `AI Review` workflow: Claude reviews every PR push with `.github/claude/code-review.md` (adapted
+  code-review plugin, checks AGENTS.md); its `ai-review` check fails while it reports issues, so
+  iterate until it passes. Fork PRs and bot pushes (e.g. `claude[bot]`) fail it.
 - Each package's `test` runs Vitest with V8 coverage and prints the table (CI logs keep it; it
   never fails a check).
 - Before asking to merge: `pnpm build && pnpm test:e2e` must pass (CI runs them only after merge).
