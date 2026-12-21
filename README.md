@@ -94,11 +94,10 @@ even if one fails, because `astro check` and `astro build` both regenerate `docs
 (`.github/workflows/pr-checks.yml`) checks the PR itself rather than its code: its
 `PR Description` job runs `pnpm pr-template:check` each time the description is edited or the
 branch is pushed. Jobs are named in Title Case, so a check shows as, for example,
-`Code Checks / Knit Designer Desktop`. The ruleset on `main` requires the part jobs except `Docs` (not
-yet) and `PR Description` to pass, reported by GitHub Actions; branches needn't be up to date with
-`main`. Run `pnpm check` before pushing. The
-pre-commit hook in `.githooks/`, which `pnpm install` turns on, checks staged files with Biome; don't
-bypass it with `--no-verify`.
+`Code Checks / Knit Designer Desktop`. The ruleset on `main` requires the five part jobs and
+`PR Description` to pass, reported by GitHub Actions; branches needn't be up to date with `main`.
+Run `pnpm check` before pushing. The pre-commit hook in `.githooks/`, which `pnpm install` turns
+on, checks staged files with Biome; don't bypass it with `--no-verify`.
 
 **AI review.** The `AI Review` workflow (`.github/workflows/ai-review.yml`) has Claude review every
 push to a PR, posting as `github-actions[bot]`, with the prompt in
