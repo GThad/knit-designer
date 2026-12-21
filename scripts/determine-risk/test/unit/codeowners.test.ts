@@ -11,11 +11,11 @@ describe("ownedFiles patterns", () => {
 		expect(
 			owned("/.github/ @owner", [
 				".github/CODEOWNERS",
-				".github/workflows/checks.yml",
+				".github/workflows/code-checks.yml",
 				"docs/.github/notes.md",
 				".githubx",
 			]),
-		).toEqual([".github/CODEOWNERS", ".github/workflows/checks.yml"]);
+		).toEqual([".github/CODEOWNERS", ".github/workflows/code-checks.yml"]);
 	});
 
 	it("matches an unanchored name at any depth", () => {
@@ -100,8 +100,8 @@ describe("the repository's CODEOWNERS", () => {
 	it("owns the gate itself and the files the gate guards", () => {
 		const files = [
 			".github/CODEOWNERS",
-			".github/workflows/determine-risk.yml",
-			".github/claude/determine-risk.md",
+			".github/workflows/determine-automerge-status.yml",
+			".github/agent-prompts/determine-risk.md",
 			"scripts/determine-risk/src/codeowners.ts",
 			"AGENTS.md",
 			"pnpm-lock.yaml",

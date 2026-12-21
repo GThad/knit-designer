@@ -1,5 +1,6 @@
 <!--
-The Determine Risk workflow's prompt (.github/workflows/determine-risk.yml).
+The Determine Automerge Status workflow's prompt, for determining risk
+(.github/workflows/determine-automerge-status.yml).
 The workflow reads it from the base branch, so a pull request can't change the
 prompt it is judged by. It runs only when no file of the pull request is owned
 in .github/CODEOWNERS; those pull requests are high risk without asking.

@@ -1,29 +1,30 @@
-# Determines each pull request's risk, and with it how the pull request
-# merges. A low-risk pull request gets auto-merge, so GitHub merges it once
-# every required check passes, the AI review included; a high-risk one has
-# auto-merge turned off and waits for the maintainer to merge it by hand.
+# Determines each pull request's automerge status: whether GitHub merges it by
+# itself or it waits for the maintainer. It does so by determining the pull
+# request's risk. A low-risk pull request gets auto-merge, so GitHub merges it
+# once every required check passes, the AI review included; a high-risk one
+# has auto-merge turned off and waits for the maintainer to merge it by hand.
 #
 # Risk is decided here, never by the implementing agent or the issue's
 # author:
 # - Deterministically: a pull request from a fork, or one that changes a file
 #   owned in .github/CODEOWNERS, is high risk.
 # - Otherwise agentically: Claude reads the diff and the linked issue and
-#   judges them by .github/claude/determine-risk.md, which allows only a few
-#   kinds of change to be low risk.
+#   judges them by .github/agent-prompts/determine-risk.md, which allows only
+#   a few kinds of change to be low risk.
 #
 # It runs on pull_request_target, so the workflow, the CODEOWNERS file, the
 # script and the prompt all come from the base branch: a pull request can't
 # change how its own risk is determined. It never checks out or runs the pull
 # request's code.
 #
-# The verdict is the `determine-risk` commit status on the pull request's head
-# commit, posted with the gate app's token: success with the risk as its
+# The result is the `automerge-status` commit status on the pull request's
+# head commit, posted with the gate app's token: success with the risk as its
 # description (both risks pass, as a high-risk pull request must still be
 # mergeable by hand), or error if the gate failed. The ruleset requires that
 # status from the gate app, so nothing else can post it. The app's token also
 # turns auto-merge on or off; a merge made with GITHUB_TOKEN wouldn't start
 # the workflows that run on main.
-name: Determine Risk
+name: Determine Automerge Status
 
 on:
   pull_request_target:
@@ -39,7 +40,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  gate:
+  determine-automerge-status:
+    name: Determine Automerge Status
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -66,7 +68,7 @@ jobs:
           GH_TOKEN: ${{ steps.gate-app.outputs.token }}
         run: >-
           gh api "repos/$GH_REPO/statuses/$HEAD_SHA" --silent
-          -f state=pending -f context=determine-risk
+          -f state=pending -f context=automerge-status
           -f description="Determining risk" -f target_url="$RUN_URL"
       # The base branch: the default for pull_request_target.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -116,7 +118,7 @@ jobs:
           # judged too.
           allowed_bots: claude
           prompt: |
-            Follow the instructions in .github/claude/determine-risk.md for pull request ${{ github.event.pull_request.number }} in ${{ github.repository }}, at commit ${{ github.event.pull_request.head.sha }}.
+            Follow the instructions in .github/agent-prompts/determine-risk.md for pull request ${{ github.event.pull_request.number }} in ${{ github.repository }}, at commit ${{ github.event.pull_request.head.sha }}.
           # Claude may only read the pull request and its issue. The JSON
           # schema gives the step's structured_output.
           claude_args: |
@@ -151,7 +153,7 @@ jobs:
           fi
           echo "### ${description}"$'\n\n'"${reason}" >>"$GITHUB_STEP_SUMMARY"
           gh api "repos/$GH_REPO/statuses/$HEAD_SHA" --silent \
-            -f state=success -f context=determine-risk \
+            -f state=success -f context=automerge-status \
             -f description="$description" -f target_url="$RUN_URL"
       # Without a verdict the pull request mustn't merge by itself: auto-merge
       # goes off and the status reports the error, which blocks merging until
@@ -163,5 +165,5 @@ jobs:
         run: |
           gh pr merge "$PR" --disable-auto || true
           gh api "repos/$GH_REPO/statuses/$HEAD_SHA" --silent \
-            -f state=error -f context=determine-risk \
+            -f state=error -f context=automerge-status \
             -f description="Couldn't determine risk; see the run" -f target_url="$RUN_URL"

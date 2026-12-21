@@ -1,10 +1,10 @@
-# Reviews each pull request with Claude Code on every push.
-# The prompt is .github/claude/code-review.md, a copy of the code-review
-# plugin's command adapted to this repository. Claude posts its findings on
-# the pull request and gives the number of issues it found; the check fails
-# when that number isn't zero, so the pull request is iterated on until a
-# review of its latest commit passes. The review doesn't affect the pull
-# request's risk, which the Risk Gate workflow decides on its own.
+# Reviews each pull request with Claude Code on every push. The prompt is
+# .github/agent-prompts/code-review.md, a copy of the code-review plugin's
+# command adapted to this repository. Claude posts its findings on the pull
+# request and gives the number of issues it found; the check fails when that
+# number isn't zero, so the pull request is iterated on until a review of its
+# latest commit passes. The review doesn't affect the pull request's risk,
+# which the Determine Automerge Status workflow decides on its own.
 #
 # The prompt is read from the pull request's checkout, so a pull request can
 # change its own review prompt; CODEOWNERS owns .github/, so such a pull
@@ -25,6 +25,7 @@ concurrency:
 
 jobs:
   ai-review:
+    name: AI Review
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -54,7 +55,7 @@ jobs:
           # never pass its review.
           github_token: ${{ github.token }}
           prompt: |
-            Follow the instructions in .github/claude/code-review.md to review pull request ${{ github.event.pull_request.number }} in ${{ github.repository }}, at commit ${{ github.event.pull_request.head.sha }}.
+            Follow the instructions in .github/agent-prompts/code-review.md to review pull request ${{ github.event.pull_request.number }} in ${{ github.repository }}, at commit ${{ github.event.pull_request.head.sha }}.
           # The action runs in auto mode: these commands run without the safety
           # review, and the review decides any other command. The JSON schema
           # gives the step's structured_output, read by the next step.
