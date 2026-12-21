@@ -6,21 +6,24 @@
 ## What it is
 
 Local Electron + TypeScript desktop app for designing hand-knit garments around a custom JSON
-pattern format (v11). Design docs and the prototype are in `docs/` (format-spec, requirements,
-architecture, ideas, examples, prototype). Port the prototype's logic; don't ship it.
+pattern format (v11). `docs/` is the public-facing documentation website (Starlight, not deployed
+yet): sidebar sections User Guide (`src/content/docs/user/`) and Developer Guide
+(`src/content/docs/developer/`: concepts, APIs). Codebase docs stay next to the code as READMEs.
 
 ## Setup
 
 Node per `.nvmrc` (nvm); pnpm via corepack (`npm install -g corepack && corepack enable pnpm`).
 `pnpm install` (also enables the hook). Run the app: `pnpm --filter @knit-designer/desktop start`.
+Docs site: `pnpm --filter @knit-designer/docs dev` (localhost:4321), `build`, `preview`.
 Linux/WSL: Electron needs `libnss3 libasound2t64 libxss1`; e2e tests need a display (WSLg, or
 `xvfb-run`).
 
 ## Layout
 
-`pattern-core` (pure TS format library), `knit-designer-desktop` (Electron: main, preload, renderer,
-shared), `scripts/pr-template-check` (PR description check), `scripts/determine-risk` (CODEOWNERS
-matching for the risk gate), `scripts/clean`, `.github/workflows/`
+`pattern-core` (pure TS format library; example patterns in `test/fixtures/examples/`),
+`knit-designer-desktop` (Electron: main, preload, renderer, shared), `docs` (Starlight site),
+`scripts/pr-template-check` (PR description check), `scripts/determine-risk` (CODEOWNERS matching
+for the risk gate), `scripts/clean`, `.github/workflows/`
 (CI; shared setup in `.github/actions/setup`), `tsconfig.base.json` (the one shared TS config; each
 project's tsconfig extends it). Tests per project in `test/unit/`, `test/e2e/`.
 
@@ -47,17 +50,17 @@ covering only its own files: `pnpm --filter <project> run <script>`.
   description's Issue section; an issue may take several PRs: the last one closes it ("Closes
   #12"), earlier ones say "Part of #12"; title follows the commit subject rules; description fills every section of `.github/pull_request_template.md`
   (`gh pr create` doesn't apply it on its own).
-- CI (GitHub Actions, Linux): `Code Checks` workflow (`code-checks.yml`, also manual, any
-  branch), one job per part (`Repository Root`, `Pattern Core`, `Knit Designer Desktop`,
-  `Scripts`), one parallel step per pnpm script; `Knit Designer Desktop` builds first, then adds
+- CI (GitHub Actions, Linux): `Code Checks` workflow (`code-checks.yml`, also manual, any branch),
+  one job per part (`Repository Root`, `Pattern Core`, `Knit Designer Desktop`, `Docs`, `Scripts`),
+  one parallel step per pnpm script; `Docs` builds after its parallel checks (`astro check` and
+  `build` both write `.astro/`), even if one fails; `Knit Designer Desktop` builds first, then adds
   `Smoke Tests` (`pnpm test:smoke` under xvfb, `--reporter=github`) to its parallel steps; a failed
   build skips the rest. `PR Checks` workflow (`pr-checks.yml`, checks on the PR, not the code):
-  `PR Description` job on description edits and pushes. `E2E Tests` workflow
-  (whole e2e suite, xvfb, `--reporter=github`) on pushes to `main` and manual, not on PRs. Job
-  names are Title Case (`name:`), e.g. `Code Checks / Knit Designer Desktop`. The `main` ruleset
-  requires the four part jobs and `PR Description` from GitHub Actions; branches needn't be up
-  to date. Run `pnpm check` before pushing; pre-commit hook runs Biome on
-  staged files.
+  `PR Description` job on description edits and pushes. `E2E Tests` workflow (whole e2e suite, xvfb,
+  `--reporter=github`) on pushes to `main` and manual, not on PRs. Job names are Title Case
+  (`name:`), e.g. `Code Checks / Knit Designer Desktop`. The `main` ruleset requires the part jobs
+  except `Docs` (not yet) and `PR Description` from GitHub Actions; branches needn't be up to date.
+  Run `pnpm check` before pushing; pre-commit hook runs Biome on staged files.
 - `AI Review` workflow: Claude reviews every PR push with `.github/agent-prompts/code-review.md`
   (adapted code-review plugin, checks AGENTS.md); its `AI Review` check fails while it reports
   issues, so iterate until it passes. Fork PRs and bot pushes fail it.
@@ -77,5 +80,6 @@ covering only its own files: `pnpm --filter <project> run <script>`.
 - Before asking to merge: `pnpm build && pnpm test:e2e` must pass (CI runs the full e2e suite only
   after merge). Locally Playwright writes an HTML report to `playwright-report/`.
 - Pin dependency versions exactly; keep pnpm's one-day release age and no install scripts;
-  update dependencies in their own PR.
+  update dependencies in their own PR. Exceptions are explained where made (docs' TypeScript 6 in
+  `docs/README.md`; overrides in `pnpm-workspace.yaml`).
 - Changing README.md or AGENTS.md: update both.

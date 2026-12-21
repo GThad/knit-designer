@@ -3,14 +3,10 @@
 A local desktop app (Electron + TypeScript) for designing hand-knit garments, built around a
 JSON knitting pattern format (currently format version 11).
 
-Design documents and a working prototype are in [docs/](docs/):
-
-- [docs/format-spec.md](docs/format-spec.md): the pattern format
-- [docs/requirements.md](docs/requirements.md): what the app does
-- [docs/architecture.md](docs/architecture.md): how it is built
-- [docs/ideas.md](docs/ideas.md): an unfiltered log of ideas
-- [docs/examples/](docs/examples/): example patterns in format v11
-- [docs/prototype/](docs/prototype/): the interactive design prototype (reference only)
+Its public-facing documentation is a [Starlight](https://starlight.astro.build/) website in
+[docs/](docs/), with a user guide and a developer guide (concepts and APIs). It isn't deployed yet;
+run it locally (see below). Documentation about the codebase itself stays next to the code, in
+README files.
 
 ## Getting started
 
@@ -22,6 +18,7 @@ nvm install
 npm install -g corepack && corepack enable pnpm
 pnpm install                                 # also turns on the git hook
 pnpm --filter @knit-designer/desktop start   # run the app
+pnpm --filter @knit-designer/docs dev        # serve the docs site at http://localhost:4321
 ```
 
 On Linux and WSL, Electron needs a few system libraries:
@@ -32,6 +29,8 @@ display: WSLg provides one; elsewhere, run them under `xvfb-run` (`sudo apt inst
 
 - `pattern-core`: the pattern format and everything derived from it. Pure TypeScript.
 - `knit-designer-desktop`: the Electron app (`src/main`, `src/preload`, `src/renderer`, `src/shared`).
+- `docs`: the documentation website (Starlight): `src/content/docs/user/` and
+  `src/content/docs/developer/` hold the pages of its two sections.
 - `scripts/pr-template-check`: the PR description check that `pnpm pr-template:check` and CI run.
 - `scripts/determine-risk`: finds a PR's files owned in `.github/CODEOWNERS`, for `Determine Automerge Status`.
 
@@ -39,6 +38,7 @@ display: WSLg provides one; elsewhere, run them under `xvfb-run` (`sudo apt inst
 - `.github/workflows/`: the CI workflows, and `.github/actions/setup` the setup steps they share.
 - `tsconfig.base.json`: the one shared TypeScript config; each project's tsconfig extends it.
 - Each project keeps its tests in its own `test/` folder: `test/unit/`, and `test/e2e/` for the desktop app.
+  pattern-core's example patterns are test fixtures, in `pattern-core/test/fixtures/examples/`.
 
 ## Commands
 
@@ -52,10 +52,10 @@ display: WSLg provides one; elsewhere, run them under `xvfb-run` (`sudo apt inst
 | `pnpm assist`            | Apply Biome assists (import sorting)                                                                                   |
 | `pnpm clean`             | Remove everything the tools generate (`node_modules/`, build and test output), keeping local ignored files like `.env` |
 
-Each project (`pattern-core`, `knit-designer-desktop`, each of `scripts/*`, and the root) has its
-own `lint`, `format:check`, `assist:check`, `typecheck` and `knip` scripts, plus `test` and `build`
-where it has them. They cover only that project's files; the root's cover the config files at the
-repository root. Run one with `pnpm --filter <project> run <script>`, or at the root for the
+Each project (`pattern-core`, `knit-designer-desktop`, `docs`, each of `scripts/*`, and the root)
+has its own `lint`, `format:check`, `assist:check`, `typecheck` and `knip` scripts, plus `test` and
+`build` where it has them. They cover only that project's files; the root's cover the config files
+at the repository root. Run one with `pnpm --filter <project> run <script>`, or at the root for the
 root's. `pnpm format` and `pnpm assist` fix the whole workspace.
 
 ## Contributing
@@ -84,16 +84,18 @@ description follows `.github/pull_request_template.md`. Together they become the
 **Checks.** GitHub Actions runs the checks on every pull request and every push to `main`, on
 GitHub-hosted Linux runners. The `Code Checks` workflow (`.github/workflows/code-checks.yml`), which
 can also be run by hand on any branch from the Actions tab, has one job per part of the workspace:
-`Repository Root` (the config files at the repository root), `Pattern Core`, `Knit Designer Desktop`
-and `Scripts`. Each check is a step that runs that part's pnpm script, and a job's checks run in
+`Repository Root` (the config files at the repository root), `Pattern Core`, `Knit Designer Desktop`,
+`Docs` and `Scripts`. Each check is a step that runs that part's pnpm script, and a job's checks run in
 parallel, so a check runs the same command locally and in CI, and a failing check doesn't stop the
 others. `Knit Designer Desktop` builds the app first, as its smoke tests (see below) need it; if the
-build fails, the job's other checks are skipped. The `PR Checks` workflow
+build fails, the job's other checks are skipped. `Docs` builds the site after its other checks,
+even if one fails, because `astro check` and `astro build` both regenerate `docs/.astro/`. The
+`PR Checks` workflow
 (`.github/workflows/pr-checks.yml`) checks the PR itself rather than its code: its
 `PR Description` job runs `pnpm pr-template:check` each time the description is edited or the
 branch is pushed. Jobs are named in Title Case, so a check shows as, for example,
-`Code Checks / Knit Designer Desktop`. The ruleset on `main` requires the four part jobs and
-`PR Description` to pass, reported by GitHub Actions; branches needn't be up to date with
+`Code Checks / Knit Designer Desktop`. The ruleset on `main` requires the part jobs except `Docs` (not
+yet) and `PR Description` to pass, reported by GitHub Actions; branches needn't be up to date with
 `main`. Run `pnpm check` before pushing. The
 pre-commit hook in `.githooks/`, which `pnpm install` turns on, checks staged files with Biome; don't
 bypass it with `--no-verify`.
@@ -143,7 +145,8 @@ fails a check.
 
 **Dependencies.** Versions are pinned exactly, and the lockfile is committed. pnpm refuses
 versions published less than a day ago and runs no install scripts; keep it that way. Update
-dependencies in their own PR.
+dependencies in their own PR. Exceptions are explained where they're made: the docs site's
+TypeScript version in `docs/README.md`, and pnpm overrides in `pnpm-workspace.yaml`.
 
 **README and AGENTS.md.** AGENTS.md is a concise copy of this README for coding agents. Change both
 in the same PR.

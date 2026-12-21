@@ -1,0 +1,27 @@
+{
+	"name": "@knit-designer/docs",
+	"private": true,
+	"type": "module",
+	"description": "The documentation website, built with Starlight",
+	"scripts": {
+		"dev": "astro dev",
+		"build": "astro build",
+		"preview": "astro preview",
+		"lint": "biome check --formatter-enabled=false --assist-enabled=false",
+		"format:check": "biome check --linter-enabled=false --assist-enabled=false",
+		"assist:check": "biome check --linter-enabled=false --formatter-enabled=false",
+		"typecheck": "astro check",
+		"knip": "knip"
+	},
+	"dependencies": {
+		"@astrojs/starlight": "0.43.3",
+		"astro": "7.5.2",
+		"sharp": "0.35.6"
+	},
+	"devDependencies": {
+		"@astrojs/check": "0.9.12",
+		"@biomejs/biome": "2.6.11",
+		"knip": "6.56.0",
+		"typescript": "6.0.3"
+	}
+}
