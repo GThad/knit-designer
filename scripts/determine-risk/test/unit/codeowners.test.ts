@@ -101,7 +101,7 @@ describe("the repository's CODEOWNERS", () => {
 		const files = [
 			".github/CODEOWNERS",
 			".github/workflows/determine-automerge-status.yml",
-			".github/claude/determine-risk.md",
+			".github/agent-prompts/determine-risk.md",
 			"scripts/determine-risk/src/codeowners.ts",
 			"AGENTS.md",
 			"pnpm-lock.yaml",

@@ -99,11 +99,12 @@ pre-commit hook in `.githooks/`, which `pnpm install` turns on, checks staged fi
 bypass it with `--no-verify`.
 
 **AI review.** The `AI Review` workflow (`.github/workflows/ai-review.yml`) has Claude review every
-push to a PR, posting as `github-actions[bot]`, with the prompt in `.github/claude/code-review.md`:
-a copy of the code-review plugin's command, adapted to check against AGENTS.md and to give a result.
-Claude posts what it finds on the PR, and its `AI Review` check fails while it reports issues, so
-the PR is iterated on until a review of its latest commit passes. It doesn't affect the PR's risk.
-PRs from forks and pushes by bots (such as `claude[bot]`) fail it, as they get no review.
+push to a PR, posting as `github-actions[bot]`, with the prompt in
+`.github/agent-prompts/code-review.md`: a copy of the code-review plugin's command, adapted to check
+against AGENTS.md and to give a result. Claude posts what it finds on the PR, and its `AI Review`
+check fails while it reports issues, so the PR is iterated on until a review of its latest commit
+passes. It doesn't affect the PR's risk. PRs from forks and pushes by bots (such as `claude[bot]`)
+fail it, as they get no review.
 
 **E2E tests.** The `E2E Tests` workflow (`.github/workflows/e2e-tests.yml`) builds the desktop app
 and runs the whole e2e suite under `xvfb-run` on every push to `main`, and can be run by hand on any
@@ -125,10 +126,10 @@ opens, saving works), so the suite stays within a few minutes.
 risk; neither the implementing agent nor the issue's author does. A PR from a fork, or one that
 changes a file owned in `.github/CODEOWNERS` (`.github/` itself, the agent docs, tool configuration,
 dependencies, Electron main, preload and IPC code, and the pattern format), is high risk. Otherwise
-Claude judges the diff and the linked issue by `.github/claude/determine-risk.md`, which allows only
-docs prose, cosmetic changes, new tests, and small fixes and refactors in the renderer to be low
-risk. A low-risk PR gets auto-merge, so GitHub merges it once every required check passes; a
-high-risk one waits for the maintainer to merge it by hand. The workflow runs on
+Claude judges the diff and the linked issue by `.github/agent-prompts/determine-risk.md`, which
+allows only docs prose, cosmetic changes, new tests, and small fixes and refactors in the renderer
+to be low risk. A low-risk PR gets auto-merge, so GitHub merges it once every required check passes;
+a high-risk one waits for the maintainer to merge it by hand. The workflow runs on
 `pull_request_target`, so it, CODEOWNERS and the prompt come from `main` and a PR can't change how
 its own risk is decided. It reports the result as the `automerge-status` commit status, posted by
 the gate's GitHub App, whose token also turns auto-merge on or off; the app's Client ID and private

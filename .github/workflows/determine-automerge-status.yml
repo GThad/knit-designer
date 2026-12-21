@@ -9,8 +9,8 @@
 # - Deterministically: a pull request from a fork, or one that changes a file
 #   owned in .github/CODEOWNERS, is high risk.
 # - Otherwise agentically: Claude reads the diff and the linked issue and
-#   judges them by .github/claude/determine-risk.md, which allows only a few
-#   kinds of change to be low risk.
+#   judges them by .github/agent-prompts/determine-risk.md, which allows only
+#   a few kinds of change to be low risk.
 #
 # It runs on pull_request_target, so the workflow, the CODEOWNERS file, the
 # script and the prompt all come from the base branch: a pull request can't
@@ -118,7 +118,7 @@ jobs:
           # judged too.
           allowed_bots: claude
           prompt: |
-            Follow the instructions in .github/claude/determine-risk.md for pull request ${{ github.event.pull_request.number }} in ${{ github.repository }}, at commit ${{ github.event.pull_request.head.sha }}.
+            Follow the instructions in .github/agent-prompts/determine-risk.md for pull request ${{ github.event.pull_request.number }} in ${{ github.repository }}, at commit ${{ github.event.pull_request.head.sha }}.
           # Claude may only read the pull request and its issue. The JSON
           # schema gives the step's structured_output.
           claude_args: |
