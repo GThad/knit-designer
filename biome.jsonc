@@ -6,21 +6,26 @@
 		"useIgnoreFile": true
 	},
 	"files": {
-		// docs/ holds imported design material (the spec page, the prototype
-		// and example patterns in the pattern file layout), not source code.
-		"includes": ["**", "!docs"]
+		// The example patterns are in the pattern format's own layout, which
+		// serialize() must reproduce byte for byte, not in Biome's.
+		"includes": ["**", "!pattern-core/test/fixtures"]
+	},
+	"markdown": {
+		// Starlight pages start with YAML frontmatter. Without this, Biome
+		// formats it as Markdown and flattens its nested keys.
+		"parser": { "frontmatter": true }
 	},
 	"linter": {
 		// Framework rule domains: every rule for the tools this repo uses, and
 		// none for frameworks it doesn't (their rules misfire on our code).
-		// Turn a domain on when its tool is adopted (astro for the website).
+		// Turn a domain on when its tool is adopted.
 		"domains": {
+			"astro": "all",
 			"playwright": "all",
 			"project": "all",
 			"react": "all",
 			"test": "all",
 			"types": "all",
-			"astro": "none",
 			"convex": "none",
 			"drizzle": "none",
 			"next": "none",

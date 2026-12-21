@@ -113,7 +113,7 @@ describe("the repository's CODEOWNERS", () => {
 			"knit-designer-desktop/test/tsconfig.json",
 			"pattern-core/vitest.config.ts",
 			"pattern-core/src/serialize.ts",
-			"docs/format-spec.md",
+			"docs/astro.config.ts",
 		];
 		expect(owned(codeowners, files)).toEqual(files);
 	});
@@ -124,7 +124,7 @@ describe("the repository's CODEOWNERS", () => {
 				"knit-designer-desktop/src/renderer/app.tsx",
 				"knit-designer-desktop/test/unit/ipc.test.ts",
 				"pattern-core/test/unit/parse.test.ts",
-				"docs/ideas.md",
+				"docs/src/content/docs/user/index.md",
 				"pattern-core/README.md",
 			]),
 		).toEqual([]);

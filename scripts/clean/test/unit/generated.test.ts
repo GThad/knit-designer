@@ -12,6 +12,8 @@ describe("generatedEntries", () => {
 			"pattern-core/dist/",
 			"pattern-core/coverage/",
 			"pattern-core/test/.tsbuild/",
+			"docs/.astro/",
+			"docs/dist/",
 		];
 		expect(generatedEntries(ignored)).toEqual(ignored);
 	});

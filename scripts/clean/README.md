@@ -1,8 +1,9 @@
 # clean
 
 Removes what the repo's tools generate, for `pnpm clean`: `node_modules/` folders, `.tsbuild/`
-folders and `*.tsbuildinfo` files (tsc), `.vite/`, `out/` and `dist/` (Vite and Electron Forge),
-and `test-results/`, `playwright-report/` and `coverage/` (Playwright and Vitest).
+folders and `*.tsbuildinfo` files (tsc), `.vite/`, `out/` and `dist/` (Vite, Electron Forge and
+Astro), `.astro/` (Astro's generated types), and `test-results/`, `playwright-report/` and
+`coverage/` (Playwright and Vitest).
 
 It only considers files git ignores, and removes an entry only when its own name is one of these.
 Tracked files, new files not yet committed, and local ignored files such as `.env`, `.idea/` or

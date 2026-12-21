@@ -107,6 +107,33 @@ jobs:
           - name: Smoke Tests
             run: xvfb-run --auto-servernum pnpm --filter "./knit-designer-desktop" run test:smoke --reporter=github
 
+  docs:
+    name: Docs
+    # The documentation website (Starlight).
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - parallel:
+          - name: Lint
+            run: pnpm --filter "./docs" run lint
+          - name: Check Formatting
+            run: pnpm --filter "./docs" run format:check
+          - name: Check Assists
+            run: pnpm --filter "./docs" run assist:check
+          - name: Typecheck
+            run: pnpm --filter "./docs" run typecheck
+          - name: Find Dead Code
+            run: pnpm --filter "./docs" run knip
+      # Not in parallel with Typecheck: astro check and astro build both
+      # regenerate docs/.astro/. It still runs when a check above fails.
+      - name: Build
+        if: ${{ !cancelled() }}
+        run: pnpm --filter "./docs" run build
+
   scripts:
     name: Scripts
     # The repository's tooling: scripts/pr-template-check, scripts/determine-risk
