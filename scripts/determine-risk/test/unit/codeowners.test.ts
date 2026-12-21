@@ -11,11 +11,11 @@ describe("ownedFiles patterns", () => {
 		expect(
 			owned("/.github/ @owner", [
 				".github/CODEOWNERS",
-				".github/workflows/checks.yml",
+				".github/workflows/code-checks.yml",
 				"docs/.github/notes.md",
 				".githubx",
 			]),
-		).toEqual([".github/CODEOWNERS", ".github/workflows/checks.yml"]);
+		).toEqual([".github/CODEOWNERS", ".github/workflows/code-checks.yml"]);
 	});
 
 	it("matches an unanchored name at any depth", () => {

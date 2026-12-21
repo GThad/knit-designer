@@ -81,22 +81,26 @@ description follows `.github/pull_request_template.md`. Together they become the
 `main`.
 
 **Checks.** GitHub Actions runs the checks on every pull request and every push to `main`, on
-GitHub-hosted Linux runners. The `Checks` workflow (`.github/workflows/checks.yml`), which can also
-be run by hand on any branch from the Actions tab, has one job per part of the workspace:
-`repository-root` (the config files at the repository root), `pattern-core`, `knit-designer-desktop`
-and `scripts`, plus `smoke-tests` (see below). Each check is a step that runs that part's pnpm
-script, and a job's checks run in parallel, so a check runs the same command locally and in CI, and
-a failing check doesn't stop the others. The `PR Template Check` workflow runs
-`pnpm pr-template:check` each time the description is edited or the branch is pushed. The ruleset on
-`main` requires the four part jobs and `pr-template-check` to pass, reported by GitHub Actions;
-branches needn't be up to date with `main`. Run `pnpm check` before pushing. The
+GitHub-hosted Linux runners. The `Code Checks` workflow (`.github/workflows/code-checks.yml`), which
+can also be run by hand on any branch from the Actions tab, has one job per part of the workspace:
+`Repository Root` (the config files at the repository root), `Pattern Core`, `Knit Designer Desktop`
+and `Scripts`. Each check is a step that runs that part's pnpm script, and a job's checks run in
+parallel, so a check runs the same command locally and in CI, and a failing check doesn't stop the
+others. `Knit Designer Desktop` builds the app first, as its smoke tests (see below) need it; if the
+build fails, the job's other checks are skipped. The `PR Checks` workflow
+(`.github/workflows/pr-checks.yml`) checks the PR itself rather than its code: its
+`PR Template Check` job runs `pnpm pr-template:check` each time the description is edited or the
+branch is pushed. Jobs are named in Title Case, so a check shows as, for example,
+`Code Checks / Knit Designer Desktop`. The ruleset on `main` requires the four part jobs and
+`PR Template Check` to pass, reported by GitHub Actions; branches needn't be up to date with
+`main`. Run `pnpm check` before pushing. The
 pre-commit hook in `.githooks/`, which `pnpm install` turns on, checks staged files with Biome; don't
 bypass it with `--no-verify`.
 
 **AI review.** The `AI Review` workflow (`.github/workflows/ai-review.yml`) has Claude review every
 push to a PR, posting as `github-actions[bot]`, with the prompt in `.github/claude/code-review.md`:
 a copy of the code-review plugin's command, adapted to check against AGENTS.md and to give a result.
-Claude posts what it finds on the PR, and its `ai-review` check fails while it reports issues, so
+Claude posts what it finds on the PR, and its `AI Review` check fails while it reports issues, so
 the PR is iterated on until a review of its latest commit passes. It doesn't affect the PR's risk.
 PRs from forks and pushes by bots (such as `claude[bot]`) fail it, as they get no review.
 
@@ -109,10 +113,10 @@ they run and writes an HTML report to `knit-designer-desktop/playwright-report/`
 test fails.
 
 **Smoke tests.** The e2e tests tagged `@smoke` (Playwright's `{ tag: "@smoke" }`) are the smoke
-suite, which runs on every pull request: the `Checks` workflow's `smoke-tests` job builds the
-desktop app and runs them with `pnpm test:smoke` under `xvfb-run`, reporting like the `E2E Tests`
-workflow. It is meant to gate merging, but the ruleset doesn't require it yet: that waits until it
-has run reliably for a while. Tag only fast tests of the app's core paths (it starts, a pattern
+suite, which runs on every pull request: the `Code Checks` workflow's `Knit Designer Desktop` job
+runs them after its build, with `pnpm test:smoke` under `xvfb-run`, as a parallel step beside the
+job's other checks, reporting like the `E2E Tests` workflow. As part of that job, they gate merging.
+Tag only fast tests of the app's core paths (it starts, a pattern
 opens, saving works), so the suite stays within a few minutes.
 
 **Merging.** The `Determine Risk` workflow (`.github/workflows/determine-risk.yml`) decides how each
