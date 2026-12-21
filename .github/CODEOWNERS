@@ -1,5 +1,5 @@
 # Human-owned files: any pull request that changes one of these is high risk.
-# The Risk Gate workflow reads this file from the base branch and turns
+# The Determine Risk workflow reads this file from the base branch and turns
 # auto-merge off for such pull requests, so the maintainer merges them by
 # hand. Everything else is decided by the gate's agentic check. Changes to
 # this file, the workflows and the review prompts (all under .github/) are
