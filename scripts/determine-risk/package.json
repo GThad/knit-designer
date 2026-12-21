@@ -2,7 +2,7 @@
 	"name": "@knit-designer/determine-risk",
 	"private": true,
 	"type": "module",
-	"description": "Finds the files of a pull request that CODEOWNERS owns, for the Determine Risk workflow",
+	"description": "Finds the files of a pull request that CODEOWNERS owns, for the Determine Automerge Status workflow",
 	"scripts": {
 		"owned": "node src/owned.ts",
 		"lint": "biome check --formatter-enabled=false --assist-enabled=false",

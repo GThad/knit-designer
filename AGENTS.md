@@ -52,22 +52,23 @@ covering only its own files: `pnpm --filter <project> run <script>`.
   `Scripts`), one parallel step per pnpm script; `Knit Designer Desktop` builds first, then adds
   `Smoke Tests` (`pnpm test:smoke` under xvfb, `--reporter=github`) to its parallel steps; a failed
   build skips the rest. `PR Checks` workflow (`pr-checks.yml`, checks on the PR, not the code):
-  `PR Template Check` job on description edits and pushes. `E2E Tests` workflow
+  `PR Description` job on description edits and pushes. `E2E Tests` workflow
   (whole e2e suite, xvfb, `--reporter=github`) on pushes to `main` and manual, not on PRs. Job
   names are Title Case (`name:`), e.g. `Code Checks / Knit Designer Desktop`. The `main` ruleset
-  requires the four part jobs and `PR Template Check` from GitHub Actions; branches needn't be up
+  requires the four part jobs and `PR Description` from GitHub Actions; branches needn't be up
   to date. Run `pnpm check` before pushing; pre-commit hook runs Biome on
   staged files.
 - `AI Review` workflow: Claude reviews every PR push with `.github/claude/code-review.md` (adapted
   code-review plugin, checks AGENTS.md); its `AI Review` check fails while it reports issues, so
   iterate until it passes. Fork PRs and bot pushes (e.g. `claude[bot]`) fail it.
-- Merging: `Determine Risk` workflow (`pull_request_target`, so its files come from `main`)
-  decides risk, not the agent or the issue. Fork PRs and PRs touching a `.github/CODEOWNERS` file
-  are high risk; otherwise Claude judges diff and issue by `.github/claude/determine-risk.md`
-  (low only for docs prose, cosmetic, new tests, small renderer fixes and refactors). Low risk:
-  auto-merge once required checks pass. High: the maintainer merges by hand. Verdict is the
-  `determine-risk` commit status from the gate's GitHub App (secrets
-  `GATE_APP_CLIENT_ID`, `GATE_APP_PRIVATE_KEY`). Don't turn auto-merge on or off yourself.
+- Merging: `Determine Automerge Status` workflow (`determine-automerge-status.yml`,
+  `pull_request_target`, so its files come from `main`) decides it by determining risk, not the
+  agent or the issue. Fork PRs and PRs touching a `.github/CODEOWNERS` file are high risk; otherwise
+  Claude judges diff and issue by `.github/claude/determine-risk.md` (low only for docs prose,
+  cosmetic, new tests, small renderer fixes and refactors). Low risk: auto-merge once required
+  checks pass. High: the maintainer merges by hand. Result is the `automerge-status` commit status
+  from the gate's GitHub App (secrets `GATE_APP_CLIENT_ID`, `GATE_APP_PRIVATE_KEY`). Don't turn
+  auto-merge on or off yourself.
 - Each package's `test` runs Vitest with V8 coverage and prints the table (CI logs keep it; it
   never fails a check).
 - Smoke suite = e2e tests tagged `{ tag: "@smoke" }`; runs on every PR in `Knit Designer

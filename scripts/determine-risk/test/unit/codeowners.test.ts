@@ -100,7 +100,7 @@ describe("the repository's CODEOWNERS", () => {
 	it("owns the gate itself and the files the gate guards", () => {
 		const files = [
 			".github/CODEOWNERS",
-			".github/workflows/determine-risk.yml",
+			".github/workflows/determine-automerge-status.yml",
 			".github/claude/determine-risk.md",
 			"scripts/determine-risk/src/codeowners.ts",
 			"AGENTS.md",

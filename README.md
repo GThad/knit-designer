@@ -33,7 +33,8 @@ display: WSLg provides one; elsewhere, run them under `xvfb-run` (`sudo apt inst
 - `pattern-core`: the pattern format and everything derived from it. Pure TypeScript.
 - `knit-designer-desktop`: the Electron app (`src/main`, `src/preload`, `src/renderer`, `src/shared`).
 - `scripts/pr-template-check`: the PR description check that `pnpm pr-template:check` and CI run.
-- `scripts/determine-risk`: finds a PR's files that `.github/CODEOWNERS` owns, for `Determine Risk`.
+- `scripts/determine-risk`: finds a PR's files owned in `.github/CODEOWNERS`, for `Determine Automerge Status`.
+
 - `scripts/clean`: removes what the tools generate, for `pnpm clean`.
 - `.github/workflows/`: the CI workflows, and `.github/actions/setup` the setup steps they share.
 - `tsconfig.base.json`: the one shared TypeScript config; each project's tsconfig extends it.
@@ -89,10 +90,10 @@ parallel, so a check runs the same command locally and in CI, and a failing chec
 others. `Knit Designer Desktop` builds the app first, as its smoke tests (see below) need it; if the
 build fails, the job's other checks are skipped. The `PR Checks` workflow
 (`.github/workflows/pr-checks.yml`) checks the PR itself rather than its code: its
-`PR Template Check` job runs `pnpm pr-template:check` each time the description is edited or the
+`PR Description` job runs `pnpm pr-template:check` each time the description is edited or the
 branch is pushed. Jobs are named in Title Case, so a check shows as, for example,
 `Code Checks / Knit Designer Desktop`. The ruleset on `main` requires the four part jobs and
-`PR Template Check` to pass, reported by GitHub Actions; branches needn't be up to date with
+`PR Description` to pass, reported by GitHub Actions; branches needn't be up to date with
 `main`. Run `pnpm check` before pushing. The
 pre-commit hook in `.githooks/`, which `pnpm install` turns on, checks staged files with Biome; don't
 bypass it with `--no-verify`.
@@ -119,8 +120,9 @@ job's other checks, reporting like the `E2E Tests` workflow. As part of that job
 Tag only fast tests of the app's core paths (it starts, a pattern
 opens, saving works), so the suite stays within a few minutes.
 
-**Merging.** The `Determine Risk` workflow (`.github/workflows/determine-risk.yml`) decides how each
-PR merges; neither the implementing agent nor the issue's author does. A PR from a fork, or one that
+**Merging.** The `Determine Automerge Status` workflow
+(`.github/workflows/determine-automerge-status.yml`) decides how each PR merges, by determining its
+risk; neither the implementing agent nor the issue's author does. A PR from a fork, or one that
 changes a file owned in `.github/CODEOWNERS` (`.github/` itself, the agent docs, tool configuration,
 dependencies, Electron main, preload and IPC code, and the pattern format), is high risk. Otherwise
 Claude judges the diff and the linked issue by `.github/claude/determine-risk.md`, which allows only
@@ -128,9 +130,9 @@ docs prose, cosmetic changes, new tests, and small fixes and refactors in the re
 risk. A low-risk PR gets auto-merge, so GitHub merges it once every required check passes; a
 high-risk one waits for the maintainer to merge it by hand. The workflow runs on
 `pull_request_target`, so it, CODEOWNERS and the prompt come from `main` and a PR can't change how
-its own risk is decided. It reports its verdict as the `determine-risk` commit status, posted by the
-gate's GitHub App, whose token also turns auto-merge on or off; the app's Client ID and private key
-are the `GATE_APP_CLIENT_ID` and `GATE_APP_PRIVATE_KEY` secrets. Don't turn auto-merge on or off
+its own risk is decided. It reports the result as the `automerge-status` commit status, posted by
+the gate's GitHub App, whose token also turns auto-merge on or off; the app's Client ID and private
+key are the `GATE_APP_CLIENT_ID` and `GATE_APP_PRIVATE_KEY` secrets. Don't turn auto-merge on or off
 yourself.
 
 **Coverage.** Each package's `test` script runs Vitest with V8 coverage and prints a table of the

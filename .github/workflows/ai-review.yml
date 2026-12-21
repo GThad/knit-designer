@@ -4,7 +4,8 @@
 # the pull request and gives the number of issues it found; the check fails
 # when that number isn't zero, so the pull request is iterated on until a
 # review of its latest commit passes. The review doesn't affect the pull
-# request's risk, which the Risk Gate workflow decides on its own.
+# request's risk, which the Determine Automerge Status workflow decides
+# on its own.
 #
 # The prompt is read from the pull request's checkout, so a pull request can
 # change its own review prompt; CODEOWNERS owns .github/, so such a pull

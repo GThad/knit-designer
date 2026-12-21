@@ -1,7 +1,8 @@
-# Determines each pull request's risk, and with it how the pull request
-# merges. A low-risk pull request gets auto-merge, so GitHub merges it once
-# every required check passes, the AI review included; a high-risk one has
-# auto-merge turned off and waits for the maintainer to merge it by hand.
+# Determines each pull request's automerge status: whether GitHub merges it by
+# itself or it waits for the maintainer. It does so by determining the pull
+# request's risk. A low-risk pull request gets auto-merge, so GitHub merges it
+# once every required check passes, the AI review included; a high-risk one
+# has auto-merge turned off and waits for the maintainer to merge it by hand.
 #
 # Risk is decided here, never by the implementing agent or the issue's
 # author:
@@ -16,14 +17,14 @@
 # change how its own risk is determined. It never checks out or runs the pull
 # request's code.
 #
-# The verdict is the `determine-risk` commit status on the pull request's head
-# commit, posted with the gate app's token: success with the risk as its
+# The result is the `automerge-status` commit status on the pull request's
+# head commit, posted with the gate app's token: success with the risk as its
 # description (both risks pass, as a high-risk pull request must still be
 # mergeable by hand), or error if the gate failed. The ruleset requires that
 # status from the gate app, so nothing else can post it. The app's token also
 # turns auto-merge on or off; a merge made with GITHUB_TOKEN wouldn't start
 # the workflows that run on main.
-name: Determine Risk
+name: Determine Automerge Status
 
 on:
   pull_request_target:
@@ -39,8 +40,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  gate:
-    name: Gate
+  determine-automerge-status:
+    name: Determine Automerge Status
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -67,7 +68,7 @@ jobs:
           GH_TOKEN: ${{ steps.gate-app.outputs.token }}
         run: >-
           gh api "repos/$GH_REPO/statuses/$HEAD_SHA" --silent
-          -f state=pending -f context=determine-risk
+          -f state=pending -f context=automerge-status
           -f description="Determining risk" -f target_url="$RUN_URL"
       # The base branch: the default for pull_request_target.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -152,7 +153,7 @@ jobs:
           fi
           echo "### ${description}"$'\n\n'"${reason}" >>"$GITHUB_STEP_SUMMARY"
           gh api "repos/$GH_REPO/statuses/$HEAD_SHA" --silent \
-            -f state=success -f context=determine-risk \
+            -f state=success -f context=automerge-status \
             -f description="$description" -f target_url="$RUN_URL"
       # Without a verdict the pull request mustn't merge by itself: auto-merge
       # goes off and the status reports the error, which blocks merging until
@@ -164,5 +165,5 @@ jobs:
         run: |
           gh pr merge "$PR" --disable-auto || true
           gh api "repos/$GH_REPO/statuses/$HEAD_SHA" --silent \
-            -f state=error -f context=determine-risk \
+            -f state=error -f context=automerge-status \
             -f description="Couldn't determine risk; see the run" -f target_url="$RUN_URL"

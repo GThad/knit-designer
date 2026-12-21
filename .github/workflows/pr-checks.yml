@@ -16,8 +16,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  pr-template-check:
-    name: PR Template Check
+  pr-description:
+    name: PR Description
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
