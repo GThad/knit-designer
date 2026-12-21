@@ -15,7 +15,8 @@
 		"knip": "knip",
 		"test": "vitest run --coverage",
 		"build": "electron-forge package",
-		"test:e2e": "playwright test"
+		"test:e2e": "playwright test",
+		"test:smoke": "playwright test --grep @smoke"
 	},
 	"dependencies": {
 		"@knit-designer/pattern-core": "workspace:*",

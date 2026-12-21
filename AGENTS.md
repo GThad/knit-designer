@@ -27,7 +27,8 @@ project's tsconfig extends it). Tests per project in `test/unit/`, `test/e2e/`.
 ## Commands
 
 `pnpm check` (every project: lint, format, assist, typecheck, Knip, unit tests, build) ·
-`pnpm test:e2e` (after build) · `pnpm pr-template:check` (PR description vs template) ·
+`pnpm test:e2e` (after build) · `pnpm test:smoke` (e2e tests tagged `@smoke`, after build) ·
+`pnpm pr-template:check` (PR description vs template) ·
 `pnpm format` · `pnpm assist` (fix the whole workspace) · `pnpm clean` (removes `node_modules/`
 and build/test output; keeps local ignored files like `.env`). Each project, root included, has
 `lint`, `format:check`, `assist:check`, `typecheck`, `knip` (+ `test`, `build` where present)
@@ -43,16 +44,20 @@ covering only its own files: `pnpm --filter <project> run <script>`.
 - Commits: plain, imperative, capitalized subject ≤72 chars with no period; blank line; body
   saying why.
 - PRs: one topic; each addresses a GitHub issue (open one first if needed), linked in the
-  description's Issue section with a closing keyword ("Closes #12"); title follows the commit
-  subject rules; description fills every section of `.github/pull_request_template.md`
+  description's Issue section; an issue may take several PRs: the last one closes it ("Closes
+  #12"), earlier ones say "Part of #12"; title follows the commit subject rules; description fills every section of `.github/pull_request_template.md`
   (`gh pr create` doesn't apply it on its own).
 - CI (GitHub Actions, Linux): `Checks` workflow (also manual, any branch), one job per part
   (`repository-root`, `pattern-core`, `knit-designer-desktop`, `scripts`), one parallel step per
-  pnpm script; `PR Template Check` workflow on description edits and pushes; `E2E Tests` workflow
+  pnpm script, plus `smoke-tests` (build, then `pnpm test:smoke` under xvfb, `--reporter=github`);
+  `PR Template Check` workflow on description edits and pushes; `E2E Tests` workflow
   (whole e2e suite, xvfb, `--reporter=github`) on pushes to `main` and manual, not on PRs. The
-  `main` ruleset requires the five `Checks` and `PR Template Check` jobs from GitHub Actions;
+  `main` ruleset requires the four part jobs and `pr-template-check` from GitHub Actions;
   branches needn't be up to date. Run `pnpm check` before pushing; pre-commit hook runs Biome on
   staged files.
+- `AI Review` workflow: Claude reviews every PR push with `.github/claude/code-review.md` (adapted
+  code-review plugin, checks AGENTS.md); its `ai-review` check fails while it reports issues, so
+  iterate until it passes. Fork PRs and bot pushes (e.g. `claude[bot]`) fail it.
 - Merging: `Determine Risk` workflow (`pull_request_target`, so its files come from `main`)
   decides risk, not the agent or the issue. Fork PRs and PRs touching a `.github/CODEOWNERS` file
   are high risk; otherwise Claude judges diff and issue by `.github/claude/determine-risk.md`
@@ -62,8 +67,11 @@ covering only its own files: `pnpm --filter <project> run <script>`.
   `GATE_APP_PRIVATE_KEY`). Don't turn auto-merge on or off yourself.
 - Each package's `test` runs Vitest with V8 coverage and prints the table (CI logs keep it; it
   never fails a check).
-- Before asking to merge: `pnpm build && pnpm test:e2e` must pass (CI runs them only after merge).
-  Locally Playwright writes an HTML report to `playwright-report/`.
+- Smoke suite = e2e tests tagged `{ tag: "@smoke" }`; runs on every PR, meant to gate merging
+  but not required by the ruleset until it has run reliably for a while. Tag only fast tests of
+  core paths (starts, a pattern opens, saving works); keep it within a few minutes.
+- Before asking to merge: `pnpm build && pnpm test:e2e` must pass (CI runs the full e2e suite only
+  after merge). Locally Playwright writes an HTML report to `playwright-report/`.
 - Pin dependency versions exactly; keep pnpm's one-day release age and no install scripts;
   update dependencies in their own PR.
 - `@claude` in an issue or PR asks Claude (`claude[bot]`) to do the work; only people with write
