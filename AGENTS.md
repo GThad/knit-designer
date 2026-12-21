@@ -19,7 +19,8 @@ Linux/WSL: Electron needs `libnss3 libasound2t64 libxss1`; e2e tests need a disp
 ## Layout
 
 `pattern-core` (pure TS format library), `knit-designer-desktop` (Electron: main, preload, renderer,
-shared), `scripts/pr-template-check` (PR description check), `scripts/clean`, `.github/workflows/`
+shared), `scripts/pr-template-check` (PR description check), `scripts/determine-risk` (CODEOWNERS
+matching for the risk gate), `scripts/clean`, `.github/workflows/`
 (CI; shared setup in `.github/actions/setup`), `tsconfig.base.json` (the one shared TS config; each
 project's tsconfig extends it). Tests per project in `test/unit/`, `test/e2e/`.
 
@@ -57,6 +58,13 @@ covering only its own files: `pnpm --filter <project> run <script>`.
 - `AI Review` workflow: Claude reviews every PR push with `.github/claude/code-review.md` (adapted
   code-review plugin, checks AGENTS.md); its `ai-review` check fails while it reports issues, so
   iterate until it passes. Fork PRs and bot pushes (e.g. `claude[bot]`) fail it.
+- Merging: `Determine Risk` workflow (`pull_request_target`, so its files come from `main`)
+  decides risk, not the agent or the issue. Fork PRs and PRs touching a `.github/CODEOWNERS` file
+  are high risk; otherwise Claude judges diff and issue by `.github/claude/determine-risk.md`
+  (low only for docs prose, cosmetic, new tests, small renderer fixes and refactors). Low risk:
+  auto-merge once required checks pass. High: the maintainer merges by hand. Verdict is the
+  `determine-risk` commit status from the gate's GitHub App (secrets
+  `GATE_APP_CLIENT_ID`, `GATE_APP_PRIVATE_KEY`). Don't turn auto-merge on or off yourself.
 - Each package's `test` runs Vitest with V8 coverage and prints the table (CI logs keep it; it
   never fails a check).
 - Smoke suite = e2e tests tagged `{ tag: "@smoke" }`; runs on every PR, meant to gate merging
