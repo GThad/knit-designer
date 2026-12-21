@@ -98,7 +98,7 @@ push to a PR, posting as `github-actions[bot]`, with the prompt in `.github/clau
 a copy of the code-review plugin's command, adapted to check against AGENTS.md and to give a result.
 Claude posts what it finds on the PR, and its `ai-review` check fails while it reports issues, so
 the PR is iterated on until a review of its latest commit passes. It doesn't affect the PR's risk.
-PRs from forks and pushes by bots (such as `claude[bot]`) fail it, as they get no review.
+PRs from forks and pushes by bots fail it, as they get no review.
 
 **E2E tests.** The `E2E Tests` workflow (`.github/workflows/e2e-tests.yml`) builds the desktop app
 and runs the whole e2e suite under `xvfb-run` on every push to `main`, and can be run by hand on any
@@ -137,11 +137,6 @@ fails a check.
 **Dependencies.** Versions are pinned exactly, and the lockfile is committed. pnpm refuses
 versions published less than a day ago and runs no install scripts; keep it that way. Update
 dependencies in their own PR.
-
-**Claude.** Mentioning `@claude` in an issue or PR asks Claude to do the work: the `Claude` workflow
-(`.github/workflows/claude.yml`) runs Claude Code as `claude[bot]`, which opens its own PR and waits
-for its checks. Only people with write access can trigger it. The Claude GitHub App can't change
-files under `.github/workflows/`, so that work has to be done locally.
 
 **README and AGENTS.md.** AGENTS.md is a concise copy of this README for coding agents. Change both
 in the same PR.
