@@ -114,9 +114,6 @@ jobs:
           # issue. Without it the action exchanges an OIDC token for the
           # Claude app's, which is refused on pull_request_target.
           github_token: ${{ github.token }}
-          # Pull requests opened by Claude through the @claude workflow are
-          # judged too.
-          allowed_bots: claude
           prompt: |
             Follow the instructions in .github/agent-prompts/determine-risk.md for pull request ${{ github.event.pull_request.number }} in ${{ github.repository }}, at commit ${{ github.event.pull_request.head.sha }}.
           # Claude may only read the pull request and its issue. The JSON
