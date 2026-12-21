@@ -53,9 +53,6 @@ jobs:
           # from main's: a pull request changing this workflow could then
           # never pass its review.
           github_token: ${{ github.token }}
-          # Pull requests opened by Claude through the @claude workflow are
-          # reviewed too.
-          allowed_bots: claude
           prompt: |
             Follow the instructions in .github/claude/code-review.md to review pull request ${{ github.event.pull_request.number }} in ${{ github.repository }}, at commit ${{ github.event.pull_request.head.sha }}.
           # The action runs in auto mode: these commands run without the safety
