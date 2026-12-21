@@ -125,8 +125,9 @@ risk. A low-risk PR gets auto-merge, so GitHub merges it once every required che
 high-risk one waits for the maintainer to merge it by hand. The workflow runs on
 `pull_request_target`, so it, CODEOWNERS and the prompt come from `main` and a PR can't change how
 its own risk is decided. It reports its verdict as the `determine-risk` commit status, posted by the
-gate's GitHub App, whose token also turns auto-merge on or off; the app's ID and private key are the
-`GATE_APP_ID` and `GATE_APP_PRIVATE_KEY` secrets. Don't turn auto-merge on or off yourself.
+gate's GitHub App, whose token also turns auto-merge on or off; the app's Client ID and private key
+are the `GATE_APP_CLIENT_ID` and `GATE_APP_PRIVATE_KEY` secrets. Don't turn auto-merge on or off
+yourself.
 
 **Coverage.** Each package's `test` script runs Vitest with V8 coverage and prints a table of the
 statements, branches, functions and lines of its `src/` that the unit tests run. CI's `Unit Tests`

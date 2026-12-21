@@ -63,8 +63,8 @@ covering only its own files: `pnpm --filter <project> run <script>`.
   are high risk; otherwise Claude judges diff and issue by `.github/claude/determine-risk.md`
   (low only for docs prose, cosmetic, new tests, small renderer fixes and refactors). Low risk:
   auto-merge once required checks pass. High: the maintainer merges by hand. Verdict is the
-  `determine-risk` commit status from the gate's GitHub App (secrets `GATE_APP_ID`,
-  `GATE_APP_PRIVATE_KEY`). Don't turn auto-merge on or off yourself.
+  `determine-risk` commit status from the gate's GitHub App (secrets
+  `GATE_APP_CLIENT_ID`, `GATE_APP_PRIVATE_KEY`). Don't turn auto-merge on or off yourself.
 - Each package's `test` runs Vitest with V8 coverage and prints the table (CI logs keep it; it
   never fails a check).
 - Smoke suite = e2e tests tagged `{ tag: "@smoke" }`; runs on every PR, meant to gate merging
