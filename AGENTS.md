@@ -58,8 +58,8 @@ covering only its own files: `pnpm --filter <project> run <script>`.
   build skips the rest. `PR Checks` workflow (`pr-checks.yml`, checks on the PR, not the code):
   `PR Description` job on description edits and pushes. `E2E Tests` workflow (whole e2e suite, xvfb,
   `--reporter=github`) on pushes to `main` and manual, not on PRs. Job names are Title Case
-  (`name:`), e.g. `Code Checks / Knit Designer Desktop`. The `main` ruleset requires the part jobs
-  except `Docs` (not yet) and `PR Description` from GitHub Actions; branches needn't be up to date.
+  (`name:`), e.g. `Code Checks / Knit Designer Desktop`. The `main` ruleset requires the five part
+  jobs and `PR Description` from GitHub Actions; branches needn't be up to date.
   Run `pnpm check` before pushing; pre-commit hook runs Biome on staged files.
 - `AI Review` workflow: Claude reviews every PR push with `.github/agent-prompts/code-review.md`
   (adapted code-review plugin, checks AGENTS.md); its `AI Review` check fails while it reports
