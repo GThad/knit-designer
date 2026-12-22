@@ -1,0 +1,43 @@
+# Human-owned files: any pull request that changes one of these is high risk.
+# The Determine Automerge Status workflow reads this file from the base branch
+# and turns auto-merge off for such pull requests, so the maintainer merges
+# them by hand. Everything else is decided by the gate's agentic check.
+# Changes to this file, the workflows and the review prompts (all under
+# .github/) are high risk too, so a pull request can't weaken its own gate.
+
+# Repository tooling, CI and the review and gate prompts.
+/.github/ @GThad
+/.githooks/ @GThad
+/scripts/ @GThad
+
+# Agent instructions and project docs that mirror them.
+/AGENTS.md @GThad
+/README.md @GThad
+/LICENSE @GThad
+
+# Lint, format, dead-code, type and test configuration, in every project.
+/biome.jsonc @GThad
+/knip.jsonc @GThad
+tsconfig*.json @GThad
+vitest.config.ts @GThad
+/.nvmrc @GThad
+/.editorconfig @GThad
+/.gitattributes @GThad
+/.gitignore @GThad
+
+# Dependencies.
+package.json @GThad
+/pnpm-lock.yaml @GThad
+/pnpm-workspace.yaml @GThad
+
+# Electron main process, preload and IPC, and the app's build configuration.
+/knit-designer-desktop/src/main/ @GThad
+/knit-designer-desktop/src/preload/ @GThad
+/knit-designer-desktop/src/shared/ @GThad
+/knit-designer-desktop/*.config.ts @GThad
+
+# The documentation site's build configuration.
+/docs/astro.config.ts @GThad
+
+# The pattern format: the library that parses and serializes it.
+/pattern-core/src/ @GThad

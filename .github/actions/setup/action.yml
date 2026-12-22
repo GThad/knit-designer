@@ -2,11 +2,32 @@ name: Set Up the Workspace
 description: >-
   Installs Node from .nvmrc, pnpm through corepack (at the version in
   package.json's packageManager field) and the workspace's dependencies from
-  the lockfile, restoring pnpm's store from the Actions cache.
+  the lockfile, restoring pnpm's store from the Actions cache. The electron
+  input adds what the desktop app needs on top.
+
+inputs:
+  electron:
+    description: >-
+      What to set up for Electron. none: nothing. build: restore Electron's
+      download cache (electron-forge package downloads its binary). run: the
+      cache, plus xvfb and the system libraries the e2e tests need to open a
+      window.
+    required: false
+    default: none
 
 runs:
   using: composite
   steps:
+    # Fail before installing anything if the input is misspelled.
+    - name: Check the electron Input
+      if: ${{ !contains(fromJSON('["none","build","run"]'), inputs.electron) }}
+      shell: bash
+      run: |
+        echo "::error::electron must be none, build or run, not '$ELECTRON'"
+        exit 1
+      env:
+        ELECTRON: ${{ inputs.electron }}
+
     - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
         node-version-file: .nvmrc
@@ -38,3 +59,20 @@ runs:
     - name: Install Dependencies
       shell: bash
       run: pnpm install --frozen-lockfile
+
+    - name: Restore Electron's Download Cache
+      if: ${{ inputs.electron == 'build' || inputs.electron == 'run' }}
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/electron
+        key: electron-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+        restore-keys: electron-${{ runner.os }}-
+
+    # The tests open a real window, so they need a virtual display (xvfb) and
+    # the libraries Electron loads.
+    - name: Install Electron's System Libraries
+      if: ${{ inputs.electron == 'run' }}
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install --yes --no-install-recommends xvfb libnss3 libasound2t64 libxss1

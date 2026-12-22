@@ -1,7 +1,7 @@
 /**
  * Names of the folders the repo's tools generate: dependencies, tsc's
- * declaration output, Vite and Electron Forge's build output, and Vitest and
- * Playwright's reports.
+ * declaration output, Vite, Electron Forge and Astro's build output, Astro's
+ * generated types, and Vitest and Playwright's reports.
  *
  * `pnpm clean` runs `pnpm purge` first, which removes the installed packages
  * from node_modules without following Windows junctions into their targets,
@@ -12,6 +12,7 @@ const generatedFolders = new Set([
 	"node_modules",
 	".tsbuild",
 	".vite",
+	".astro",
 	"out",
 	"dist",
 	"test-results",

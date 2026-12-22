@@ -3,14 +3,10 @@
 A local desktop app (Electron + TypeScript) for designing hand-knit garments, built around a
 JSON knitting pattern format (currently format version 11).
 
-Design documents and a working prototype are in [docs/](docs/):
-
-- [docs/format-spec.md](docs/format-spec.md): the pattern format
-- [docs/requirements.md](docs/requirements.md): what the app does
-- [docs/architecture.md](docs/architecture.md): how it is built
-- [docs/ideas.md](docs/ideas.md): an unfiltered log of ideas
-- [docs/examples/](docs/examples/): example patterns in format v11
-- [docs/prototype/](docs/prototype/): the interactive design prototype (reference only)
+Its public-facing documentation is a [Starlight](https://starlight.astro.build/) website in
+[docs/](docs/), with a user guide and a developer guide (concepts and APIs). It isn't deployed yet;
+run it locally (see below). Documentation about the codebase itself stays next to the code, in
+README files.
 
 ## Getting started
 
@@ -22,6 +18,7 @@ nvm install
 npm install -g corepack && corepack enable pnpm
 pnpm install                                 # also turns on the git hook
 pnpm --filter @knit-designer/desktop start   # run the app
+pnpm --filter @knit-designer/docs dev        # serve the docs site at http://localhost:4321
 ```
 
 On Linux and WSL, Electron needs a few system libraries:
@@ -32,11 +29,16 @@ display: WSLg provides one; elsewhere, run them under `xvfb-run` (`sudo apt inst
 
 - `pattern-core`: the pattern format and everything derived from it. Pure TypeScript.
 - `knit-designer-desktop`: the Electron app (`src/main`, `src/preload`, `src/renderer`, `src/shared`).
+- `docs`: the documentation website (Starlight): `src/content/docs/user/` and
+  `src/content/docs/developer/` hold the pages of its two sections.
 - `scripts/pr-template-check`: the PR description check that `pnpm pr-template:check` and CI run.
+- `scripts/determine-risk`: finds a PR's files owned in `.github/CODEOWNERS`, for `Determine Automerge Status`.
+
 - `scripts/clean`: removes what the tools generate, for `pnpm clean`.
 - `.github/workflows/`: the CI workflows, and `.github/actions/setup` the setup steps they share.
 - `tsconfig.base.json`: the one shared TypeScript config; each project's tsconfig extends it.
 - Each project keeps its tests in its own `test/` folder: `test/unit/`, and `test/e2e/` for the desktop app.
+  pattern-core's example patterns are test fixtures, in `pattern-core/test/fixtures/examples/`.
 
 ## Commands
 
@@ -44,15 +46,16 @@ display: WSLg provides one; elsewhere, run them under `xvfb-run` (`sudo apt inst
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
 | `pnpm check`             | Every check on every project: lint, format and assist checks, typecheck, dead-code check (Knip), unit tests, build     |
 | `pnpm test:e2e`          | The e2e tests (run `pnpm build` first)                                                                                 |
+| `pnpm test:smoke`        | The smoke tests: the e2e tests tagged `@smoke` (run `pnpm build` first)                                                |
 | `pnpm pr-template:check` | Check that the branch's PR description follows the PR template                                                         |
 | `pnpm format`            | Apply Biome formatting                                                                                                 |
 | `pnpm assist`            | Apply Biome assists (import sorting)                                                                                   |
 | `pnpm clean`             | Remove everything the tools generate (`node_modules/`, build and test output), keeping local ignored files like `.env` |
 
-Each project (`pattern-core`, `knit-designer-desktop`, each of `scripts/*`, and the root) has its
-own `lint`, `format:check`, `assist:check`, `typecheck` and `knip` scripts, plus `test` and `build`
-where it has them. They cover only that project's files; the root's cover the config files at the
-repository root. Run one with `pnpm --filter <project> run <script>`, or at the root for the
+Each project (`pattern-core`, `knit-designer-desktop`, `docs`, each of `scripts/*`, and the root)
+has its own `lint`, `format:check`, `assist:check`, `typecheck` and `knip` scripts, plus `test` and
+`build` where it has them. They cover only that project's files; the root's cover the config files
+at the repository root. Run one with `pnpm --filter <project> run <script>`, or at the root for the
 root's. `pnpm format` and `pnpm assist` fix the whole workspace.
 
 ## Contributing
@@ -72,22 +75,37 @@ characters or fewer, with no trailing period ("Add pattern parser"). Then a blan
 that explains why, wrapped at 72 characters.
 
 **Pull requests.** One topic per PR, and every PR addresses a GitHub issue: open one first if
-there isn't one, and link it from the description's Issue section with a closing keyword
-("Closes #12") so merging closes it. The title follows the commit subject rules and the
+there isn't one, and link it from the description's Issue section. An issue can take several
+PRs: the PR that finishes it uses a closing keyword ("Closes #12") so merging closes it, and the
+ones before it say "Part of #12". The title follows the commit subject rules and the
 description follows `.github/pull_request_template.md`. Together they become the squash commit on
 `main`.
 
 **Checks.** GitHub Actions runs the checks on every pull request and every push to `main`, on
-GitHub-hosted Linux runners. The `Checks` workflow (`.github/workflows/checks.yml`), which can also
-be run by hand on any branch from the Actions tab, has one job per part of the workspace:
-`repository-root` (the config files at the repository root), `pattern-core`, `knit-designer-desktop`
-and `scripts`. Each check is a step that runs that part's pnpm script, and a job's checks run in
+GitHub-hosted Linux runners. The `Code Checks` workflow (`.github/workflows/code-checks.yml`), which
+can also be run by hand on any branch from the Actions tab, has one job per part of the workspace:
+`Repository Root` (the config files at the repository root), `Pattern Core`, `Knit Designer Desktop`,
+`Docs` and `Scripts`. Each check is a step that runs that part's pnpm script, and a job's checks run in
 parallel, so a check runs the same command locally and in CI, and a failing check doesn't stop the
-others. The `PR Template Check` workflow runs `pnpm pr-template:check` each time the description is
-edited or the branch is pushed. The ruleset on `main` requires those five jobs to pass, reported by
-GitHub Actions; branches needn't be up to date with `main`. Run `pnpm check` before pushing. The
-pre-commit hook in `.githooks/`, which `pnpm install` turns on, checks staged files with Biome; don't
-bypass it with `--no-verify`.
+others. `Knit Designer Desktop` builds the app first, as its smoke tests (see below) need it; if the
+build fails, the job's other checks are skipped. `Docs` builds the site after its other checks,
+even if one fails, because `astro check` and `astro build` both regenerate `docs/.astro/`. The
+`PR Checks` workflow
+(`.github/workflows/pr-checks.yml`) checks the PR itself rather than its code: its
+`PR Description` job runs `pnpm pr-template:check` each time the description is edited or the
+branch is pushed. Jobs are named in Title Case, so a check shows as, for example,
+`Code Checks / Knit Designer Desktop`. The ruleset on `main` requires the five part jobs and
+`PR Description` to pass, reported by GitHub Actions; branches needn't be up to date with `main`.
+Run `pnpm check` before pushing. The pre-commit hook in `.githooks/`, which `pnpm install` turns
+on, checks staged files with Biome; don't bypass it with `--no-verify`.
+
+**AI review.** The `AI Review` workflow (`.github/workflows/ai-review.yml`) has Claude review every
+push to a PR, posting as `github-actions[bot]`, with the prompt in
+`.github/agent-prompts/code-review.md`: a copy of the code-review plugin's command, adapted to check
+against AGENTS.md and to give a result. Claude posts what it finds on the PR, and its `AI Review`
+check fails while it reports issues, so the PR is iterated on until a review of its latest commit
+passes. It doesn't affect the PR's risk. PRs from forks and pushes by bots fail it,
+as they get no review.
 
 **E2E tests.** The `E2E Tests` workflow (`.github/workflows/e2e-tests.yml`) builds the desktop app
 and runs the whole e2e suite under `xvfb-run` on every push to `main`, and can be run by hand on any
@@ -97,6 +115,28 @@ merging: run `pnpm build` and `pnpm test:e2e` before merging. Locally, Playwrigh
 they run and writes an HTML report to `knit-designer-desktop/playwright-report/`, which opens when a
 test fails.
 
+**Smoke tests.** The e2e tests tagged `@smoke` (Playwright's `{ tag: "@smoke" }`) are the smoke
+suite, which runs on every pull request: the `Code Checks` workflow's `Knit Designer Desktop` job
+runs them after its build, with `pnpm test:smoke` under `xvfb-run`, as a parallel step beside the
+job's other checks, reporting like the `E2E Tests` workflow. As part of that job, they gate merging.
+Tag only fast tests of the app's core paths (it starts, a pattern
+opens, saving works), so the suite stays within a few minutes.
+
+**Merging.** The `Determine Automerge Status` workflow
+(`.github/workflows/determine-automerge-status.yml`) decides how each PR merges, by determining its
+risk; neither the implementing agent nor the issue's author does. A PR from a fork, or one that
+changes a file owned in `.github/CODEOWNERS` (`.github/` itself, the agent docs, tool configuration,
+dependencies, Electron main, preload and IPC code, and the pattern format), is high risk. Otherwise
+Claude judges the diff and the linked issue by `.github/agent-prompts/determine-risk.md`, which
+allows only docs prose, cosmetic changes, new tests, and small fixes and refactors in the renderer
+to be low risk. A low-risk PR gets auto-merge, so GitHub merges it once every required check passes;
+a high-risk one waits for the maintainer to merge it by hand. The workflow runs on
+`pull_request_target`, so it, CODEOWNERS and the prompt come from `main` and a PR can't change how
+its own risk is decided. It reports the result as the `automerge-status` commit status, posted by
+the gate's GitHub App, whose token also turns auto-merge on or off; the app's Client ID and private
+key are the `GATE_APP_CLIENT_ID` and `GATE_APP_PRIVATE_KEY` secrets. Don't turn auto-merge on or off
+yourself.
+
 **Coverage.** Each package's `test` script runs Vitest with V8 coverage and prints a table of the
 statements, branches, functions and lines of its `src/` that the unit tests run. CI's `Unit Tests`
 steps print it to their logs, which GitHub Actions keeps with each run. It reports only and never
@@ -104,7 +144,8 @@ fails a check.
 
 **Dependencies.** Versions are pinned exactly, and the lockfile is committed. pnpm refuses
 versions published less than a day ago and runs no install scripts; keep it that way. Update
-dependencies in their own PR.
+dependencies in their own PR. Exceptions are explained where they're made: the docs site's
+TypeScript version in `docs/README.md`, and pnpm overrides in `pnpm-workspace.yaml`.
 
 **README and AGENTS.md.** AGENTS.md is a concise copy of this README for coding agents. Change both
 in the same PR.

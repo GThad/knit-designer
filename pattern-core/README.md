@@ -1,6 +1,6 @@
 # pattern-core
 
-The library for Knit Designer's JSON pattern format (see [`docs/format-spec.md`](../docs/format-spec.md)).
+The library for Knit Designer's JSON pattern format.
 It reads and writes pattern files, and works out what a pattern makes.
 
 It is pure TypeScript: its `src/` can't use Node or DOM APIs, so it runs anywhere, including the
@@ -14,7 +14,7 @@ Import it only through its entry point, `src/index.ts`.
   diagnostics, each with a JSON Pointer to where it is.
 - `serialize(pattern)`: writes a `Pattern` in the format's stable layout: two-space indentation,
   a final newline and every object's keys in schema order, so the same pattern always gives the
-  same text. Every example in `docs/examples/` round-trips byte for byte.
+  same text. Every example in `test/fixtures/examples/` round-trips byte for byte.
 - `resolve(pattern, size)`: runs a pattern's rows on a model of the needles, for one size
   (`undefined` for a pattern without sizes), piece by piece. It returns a `ResolvedPattern`: every
   row and loop with its operation, yarn and the loops it was made from, laid out across the fabric
@@ -42,14 +42,16 @@ The exports are what the app and tests use today; more are added as they are nee
 - `parse.ts`, `serialize.ts`: file encoding. `serialize` walks the JSON Schema to order keys.
 - `evaluate.ts`: counts from expressions (`per_size`, formulas, measurements, gauges, arithmetic
   with units, explicit rounding).
-- `resolve/`: the needle simulation, ported from the reference engine in `docs/spec.html`.
+- `resolve/`: the needle simulation, ported from the reference engine in `docs/spec.html` (since
+  deleted from `docs/`; git history keeps it).
   `model.ts` is the read-only output; `state.ts` is the mutable state it is built in; the other
   files work motions, stitch entries and rows, lay out rows and derive edges.
 
 ## Tests
 
-`test/unit/` covers each part. `resolve-examples.test.ts` checks every example in every size
-against `fixtures/reference-results.json`: what the reference engine in `docs/spec.html` derives
+`test/unit/` covers each part. Example patterns in the format are in `test/fixtures/examples/`.
+`resolve-examples.test.ts` checks every example in every size against
+`test/unit/fixtures/reference-results.json`: what the reference engine derives
 (stitch and row counts, edges, seams, and a digest of every loop's position and every row). A
 change there means the resolver no longer agrees with the reference engine.
 

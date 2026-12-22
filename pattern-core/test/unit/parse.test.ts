@@ -50,3 +50,25 @@ describe("parse", () => {
 		expect(result.ok).toBe(false);
 	});
 });
+
+describe("parse on documents that can't be patterns", () => {
+	it.each([
+		["null", "null"],
+		["a number", "42"],
+		["a string", '"pattern"'],
+		["a boolean", "true"],
+	])("reports %s as a document that isn't an object", (_, text) => {
+		const result = parse(text);
+		expect(result.ok || result.diagnostics).toEqual([
+			expect.objectContaining({ rule: "format/shape", path: "" }),
+		]);
+	});
+
+	it("refuses a pattern without a version", () => {
+		const { version: _, ...unversioned } = minimal;
+		const result = parse(JSON.stringify(unversioned));
+		expect(result.ok || result.diagnostics).toEqual([
+			expect.objectContaining({ rule: "format/version", path: "/version" }),
+		]);
+	});
+});

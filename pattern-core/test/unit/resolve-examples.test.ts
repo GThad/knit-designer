@@ -10,12 +10,13 @@ import {
 } from "../../src/index.ts";
 
 // reference-results.json holds what the reference engine (the simulator in
-// docs/spec.html, which this library's resolver is ported from) derives from
+// docs/spec.html, which this library's resolver is ported from; that page has
+// since been deleted from docs/, and git history keeps it) derives from
 // each example in each size. `layout` is a digest of every loop's position,
 // every row and every edge point and seam pair, so any change to the layout
 // shows up; the other fields say roughly what changed.
 
-const examplesDir = join(import.meta.dirname, "../../../docs/examples");
+const examplesDir = join(import.meta.dirname, "../fixtures/examples");
 const reference: Record<string, unknown[]> = JSON.parse(
 	readFileSync(join(import.meta.dirname, "fixtures/reference-results.json"), {
 		encoding: "utf8",
@@ -121,7 +122,7 @@ const examples = readdirSync(examplesDir)
 	.filter((name) => name.endsWith(".json"))
 	.map((name) => name.slice(0, -".json".length));
 
-describe("resolve on docs/examples", () => {
+describe("resolve on the example patterns", () => {
 	it("has a reference result for every example", () => {
 		const byName = (a: string, b: string) => a.localeCompare(b);
 		expect(Object.keys(reference).toSorted(byName)).toEqual(
