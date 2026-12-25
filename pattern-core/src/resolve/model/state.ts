@@ -183,7 +183,7 @@ export interface Step {
 	readonly entry: OperationEntry;
 	/** Loops this operation made or moved. */
 	readonly touched: Set<LoopState>;
-	/** Loops formed off the needles, waiting for knit_held. */
+	/** Loops formed off the needles, waiting for knitHeld. */
 	readonly held: ParentState[];
 	/** Loops this operation made, in the order made. */
 	readonly created: LoopState[];

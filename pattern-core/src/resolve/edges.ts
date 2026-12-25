@@ -74,7 +74,7 @@ const boundPoint = (
 	// at the start of a pattern row (a stepped armhole) belong to that row's
 	// starting edge.
 	let edge: EdgeName = START_EDGE[closing.side];
-	if (closing.segmentType === "bind_off") {
+	if (closing.segmentType === "bindOff") {
 		edge = "top";
 	}
 	return {
@@ -106,7 +106,7 @@ export const deriveEdges = (
 	};
 	piece.rows.forEach((row, index) => {
 		rowEnds(piece, row, piece.rows[index - 1], edges);
-		if (row.segmentType === "cast_on" || row.segmentType === "pick_up") {
+		if (row.segmentType === "castOn" || row.segmentType === "pickUp") {
 			for (const loop of row.created) {
 				edges.bottom.push({
 					piece: piece.index,

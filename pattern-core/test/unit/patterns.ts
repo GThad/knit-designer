@@ -21,27 +21,27 @@ const operations: Pattern["operations"] = [
 	{
 		slug: "m1l",
 		motions: [
-			{ do: "lift_strand", from: "front" },
+			{ do: "liftStrand", from: "front" },
 			{ do: "knit", loops: 1, through: "back" },
 		],
 	},
-	{ slug: "slip-knot", motions: [{ do: "slip_knot" }] },
+	{ slug: "slip-knot", motions: [{ do: "slipKnot" }] },
 	{
 		slug: "long-tail",
 		motions: [
-			{ do: "form_loop", yarn: "tail", on: "thumb" },
-			{ do: "knit_held", yarn: "working" },
+			{ do: "formLoop", yarn: "tail", on: "thumb" },
+			{ do: "knitHeld", yarn: "working" },
 		],
 	},
-	{ slug: "pso", motions: [{ do: "pass_over" }] },
+	{ slug: "pso", motions: [{ do: "passOver" }] },
 	{
 		slug: "fasten-off",
-		motions: [{ do: "cut_yarn" }, { do: "pull_through" }],
+		motions: [{ do: "cutYarn" }, { do: "pullThrough" }],
 	},
 ];
 
 const castOn = (stitches: number): Segment => ({
-	type: "cast_on",
+	type: "castOn",
 	rows: [
 		{ join: "mc" },
 		{
@@ -58,7 +58,7 @@ const castOn = (stitches: number): Segment => ({
 
 /** The standard bind off, after a wrong-side row, then the yarn cut. */
 const bindOff = (): Segment => ({
-	type: "bind_off",
+	type: "bindOff",
 	rows: [
 		{
 			stitches: [

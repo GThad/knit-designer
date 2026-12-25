@@ -32,7 +32,7 @@ export const ROW_DEFINITIONS = {
 	cut: Type.Object({ cut: slug() }, CLOSED),
 	segment: Type.Object(
 		{
-			type: Type.Enum(["cast_on", "pick_up", "pattern", "bind_off"]),
+			type: Type.Enum(["castOn", "pickUp", "pattern", "bindOff"]),
 			slug: Type.Optional(slug()),
 			label: label(),
 			rows: Type.Array(rowEntry()),

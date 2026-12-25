@@ -17,10 +17,10 @@
       "label": "Fasten off",
       "motions": [
         {
-          "do": "cut_yarn"
+          "do": "cutYarn"
         },
         {
-          "do": "pull_through"
+          "do": "pullThrough"
         }
       ]
     },
@@ -40,12 +40,12 @@
       "label": "Long tail cast on",
       "motions": [
         {
-          "do": "form_loop",
+          "do": "formLoop",
           "yarn": "tail",
           "on": "thumb"
         },
         {
-          "do": "knit_held",
+          "do": "knitHeld",
           "yarn": "working"
         }
       ]
@@ -66,7 +66,7 @@
       "label": "Pass over",
       "motions": [
         {
-          "do": "pass_over"
+          "do": "passOver"
         }
       ]
     },
@@ -75,7 +75,7 @@
       "label": "Slip knot",
       "motions": [
         {
-          "do": "slip_knot"
+          "do": "slipKnot"
         }
       ]
     }
@@ -86,7 +86,7 @@
       "label": "Back",
       "segments": [
         {
-          "type": "cast_on",
+          "type": "castOn",
           "slug": "long-tail-cast-on",
           "label": "Long tail cast on",
           "rows": [
@@ -252,7 +252,7 @@
           ]
         },
         {
-          "type": "bind_off",
+          "type": "bindOff",
           "slug": "left-shoulder",
           "label": "Left shoulder",
           "rows": [
@@ -358,7 +358,7 @@
           ]
         },
         {
-          "type": "bind_off",
+          "type": "bindOff",
           "slug": "right-shoulder",
           "label": "Right shoulder",
           "rows": [

@@ -31,34 +31,34 @@ export const OPERATION_DEFINITIONS = {
 		CLOSED,
 	),
 	returnToLeftMotion: Type.Object(
-		{ do: Type.Literal("return_to_left"), loops: Type.Integer({ minimum: 1 }) },
+		{ do: Type.Literal("returnToLeft"), loops: Type.Integer({ minimum: 1 }) },
 		CLOSED,
 	),
 	liftStrandMotion: Type.Object(
-		{ do: Type.Literal("lift_strand"), from: Type.Enum(["front", "back"]) },
+		{ do: Type.Literal("liftStrand"), from: Type.Enum(["front", "back"]) },
 		CLOSED,
 	),
 	formLoopMotion: Type.Object(
 		{
-			do: Type.Literal("form_loop"),
+			do: Type.Literal("formLoop"),
 			yarn: Type.Literal("tail"),
 			on: Type.Literal("thumb"),
 		},
 		CLOSED,
 	),
 	knitHeldMotion: Type.Object(
-		{ do: Type.Literal("knit_held"), yarn: Type.Literal("working") },
+		{ do: Type.Literal("knitHeld"), yarn: Type.Literal("working") },
 		CLOSED,
 	),
 	plainMotion: Type.Object(
 		{
 			do: Type.Enum([
-				"yarn_over",
-				"slip_knot",
-				"pass_over",
-				"cut_yarn",
-				"pull_through",
-				"pick_up",
+				"yarnOver",
+				"slipKnot",
+				"passOver",
+				"cutYarn",
+				"pullThrough",
+				"pickUp",
 			]),
 		},
 		CLOSED,

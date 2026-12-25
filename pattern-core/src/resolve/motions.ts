@@ -154,44 +154,44 @@ const runMotion = (step: Step, motion: Motion): void => {
 		case "slip":
 			slip(step, motion);
 			return;
-		case "return_to_left":
+		case "returnToLeft":
 			for (const item of simulation.right.splice(0, motion.loops)) {
 				simulation.left.unshift(item);
 			}
 			return;
-		case "lift_strand":
+		case "liftStrand":
 			simulation.left.unshift({
 				kind: "strand",
 				between: [row.lastConsumed, simulation.left.find(isLoop)],
 				mount: STRAND_MOUNT[motion.from],
 			});
 			return;
-		case "slip_knot":
+		case "slipKnot":
 			makeLoop(step, "slip-knot", undefined, []);
 			return;
-		case "form_loop":
+		case "formLoop":
 			step.held.push({ kind: "thumb" });
 			return;
-		case "knit_held":
+		case "knitHeld":
 			makeLoop(step, "long-tail", "front", step.held.splice(-1, 1));
 			return;
-		case "pick_up":
+		case "pickUp":
 			if (simulation.pickPoint !== undefined) {
 				makeLoop(step, "pick-up", "front", [
 					{ kind: "edge", point: simulation.pickPoint },
 				]);
 			}
 			return;
-		case "yarn_over":
+		case "yarnOver":
 			makeLoop(step, "yarn-over", undefined, []);
 			return;
-		case "pass_over":
+		case "passOver":
 			passOver(step);
 			return;
-		case "cut_yarn":
+		case "cutYarn":
 			// Yarns being joined or cut only matters to validation.
 			return;
-		case "pull_through": {
+		case "pullThrough": {
 			const [loop] = takeLoops(simulation.right, 1);
 			if (loop !== undefined) {
 				loop.fastened = true;
