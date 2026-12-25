@@ -235,10 +235,22 @@ const checkRecord = (
 	if (!isObject(value)) {
 		return [issue(path, "Expected an object.")];
 	}
-	const [entry = ANYTHING] = Object.values(node.patternProperties ?? {});
-	return Object.entries(value).flatMap(([key, item]) =>
-		check(item, entry, pointer(path, key)),
+	// Every record in the format is keyed by slugs, under one key pattern.
+	const [[keyPattern, entry] = [SLUG_PATTERN, ANYTHING]] = Object.entries(
+		node.patternProperties ?? {},
 	);
+	const keys = new RegExp(keyPattern, "u");
+	return Object.entries(value).flatMap(([key, item]) => {
+		if (!keys.test(key)) {
+			return [
+				issue(
+					pointer(path, key),
+					`The key ${JSON.stringify(key)} isn't a slug: use lowercase letters and digits, in groups joined by "-".`,
+				),
+			];
+		}
+		return check(item, entry, pointer(path, key));
+	});
 };
 
 /** The issues of a value's structure: its variant, keys and items. */

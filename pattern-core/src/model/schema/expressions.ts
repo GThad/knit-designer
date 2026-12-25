@@ -35,7 +35,10 @@ export const ROW_TIMES = Type.Union([EXPRESSION, Type.Ref("untilStitches")]);
 
 /** The definitions of expressions and of the conditions that end repeats. */
 export const EXPRESSION_DEFINITIONS = {
-	perSize: Type.Object({ perSize: Type.Record(SLUG, EXPRESSION) }, CLOSED),
+	perSize: Type.Object(
+		{ perSize: Type.Record(SLUG, EXPRESSION, CLOSED) },
+		CLOSED,
+	),
 	formulaReference: Type.Object({ formula: SLUG }, CLOSED),
 	measurementReference: Type.Object({ measurement: SLUG }, CLOSED),
 	gaugeReference: Type.Object(

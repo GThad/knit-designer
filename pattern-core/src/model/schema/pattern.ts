@@ -84,7 +84,7 @@ const DEFINITIONS = {
 		{
 			slug: SLUG,
 			label: LABEL,
-			measurements: Type.Record(SLUG, Type.Ref("length")),
+			measurements: Type.Record(SLUG, Type.Ref("length"), CLOSED),
 		},
 		CLOSED,
 	),
