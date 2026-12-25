@@ -1,4 +1,10 @@
-import type { EdgeName, EdgeStretch } from "../model/schema/types.ts";
+import type { Issue } from "../model/issue.ts";
+import type {
+	EdgeName,
+	EdgeStretch,
+	SegmentType,
+} from "../model/schema/types.ts";
+import type { LoopKind } from "./model/resolved.ts";
 import type {
 	EdgePointState,
 	LoopState,
@@ -7,6 +13,7 @@ import type {
 	Simulation,
 } from "./model/state.ts";
 import { END_EDGE, START_EDGE } from "./state.ts";
+import { MOTIONS } from "./stitches.ts";
 
 /** Tolerance when comparing positions along an edge. */
 const EPSILON = 1e-6;
@@ -88,6 +95,49 @@ const boundPoint = (
 	};
 };
 
+/** What each edge rule check reports, by its rule. */
+const EDGE_ISSUES = {
+	"edges/cast-on":
+		"Stitches cast on outside a cast-on segment aren't on any edge yet.",
+	"edges/pick-up":
+		"Stitches picked up outside a pick-up segment aren't on any edge yet.",
+	"edges/bind-off":
+		"Stitches bound off after a live stitch in the same row, outside a bind-off segment, are put on the wrong edge.",
+} as const;
+
+type EdgeRule = keyof typeof EDGE_ISSUES;
+
+/**
+ * The loops the edge rules put on the bottom edge: the segment type each must
+ * be made in to get there, and the rule that reports one made elsewhere.
+ */
+const BOTTOM_LOOPS: Partial<
+	Record<LoopKind, { readonly segment: SegmentType; readonly rule: EdgeRule }>
+> = {
+	"slip-knot": { segment: "castOn", rule: "edges/cast-on" },
+	"long-tail": { segment: "castOn", rule: "edges/cast-on" },
+	"pick-up": { segment: "pickUp", rule: "edges/pick-up" },
+};
+
+/** Whether a row binds off a loop after one of its stitches made a loop that stays live. */
+const bindsOffLate = (row: RowState): boolean => {
+	let liveMade = false;
+	for (const event of row.events) {
+		if (event.kind === "stitch") {
+			const passesOver = MOTIONS[event.stitch].some(
+				(motion) => motion.do === "passOver",
+			);
+			if (passesOver && liveMade) {
+				return true;
+			}
+			liveMade ||= event.created.some(
+				(loop) => !loop.bound || loop.closedInRow !== row.index,
+			);
+		}
+	}
+	return false;
+};
+
 /**
  * Derives a piece's edges from its rows, which must already be laid out.
  *
@@ -133,6 +183,44 @@ export const deriveEdges = (
 	edges.left.sort((a, b) => a.row - b.row);
 	edges.right.sort((a, b) => a.row - b.row);
 	return edges;
+};
+
+/**
+ * Checks a piece for loops the edge rules can't place: the rules decide edges
+ * by segment type, and these loops are made or bound off where their segment's
+ * type doesn't say how.
+ *
+ * @remarks
+ * Each rule reports once per segment, pointing at the segment, since resolved
+ * rows don't yet map back to the entries that made them. The rules go when
+ * edges are derived from the piece's outline instead.
+ *
+ * @param piece - The piece, worked.
+ * @returns The issues found, in the order of the piece's segments.
+ */
+export const checkEdges = (piece: PieceState): Issue[] => {
+	const found = new Map<string, Issue>();
+	const report = (row: RowState, rule: EdgeRule): void => {
+		const path = `/pieces/${piece.index}/segments/${row.segment}`;
+		found.set(`${path} ${rule}`, {
+			severity: "error",
+			rule,
+			message: EDGE_ISSUES[rule],
+			path,
+		});
+	};
+	for (const row of piece.rows) {
+		for (const loop of row.created) {
+			const bottom = BOTTOM_LOOPS[loop.kind];
+			if (bottom !== undefined && row.segmentType !== bottom.segment) {
+				report(row, bottom.rule);
+			}
+		}
+		if (row.segmentType !== "bindOff" && bindsOffLate(row)) {
+			report(row, "edges/bind-off");
+		}
+	}
+	return [...found.values()];
 };
 
 /**

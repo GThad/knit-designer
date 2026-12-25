@@ -23,8 +23,8 @@ Import it only through its entry point, `src/index.ts`.
 - `resolve(pattern, size)`: runs a pattern's rows on a model of the needles, for one size
   (`undefined` for a pattern without sizes), piece by piece. It returns a `ResolvedPattern`: every
   row and loop with its stitch, yarn and the loops it was made from, laid out across the fabric
-  (`x`) and up it (`level`), with each piece's edges and the seams between pieces. This is the
-  shared input of the views.
+  (`x`) and up it (`level`), with each piece's edges and the seams between pieces, and the issues
+  found while resolving. This is the shared input of the views.
 - `FORMAT_VERSION`, the version of the format this library reads and writes.
 - `STITCHES`, the stitches a pattern can work, by slug. A row is a list of operations, the actions
   a knitter takes in order; working a stitch in a yarn is one kind, and placing a marker or
@@ -43,10 +43,13 @@ API uses them.
 
 ## Not yet
 
-- **Validation.** `resolve` assumes a valid pattern: references resolve, counts come out whole,
-  repeats reach their stop condition. An invalid pattern can resolve to nonsense or never finish.
-  Validation rules, issues with sizes and resolved positions, and resolving invalid
-  patterns as far as possible (architecture section 3) come next.
+- **Validation.** The only issues `resolve` reports so far are loops its edge rules can't place.
+  Edges are decided by segment type, so stitches cast on, picked up, or bound off after a live
+  stitch in a segment whose type doesn't say how get an `edges/…` error. These rules go when
+  edges come from each piece's outline (issue #63). Otherwise `resolve` assumes a valid pattern:
+  references resolve, counts come out whole, repeats reach their stop condition. An invalid pattern
+  can resolve to nonsense or never finish. Validation rules, issues with sizes and resolved
+  positions, and resolving invalid patterns as far as possible (architecture section 3) come next.
 - More operations (only the ones the examples use exist so far), standard edits, migrations and
   source maps from resolved rows back to the document.
 

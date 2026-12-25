@@ -139,8 +139,8 @@ describe("resolve on the example patterns", () => {
 		if (sizes.length === 0) {
 			sizes.push(undefined);
 		}
-		expect(sizes.map((size) => summarize(resolve(pattern, size)))).toEqual(
-			reference[name],
-		);
+		const resolved = sizes.map((size) => resolve(pattern, size));
+		expect(resolved.map(summarize)).toEqual(reference[name]);
+		expect(resolved.flatMap((each) => each.issues)).toEqual([]);
 	});
 });

@@ -1,3 +1,4 @@
+import type { Issue } from "../../model/issue.ts";
 import type {
 	EdgeName,
 	Pattern,
@@ -147,6 +148,8 @@ export interface Simulation {
 	right: NeedleItem[];
 	/** The edge point being picked up through, inside a pick-up entry. */
 	pickPoint: EdgePointState | undefined;
+	/** Problems found so far. */
+	readonly issues: Issue[];
 }
 
 /** The piece being worked and where its rows have got to. */

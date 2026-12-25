@@ -1,3 +1,4 @@
+import type { Issue } from "../../model/issue.ts";
 import type {
 	EdgeName,
 	EdgeStretch,
@@ -250,4 +251,6 @@ export interface ResolvedPattern {
 	readonly loops: readonly Loop[];
 	/** Every seam, in the pattern's order. */
 	readonly seams: readonly ResolvedSeam[];
+	/** Problems found while resolving, in the order found. */
+	readonly issues: readonly Issue[];
 }

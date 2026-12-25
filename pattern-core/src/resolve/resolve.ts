@@ -1,5 +1,5 @@
 import type { Pattern, Piece, Seam } from "../model/schema/types.ts";
-import { deriveEdges, edgeStretch } from "./edges.ts";
+import { checkEdges, deriveEdges, edgeStretch } from "./edges.ts";
 import { createEvaluator } from "./evaluate.ts";
 import { layOutRows } from "./layout.ts";
 import type { ResolvedPattern, ResolvedSeam } from "./model/resolved.ts";
@@ -54,6 +54,7 @@ const resolvePiece = (
 	simulation.right = [];
 	layOutRows(piece.rows);
 	piece.edges = deriveEdges(piece);
+	simulation.issues.push(...checkEdges(piece));
 	return piece;
 };
 
@@ -103,8 +104,9 @@ const resolveSeam = (
  * the pieces' edges and the seams between them.
  *
  * @remarks
- * The pattern is assumed to be valid. Checking that is future work; an
- * invalid pattern can resolve to nonsense, or never finish.
+ * The pattern is assumed to be valid. Checking that is mostly future work; an
+ * invalid pattern can resolve to nonsense, or never finish. The issues it
+ * reports so far are loops its edge rules can't place.
  *
  * @param pattern - The pattern to resolve.
  * @param size - One of the pattern's size slugs, or `undefined` for a pattern
@@ -125,6 +127,7 @@ export const resolve = (
 		left: [],
 		right: [],
 		pickPoint: undefined,
+		issues: [],
 	};
 	pattern.pieces.forEach((definition, index) => {
 		simulation.pieces.push(resolvePiece(simulation, definition, index));
@@ -137,5 +140,6 @@ export const resolve = (
 		seams: pattern.finishing.map((seam, index) =>
 			resolveSeam(simulation, seam, index),
 		),
+		issues: simulation.issues,
 	};
 };
