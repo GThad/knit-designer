@@ -58,6 +58,14 @@ the yarn in back). One the Council has no abbreviation for is spelled out (`pass
 `double-stitch`, `fasten-off`). Names for people, such as "Knit two together", are the app's to
 give.
 
+## Rounding to the nearest rounds halves up
+
+A `round` expression with `"direction": "nearest"` rounds a value exactly halfway between two
+multiples up: 98 rounded to a multiple of 4 is 100, and 102 is 104. The format doesn't state the
+rule; it is how pattern-core evaluates rounding, recorded here so callers can rely on it. Ties are
+common in knitting arithmetic, where counts are often even and repeats are often 2 or 4. A
+designer who needs the other way rounds `"up"` or `"down"` instead.
+
 ## Every property is required
 
 No property in the format is optional. A file states every value, including the plain ones:

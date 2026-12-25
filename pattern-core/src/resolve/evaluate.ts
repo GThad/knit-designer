@@ -13,6 +13,10 @@ const MILLIMETRES: Readonly<Record<Length["unit"], number>> = {
 	in: 25.4,
 };
 
+/**
+ * How each rounding direction rounds a number of multiples. `nearest` rounds
+ * halves up: 98 to a multiple of 4 is 100.
+ */
 const ROUNDING = {
 	nearest: Math.round,
 	up: Math.ceil,

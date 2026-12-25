@@ -95,6 +95,16 @@ describe("createEvaluator", () => {
 		}).toEqual({ nearest: 8, up: 12, down: 8 });
 	});
 
+	it("rounds halves up when rounding to the nearest multiple", () => {
+		const evaluator = createEvaluator(sized, "s");
+		const nearest = (value: number) =>
+			evaluator.count({ round: value, to: 4, direction: "nearest" });
+		expect({ 98: nearest(98), 102: nearest(102) }).toEqual({
+			98: 100,
+			102: 104,
+		});
+	});
+
 	it("doesn't let floating-point error move an exact multiple", () => {
 		const evaluator = createEvaluator(sized, "s");
 		// 0.3 / 0.1 is 2.9999999999999996 in floating point.
