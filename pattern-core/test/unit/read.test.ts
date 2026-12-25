@@ -1,16 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { read } from "../../src/index.ts";
+import { FORMAT_VERSION, read } from "../../src/index.ts";
 import { bytesOf } from "./bytes.ts";
-import { EMPTY } from "./patterns.ts";
+import { examplePattern } from "./examples.ts";
+import { across, EMPTY, k, swatch } from "./patterns.ts";
 
 describe("read", () => {
 	describe("a pattern of the right shape", () => {
-		it("reads it", () => {
-			const bytes = bytesOf(JSON.stringify(EMPTY));
+		it.each([
+			["an empty pattern", EMPTY],
+			["a swatch", swatch([{ operations: [across(k)], short: false }])],
+			[
+				"a pattern with sizes, gauges and formulas",
+				examplePattern("graded-panel"),
+			],
+			["pieces joined by seams", examplePattern("vest")],
+		])("reads %s", (_, pattern) => {
+			const bytes = bytesOf(JSON.stringify(pattern));
 
 			const result = read(bytes);
 
-			expect(result).toEqual({ ok: true, pattern: EMPTY });
+			expect(result).toEqual({ ok: true, pattern });
 		});
 	});
 
@@ -23,7 +32,11 @@ describe("read", () => {
 			expect(result).toEqual({
 				ok: false,
 				issues: [
-					expect.objectContaining({ rule: "syntax/encoding", path: "" }),
+					{
+						rule: "syntax/encoding",
+						message: "The file isn't UTF-8 text.",
+						path: "",
+					},
 				],
 			});
 		});
@@ -37,7 +50,9 @@ describe("read", () => {
 
 			expect(result).toEqual({
 				ok: false,
-				issues: [expect.objectContaining({ rule: "syntax/json", path: "" })],
+				issues: [
+					{ rule: "syntax/json", message: expect.any(String), path: "" },
+				],
 			});
 		});
 	});
@@ -56,7 +71,13 @@ describe("read", () => {
 
 			expect(result).toEqual({
 				ok: false,
-				issues: [expect.objectContaining({ rule: "format/shape", path: "" })],
+				issues: [
+					{
+						rule: "format/shape",
+						message: "A pattern must be a JSON object.",
+						path: "",
+					},
+				],
 			});
 		});
 	});
@@ -70,7 +91,11 @@ describe("read", () => {
 			expect(result).toEqual({
 				ok: false,
 				issues: [
-					expect.objectContaining({ rule: "format/version", path: "/version" }),
+					{
+						rule: "format/version",
+						message: `Only format version ${FORMAT_VERSION} can be read.`,
+						path: "/version",
+					},
 				],
 			});
 		});
@@ -86,7 +111,11 @@ describe("read", () => {
 			expect(result).toEqual({
 				ok: false,
 				issues: [
-					expect.objectContaining({ rule: "format/version", path: "/version" }),
+					{
+						rule: "format/version",
+						message: `Only format version ${FORMAT_VERSION} can be read.`,
+						path: "/version",
+					},
 				],
 			});
 		});
@@ -102,12 +131,13 @@ describe("read", () => {
 
 			expect(result).toEqual({
 				ok: false,
-				issues: expect.arrayContaining([
-					expect.objectContaining({
+				issues: [
+					{
 						rule: "format/shape",
+						message: 'Expected "flat".',
 						path: "/construction",
-					}),
-				]),
+					},
+				],
 			});
 		});
 	});
@@ -120,9 +150,52 @@ describe("read", () => {
 
 			expect(result).toEqual({
 				ok: false,
-				issues: expect.arrayContaining([
-					expect.objectContaining({ rule: "format/shape", path: "/notes" }),
-				]),
+				issues: [
+					{
+						rule: "format/shape",
+						message: 'There\'s no property "notes" here.',
+						path: "/notes",
+					},
+				],
+			});
+		});
+	});
+
+	describe("a property whose name has a / or ~ in it", () => {
+		it("escapes the name in the issue's path", () => {
+			const bytes = bytesOf(JSON.stringify({ ...EMPTY, "a/b~c": 1 }));
+
+			const result = read(bytes);
+
+			expect(result).toEqual({
+				ok: false,
+				issues: [
+					{
+						rule: "format/shape",
+						message: 'There\'s no property "a/b~c" here.',
+						path: "/a~1b~0c",
+					},
+				],
+			});
+		});
+	});
+
+	describe("a slug that isn't lowercase letters and digits joined by -", () => {
+		it("reports what a slug must be", () => {
+			const bytes = bytesOf(JSON.stringify({ ...EMPTY, slug: "Bad Slug" }));
+
+			const result = read(bytes);
+
+			expect(result).toEqual({
+				ok: false,
+				issues: [
+					{
+						rule: "format/shape",
+						message:
+							'Expected a slug: lowercase letters and digits, in groups joined by "-".',
+						path: "/slug",
+					},
+				],
 			});
 		});
 	});

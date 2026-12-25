@@ -16,7 +16,9 @@ Import it only through its entry point, `src/index.ts`.
 - `read(bytes)`: reads a pattern file's bytes (a `Uint8Array`) into a `Pattern`. It never throws:
   bytes that aren't UTF-8 JSON, a different format version or a document that doesn't match the
   schema come back as read issues (`ReadIssue`), each with a rule from `READ_RULES` and a JSON
-  Pointer to where in the file it is. Any read issue means the file can't be read.
+  Pointer to where in the file it is. Any read issue means the file can't be read. Where a value
+  can take one of several shapes, such as an operation or an expression, the shape it was meant
+  to be is told by its keys, and only that shape's issues are reported.
 - `write(pattern, options?)`: writes a `Pattern` as a file's bytes, with every object's keys in
   schema order, so the same pattern with the same options always gives the same bytes. `indent`
   (default 2) sets the spaces per level. Every example in `test/fixtures/examples/` round-trips
@@ -66,7 +68,8 @@ them: each directory's types are in its own `model/`.
   area, merged in `pattern.ts`; `types.ts` has the static types. Every definition is an object and
   unions are written inline, because TypeBox infers `any` where a union refers back to itself.
   `stitches.ts` and `seams.ts` list the stitches and seam methods a pattern can name.
-- `file/`: reading and writing pattern files. `write` walks the JSON Schema to order keys.
+- `file/`: reading and writing pattern files. `write` walks the JSON Schema to order keys, and
+  `shape.ts` walks it to say why a value doesn't match.
   `model/file.ts` has the types they use, including the issues reading finds and their rules, and
   `utils.ts` the helpers they share.
 - `resolve/`: the needle simulation, ported from the reference engine in `docs/spec.html` (since

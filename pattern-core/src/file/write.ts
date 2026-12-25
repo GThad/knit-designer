@@ -1,29 +1,13 @@
 import { PATTERN_SCHEMA } from "../model/schema/pattern.ts";
 import type { Pattern } from "../model/schema/types.ts";
 import type { SchemaNode, WriteOptions } from "./model/file.ts";
-import { isObject } from "./utils.ts";
+import { ANYTHING, dereference, isObject, itemSchema } from "./utils.ts";
 
 const DEFAULT_INDENT = 2;
 
 const ENCODER = new TextEncoder();
 
-// Every keyword SchemaNode names is optional, so any object can be read as one.
-const isSchemaNode = (value: unknown): value is SchemaNode => isObject(value);
-
 const ROOT: SchemaNode = PATTERN_SCHEMA;
-const DEFINITIONS: Readonly<Record<string, unknown>> = PATTERN_SCHEMA.$defs;
-const ANYTHING: SchemaNode = {};
-
-const resolve = (schema: SchemaNode): SchemaNode => {
-	if (schema.$ref === undefined) {
-		return schema;
-	}
-	const target = DEFINITIONS[schema.$ref];
-	if (!isSchemaNode(target)) {
-		return ANYTHING;
-	}
-	return resolve(target);
-};
 
 /**
  * Whether an object can be an instance of an object schema, judged by its
@@ -44,17 +28,8 @@ const fits = (
 	);
 };
 
-const itemSchema = (node: SchemaNode, index: number): SchemaNode => {
-	const { items = ANYTHING } = node;
-	// A tuple lists one schema per position; an array has one for every item.
-	if ("length" in items) {
-		return items[index] ?? ANYTHING;
-	}
-	return items;
-};
-
 const layOut = (value: unknown, schema: SchemaNode): unknown => {
-	const node = resolve(schema);
+	const node = dereference(schema);
 	if (Array.isArray(value)) {
 		return value.map((item: unknown, index) =>
 			layOut(item, itemSchema(node, index)),
@@ -65,7 +40,7 @@ const layOut = (value: unknown, schema: SchemaNode): unknown => {
 	}
 	if (node.anyOf !== undefined) {
 		const variant = node.anyOf
-			.map(resolve)
+			.map(dereference)
 			.find((candidate) => fits(value, candidate));
 		if (variant === undefined) {
 			return value;

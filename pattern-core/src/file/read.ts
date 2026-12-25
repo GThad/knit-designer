@@ -1,6 +1,7 @@
 import Value from "typebox/value";
 import { FORMAT_VERSION, PATTERN_SCHEMA } from "../model/schema/pattern.ts";
 import type { ReadResult } from "./model/file.ts";
+import { shapeIssues } from "./shape.ts";
 import { isObject } from "./utils.ts";
 
 const DECODER = new TextDecoder("utf-8", { fatal: true });
@@ -77,11 +78,7 @@ export const read = (bytes: Uint8Array): ReadResult => {
 	if (!Value.Check(PATTERN_SCHEMA, value)) {
 		return {
 			ok: false,
-			issues: Value.Errors(PATTERN_SCHEMA, value).map((schemaError) => ({
-				rule: "format/shape",
-				message: schemaError.message,
-				path: schemaError.instancePath,
-			})),
+			issues: shapeIssues(value),
 		};
 	}
 	return { ok: true, pattern: value };

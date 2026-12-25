@@ -16,11 +16,14 @@ import Type from "typebox";
  */
 export const CLOSED = { additionalProperties: false } as const;
 
+/** The regular expression every slug matches. */
+export const SLUG_PATTERN = "^[a-z0-9]+(-[a-z0-9]+)*$";
+
 /**
  * A slug: an identifier of lowercase ASCII letters and digits, in groups
  * separated by `-`.
  */
-export const SLUG = Type.String({ pattern: "^[a-z0-9]+(-[a-z0-9]+)*$" });
+export const SLUG = Type.String({ pattern: SLUG_PATTERN });
 
 /** A side of the fabric: the right side (`rs`) or the wrong side (`ws`). */
 export const SIDE = Type.Enum(["rs", "ws"]);
