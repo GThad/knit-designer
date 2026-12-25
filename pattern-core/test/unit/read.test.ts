@@ -1,21 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { FORMAT_VERSION, read } from "../../src/index.ts";
+import { FORMAT_VERSION, type Pattern, read, write } from "../../src/index.ts";
 import { bytesOf } from "./bytes.ts";
-import { examplePattern } from "./examples.ts";
+import { EXAMPLES, examplePattern } from "./examples.ts";
 import { across, EMPTY, k, swatch } from "./patterns.ts";
+
+/** Valid patterns, by what they are. */
+const VALID: readonly (readonly [string, Pattern])[] = [
+	["an empty pattern", EMPTY],
+	["a swatch", swatch([{ operations: [across(k)], short: false }])],
+	...EXAMPLES.map(
+		(name) => [`the ${name} example`, examplePattern(name)] as const,
+	),
+];
 
 describe("read", () => {
 	describe("a pattern of the right shape", () => {
-		it.each([
-			["an empty pattern", EMPTY],
-			["a swatch", swatch([{ operations: [across(k)], short: false }])],
-			[
-				"a pattern with sizes, gauges and formulas",
-				examplePattern("graded-panel"),
-			],
-			["pieces joined by seams", examplePattern("vest")],
-		])("reads %s", (_, pattern) => {
-			const bytes = bytesOf(JSON.stringify(pattern));
+		it.each(VALID)("reads back %s as written", (_, pattern) => {
+			const bytes = write(pattern);
 
 			const result = read(bytes);
 

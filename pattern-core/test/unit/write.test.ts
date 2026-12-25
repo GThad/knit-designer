@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { FORMAT_VERSION, type Pattern, write } from "../../src/index.ts";
+import { FORMAT_VERSION, type Pattern, read, write } from "../../src/index.ts";
 import { textOf } from "./bytes.ts";
+import { EXAMPLES, exampleBytes } from "./examples.ts";
 import { EMPTY } from "./patterns.ts";
 
 /** A pattern with the given pieces, its keys in reverse schema order. */
@@ -133,6 +134,20 @@ describe("write", () => {
 				"l",
 				"finishing",
 			]);
+		});
+	});
+
+	describe("a pattern read from a file", () => {
+		it.each(EXAMPLES)("writes the file back byte for byte: %s", (name) => {
+			const file = exampleBytes(name);
+			const result = read(file);
+			if (!result.ok) {
+				throw new Error(`${name}.json can't be read`);
+			}
+
+			const written = write(result.pattern);
+
+			expect(Buffer.from(written)).toEqual(file);
 		});
 	});
 });

@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { type Pattern, read } from "../../src/index.ts";
+import type { Pattern } from "../../src/index.ts";
 
 // The example patterns in test/fixtures/examples/, for tests to use as givens.
 
@@ -15,11 +15,9 @@ export const EXAMPLES = readdirSync(EXAMPLES_DIR)
 export const exampleBytes = (name: string): Buffer =>
 	readFileSync(join(EXAMPLES_DIR, `${name}.json`));
 
-/** An example pattern, read; throws if it can't be read. */
-export const examplePattern = (name: string): Pattern => {
-	const result = read(exampleBytes(name));
-	if (!result.ok) {
-		throw new Error(`${name}.json can't be read`);
-	}
-	return result.pattern;
-};
+/**
+ * An example pattern, parsed as plain JSON without read, so tests can use it
+ * as a given whether or not read works; read's tests check every example.
+ */
+export const examplePattern = (name: string): Pattern =>
+	JSON.parse(exampleBytes(name).toString("utf8"));
