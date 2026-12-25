@@ -169,9 +169,9 @@ action under test) and a then (what comes of it).
   `it.each` over several valid inputs, and one `it` for each way the input can be wrong. Each
   negative test asserts on the issue it expects, so their assertions differ; repeating the setup
   between them is fine.
-- Test the code's own logic, not a library's. Which documents break the pattern format's rules is
-  TypeBox's work, and is left to property-based tests, which can try many documents (#64);
-  example tests cover how `read` reports a broken rule, with one example of each kind of issue.
+- Test the code's own logic, not a library's. Which documents break the pattern format's rules,
+  and the issues `read` reports for each, are left to property-based tests, which can try many
+  documents (#64). Types aren't tested either: the typecheck checks them.
 - Inputs that are files, such as example pattern files, are kept as files, in the project's
   `test/unit/data/`. Everything else, including expected results, is TypeScript, so the compiler
   checks it against the types: no expected output in JSON files, and no snapshots.

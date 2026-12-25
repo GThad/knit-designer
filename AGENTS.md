@@ -85,8 +85,8 @@ covering only its own files: `pnpm --filter <project> run <script>`.
   inputs (example files) live as files, all else (expected results too) is TypeScript. Accept/reject
   units: one positive `it.each` over valid inputs; one `it` per way input can be wrong, each
   asserting its own issue (duplication between them is fine). Test our logic, not a library's: which
-  documents break the format's rules (TypeBox's work) waits for property tests (#64); example tests
-  cover how `read` reports issues, one per kind.
+  documents break the format's rules, and the issues `read` reports for them, wait for property
+  tests (#64). No tests of types; the typecheck does that.
 - Smoke suite = e2e tests tagged `{ tag: "@smoke" }`; runs on every PR in `Knit Designer
   Desktop`, so it gates merging. Tag only fast tests of
   core paths (starts, a pattern opens, saving works); keep it within a few minutes.
