@@ -1,5 +1,5 @@
 import Type, { type Static, type TCyclic } from "typebox";
-import { CLOSED, COMMON_DEFINITIONS, LABEL, SLUG } from "./common.ts";
+import { CLOSED, COMMON_DEFINITIONS, LABEL, SIDE, SLUG } from "./common.ts";
 import { EXPRESSION, EXPRESSION_DEFINITIONS } from "./expressions.ts";
 import { FINISHING_DEFINITIONS } from "./finishing.ts";
 import { OPERATION_DEFINITIONS } from "./operations.ts";
@@ -41,6 +41,40 @@ const US_NEEDLE_SIZES = [
 	"50",
 ] as const;
 
+/**
+ * The metric needle sizes the format accepts, smallest first. A size names a
+ * needle as knitters do ("3.5mm"); it isn't a length to convert.
+ */
+const METRIC_NEEDLE_SIZES = [
+	"1.25mm",
+	"1.5mm",
+	"1.75mm",
+	"2mm",
+	"2.25mm",
+	"2.5mm",
+	"2.75mm",
+	"3mm",
+	"3.25mm",
+	"3.5mm",
+	"3.75mm",
+	"4mm",
+	"4.5mm",
+	"5mm",
+	"5.5mm",
+	"6mm",
+	"6.5mm",
+	"7mm",
+	"7.5mm",
+	"8mm",
+	"9mm",
+	"10mm",
+	"12mm",
+	"15mm",
+	"19mm",
+	"20mm",
+	"25mm",
+] as const;
+
 const DEFINITIONS = {
 	...COMMON_DEFINITIONS,
 	...EXPRESSION_DEFINITIONS,
@@ -60,13 +94,12 @@ const DEFINITIONS = {
 		{
 			slug: SLUG,
 			label: LABEL,
-			needle: Type.Object(
-				{
-					metric: Type.Optional(Type.Ref("length")),
-					us: Type.Optional(Type.Enum(US_NEEDLE_SIZES)),
-				},
-				CLOSED,
-			),
+			// A needle is named in one system: US and metric sizes don't line up
+			// exactly, so naming both could describe two different needles.
+			needle: Type.Union([
+				Type.Object({ us: Type.Enum(US_NEEDLE_SIZES) }, CLOSED),
+				Type.Object({ metric: Type.Enum(METRIC_NEEDLE_SIZES) }, CLOSED),
+			]),
 			stitches: Type.Number({ exclusiveMinimum: 0 }),
 			width: Type.Ref("length"),
 			rows: Type.Number({ exclusiveMinimum: 0 }),
@@ -93,7 +126,7 @@ const DEFINITIONS = {
 			measurements: Type.Optional(Type.Array(Type.Ref("definition"))),
 			formulas: Type.Optional(Type.Array(Type.Ref("formula"))),
 			construction: Type.Literal("flat"),
-			firstRow: Type.Optional(Type.Enum(["rs", "ws"])),
+			firstRow: Type.Optional(SIDE),
 			yarns: Type.Array(Type.Ref("yarn")),
 			operations: Type.Array(Type.Ref("operation")),
 			pieces: Type.Array(Type.Ref("piece")),

@@ -39,6 +39,17 @@ such as segment types and motion names, are camelCase (`firstRow`, `untilRemaini
 other parts, are data rather than names the format defines, and use their own syntax: lowercase
 letters and digits in groups separated by `-` (`long-tail-cast-on`).
 
+## Needles are named in one system
+
+A gauge names its needle in either the US system or the metric system, never both:
+`{ "us": "6" }` or `{ "metric": "4mm" }`. The two systems don't line up exactly: not every US
+size has a metric size of the same diameter, so a gauge naming both could describe two different
+needles. Designers work in one system anyway. Converting a gauge from one system to the other is
+the job of code that needs it, not something the format records.
+
+Metric sizes are names from a fixed list, like US sizes, not lengths: knitters call a needle "the
+3.5mm", not a needle 0.35 cm across.
+
 ## Versions
 
 Every pattern file has a `version`. The current format is version 1. pattern-core reads only

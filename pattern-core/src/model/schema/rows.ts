@@ -1,5 +1,5 @@
 import Type from "typebox";
-import { CLOSED, LABEL, SLUG } from "./common.ts";
+import { CLOSED, LABEL, SIDE, SLUG } from "./common.ts";
 import { ROW_TIMES } from "./expressions.ts";
 import { STITCH_ENTRY } from "./stitches.ts";
 
@@ -17,7 +17,7 @@ const ROW_ENTRY = Type.Union([
 export const ROW_DEFINITIONS = {
 	row: Type.Object(
 		{
-			side: Type.Optional(Type.Enum(["rs", "ws"])),
+			side: Type.Optional(SIDE),
 			stitches: Type.Array(STITCH_ENTRY),
 			short: Type.Optional(Type.Boolean()),
 		},
@@ -43,7 +43,7 @@ export const ROW_DEFINITIONS = {
 		{
 			slug: SLUG,
 			label: LABEL,
-			firstRow: Type.Optional(Type.Enum(["rs", "ws"])),
+			firstRow: Type.Optional(SIDE),
 			segments: Type.Array(Type.Ref("segment")),
 		},
 		CLOSED,

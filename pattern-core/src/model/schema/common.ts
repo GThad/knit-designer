@@ -22,6 +22,9 @@ export const CLOSED = { additionalProperties: false } as const;
  */
 export const SLUG = Type.String({ pattern: "^[a-z0-9]+(-[a-z0-9]+)*$" });
 
+/** A side of the fabric: the right side (`rs`) or the wrong side (`ws`). */
+export const SIDE = Type.Enum(["rs", "ws"]);
+
 /** An optional label: any text, for people. */
 export const LABEL = Type.Optional(Type.String());
 

@@ -52,11 +52,7 @@
       "slug": "rib",
       "label": "2x2 rib, blocked",
       "needle": {
-        "metric": {
-          "value": 3.5,
-          "unit": "mm"
-        },
-        "us": "4"
+        "metric": "3.5mm"
       },
       "stitches": 26,
       "width": {
@@ -73,11 +69,7 @@
       "slug": "stockinette",
       "label": "Stockinette, blocked",
       "needle": {
-        "metric": {
-          "value": 4,
-          "unit": "mm"
-        },
-        "us": "6"
+        "metric": "4mm"
       },
       "stitches": 22,
       "width": {

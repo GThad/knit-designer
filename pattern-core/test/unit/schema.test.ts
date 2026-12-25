@@ -65,3 +65,42 @@ describe("the pattern schema", () => {
 		expect([rows, wrongExpression, wrongStitch]).toHaveLength(3);
 	});
 });
+
+const withNeedle = (needle: unknown): Uint8Array =>
+	bytesOf(
+		JSON.stringify({
+			version: FORMAT_VERSION,
+			construction: "flat",
+			gauges: [
+				{
+					slug: "main",
+					needle,
+					stitches: 20,
+					width: { value: 10, unit: "cm" },
+					rows: 28,
+					height: { value: 10, unit: "cm" },
+				},
+			],
+			yarns: [],
+			operations: [],
+			pieces: [],
+		}),
+	);
+
+describe("a gauge's needle", () => {
+	it.each([
+		["a US size", { us: "8" }],
+		["a metric size", { metric: "3.5mm" }],
+	])("is named by %s", (_, needle) => {
+		expect(read(withNeedle(needle)).ok).toBe(true);
+	});
+
+	it.each([
+		["both systems", { us: "4", metric: "3.5mm" }],
+		["neither system", {}],
+		["a metric length", { metric: { value: 3.5, unit: "mm" } }],
+		["a size the system doesn't have", { metric: "3.6mm" }],
+	])("can't be named by %s", (_, needle) => {
+		expect(read(withNeedle(needle)).ok).toBe(false);
+	});
+});
