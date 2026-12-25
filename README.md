@@ -104,7 +104,8 @@ push to a PR, posting as `github-actions[bot]`, with the prompt in
 `.github/agent-prompts/code-review.md`: a copy of the code-review plugin's command, adapted to check
 against AGENTS.md and to give a result. Claude posts what it finds on the PR, and its `AI Review`
 check fails while it reports issues, so the PR is iterated on until a review of its latest commit
-passes. It doesn't affect the PR's risk. PRs from forks and pushes by bots fail it,
+passes. A review that doesn't finish fails too; rerun it. It reviews against `main`'s AGENTS.md,
+not the PR's, since the PR's head is untrusted. It doesn't affect the PR's risk. PRs from forks and pushes by bots fail it,
 as they get no review.
 
 **E2E tests.** The `E2E Tests` workflow (`.github/workflows/e2e-tests.yml`) builds the desktop app

@@ -62,8 +62,9 @@ covering only its own files: `pnpm --filter <project> run <script>`.
   jobs and `PR Description` from GitHub Actions; branches needn't be up to date.
   Run `pnpm check` before pushing; pre-commit hook runs Biome on staged files.
 - `AI Review` workflow: Claude reviews every PR push with `.github/agent-prompts/code-review.md`
-  (adapted code-review plugin, checks AGENTS.md); its `AI Review` check fails while it reports
-  issues, so iterate until it passes. Fork PRs and bot pushes fail it.
+  (adapted code-review plugin, checks `main`'s AGENTS.md, not the PR's); its `AI Review` check
+  fails while it reports issues, so iterate until it passes. An unfinished review fails too;
+  rerun it. Fork PRs and bot pushes fail it.
 - Merging: `Determine Automerge Status` workflow (`determine-automerge-status.yml`,
   `pull_request_target`, so its files come from `main`) decides it by determining risk, not the
   agent or the issue. Fork PRs and PRs touching a `.github/CODEOWNERS` file are high risk; otherwise
