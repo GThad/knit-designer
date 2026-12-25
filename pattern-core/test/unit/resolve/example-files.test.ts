@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { type ResolvedPattern, resolve } from "../../src/index.ts";
-import { EXAMPLE_FILES, exampleFilePattern } from "./data/example-files.ts";
-import { RESOLVED, type ResolvedSummary } from "./data/resolved/index.ts";
+import { type ResolvedPattern, resolve } from "../../../src/index.ts";
+import { EXAMPLE_FILES, exampleFilePattern } from "../data/example-files.ts";
+import { RESOLVED, type ResolvedSummary } from "../data/resolved/index.ts";
 
 /** The reference digest rounds positions to millionths. */
 const PRECISION = 1e6;

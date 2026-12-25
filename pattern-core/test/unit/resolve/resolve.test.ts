@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type Pattern, resolve } from "../../src/index.ts";
+import { type Pattern, resolve } from "../../../src/index.ts";
 import {
 	BIND_OFF,
 	CAST_ON,
@@ -7,7 +7,7 @@ import {
 	MC,
 	STOCKINETTE,
 	SWATCH,
-} from "./data/patterns.ts";
+} from "../data/patterns.ts";
 
 describe("resolve", () => {
 	describe("a stockinette swatch", () => {

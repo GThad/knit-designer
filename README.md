@@ -38,9 +38,9 @@ display: WSLg provides one; elsewhere, run them under `xvfb-run` (`sudo apt inst
 - `.github/workflows/`: the CI workflows, and `.github/actions/setup` the setup steps they share.
 - `tsconfig.base.json`: the one shared TypeScript config; each project's tsconfig extends it.
 - Each project keeps its tests in its own `test/` folder: `test/unit/`, and `test/e2e/` for the desktop app.
-  pattern-core's test data is in `pattern-core/test/unit/data/`: its example files (pattern
-  files, in `example-files/`), patterns as domain objects, and the expected results of resolving each
-  example.
+  Unit tests are organized by area, as the project's `src/` is. pattern-core's test data is in
+  `pattern-core/test/unit/data/`: its example files (pattern files, in `example-files/`),
+  patterns as domain objects, and the expected results of resolving each example.
 
 ## Commands
 

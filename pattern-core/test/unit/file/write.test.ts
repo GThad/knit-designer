@@ -1,8 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { FORMAT_VERSION, type Pattern, read, write } from "../../src/index.ts";
+import {
+	FORMAT_VERSION,
+	type Pattern,
+	read,
+	write,
+} from "../../../src/index.ts";
+import { EXAMPLE_FILES, exampleFileBytes } from "../data/example-files.ts";
+import { EMPTY } from "../data/patterns.ts";
 import { textOf } from "./bytes.ts";
-import { EXAMPLE_FILES, exampleFileBytes } from "./data/example-files.ts";
-import { EMPTY } from "./data/patterns.ts";
 
 describe("write", () => {
 	describe("a pattern whose keys are out of order", () => {

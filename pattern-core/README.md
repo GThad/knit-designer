@@ -86,7 +86,15 @@ them: each directory's types are in its own `model/`.
 
 ## Tests
 
-`test/unit/` covers each part, following the given / when / then convention in the root README.
+`test/unit/` follows the given / when / then convention in the root README, and is organized by
+area, as `src/` is:
+
+- `file/`: `read` and `write`, and `bytes.ts`, which converts between text and bytes for them.
+- `resolve/`: resolving patterns (`resolve.test.ts` on a plain swatch, `stitches.test.ts` on
+  stitches, markers, short rows and held stitches, `issues.test.ts` on resolve issues,
+  `example-files.test.ts` on every example file) and the evaluator (`evaluate.test.ts`).
+- `data/`: the test data both areas use.
+
 The test data is in `test/unit/data/`:
 
 - `example-files/`: example files, patterns in the format as they are kept on the filesystem,
@@ -95,7 +103,7 @@ The test data is in `test/unit/data/`:
   givens.
 - `resolved/`: what resolving each example gives in each size, one module per example (stitch
   and row counts, edges, seams, and a digest of every loop's position and every row), typed by
-  `ResolvedSummary`. `resolve-examples.test.ts` checks every example against it. The values
+  `ResolvedSummary`. `resolve/example-files.test.ts` checks every example against it. The values
   were first made by the reference engine the resolver was ported from, so a change there means
   the resolver no longer agrees with it.
 

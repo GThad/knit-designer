@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type Pattern, resolve } from "../../src/index.ts";
+import { type Pattern, resolve } from "../../../src/index.ts";
 import {
 	BIND_OFF,
 	CAST_ON,
@@ -10,7 +10,7 @@ import {
 	P,
 	PURL_ACROSS,
 	STOCKINETTE,
-} from "./data/patterns.ts";
+} from "../data/patterns.ts";
 
 describe("resolve", () => {
 	describe("a knit two together", () => {

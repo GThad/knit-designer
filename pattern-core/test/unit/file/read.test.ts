@@ -1,8 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { FORMAT_VERSION, type Pattern, read, write } from "../../src/index.ts";
+import {
+	FORMAT_VERSION,
+	type Pattern,
+	read,
+	write,
+} from "../../../src/index.ts";
+import { EXAMPLE_FILES, exampleFilePattern } from "../data/example-files.ts";
+import { EMPTY, SWATCH } from "../data/patterns.ts";
 import { bytesOf } from "./bytes.ts";
-import { EXAMPLE_FILES, exampleFilePattern } from "./data/example-files.ts";
-import { EMPTY, SWATCH } from "./data/patterns.ts";
 
 /** Valid patterns, by what they are. */
 const VALID: readonly (readonly [string, Pattern])[] = [
