@@ -136,4 +136,5 @@ export type Infer<Name extends DefinitionName> = DeepReadonly<
 	Static<ReturnType<typeof schemaOf<Name>>>
 >;
 
+export type { DeepReadonly, DefinitionName };
 export { FORMAT_VERSION, PATTERN_SCHEMA };

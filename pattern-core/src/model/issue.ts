@@ -1,5 +1,5 @@
 /** How serious an issue is: errors block what depends on them, warnings never do. */
-type Severity = "error" | "warning";
+export type Severity = "error" | "warning";
 
 /** A problem found in a pattern, pointing at where in the document it comes from. */
 export interface Issue {

@@ -10,9 +10,38 @@
  * @packageDocumentation
  */
 
+export type { ReadResult, WriteOptions } from "./file/model/file.ts";
 export { read } from "./file/read.ts";
 export { write } from "./file/write.ts";
+export type { Issue, Severity } from "./model/issue.ts";
+export type {
+	DeepReadonly,
+	DefinitionName,
+	Infer,
+} from "./model/schema/pattern.ts";
 export { FORMAT_VERSION } from "./model/schema/pattern.ts";
-export type { Pattern } from "./model/schema/types.ts";
-export type { ResolvedPattern } from "./resolve/model/resolved.ts";
+export type {
+	EdgeName,
+	EdgeStretch,
+	Pattern,
+	Row,
+	Segment,
+	SegmentType,
+	Side,
+} from "./model/schema/types.ts";
+export type {
+	EdgePoint,
+	Edges,
+	Loop,
+	LoopKind,
+	Mount,
+	Parent,
+	ResolvedPattern,
+	ResolvedPiece,
+	ResolvedRow,
+	ResolvedSeam,
+	RowEvent,
+	SegmentSummary,
+	Slip,
+} from "./resolve/model/resolved.ts";
 export { resolve } from "./resolve/resolve.ts";

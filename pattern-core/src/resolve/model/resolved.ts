@@ -13,7 +13,7 @@ import type {
 // split) share a level.
 
 /** Something a new loop was made from. */
-type Parent =
+export type Parent =
 	| {
 			/** An existing loop, worked through, or passed over. */
 			readonly kind: "loop";
@@ -44,10 +44,10 @@ type Parent =
 	  };
 
 /** A piece's edges, derived from its rows: each edge's points, in order along it. */
-type Edges = Readonly<Record<EdgeName, readonly EdgePoint[]>>;
+export type Edges = Readonly<Record<EdgeName, readonly EdgePoint[]>>;
 
 /** One segment's share of a piece. */
-interface SegmentSummary {
+export interface SegmentSummary {
 	/** Pattern rows worked in the segment. */
 	readonly rows: number;
 	/** Live stitches at the end of the segment. */

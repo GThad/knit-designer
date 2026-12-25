@@ -25,10 +25,13 @@ Import it only through its entry point, `src/index.ts`.
   row and loop with its operation, yarn and the loops it was made from, laid out across the fabric
   (`x`) and up it (`level`), with each piece's edges and the seams between pieces. This is the
   shared input of the views.
-- `FORMAT_VERSION`, and the `Pattern` and `ResolvedPattern` types. Everything in a `Pattern` is
-  read-only: changing a pattern makes a new one.
+- `FORMAT_VERSION`, the version of the format this library reads and writes.
+- Types: `Pattern` and `ResolvedPattern`, and every type the functions and those two refer to,
+  such as `ReadResult`, `Issue`, `Loop` and `ResolvedRow`, so callers can name anything the API
+  hands them. Everything in a `Pattern` is read-only: changing a pattern makes a new one.
 
-The exports are what the app and tests use today; more are added as they are needed.
+Functions and values are exported when the app needs them. Types are exported whenever the public
+API uses them.
 
 ## Not yet
 
