@@ -1,0 +1,411 @@
+{
+	"edge-decreases": [
+		[
+			{
+				"width": 12,
+				"lines": 7,
+				"symbols": {
+					"k": 54,
+					"dr": 3,
+					"dl": 3,
+					"bo": 8
+				},
+				"digest": "1a5a2db9ea887dcf"
+			}
+		]
+	],
+	"edge-increases": [
+		[
+			{
+				"width": 14,
+				"lines": 7,
+				"symbols": {
+					"k": 66,
+					"m1l": 3,
+					"m1r": 3,
+					"bo": 14
+				},
+				"digest": "22764cd47b300ce0"
+			}
+		]
+	],
+	"garter-seed": [
+		[
+			{
+				"width": 11,
+				"lines": 9,
+				"symbols": {
+					"k": 44,
+					"p": 44,
+					"bo": 11
+				},
+				"digest": "4963339517005c76"
+			}
+		]
+	],
+	"graded-panel": [
+		[
+			{
+				"width": 38,
+				"lines": 37,
+				"symbols": {
+					"k": 1296,
+					"p": 72,
+					"bo": 38
+				},
+				"digest": "c2731196958ca299"
+			}
+		],
+		[
+			{
+				"width": 42,
+				"lines": 43,
+				"symbols": {
+					"k": 1684,
+					"p": 80,
+					"bo": 42
+				},
+				"digest": "131696df3eba5ca2"
+			}
+		],
+		[
+			{
+				"width": 46,
+				"lines": 49,
+				"symbols": {
+					"k": 2076,
+					"p": 132,
+					"bo": 46
+				},
+				"digest": "b0672b1db969f0f0"
+			}
+		]
+	],
+	"heel-stitch": [
+		[
+			{
+				"width": 12,
+				"lines": 9,
+				"symbols": {
+					"k": 68,
+					"sl": 28,
+					"bo": 12
+				},
+				"digest": "6994083559e1dbcb"
+			}
+		]
+	],
+	"long-floats": [
+		[
+			{
+				"width": 12,
+				"lines": 7,
+				"symbols": {
+					"k": 72,
+					"bo": 12
+				},
+				"digest": "492e41af2d07127f"
+			}
+		]
+	],
+	"markers": [
+		[
+			{
+				"width": 15,
+				"lines": 14,
+				"symbols": {
+					"k": 145,
+					"m1l": 3,
+					"m1r": 3,
+					"dl": 2,
+					"dr": 2,
+					"bo": 11
+				},
+				"digest": "728d5a3c6194d8a3"
+			}
+		]
+	],
+	"mosaic": [
+		[
+			{
+				"width": 10,
+				"lines": 15,
+				"symbols": {
+					"k": 110,
+					"sl": 30,
+					"bo": 10
+				},
+				"digest": "b9c833d525cdef73"
+			}
+		]
+	],
+	"neck-split": [
+		[
+			{
+				"width": 14,
+				"lines": 11,
+				"symbols": {
+					"k": 124,
+					"bo": 14
+				},
+				"digest": "8fce8a0be0dd2e59"
+			}
+		]
+	],
+	"picked-up-band": [
+		[
+			{
+				"width": 12,
+				"lines": 15,
+				"symbols": {
+					"k": 168,
+					"bo": 12
+				},
+				"digest": "16a55344db746632"
+			},
+			{
+				"width": 7,
+				"lines": 5,
+				"symbols": {
+					"p": 14,
+					"k": 14,
+					"bo": 7
+				},
+				"digest": "f863f204a5d9ed28"
+			}
+		]
+	],
+	"rib-hem": [
+		[
+			{
+				"width": 14,
+				"lines": 17,
+				"symbols": {
+					"k": 172,
+					"p": 52,
+					"bo": 14
+				},
+				"digest": "c660579a8d0548d3"
+			}
+		]
+	],
+	"seamed-panels": [
+		[
+			{
+				"width": 8,
+				"lines": 11,
+				"symbols": {
+					"k": 80,
+					"bo": 8
+				},
+				"digest": "1798d804c68fa963"
+			},
+			{
+				"width": 8,
+				"lines": 11,
+				"symbols": {
+					"k": 80,
+					"bo": 8
+				},
+				"digest": "1798d804c68fa963"
+			}
+		]
+	],
+	"short-rows": [
+		[
+			{
+				"width": 13,
+				"lines": 9,
+				"symbols": {
+					"k": 70,
+					"sl": 2,
+					"yo": 2,
+					"dr": 2,
+					"bo": 12
+				},
+				"digest": "ef648b5687dd2309"
+			}
+		]
+	],
+	"sized-panel": [
+		[
+			{
+				"width": 22,
+				"lines": 21,
+				"symbols": {
+					"k": 346,
+					"p": 40,
+					"dr": 3,
+					"dl": 3,
+					"bo": 16
+				},
+				"digest": "f97c64b3544ace8d"
+			}
+		],
+		[
+			{
+				"width": 26,
+				"lines": 31,
+				"symbols": {
+					"k": 602,
+					"p": 48,
+					"dr": 5,
+					"dl": 5,
+					"bo": 16
+				},
+				"digest": "c55b65d179245cb6"
+			}
+		],
+		[
+			{
+				"width": 30,
+				"lines": 35,
+				"symbols": {
+					"k": 836,
+					"p": 56,
+					"dr": 4,
+					"dl": 4,
+					"bo": 22
+				},
+				"digest": "210ab59432e57ea8"
+			}
+		]
+	],
+	"stockinette": [
+		[
+			{
+				"width": 10,
+				"lines": 9,
+				"symbols": {
+					"k": 80,
+					"bo": 10
+				},
+				"digest": "c32386212c97659d"
+			}
+		]
+	],
+	"stranded": [
+		[
+			{
+				"width": 12,
+				"lines": 9,
+				"symbols": {
+					"k": 96,
+					"bo": 12
+				},
+				"digest": "866af81ca1d36974"
+			}
+		]
+	],
+	"stripes": [
+		[
+			{
+				"width": 10,
+				"lines": 13,
+				"symbols": {
+					"k": 120,
+					"bo": 10
+				},
+				"digest": "1496cb6f8cb5323a"
+			}
+		]
+	],
+	"vest": [
+		[
+			{
+				"width": 14,
+				"lines": 13,
+				"symbols": {
+					"k": 142,
+					"p": 12,
+					"bo": 14
+				},
+				"digest": "65abae206572fca8"
+			},
+			{
+				"width": 14,
+				"lines": 13,
+				"symbols": {
+					"k": 142,
+					"p": 12,
+					"bo": 14
+				},
+				"digest": "65abae206572fca8"
+			},
+			{
+				"width": 10,
+				"lines": 3,
+				"symbols": {
+					"p": 10,
+					"k": 10,
+					"bo": 10
+				},
+				"digest": "1b98cf8c6de4cce1"
+			}
+		],
+		[
+			{
+				"width": 18,
+				"lines": 17,
+				"symbols": {
+					"k": 250,
+					"p": 16,
+					"bo": 18
+				},
+				"digest": "5de1648f4edb48af"
+			},
+			{
+				"width": 18,
+				"lines": 17,
+				"symbols": {
+					"k": 250,
+					"p": 16,
+					"bo": 18
+				},
+				"digest": "5de1648f4edb48af"
+			},
+			{
+				"width": 14,
+				"lines": 3,
+				"symbols": {
+					"p": 14,
+					"k": 14,
+					"bo": 14
+				},
+				"digest": "ae3178582656b470"
+			}
+		],
+		[
+			{
+				"width": 22,
+				"lines": 19,
+				"symbols": {
+					"k": 343,
+					"p": 20,
+					"bo": 22
+				},
+				"digest": "ec125ac2d64a7c95"
+			},
+			{
+				"width": 22,
+				"lines": 19,
+				"symbols": {
+					"k": 343,
+					"p": 20,
+					"bo": 22
+				},
+				"digest": "ec125ac2d64a7c95"
+			},
+			{
+				"width": 14,
+				"lines": 3,
+				"symbols": {
+					"p": 14,
+					"k": 14,
+					"bo": 14
+				},
+				"digest": "ae3178582656b470"
+			}
+		]
+	]
+}

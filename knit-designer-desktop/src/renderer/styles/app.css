@@ -1,0 +1,197 @@
+/* Linked from index.html, not imported: the content security policy allows
+   stylesheets from the app's own files, not the inline styles Vite's dev
+   server injects for imported CSS. */
+@import "dockview-react/dist/styles/dockview.css";
+@import "./menu-bar.css";
+
+:root {
+	--accent: rgb(43 95 179);
+	--accent-soft: rgb(223 232 247);
+	--chrome: rgb(232 232 232);
+	--chrome-hover: rgb(220 220 220);
+	--border: rgb(201 201 201);
+	--panel: rgb(255 255 255);
+	--text: rgb(31 31 31);
+	--muted: rgb(107 107 107);
+	--title-bar-height: 36px;
+	--status-bar-height: 24px;
+
+	color: var(--text);
+	font-family: system-ui, sans-serif;
+	font-size: 12px;
+}
+
+html,
+body,
+#root {
+	height: 100%;
+	margin: 0;
+	overflow: hidden;
+}
+
+button,
+select {
+	color: inherit;
+	font: inherit;
+}
+
+.window {
+	display: grid;
+	grid-template-rows: var(--title-bar-height) 1fr var(--status-bar-height);
+	height: 100%;
+	background: var(--chrome);
+}
+
+/* Title bar */
+
+.title-bar {
+	position: relative;
+	display: flex;
+	align-items: stretch;
+	gap: 12px;
+	/* On Windows and Linux the window controls are overlaid on the right. */
+	padding-right: calc(
+		100vw -
+		env(titlebar-area-x, 0px) -
+		env(titlebar-area-width, 100vw)
+	);
+	padding-left: 4px;
+	border-bottom: 1px solid var(--border);
+	background: var(--chrome);
+	app-region: drag;
+}
+
+.title-bar.mac {
+	/* Room for the traffic lights. */
+	padding-left: 78px;
+}
+
+.title-bar button {
+	app-region: no-drag;
+}
+
+.file-name {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	color: var(--muted);
+	pointer-events: none;
+}
+
+.workspace-tabs {
+	display: flex;
+	align-items: flex-end;
+	gap: 2px;
+}
+
+.workspace-tab {
+	height: 26px;
+	padding: 0 14px;
+	border: 1px solid transparent;
+	border-bottom: 0;
+	border-radius: 5px 5px 0 0;
+	background: transparent;
+	color: rgb(68 68 68);
+	cursor: pointer;
+}
+
+.workspace-tab:hover {
+	background: var(--chrome-hover);
+}
+
+.workspace-tab[aria-selected="true"] {
+	border-color: var(--border);
+	background: var(--panel);
+	color: rgb(17 17 17);
+	font-weight: 600;
+}
+
+/* Workspace and panels */
+
+.workspace {
+	min-height: 0;
+}
+
+.dock {
+	height: 100%;
+}
+
+.dockview-theme-light {
+	--dv-background-color: var(--chrome);
+	--dv-group-view-background-color: var(--panel);
+	--dv-tabs-and-actions-container-background-color: rgb(241 241 241);
+	--dv-activegroup-visiblepanel-tab-background-color: rgb(255 255 255);
+	--dv-activegroup-hiddenpanel-tab-background-color: rgb(241 241 241);
+	--dv-separator-border: var(--border);
+	--dv-paneview-header-border-color: var(--border);
+	--dv-tabs-and-actions-container-font-size: 11px;
+	--dv-tabs-and-actions-container-height: 28px;
+}
+
+.message {
+	padding: 24px;
+	color: var(--muted);
+}
+
+.chart-panel {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+}
+
+.panel-toolbar {
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 6px;
+	height: 30px;
+	padding: 0 8px;
+	border-bottom: 1px solid rgb(227 227 227);
+	color: rgb(68 68 68);
+}
+
+.panel-toolbar select {
+	height: 22px;
+	border: 1px solid rgb(189 189 189);
+	border-radius: 4px;
+	background: rgb(255 255 255);
+}
+
+.chart-canvas {
+	display: block;
+	flex: 1;
+	width: 100%;
+	min-height: 0;
+	cursor: grab;
+	touch-action: none;
+}
+
+.chart-canvas:active {
+	cursor: grabbing;
+}
+
+/* Status bar */
+
+.status-bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 0 10px;
+	border-top: 1px solid var(--border);
+	color: var(--muted);
+	font-size: 11px;
+}
+
+.status-right {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.status-badge {
+	padding: 1px 8px;
+	border-radius: 8px;
+	background: var(--accent-soft);
+	color: rgb(29 68 133);
+}
