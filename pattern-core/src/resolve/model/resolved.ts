@@ -1,3 +1,4 @@
+import type { Operation } from "../../model/operations.ts";
 import type {
 	EdgeName,
 	EdgeStretch,
@@ -90,7 +91,7 @@ export interface Loop {
 	/** The slug of the loop's yarn; `null` for an operation without one. */
 	readonly yarn: string | null;
 	/** The slug of the operation that made it. */
-	readonly operation: string;
+	readonly operation: Operation;
 	/** The index of its piece in {@link ResolvedPattern.pieces}. */
 	readonly piece: number;
 	/** The row that made it, as an index in {@link ResolvedPattern.rows}. */
@@ -118,7 +119,7 @@ export interface Slip {
 	/** The face the strand lies on, as the knitter saw it. */
 	readonly held: "front" | "back";
 	/** The slug of the operation that slipped the loop. */
-	readonly operation: string;
+	readonly operation: Operation;
 }
 
 /** Something that happened in a row, in the order it was worked. */
@@ -127,7 +128,7 @@ export type RowEvent =
 			/** An operation was worked. */
 			readonly kind: "operation";
 			/** The operation's slug. */
-			readonly operation: string;
+			readonly operation: Operation;
 			/** The slug of the yarn it was worked in; `null` for an operation without one. */
 			readonly yarn: string | null;
 			/** The loops it made. */

@@ -2,7 +2,6 @@ import Type, { type Static, type TCyclic } from "typebox";
 import { CLOSED, COMMON_DEFINITIONS, LABEL, SLUG } from "./common.ts";
 import { EXPRESSION, EXPRESSION_DEFINITIONS } from "./expressions.ts";
 import { FINISHING_DEFINITIONS } from "./finishing.ts";
-import { OPERATION_DEFINITIONS } from "./operations.ts";
 import { ROW_DEFINITIONS } from "./rows.ts";
 import { STITCH_DEFINITIONS } from "./stitches.ts";
 
@@ -78,7 +77,6 @@ const METRIC_NEEDLE_SIZES = [
 const DEFINITIONS = {
 	...COMMON_DEFINITIONS,
 	...EXPRESSION_DEFINITIONS,
-	...OPERATION_DEFINITIONS,
 	...STITCH_DEFINITIONS,
 	...ROW_DEFINITIONS,
 	...FINISHING_DEFINITIONS,
@@ -124,7 +122,6 @@ const DEFINITIONS = {
 			formulas: Type.Array(Type.Ref("formula")),
 			construction: Type.Literal("flat"),
 			yarns: Type.Array(Type.Ref("yarn")),
-			operations: Type.Array(Type.Ref("operation")),
 			pieces: Type.Array(Type.Ref("piece")),
 			seamMethods: Type.Array(Type.Ref("seamMethod")),
 			finishing: Type.Array(Type.Ref("seam")),

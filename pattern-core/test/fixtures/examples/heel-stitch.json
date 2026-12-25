@@ -15,97 +15,6 @@
       "color": "rust"
     }
   ],
-  "operations": [
-    {
-      "slug": "fasten-off",
-      "label": "Fasten off",
-      "motions": [
-        {
-          "do": "cutYarn"
-        },
-        {
-          "do": "pullThrough"
-        }
-      ]
-    },
-    {
-      "slug": "k",
-      "label": "Knit",
-      "motions": [
-        {
-          "do": "knit",
-          "loops": 1,
-          "through": "front"
-        }
-      ]
-    },
-    {
-      "slug": "long-tail",
-      "label": "Long tail cast on",
-      "motions": [
-        {
-          "do": "formLoop",
-          "yarn": "tail",
-          "on": "thumb"
-        },
-        {
-          "do": "knitHeld",
-          "yarn": "working"
-        }
-      ]
-    },
-    {
-      "slug": "p",
-      "label": "Purl",
-      "motions": [
-        {
-          "do": "purl",
-          "loops": 1,
-          "through": "front"
-        }
-      ]
-    },
-    {
-      "slug": "pso",
-      "label": "Pass over",
-      "motions": [
-        {
-          "do": "passOver"
-        }
-      ]
-    },
-    {
-      "slug": "sl1wyib",
-      "label": "Slip one with yarn in back",
-      "motions": [
-        {
-          "do": "slip",
-          "as": "purlwise",
-          "yarnHeld": "back"
-        }
-      ]
-    },
-    {
-      "slug": "sl1wyif",
-      "label": "Slip one with yarn in front",
-      "motions": [
-        {
-          "do": "slip",
-          "as": "purlwise",
-          "yarnHeld": "front"
-        }
-      ]
-    },
-    {
-      "slug": "slip-knot",
-      "label": "Slip knot",
-      "motions": [
-        {
-          "do": "slipKnot"
-        }
-      ]
-    }
-  ],
   "pieces": [
     {
       "slug": "panel",
@@ -129,7 +38,7 @@
                 {
                   "repeat": [
                     {
-                      "operation": "long-tail",
+                      "operation": "long-tail-cast-on",
                       "yarn": "mc"
                     }
                   ],
@@ -153,7 +62,7 @@
                     {
                       "repeat": [
                         {
-                          "operation": "sl1wyib",
+                          "operation": "sl1p-wyib",
                           "yarn": "mc"
                         },
                         {
@@ -171,7 +80,7 @@
                 {
                   "stitches": [
                     {
-                      "operation": "sl1wyif",
+                      "operation": "sl1p-wyif",
                       "yarn": "mc"
                     },
                     {
@@ -212,7 +121,7 @@
                       "yarn": "mc"
                     },
                     {
-                      "operation": "pso",
+                      "operation": "pass-over",
                       "yarn": null
                     }
                   ],

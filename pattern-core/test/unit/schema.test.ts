@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type Pattern, read } from "../../src/index.ts";
+import { OPERATIONS, type Pattern, read } from "../../src/index.ts";
 import { bytesOf } from "./bytes.ts";
 import { EMPTY } from "./patterns.ts";
 
@@ -120,5 +120,21 @@ describe("a gauge's needle", () => {
 		["a size the system doesn't have", { metric: "3.6mm" }],
 	])("can't be named by %s", (_, needle) => {
 		expect(read(withNeedle(needle)).ok).toBe(false);
+	});
+});
+
+describe("an operation", () => {
+	const withStitch = (operation: string): Uint8Array =>
+		withRows([{ stitches: [{ operation, yarn: null }], short: false }]);
+
+	it.each(OPERATIONS)("can be %s", (operation) => {
+		expect(read(withStitch(operation)).ok).toBe(true);
+	});
+
+	it.each([
+		["a stitch the library doesn't have", "k3tog"],
+		["an abbreviation in another case", "K2TOG"],
+	])("can't be %s", (_, operation) => {
+		expect(read(withStitch(operation)).ok).toBe(false);
 	});
 });

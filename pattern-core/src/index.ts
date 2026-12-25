@@ -14,12 +14,15 @@ export type { ReadResult, WriteOptions } from "./file/model/file.ts";
 export { read } from "./file/read.ts";
 export { write } from "./file/write.ts";
 export type { Issue, Severity } from "./model/issue.ts";
+export type { Operation } from "./model/operations.ts";
+export { OPERATIONS } from "./model/operations.ts";
 export type { DeepReadonly, Infer } from "./model/schema/pattern.ts";
 export { FORMAT_VERSION } from "./model/schema/pattern.ts";
 export type {
 	EdgeName,
 	EdgeStretch,
 	Pattern,
+	Piece,
 	Row,
 	Segment,
 	SegmentType,

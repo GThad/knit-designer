@@ -118,12 +118,6 @@ export const resolve = (
 	const simulation: Simulation = {
 		pattern,
 		evaluator: createEvaluator(pattern, size),
-		operations: new Map(
-			pattern.operations.map((operation) => [
-				operation.slug,
-				operation.motions,
-			]),
-		),
 		loops: [],
 		rows: [],
 		pieces: [],

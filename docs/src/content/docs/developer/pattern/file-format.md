@@ -34,10 +34,29 @@ next to these.
 ## Names are camelCase
 
 The format follows common JSON conventions: property names and the values the format defines,
-such as segment types and motion names, are camelCase (`firstRow`, `untilRemaining`, `castOn`,
-`returnToLeft`). Slugs, the identifiers a pattern's author gives to pieces, operations, yarns and
-other parts, are data rather than names the format defines, and use their own syntax: lowercase
+such as segment types, are camelCase (`firstRow`, `untilRemaining`, `castOn`, `pickUp`). Slugs,
+the identifiers of pieces, yarns, operations and other parts, use their own syntax: lowercase
 letters and digits in groups separated by `-` (`long-tail-cast-on`).
+
+## Operations come from a fixed set
+
+A pattern names the operations its rows work (`k`, `ssk`, `long-tail-cast-on`), but doesn't define
+them. The set of operations is fixed by pattern-core, which knows how each one is worked. A file
+that defined its own would gain nothing: an operation is only useful to a program that can work
+it, so a stitch that program doesn't know couldn't be shown or checked anyway. Keeping the set in
+one place also means every pattern's `k` is the same stitch, and a misspelt or unknown operation
+is an issue when the file is read.
+
+The cost is that a new stitch needs a new release of pattern-core, and an older release rejects a
+file that uses a stitch added after it.
+
+Operation slugs follow the [Craft Yarn Council's knitting
+abbreviations](https://www.craftyarncouncil.com/standards/knitting-abbreviations), the standard
+the yarn industry's designers and publishers use, written in lowercase (`k2tog`, `m1l`, `ssk`).
+An operation that combines abbreviations joins them with `-` (`sl1p-wyib`: slip one purlwise with
+the yarn in back). One the Council has no abbreviation for is spelled out (`pass-over`,
+`double-stitch`, `fasten-off`). Names for people, such as "Knit two together", are the app's to
+give.
 
 ## Every property is required
 
@@ -48,8 +67,7 @@ could drift from what the format says. Files are written by programs and are sma
 length costs little.
 
 Where "there isn't one" has no plain value, the property is `null`: a stitch worked in no yarn
-(`"yarn": null`), a slip that carries no strand (`"yarnHeld": null`), a segment with no gauge, a
-seam method that doesn't sew one kind of edge, and an edge stretch that runs from the edge's start
+(`"yarn": null`), a segment with no gauge, a seam method that doesn't sew one kind of edge, and an edge stretch that runs from the edge's start
 or to its end. `null` is the exception, kept for these cases.
 
 Nothing is inherited either. Each piece states the side of its first row (`firstRow`); a pattern

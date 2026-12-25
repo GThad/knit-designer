@@ -1,4 +1,5 @@
-import type { Motion, OperationEntry } from "../model/schema/types.ts";
+import type { OperationEntry } from "../model/schema/types.ts";
+import type { Motion } from "./model/motions.ts";
 import type { LoopKind } from "./model/resolved.ts";
 import type {
 	LoopState,
@@ -8,6 +9,7 @@ import type {
 	Strand,
 	Work,
 } from "./model/state.ts";
+import { MOTIONS } from "./operations.ts";
 import { isLoop, isWorkable } from "./state.ts";
 
 /** The way each motion pulls its new loop through: knit toward the knitter. */
@@ -218,7 +220,7 @@ export const workOperation = (work: Work, entry: OperationEntry): void => {
 		held: [],
 		created: [],
 	};
-	for (const motion of work.simulation.operations.get(entry.operation) ?? []) {
+	for (const motion of MOTIONS[entry.operation]) {
 		runMotion(step, motion);
 	}
 	for (const loop of step.created) {

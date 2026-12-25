@@ -1,4 +1,5 @@
 import Type from "typebox";
+import { OPERATIONS } from "../operations.ts";
 import { CLOSED, SLUG } from "./common.ts";
 import { EXPRESSION, STITCH_TIMES } from "./expressions.ts";
 
@@ -22,7 +23,7 @@ export const STITCH_ENTRY = Type.Union([
 export const STITCH_DEFINITIONS = {
 	operationEntry: Type.Object(
 		// The yarn the operation is worked in; null for one that uses none.
-		{ operation: SLUG, yarn: Type.Union([SLUG, Type.Null()]) },
+		{ operation: Type.Enum(OPERATIONS), yarn: Type.Union([SLUG, Type.Null()]) },
 		CLOSED,
 	),
 	stitchRepeat: Type.Object(

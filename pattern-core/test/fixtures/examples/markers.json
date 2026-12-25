@@ -15,141 +15,6 @@
       "color": "rust"
     }
   ],
-  "operations": [
-    {
-      "slug": "fasten-off",
-      "label": "Fasten off",
-      "motions": [
-        {
-          "do": "cutYarn"
-        },
-        {
-          "do": "pullThrough"
-        }
-      ]
-    },
-    {
-      "slug": "k",
-      "label": "Knit",
-      "motions": [
-        {
-          "do": "knit",
-          "loops": 1,
-          "through": "front"
-        }
-      ]
-    },
-    {
-      "slug": "k2tog",
-      "label": "Knit two together",
-      "motions": [
-        {
-          "do": "knit",
-          "loops": 2,
-          "through": "front"
-        }
-      ]
-    },
-    {
-      "slug": "long-tail",
-      "label": "Long tail cast on",
-      "motions": [
-        {
-          "do": "formLoop",
-          "yarn": "tail",
-          "on": "thumb"
-        },
-        {
-          "do": "knitHeld",
-          "yarn": "working"
-        }
-      ]
-    },
-    {
-      "slug": "m1l",
-      "label": "Make one left",
-      "motions": [
-        {
-          "do": "liftStrand",
-          "from": "front"
-        },
-        {
-          "do": "knit",
-          "loops": 1,
-          "through": "back"
-        }
-      ]
-    },
-    {
-      "slug": "m1r",
-      "label": "Make one right",
-      "motions": [
-        {
-          "do": "liftStrand",
-          "from": "back"
-        },
-        {
-          "do": "knit",
-          "loops": 1,
-          "through": "front"
-        }
-      ]
-    },
-    {
-      "slug": "p",
-      "label": "Purl",
-      "motions": [
-        {
-          "do": "purl",
-          "loops": 1,
-          "through": "front"
-        }
-      ]
-    },
-    {
-      "slug": "pso",
-      "label": "Pass over",
-      "motions": [
-        {
-          "do": "passOver"
-        }
-      ]
-    },
-    {
-      "slug": "slip-knot",
-      "label": "Slip knot",
-      "motions": [
-        {
-          "do": "slipKnot"
-        }
-      ]
-    },
-    {
-      "slug": "ssk",
-      "label": "Slip, slip, knit",
-      "motions": [
-        {
-          "do": "slip",
-          "as": "knitwise",
-          "yarnHeld": null
-        },
-        {
-          "do": "slip",
-          "as": "knitwise",
-          "yarnHeld": null
-        },
-        {
-          "do": "returnToLeft",
-          "loops": 2
-        },
-        {
-          "do": "knit",
-          "loops": 2,
-          "through": "back"
-        }
-      ]
-    }
-  ],
   "pieces": [
     {
       "slug": "panel",
@@ -173,7 +38,7 @@
                 {
                   "repeat": [
                     {
-                      "operation": "long-tail",
+                      "operation": "long-tail-cast-on",
                       "yarn": "mc"
                     }
                   ],
@@ -510,7 +375,7 @@
                       "yarn": "mc"
                     },
                     {
-                      "operation": "pso",
+                      "operation": "pass-over",
                       "yarn": null
                     }
                   ],

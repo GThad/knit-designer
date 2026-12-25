@@ -15,100 +15,6 @@
       "color": "rust"
     }
   ],
-  "operations": [
-    {
-      "slug": "ds",
-      "label": "Double stitch",
-      "motions": [
-        {
-          "do": "slip",
-          "as": "purlwise",
-          "yarnHeld": "front"
-        },
-        {
-          "do": "yarnOver"
-        }
-      ]
-    },
-    {
-      "slug": "fasten-off",
-      "label": "Fasten off",
-      "motions": [
-        {
-          "do": "cutYarn"
-        },
-        {
-          "do": "pullThrough"
-        }
-      ]
-    },
-    {
-      "slug": "k",
-      "label": "Knit",
-      "motions": [
-        {
-          "do": "knit",
-          "loops": 1,
-          "through": "front"
-        }
-      ]
-    },
-    {
-      "slug": "k2tog",
-      "label": "Knit two together",
-      "motions": [
-        {
-          "do": "knit",
-          "loops": 2,
-          "through": "front"
-        }
-      ]
-    },
-    {
-      "slug": "long-tail",
-      "label": "Long tail cast on",
-      "motions": [
-        {
-          "do": "formLoop",
-          "yarn": "tail",
-          "on": "thumb"
-        },
-        {
-          "do": "knitHeld",
-          "yarn": "working"
-        }
-      ]
-    },
-    {
-      "slug": "p",
-      "label": "Purl",
-      "motions": [
-        {
-          "do": "purl",
-          "loops": 1,
-          "through": "front"
-        }
-      ]
-    },
-    {
-      "slug": "pso",
-      "label": "Pass over",
-      "motions": [
-        {
-          "do": "passOver"
-        }
-      ]
-    },
-    {
-      "slug": "slip-knot",
-      "label": "Slip knot",
-      "motions": [
-        {
-          "do": "slipKnot"
-        }
-      ]
-    }
-  ],
   "pieces": [
     {
       "slug": "panel",
@@ -132,7 +38,7 @@
                 {
                   "repeat": [
                     {
-                      "operation": "long-tail",
+                      "operation": "long-tail-cast-on",
                       "yarn": "mc"
                     }
                   ],
@@ -198,7 +104,7 @@
             {
               "stitches": [
                 {
-                  "operation": "ds",
+                  "operation": "double-stitch",
                   "yarn": "mc"
                 },
                 {
@@ -232,7 +138,7 @@
             {
               "stitches": [
                 {
-                  "operation": "ds",
+                  "operation": "double-stitch",
                   "yarn": "mc"
                 },
                 {
@@ -327,7 +233,7 @@
                       "yarn": "mc"
                     },
                     {
-                      "operation": "pso",
+                      "operation": "pass-over",
                       "yarn": null
                     }
                   ],

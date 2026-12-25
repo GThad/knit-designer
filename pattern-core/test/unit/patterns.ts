@@ -5,7 +5,7 @@ import {
 	resolve,
 } from "../../src/index.ts";
 
-// Small patterns for tests: a yarn, the basic operations, and one piece built
+// Small patterns for tests: a yarn and one piece built
 // from a cast on, the given pattern rows and a bind off.
 
 type Segment = Pattern["pieces"][number]["segments"][number];
@@ -13,47 +13,6 @@ type RowEntry = Segment["rows"][number];
 type StitchEntry = Extract<RowEntry, { stitches: unknown }>["stitches"][number];
 
 const knit: StitchEntry = { operation: "k", yarn: "mc" };
-
-const operations: Pattern["operations"] = [
-	{
-		slug: "k",
-		label: "",
-		motions: [{ do: "knit", loops: 1, through: "front" }],
-	},
-	{
-		slug: "p",
-		label: "",
-		motions: [{ do: "purl", loops: 1, through: "front" }],
-	},
-	{
-		slug: "k2tog",
-		label: "",
-		motions: [{ do: "knit", loops: 2, through: "front" }],
-	},
-	{
-		slug: "m1l",
-		label: "",
-		motions: [
-			{ do: "liftStrand", from: "front" },
-			{ do: "knit", loops: 1, through: "back" },
-		],
-	},
-	{ slug: "slip-knot", label: "", motions: [{ do: "slipKnot" }] },
-	{
-		slug: "long-tail",
-		label: "",
-		motions: [
-			{ do: "formLoop", yarn: "tail", on: "thumb" },
-			{ do: "knitHeld", yarn: "working" },
-		],
-	},
-	{ slug: "pso", label: "", motions: [{ do: "passOver" }] },
-	{
-		slug: "fasten-off",
-		label: "",
-		motions: [{ do: "cutYarn" }, { do: "pullThrough" }],
-	},
-];
 
 const castOn = (stitches: number): Segment => ({
 	type: "castOn",
@@ -66,7 +25,7 @@ const castOn = (stitches: number): Segment => ({
 			stitches: [
 				{ operation: "slip-knot", yarn: "mc" },
 				{
-					repeat: [{ operation: "long-tail", yarn: "mc" }],
+					repeat: [{ operation: "long-tail-cast-on", yarn: "mc" }],
 					times: stitches - 1,
 				},
 			],
@@ -86,7 +45,7 @@ const bindOff = (): Segment => ({
 			stitches: [
 				knit,
 				{
-					repeat: [knit, { operation: "pso", yarn: null }],
+					repeat: [knit, { operation: "pass-over", yarn: null }],
 					times: { untilRemaining: 0 },
 				},
 				{ operation: "fasten-off", yarn: "mc" },
@@ -117,7 +76,6 @@ export const EMPTY: Pattern = {
 	formulas: [],
 	construction: "flat",
 	yarns: [],
-	operations: [],
 	pieces: [],
 	seamMethods: [],
 	finishing: [],
@@ -130,7 +88,6 @@ export const swatch = (
 ): Pattern => ({
 	...EMPTY,
 	yarns: [{ slug: "mc", label: "", color: "" }],
-	operations,
 	pieces: [
 		{
 			slug: "swatch",

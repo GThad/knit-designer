@@ -26,6 +26,12 @@ Import it only through its entry point, `src/index.ts`.
   (`x`) and up it (`level`), with each piece's edges and the seams between pieces. This is the
   shared input of the views.
 - `FORMAT_VERSION`, the version of the format this library reads and writes.
+- `OPERATIONS`, the operations a pattern can work, by slug. The set is fixed: patterns name
+  operations and don't define them. Slugs follow the [Craft Yarn Council's knitting
+abbreviations](https://www.craftyarncouncil.com/standards/knitting-abbreviations) in lowercase
+  (`k2tog`, `ssk`, `m1l`), joined with `-` where an operation combines them (`sl1p-wyib`), and are
+  spelled out where the Council has no abbreviation (`pass-over`). Use the Council's terms when
+  adding one.
 - Types: `Pattern` and `ResolvedPattern`, and every type the functions and those two refer to,
   such as `ReadResult`, `Issue`, `Loop` and `ResolvedRow`, so callers can name anything the API
   hands them. Everything in a `Pattern` is read-only: changing a pattern makes a new one.
@@ -39,8 +45,8 @@ API uses them.
   repeats reach their stop condition. An invalid pattern can resolve to nonsense or never finish.
   Validation rules, issues with sizes and resolved positions, and resolving invalid
   patterns as far as possible (architecture section 3) come next.
-- Standard edits, migrations, the operation catalog and source maps from resolved rows back to the
-  document.
+- More operations (only the ones the examples use exist so far), standard edits, migrations and
+  source maps from resolved rows back to the document.
 
 ## Layout
 
@@ -50,15 +56,17 @@ them: each directory's types are in its own `model/`.
 - `model/`: the pattern document. `schema/` has the format as TypeBox definitions, one file per
   area, merged in `pattern.ts`; `types.ts` has the static types. Every definition is an object and
   unions are written inline, because TypeBox infers `any` where a union refers back to itself.
-  `issue.ts` is the problem that reading (and later validation) reports.
+  `issue.ts` is the problem that reading (and later validation) reports. `operations.ts` lists the
+  operations a pattern can name.
 - `file/`: reading and writing pattern files. `write` walks the JSON Schema to order keys.
   `model/file.ts` has the types they use, and `utils.ts` the helpers they share.
 - `resolve/`: the needle simulation, ported from the reference engine in `docs/spec.html` (since
   deleted from `docs/`; git history keeps it). `evaluate.ts` works out counts from expressions
   (`perSize`, formulas, measurements, gauges, arithmetic with units, explicit rounding);
-  `state.ts` has helpers for the simulation's state; the other files work motions, stitch entries
-  and rows, lay out rows and derive edges. In `model/`, `resolved.ts` is the read-only output,
-  `state.ts` the mutable state it is built in and `evaluate.ts` the evaluator's types.
+  `state.ts` has helpers for the simulation's state; `operations.ts` has the hand motions
+  each operation is made of; the other files work motions, stitch entries and rows, lay out rows
+  and derive edges. In `model/`, `resolved.ts` is the read-only output, `state.ts` the mutable
+  state it is built in, `motions.ts` the motions' types and `evaluate.ts` the evaluator's types.
 - `encoding.d.ts`: declares `TextEncoder` and `TextDecoder`, which every runtime has but
   TypeScript declares only alongside the DOM and Node APIs that `src/` leaves out.
 

@@ -31,7 +31,6 @@ describe("write", () => {
 					formulas: [],
 					construction: "flat",
 					yarns: [],
-					operations: [],
 					pieces: [],
 					seamMethods: [],
 					finishing: [],

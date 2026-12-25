@@ -1,6 +1,6 @@
+import type { Operation } from "../../model/operations.ts";
 import type {
 	EdgeName,
-	Motion,
 	OperationEntry,
 	Pattern,
 	Segment,
@@ -44,7 +44,7 @@ type RowEventState =
 	| Extract<RowEvent, { kind: "catch" }>
 	| {
 			readonly kind: "operation";
-			readonly operation: string;
+			readonly operation: Operation;
 			readonly yarn: string | null;
 			readonly created: readonly LoopState[];
 	  }
@@ -133,8 +133,6 @@ export interface Simulation {
 	readonly pattern: Pattern;
 	/** Evaluates the pattern's counts in the size being resolved. */
 	readonly evaluator: Evaluator;
-	/** Each operation's motions, by the operation's slug. */
-	readonly operations: ReadonlyMap<string, readonly Motion[]>;
 	/** Every loop made so far, in the order made. */
 	readonly loops: LoopState[];
 	/** Every row worked so far, in the order worked. */

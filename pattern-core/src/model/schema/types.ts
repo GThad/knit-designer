@@ -39,16 +39,6 @@ export type Expression =
 export type StitchTimes =
 	Expression | Infer<"untilRemaining"> | Infer<"untilMarker">;
 
-/** One hand motion inside an operation. */
-export type Motion =
-	| Infer<"workMotion">
-	| Infer<"slipMotion">
-	| Infer<"returnToLeftMotion">
-	| Infer<"liftStrandMotion">
-	| Infer<"formLoopMotion">
-	| Infer<"knitHeldMotion">
-	| Infer<"plainMotion">;
-
 /** Work an operation, with a yarn if it uses one. */
 export type OperationEntry = Infer<"operationEntry">;
 
