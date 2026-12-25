@@ -156,6 +156,10 @@ action under test) and a then (what comes of it).
   given shared by every test in a `describe` may go at the top of that `describe`.
 - Use `it` for one case and `it.each` for a fixed set of cases that must all pass, with the case
   in the test's name (`"can be sewn by %s"`), never a loop inside one test.
+- Where a unit accepts or rejects input, write one `it` for the positive case, parameterized with
+  `it.each` over several valid inputs, and one `it` for each way the input can be wrong. Each
+  negative test asserts on the issue it expects, so their assertions differ; repeating the setup
+  between them is fine.
 - No snapshots. pattern-core's reference results are the one golden file.
 
 **Dependencies.** Versions are pinned exactly, and the lockfile is committed. pnpm refuses
