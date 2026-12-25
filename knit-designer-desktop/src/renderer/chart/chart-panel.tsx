@@ -15,10 +15,8 @@ const sceneOf = (pattern: Pattern, size: string | undefined): Scene => {
 			const segments = pattern.pieces[piece.index]?.segments ?? [];
 			return {
 				chart: chartPiece(piece),
-				title: piece.label ?? piece.slug,
-				segmentNames: segments.map(
-					(segment) => segment.label ?? segment.slug ?? segment.type,
-				),
+				title: piece.label,
+				segmentNames: segments.map((segment) => segment.label),
 			};
 		}),
 	);
@@ -48,7 +46,7 @@ export const ChartPanel = () => {
 					<select id={sizeId} onChange={chooseSize} value={size}>
 						{sizes.map((entry) => (
 							<option key={entry.slug} value={entry.slug}>
-								{entry.label ?? entry.slug}
+								{entry.label}
 							</option>
 						))}
 					</select>

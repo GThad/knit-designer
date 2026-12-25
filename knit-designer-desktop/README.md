@@ -6,7 +6,7 @@ hand-knit garments. It uses [`pattern-core`](../pattern-core) for the pattern fo
 ## What it does today
 
 It opens one window for one pattern: the built-in example `vest.json` from
-pattern-core's example patterns (`pattern-core/test/fixtures/examples/`), read-only.
+pattern-core's example patterns (`pattern-core/test/unit/data/example-files/`), read-only.
 
 - **Title bar**: drawn by the app. It holds the menu (on Windows and Linux), the workspace tabs
   and the file's name. macOS keeps its native menu bar and traffic lights; Windows and Linux
@@ -21,7 +21,7 @@ pattern-core's example patterns (`pattern-core/test/fixtures/examples/`), read-o
   View › Zoom to Fit and Actual Size.
 - **Status bar**: how to move around the chart, the zoom, and that the pattern is read-only.
 
-Files can't be opened, saved or edited yet, and a pattern that doesn't parse only shows a message.
+Files can't be opened, saved or edited yet, and a pattern that can't be read only shows a message.
 
 ## Layout
 

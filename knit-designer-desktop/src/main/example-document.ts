@@ -1,4 +1,4 @@
-import exampleText from "../../../pattern-core/test/fixtures/examples/vest.json?raw";
+import exampleText from "../../../pattern-core/test/unit/data/example-files/vest.json?raw";
 import type { OpenDocument } from "../shared/ipc.ts";
 
 /**

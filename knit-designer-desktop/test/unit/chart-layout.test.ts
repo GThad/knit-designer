@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { type Pattern, parse, resolve } from "@knit-designer/pattern-core";
+import { type Pattern, read, resolve } from "@knit-designer/pattern-core";
 import { describe, expect, it } from "vitest";
 import {
 	chartPiece,
@@ -16,7 +16,7 @@ import {
 
 const examplesDir = join(
 	import.meta.dirname,
-	"../../../pattern-core/test/fixtures/examples",
+	"../../../pattern-core/test/unit/data/example-files",
 );
 const reference: Record<string, unknown[]> = JSON.parse(
 	readFileSync(join(import.meta.dirname, "fixtures/reference-charts.json"), {
@@ -27,9 +27,9 @@ const reference: Record<string, unknown[]> = JSON.parse(
 const DIGEST_LENGTH = 16;
 
 const load = (name: string): Pattern => {
-	const result = parse(readFileSync(join(examplesDir, `${name}.json`), "utf8"));
+	const result = read(readFileSync(join(examplesDir, `${name}.json`)));
 	if (!result.ok) {
-		throw new Error(`${name} doesn't parse`);
+		throw new Error(`${name} can't be read`);
 	}
 	return result.pattern;
 };
@@ -69,7 +69,12 @@ describe("chartPiece on the example patterns", () => {
 
 	it.each(examples)("%s matches the reference charts in every size", (name) => {
 		const pattern = load(name);
-		const sizes = pattern.sizes?.map((size) => size.slug) ?? [undefined];
+		const sizes: (string | undefined)[] = pattern.sizes.map(
+			(size) => size.slug,
+		);
+		if (sizes.length === 0) {
+			sizes.push(undefined);
+		}
 		const charts = sizes.map((size) =>
 			resolve(pattern, size).pieces.map((piece) =>
 				summarize(chartPiece(piece)),

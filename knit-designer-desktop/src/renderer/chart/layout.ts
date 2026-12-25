@@ -136,7 +136,7 @@ interface PlacedCell extends Omit<ChartCell, "column"> {
 }
 
 const rowCells = (row: ResolvedRow, columns: Columns): PlacedCell[] => {
-	if (row.segmentType === "bind_off") {
+	if (row.segmentType === "bindOff") {
 		return row.consumed.map((loop) => ({
 			column: columns.ofLoop.get(loop),
 			symbol: "bo",
@@ -165,7 +165,7 @@ const rowCells = (row: ResolvedRow, columns: Columns): PlacedCell[] => {
 const chartPiece = (piece: ResolvedPiece): PieceChart => {
 	const columns = placeColumns(piece);
 	const shown = piece.rows.filter(
-		(row) => row.segmentType !== "cast_on" && row.segmentType !== "pick_up",
+		(row) => row.segmentType !== "castOn" && row.segmentType !== "pickUp",
 	);
 	const levels = [...new Set(shown.map((row) => row.level))].toSorted(
 		(first, second) => first - second,

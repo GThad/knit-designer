@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { parse, resolve } from "@knit-designer/pattern-core";
+import { read, resolve } from "@knit-designer/pattern-core";
 import { describe, expect, it } from "vitest";
 import { chartPiece } from "../../src/renderer/chart/layout.ts";
 import {
@@ -10,17 +10,16 @@ import {
 } from "../../src/renderer/chart/scene.ts";
 
 const vest = (() => {
-	const result = parse(
+	const result = read(
 		readFileSync(
 			join(
 				import.meta.dirname,
-				"../../../pattern-core/test/fixtures/examples/vest.json",
+				"../../../pattern-core/test/unit/data/example-files/vest.json",
 			),
-			"utf8",
 		),
 	);
 	if (!result.ok) {
-		throw new Error("vest.json doesn't parse");
+		throw new Error("vest.json can't be read");
 	}
 	return result.pattern;
 })();

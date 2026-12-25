@@ -42,7 +42,7 @@ interface Scene {
 }
 
 const rowLabel = (row: ResolvedRow): string => {
-	if (row.segmentType === "bind_off") {
+	if (row.segmentType === "bindOff") {
 		return "BO";
 	}
 	return String(row.number ?? "");

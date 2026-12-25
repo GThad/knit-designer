@@ -1,4 +1,4 @@
-import { type Pattern, parse } from "@knit-designer/pattern-core";
+import { type Pattern, read } from "@knit-designer/pattern-core";
 import { create } from "zustand";
 import type { OpenDocument } from "../shared/ipc.ts";
 import type { WorkspaceId } from "../shared/workspaces.ts";
@@ -24,7 +24,7 @@ interface WindowStore {
 }
 
 const patternOf = (document: OpenDocument): Pattern | undefined => {
-	const result = parse(document.text);
+	const result = read(new TextEncoder().encode(document.text));
 	if (result.ok) {
 		return result.pattern;
 	}
