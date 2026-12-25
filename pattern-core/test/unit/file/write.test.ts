@@ -2,7 +2,7 @@ import { fc, it } from "@fast-check/vitest";
 import { describe, expect } from "vitest";
 import { read, write } from "../../../src/index.ts";
 import { PATTERNS } from "../data/arbitraries.ts";
-import { SCRAMBLED_PATTERNS } from "../data/documents.ts";
+import { withKeysScrambled } from "../data/documents.ts";
 import { EXAMPLE_FILES, exampleFileBytes } from "../data/example-files.ts";
 import { textOf } from "./bytes.ts";
 
@@ -19,12 +19,12 @@ describe("write", () => {
 	});
 
 	describe("a pattern whose keys are out of order", () => {
-		it.prop([SCRAMBLED_PATTERNS])(
+		it.prop([PATTERNS.chain(withKeysScrambled)])(
 			"writes every object's keys in schema order, and a record's in its own order",
-			({ pattern, scrambled }) => {
-				const text = textOf(write(scrambled));
+			({ original, document }) => {
+				const text = textOf(write(document));
 
-				expect(text).toBe(`${JSON.stringify(pattern, null, 2)}\n`);
+				expect(text).toBe(`${JSON.stringify(original, null, 2)}\n`);
 			},
 		);
 	});

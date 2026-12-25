@@ -85,6 +85,7 @@ The test data is in `test/unit/data/`:
 - `files.ts`: arbitraries of files read stops at before any pattern: text in another encoding
   (UTF-16 with a byte order mark, or Latin-1 that isn't also UTF-8), and any text that isn't
   JSON.
-- `documents.ts`: arbitraries of documents that are patterns but for one change (keys out of
+- `documents.ts`: changes to any JSON document, each a function from a document to an arbitrary
+  of it changed in one way, for `chain`, as in `PATTERNS.chain(withUnknownProperty)`: keys out of
   order, a property no object of its shape has, a record key that isn't a slug, a missing
-  property, any value replaced), and helpers for JSON Pointers into them.
+  property, any value replaced. Also helpers for JSON Pointers into documents.

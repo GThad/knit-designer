@@ -1,11 +1,11 @@
 import { fc } from "@fast-check/vitest";
-import type { Pattern } from "../../../src/index.ts";
 import { SLUG_REGEX } from "../../../src/model/schema/common.ts";
-import { PATTERNS } from "./arbitraries.ts";
 
-// Arbitraries of documents that are patterns but for one change, for read's
-// property-based tests, and the helpers that find places in a document and
-// change it there.
+// Changes to JSON documents, for property-based tests: each takes a document
+// and gives an arbitrary of the document changed in one way, for `chain`, as
+// in `PATTERNS.chain(withUnknownProperty)`. Each change picks where and how at
+// random, which is why they chain rather than map. They work on any document;
+// what a change means for a pattern is up to the test that makes it.
 
 /** A key or index on the way to a value in a JSON document. */
 type Step = string | number;
@@ -21,6 +21,7 @@ interface Place {
 
 /** A document with an entry added to one of its objects. */
 interface Added {
+	/** The changed document. */
 	readonly document: unknown;
 	/** The entry's key. */
 	readonly key: string;
@@ -30,9 +31,26 @@ interface Added {
 
 /** A document with a top-level property removed. */
 interface Removed {
+	/** The changed document. */
 	readonly document: unknown;
 	/** The removed property's key. */
 	readonly key: string;
+}
+
+/** A document with one of its values replaced. */
+interface Replaced {
+	/** The changed document. */
+	readonly document: unknown;
+	/** The JSON Pointer to the replaced value. */
+	readonly path: string;
+}
+
+/** A document with its objects' keys moved. */
+interface Scrambled<Document> {
+	/** The document as it was. */
+	readonly original: Document;
+	/** The same values, with the keys in another order. */
+	readonly document: Document;
 }
 
 /** The keys of the format's records: perSize, keyed by size, and a size's measurements. */
@@ -194,18 +212,6 @@ const scrambled = (value: unknown, record = false): fc.Arbitrary<unknown> => {
 		.map((shuffled) => Object.fromEntries(shuffled));
 };
 
-/** A pattern, in schema order, and the same pattern with its objects' keys in any order. */
-const SCRAMBLED_PATTERNS: fc.Arbitrary<{
-	readonly pattern: Pattern;
-	readonly scrambled: Pattern;
-}> = PATTERNS.chain((pattern) =>
-	scrambled(pattern).map((document) => ({
-		pattern,
-		// Moving keys changes no value, so the document is a pattern too.
-		scrambled: document as Pattern,
-	})),
-);
-
 /** Keys no object in the format has: inherited ones, and any with a space, which no property's name has. */
 const UNKNOWN_KEYS = fc.oneof(
 	fc.constantFrom(...INHERITED_KEYS),
@@ -218,70 +224,101 @@ const NON_SLUG_KEYS = fc.oneof(
 	fc.string({ unit: "binary" }).filter((key) => !SLUG_REGEX.test(key)),
 );
 
-/** A pattern with an entry of any value added to one of its objects, under a key no object in the format has. */
-const WITH_UNKNOWN_PROPERTY: fc.Arbitrary<Added> = fc
-	.tuple(PATTERNS, UNKNOWN_KEYS, fc.jsonValue())
-	.chain(([pattern, key, entry]) =>
-		fc
-			.constantFrom(
-				...placesIn(pattern).filter(
-					(place) => isObject(place.value) && !place.record,
-				),
-			)
-			.map((place) => ({
-				document: changed(pattern, place.steps, withEntry(key, entry)),
-				key,
-				path: place.path,
-			})),
-	);
-
-/** A pattern with an entry of any value added to one of its records, under a key that isn't a slug. */
-const WITH_NON_SLUG_KEY: fc.Arbitrary<Added> = fc
-	.tuple(
-		// Only patterns with sizes or perSize expressions have records.
-		PATTERNS.filter((pattern) =>
-			placesIn(pattern).some((place) => place.record),
-		),
-		NON_SLUG_KEYS,
-		fc.jsonValue(),
-	)
-	.chain(([pattern, key, entry]) =>
-		fc
-			.constantFrom(...placesIn(pattern).filter((place) => place.record))
-			.map((place) => ({
-				document: changed(pattern, place.steps, withEntry(key, entry)),
-				key,
-				path: place.path,
-			})),
-	);
-
-/** A pattern without one of its top-level properties other than its version. */
-const WITHOUT_PROPERTY: fc.Arbitrary<Removed> = PATTERNS.chain((pattern) =>
+/** Adds an entry of any value, under a key from `keys`, to one of `places`. */
+const withEntryIn = (
+	document: unknown,
+	places: readonly Place[],
+	keys: fc.Arbitrary<string>,
+): fc.Arbitrary<Added> =>
 	fc
-		.constantFrom(...Object.keys(pattern).filter((key) => key !== "version"))
-		.map((key) => ({
-			document: Object.fromEntries(
-				Object.entries(pattern).filter(([other]) => other !== key),
-			),
+		.tuple(fc.constantFrom(...places), keys, fc.jsonValue())
+		.map(([place, key, entry]) => ({
+			document: changed(document, place.steps, withEntry(key, entry)),
 			key,
-		})),
-);
+			path: place.path,
+		}));
 
-/** A pattern with any one of its values, or the whole pattern, replaced by any JSON value. */
-const WITH_ANY_VALUE: fc.Arbitrary<unknown> = fc
-	.tuple(PATTERNS, fc.jsonValue())
-	.chain(([pattern, replacement]) =>
-		fc
-			.constantFrom(...placesIn(pattern))
-			.map((place) => changed(pattern, place.steps, () => replacement)),
+/**
+ * Whether a document has a record, which {@link withNonSlugKey} needs: a
+ * pattern has one only with sizes or perSize expressions.
+ */
+const hasRecords = (document: unknown): boolean =>
+	placesIn(document).some((place) => place.record);
+
+/**
+ * The document with its objects' keys in any order, except a record's,
+ * whose order is data. Moving keys changes no value, so the document keeps
+ * its type.
+ */
+const withKeysScrambled = <Document>(
+	document: Document,
+): fc.Arbitrary<Scrambled<Document>> =>
+	scrambled(document).map((moved) => ({
+		original: document,
+		document: moved as Document,
+	}));
+
+/**
+ * The document with an entry of any value added to one of its objects that
+ * isn't a record, under a key no object in the format has.
+ */
+const withUnknownProperty = (document: unknown): fc.Arbitrary<Added> =>
+	withEntryIn(
+		document,
+		placesIn(document).filter(
+			(place) => isObject(place.value) && !place.record,
+		),
+		UNKNOWN_KEYS,
 	);
+
+/**
+ * The document with an entry of any value added to one of its records,
+ * under a key that isn't a slug. The document must have a record
+ * ({@link hasRecords}).
+ */
+const withNonSlugKey = (document: unknown): fc.Arbitrary<Added> =>
+	withEntryIn(
+		document,
+		placesIn(document).filter((place) => place.record),
+		NON_SLUG_KEYS,
+	);
+
+/**
+ * The document, an object, without one of its top-level properties, other
+ * than those in `except`.
+ */
+const withoutProperty =
+	({ except }: { readonly except: readonly string[] }) =>
+	(document: Readonly<Record<string, unknown>>): fc.Arbitrary<Removed> => {
+		const entries = Object.entries(document);
+		return fc
+			.constantFrom(
+				...entries.map(([key]) => key).filter((key) => !except.includes(key)),
+			)
+			.map((key) => ({
+				document: Object.fromEntries(
+					entries.filter(([other]) => other !== key),
+				),
+				key,
+			}));
+	};
+
+/** The document with any one of its values, or the whole of it, replaced by any JSON value. */
+const withAnyValue = (document: unknown): fc.Arbitrary<Replaced> =>
+	fc
+		.tuple(fc.constantFrom(...placesIn(document)), fc.jsonValue())
+		.map(([place, replacement]) => ({
+			document: changed(document, place.steps, () => replacement),
+			path: place.path,
+		}));
 
 export {
+	hasRecords,
 	pointer,
 	pointsInto,
-	SCRAMBLED_PATTERNS,
-	WITH_ANY_VALUE,
-	WITH_NON_SLUG_KEY,
-	WITH_UNKNOWN_PROPERTY,
-	WITHOUT_PROPERTY,
+	withAnyValue,
+	withKeysScrambled,
+	withNonSlugKey,
+	withoutProperty,
+	withUnknownProperty,
 };

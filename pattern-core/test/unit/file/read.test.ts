@@ -9,12 +9,13 @@ import {
 } from "../../../src/index.ts";
 import { PATTERNS } from "../data/arbitraries.ts";
 import {
+	hasRecords,
 	pointer,
 	pointsInto,
-	WITH_ANY_VALUE,
-	WITH_NON_SLUG_KEY,
-	WITH_UNKNOWN_PROPERTY,
-	WITHOUT_PROPERTY,
+	withAnyValue,
+	withNonSlugKey,
+	withoutProperty,
+	withUnknownProperty,
 } from "../data/documents.ts";
 import { EXAMPLE_FILES, exampleFilePattern } from "../data/example-files.ts";
 import { NON_JSON_TEXTS, NON_UTF8_FILES } from "../data/files.ts";
@@ -156,7 +157,7 @@ describe("read", () => {
 	});
 
 	describe("a pattern without one of its properties", () => {
-		it.prop([WITHOUT_PROPERTY])(
+		it.prop([PATTERNS.chain(withoutProperty({ except: ["version"] }))])(
 			"reports the missing property on the pattern",
 			({ document, key }) => {
 				const bytes = bytesOf(JSON.stringify(document));
@@ -178,7 +179,7 @@ describe("read", () => {
 	});
 
 	describe("a pattern with a property no object of its shape has", () => {
-		it.prop([WITH_UNKNOWN_PROPERTY])(
+		it.prop([PATTERNS.chain(withUnknownProperty)])(
 			"reports only that property, at any depth",
 			({ document, key, path }) => {
 				const bytes = bytesOf(JSON.stringify(document));
@@ -200,7 +201,7 @@ describe("read", () => {
 	});
 
 	describe("a pattern with a record key that isn't a slug", () => {
-		it.prop([WITH_NON_SLUG_KEY])(
+		it.prop([PATTERNS.filter(hasRecords).chain(withNonSlugKey)])(
 			"reports only that key, at any depth",
 			({ document, key, path }) => {
 				const bytes = bytesOf(JSON.stringify(document));
@@ -222,9 +223,9 @@ describe("read", () => {
 	});
 
 	describe("a pattern with any value replaced by any JSON value", () => {
-		it.prop([WITH_ANY_VALUE])(
+		it.prop([PATTERNS.chain(withAnyValue)])(
 			"points every issue into the file, without throwing",
-			(document) => {
+			({ document }) => {
 				const bytes = bytesOf(JSON.stringify(document));
 
 				const result = read(bytes);
