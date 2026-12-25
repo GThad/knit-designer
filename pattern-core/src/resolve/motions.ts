@@ -204,7 +204,12 @@ const runMotion = (step: Step, motion: Motion): void => {
 	}
 };
 
-/** Works one operation entry: runs its motions on the needles. */
+/**
+ * Works one operation: runs its motions on the needles, in order.
+ *
+ * @param work - The row being worked.
+ * @param entry - The entry naming the operation, and its yarn.
+ */
 export const workOperation = (work: Work, entry: OperationEntry): void => {
 	const step: Step = {
 		work,

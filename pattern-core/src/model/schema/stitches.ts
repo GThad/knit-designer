@@ -2,7 +2,11 @@ import Type from "typebox";
 import { closed, slug } from "./common.ts";
 import { expression, stitchTimes } from "./expressions.ts";
 
-/** One entry in a row's stitch list. */
+/**
+ * One entry in a row's stitch list.
+ *
+ * @returns A new union schema of the stitch entry definitions.
+ */
 export const stitchEntry = () =>
 	Type.Union([
 		Type.Ref("operationEntry"),
@@ -17,6 +21,7 @@ export const stitchEntry = () =>
 		Type.Ref("catch"),
 	]);
 
+/** The definitions of the entries in a row's stitch list. */
 export const stitchDefinitions = {
 	operationEntry: Type.Object(
 		{ operation: slug(), yarn: Type.Optional(slug()) },

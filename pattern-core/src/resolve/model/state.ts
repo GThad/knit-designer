@@ -24,17 +24,22 @@ import type {
 /** Makes every property of a type writable, one level deep. */
 type Mutable<Type> = { -readonly [Key in keyof Type]: Type[Key] };
 
+/** A stitch holder, keeping loops off the needles until they are resumed. */
 interface Holder {
+	/** The held loops, in needle order. */
 	loops: LoopState[];
 	/** The side of the row the loops were held from. */
 	side: Side;
 }
 
+/** A ring marker on the needle, between two loops. */
 interface RingMarker {
 	readonly kind: "marker";
+	/** The marker's slug. */
 	readonly slug: string;
 }
 
+/** A {@link RowEvent} as it is being recorded, holding mutable state. */
 type RowEventState =
 	| Extract<RowEvent, { kind: "catch" }>
 	| {
@@ -52,10 +57,13 @@ type RowEventState =
 /** The running strand lifted onto the needle, waiting to be worked. */
 export interface Strand {
 	readonly kind: "strand";
+	/** The loops at either end of the strand; `undefined` past the end of the row. */
 	readonly between: readonly [LoopState | undefined, LoopState | undefined];
+	/** How the strand sits on the needle, decided by the side it was lifted from. */
 	readonly mount: Mount;
 }
 
+/** Something a loop is being made from: the state form of a loop's parents. */
 export type ParentState =
 	| {
 			readonly kind: "loop";
@@ -67,6 +75,7 @@ export type ParentState =
 	| { readonly kind: "thumb" }
 	| { readonly kind: "edge"; readonly point: EdgePointState };
 
+/** A {@link Loop} as the simulation builds it, writable, and with the mount it has right now. */
 export type LoopState = Mutable<Omit<Loop, "parents" | "children">> & {
 	parents: ParentState[];
 	children: LoopState[];
@@ -74,6 +83,7 @@ export type LoopState = Mutable<Omit<Loop, "parents" | "children">> & {
 	mount: Mount;
 };
 
+/** An {@link EdgePoint} whose loop is still being built. */
 export type EdgePointState = Omit<EdgePoint, "loop"> & {
 	readonly loop: LoopState | undefined;
 };
@@ -81,6 +91,7 @@ export type EdgePointState = Omit<EdgePoint, "loop"> & {
 /** What a needle holds, tip first. */
 export type NeedleItem = LoopState | RingMarker | Strand;
 
+/** A {@link ResolvedRow} as the simulation builds it. */
 export type RowState = Mutable<
 	Omit<
 		ResolvedRow,
@@ -106,6 +117,7 @@ export type RowState = Mutable<
 	lastConsumed: LoopState | undefined;
 };
 
+/** A {@link ResolvedPiece} as the simulation builds it. */
 export type PieceState = Mutable<
 	Omit<ResolvedPiece, "rows" | "segments" | "markers" | "edges">
 > & {
@@ -117,12 +129,19 @@ export type PieceState = Mutable<
 
 /** Everything one run of the needles reads and changes. */
 export interface Simulation {
+	/** The pattern being resolved. */
 	readonly pattern: Pattern;
+	/** Evaluates the pattern's counts in the size being resolved. */
 	readonly evaluator: Evaluator;
+	/** Each operation's motions, by the operation's slug. */
 	readonly operations: ReadonlyMap<string, readonly Motion[]>;
+	/** Every loop made so far, in the order made. */
 	readonly loops: LoopState[];
+	/** Every row worked so far, in the order worked. */
 	readonly rows: RowState[];
+	/** Every piece worked so far, in order. */
 	readonly pieces: PieceState[];
+	/** Stitch holders in use, by slug. */
 	readonly holders: Map<string, Holder>;
 	/** The needle the next stitch is worked from. */
 	left: NeedleItem[];
@@ -134,9 +153,13 @@ export interface Simulation {
 
 /** The piece being worked and where its rows have got to. */
 export interface PieceWork {
+	/** The run the piece is part of. */
 	readonly simulation: Simulation;
+	/** The piece. */
 	readonly piece: PieceState;
+	/** The segment being worked. */
 	segment: Segment;
+	/** The index of that segment in the piece. */
 	segmentIndex: number;
 	/** The side of the last row worked in the piece, if any. */
 	previousSide: Side | undefined;
@@ -144,18 +167,24 @@ export interface PieceWork {
 
 /** The row being worked, with the piece it belongs to. */
 export interface Work {
+	/** The run the row is part of. */
 	readonly simulation: Simulation;
+	/** The row's piece. */
 	readonly piece: PieceState;
+	/** The row. */
 	readonly row: RowState;
 }
 
 /** What one operation has done so far, while its motions run. */
 export interface Step {
+	/** The row the operation is worked in. */
 	readonly work: Work;
+	/** The entry that works the operation, with its yarn. */
 	readonly entry: OperationEntry;
 	/** Loops this operation made or moved. */
 	readonly touched: Set<LoopState>;
 	/** Loops formed off the needles, waiting for knit_held. */
 	readonly held: ParentState[];
+	/** Loops this operation made, in the order made. */
 	readonly created: LoopState[];
 }

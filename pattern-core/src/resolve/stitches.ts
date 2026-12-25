@@ -103,7 +103,13 @@ const pickUp = (
 	row.events.push({ kind: "pick-up", stretch, points, loops });
 };
 
-/** Works one entry of a row's stitch list. */
+/**
+ * Works one entry of a row's stitch list: an operation, a repeat, or a marker,
+ * holder, pick-up or catch.
+ *
+ * @param work - The row being worked.
+ * @param entry - The entry.
+ */
 export const workStitchEntry = (work: Work, entry: StitchEntry): void => {
 	const { simulation, piece, row } = work;
 	if ("operation" in entry) {

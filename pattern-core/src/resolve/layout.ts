@@ -154,9 +154,14 @@ const placeLost = (row: RowState): void => {
 };
 
 /**
- * Positions a piece's loops, row by row: `x` across the right side, `level`
- * up the fabric. Each new loop sits over the loops it was made from, as
- * closely as keeping loops a stitch apart allows.
+ * Positions a piece's loops, row by row: sets each row's `level` and each
+ * loop's `x` and `level`.
+ *
+ * @remarks
+ * Each new loop sits over the loops it was made from, as closely as keeping
+ * loops a stitch apart allows.
+ *
+ * @param rows - The piece's rows, in the order worked.
  */
 export const layOutRows = (rows: readonly RowState[]): void => {
 	for (const row of rows) {

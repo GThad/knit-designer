@@ -94,9 +94,16 @@ const layOut = (value: unknown, schema: SchemaNode): unknown => {
 };
 
 /**
- * Writes a pattern file's bytes, for the caller to store wherever it likes.
- * Every object's keys come in schema order, so the same pattern with the same
- * options always gives the same bytes.
+ * Writes a pattern as a pattern file.
+ *
+ * @remarks
+ * Storing the bytes is the caller's job. Every object's keys come in schema
+ * order, so the same pattern with the same options always gives the same
+ * bytes, and a file {@link read} returns writes back unchanged.
+ *
+ * @param pattern - The pattern to write.
+ * @param options - How to lay out the file.
+ * @returns The file's contents.
  */
 export const write = (
 	pattern: Pattern,

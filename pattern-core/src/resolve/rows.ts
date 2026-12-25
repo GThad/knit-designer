@@ -56,11 +56,22 @@ const workRow = (work: PieceWork, entry: Row): void => {
 	piece.rows.push(row);
 };
 
-/** How many live loops are on the needles. */
+/**
+ * Counts the live loops on both needles.
+ *
+ * @param simulation - The run.
+ * @returns How many loops, lifted strands included, are on the needles.
+ */
 export const liveLoops = (simulation: Simulation): number =>
 	countLoops(simulation.left) + countLoops(simulation.right);
 
-/** Works one entry of a segment's rows. */
+/**
+ * Works one entry of a segment's rows: a row, a repeat of rows, a join or a
+ * cut.
+ *
+ * @param work - The piece being worked.
+ * @param entry - The entry.
+ */
 export const workRowEntry = (work: PieceWork, entry: RowEntry): void => {
 	if ("stitches" in entry) {
 		workRow(work, entry);

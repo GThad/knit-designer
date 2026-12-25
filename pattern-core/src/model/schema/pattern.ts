@@ -6,7 +6,10 @@ import { operationDefinitions } from "./operations.ts";
 import { rowDefinitions } from "./rows.ts";
 import { stitchDefinitions } from "./stitches.ts";
 
-/** The pattern format version this library reads and writes. */
+/**
+ * The version of the pattern format this library reads and writes. Files of
+ * any other version are refused.
+ */
 const FORMAT_VERSION = 1;
 
 /** The US needle sizes the format accepts, smallest first. */
@@ -101,13 +104,22 @@ const definitions = {
 	),
 };
 
+/** The name of one of the format's definitions. */
 type DefinitionName = keyof typeof definitions;
 
-/** The schema of one definition, with every reference it makes resolvable. */
+/**
+ * The schema of one definition, with every reference it makes resolvable.
+ *
+ * @param name - The definition's name.
+ * @returns A schema of the definition that carries all the others in `$defs`.
+ */
 const schemaOf = <const Name extends DefinitionName>(name: Name) =>
 	Type.Cyclic(definitions, name);
 
-/** The JSON Schema of a whole pattern document. */
+/**
+ * The JSON Schema of a whole pattern document: reading checks files against
+ * it, and writing orders keys by it.
+ */
 const PatternSchema = schemaOf("pattern");
 
 /** Makes every property and array of a type read-only, at every depth. */
@@ -115,7 +127,11 @@ type DeepReadonly<Value> = Value extends object
 	? { readonly [Key in keyof Value]: DeepReadonly<Value[Key]> }
 	: Value;
 
-/** The read-only static type of one definition. */
+/**
+ * The static type of one definition, read-only at every depth.
+ *
+ * @typeParam Name - The definition's name.
+ */
 export type Infer<Name extends DefinitionName> = DeepReadonly<
 	Static<ReturnType<typeof schemaOf<Name>>>
 >;

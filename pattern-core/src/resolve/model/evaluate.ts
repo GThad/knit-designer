@@ -13,11 +13,13 @@ import type {
  * gives a count again.
  */
 export interface Quantity {
+	/** The amount, in millimetres to the power of `dimension`. */
 	readonly value: number;
+	/** The power of length: 0 for a count, 1 for a length. */
 	readonly dimension: number;
 }
 
-/** The expressions that combine two or more others. */
+/** The expressions that combine two or more others arithmetically. */
 export type Arithmetic = Extract<
 	Expression,
 	| { add: unknown }
@@ -28,16 +30,25 @@ export type Arithmetic = Extract<
 
 /** What evaluating expressions in one size needs. */
 export interface Scope {
+	/** The size's slug, or `undefined` for a pattern without sizes. */
 	readonly size: string | undefined;
+	/** The size's definition, whose measurements expressions refer to. */
 	readonly sizeDocument: Size | undefined;
+	/** The pattern's formulas, by slug. */
 	readonly formulas: ReadonlyMap<string, Formula>;
+	/** The pattern's gauges, by slug. */
 	readonly gauges: ReadonlyMap<string, Gauge>;
-	/** Formula results so far. */
+	/** Formula results so far, by slug, so each formula is evaluated once. */
 	readonly memo: Map<string, Quantity>;
 }
 
 /** Evaluates the counts of one pattern in one size. */
 export interface Evaluator {
-	/** The whole number an expression in a count position evaluates to. */
+	/**
+	 * Evaluates an expression in a count position.
+	 *
+	 * @param expression - The expression to evaluate.
+	 * @returns The whole number it comes to.
+	 */
 	readonly count: (expression: Expression) => number;
 }

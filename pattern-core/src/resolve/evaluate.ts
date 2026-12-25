@@ -128,11 +128,17 @@ const evaluate = (scope: Scope, expression: Expression): Quantity => {
 };
 
 /**
- * Makes an evaluator for one size of a pattern (`undefined` for a pattern
- * without sizes). Formulas are evaluated at most once.
+ * Makes an evaluator of the counts in one size of a pattern.
  *
- * The pattern is assumed to be valid: every reference resolves, units agree
- * and counts come out whole. Checking that is future work.
+ * @remarks
+ * Each formula is evaluated at most once. The pattern is assumed to be
+ * valid: every reference resolves, units agree and counts come out whole.
+ * Checking that is future work.
+ *
+ * @param pattern - The pattern the expressions come from.
+ * @param size - One of the pattern's size slugs, or `undefined` for a pattern
+ * without sizes.
+ * @returns An evaluator for that size.
  */
 export const createEvaluator = (
 	pattern: Pattern,

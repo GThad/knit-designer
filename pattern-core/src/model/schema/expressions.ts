@@ -1,7 +1,11 @@
 import Type from "typebox";
 import { closed, slug } from "./common.ts";
 
-/** A count or a length: a number, or an expression that evaluates to one. */
+/**
+ * A count or a length: a number, or an expression that evaluates to one.
+ *
+ * @returns A new union schema of the expression definitions.
+ */
 export const expression = () =>
 	Type.Union([
 		Type.Number(),
@@ -16,7 +20,12 @@ export const expression = () =>
 		Type.Ref("round"),
 	]);
 
-/** How many times a stitch repeat runs, or how many stitches to hold. */
+/**
+ * How many times a stitch repeat runs, or how many stitches to hold: an
+ * expression, or a condition on the needle.
+ *
+ * @returns A new union schema.
+ */
 export const stitchTimes = () =>
 	Type.Union([
 		expression(),
@@ -24,10 +33,16 @@ export const stitchTimes = () =>
 		Type.Ref("untilMarker"),
 	]);
 
-/** How many times a row repeat runs. */
+/**
+ * How many times a row repeat runs: an expression, or until the needle holds
+ * a number of stitches.
+ *
+ * @returns A new union schema.
+ */
 export const rowTimes = () =>
 	Type.Union([expression(), Type.Ref("untilStitches")]);
 
+/** The definitions of expressions and of the conditions that end repeats. */
 export const expressionDefinitions = {
 	perSize: Type.Object({ per_size: Type.Record(slug(), expression()) }, closed),
 	formulaReference: Type.Object({ formula: slug() }, closed),

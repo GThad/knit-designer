@@ -99,14 +99,17 @@ const resolveSeam = (
 
 /**
  * Resolves a pattern in one size: runs its rows on a model of the needles,
- * piece by piece, and returns every row and loop it makes, laid out, with the
- * pieces' edges and the seams between them.
+ * piece by piece, and works out every row and loop it makes, laid out, with
+ * the pieces' edges and the seams between them.
  *
- * `size` is one of the pattern's size slugs, or undefined for a pattern
- * without sizes.
- *
+ * @remarks
  * The pattern is assumed to be valid. Checking that is future work; an
  * invalid pattern can resolve to nonsense, or never finish.
+ *
+ * @param pattern - The pattern to resolve.
+ * @param size - One of the pattern's size slugs, or `undefined` for a pattern
+ * without sizes.
+ * @returns What the pattern makes in that size.
  */
 export const resolve = (
 	pattern: Pattern,

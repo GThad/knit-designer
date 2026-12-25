@@ -11,6 +11,10 @@ const rowEntry = () =>
 		Type.Ref("cut"),
 	]);
 
+/**
+ * The definitions of pieces, their segments and the entries in a segment's
+ * rows: rows, row repeats, joins and cuts.
+ */
 export const rowDefinitions = {
 	row: Type.Object(
 		{

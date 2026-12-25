@@ -10,15 +10,28 @@ import Type from "typebox";
 //
 // Property order in each object is the order `write` writes keys in.
 
-/** Objects in the format allow no properties beyond those defined. */
+/**
+ * Schema options that make an object allow no properties beyond those it
+ * defines, as every object in the format does.
+ */
 export const closed = { additionalProperties: false } as const;
 
-/** Lowercase ASCII letters and digits, in groups separated by `-`. */
+/**
+ * A slug: an identifier of lowercase ASCII letters and digits, in groups
+ * separated by `-`.
+ *
+ * @returns A new string schema.
+ */
 export const slug = () => Type.String({ pattern: "^[a-z0-9]+(-[a-z0-9]+)*$" });
 
-/** Any text, for people. */
+/**
+ * An optional label: any text, for people.
+ *
+ * @returns A new optional string schema.
+ */
 export const label = () => Type.Optional(Type.String());
 
+/** The definitions every part of the format uses: a named definition and a length. */
 export const commonDefinitions = {
 	definition: Type.Object({ slug: slug(), label: label() }, closed),
 	length: Type.Object(

@@ -88,7 +88,13 @@ const boundPoint = (
 	};
 };
 
-/** Derives a piece's edges from its laid-out rows. */
+/**
+ * Derives a piece's edges from its rows, which must already be laid out.
+ *
+ * @param piece - The piece.
+ * @returns Each edge's points, in order along it: across for the top and
+ * bottom, up for the sides.
+ */
 export const deriveEdges = (
 	piece: PieceState,
 ): Record<EdgeName, EdgePointState[]> => {
@@ -130,8 +136,12 @@ export const deriveEdges = (
 };
 
 /**
- * The points of a stretch of an earlier piece's edge, between removable
- * markers, in the stretch's direction.
+ * Finds the points of a stretch of an earlier piece's edge.
+ *
+ * @param simulation - The run the piece was worked in.
+ * @param stretch - The stretch, naming the piece, the edge, and optionally the
+ * removable markers it runs between.
+ * @returns The points between the markers, in the stretch's direction.
  */
 export const edgeStretch = (
 	simulation: Simulation,

@@ -12,6 +12,7 @@ const motion = () =>
 		Type.Ref("plainMotion"),
 	]);
 
+/** The definitions of operations and the hand motions they are made of. */
 export const operationDefinitions = {
 	workMotion: Type.Object(
 		{

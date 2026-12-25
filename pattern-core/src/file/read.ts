@@ -55,9 +55,15 @@ const failure = (diagnostics: readonly Diagnostic[]): ReadResult => ({
 });
 
 /**
- * Reads a pattern file from its bytes. Getting the bytes (from disk, the
- * network or anywhere else) is the caller's job. Never throws: anything wrong
- * with the file comes back as diagnostics.
+ * Reads a pattern file into a pattern, checking that it is one.
+ *
+ * @remarks
+ * Getting the bytes, from disk, the network or anywhere else, is the caller's
+ * job. Never throws: anything wrong with the file comes back as diagnostics.
+ *
+ * @param bytes - The file's contents.
+ * @returns The pattern, or diagnostics saying why the file isn't one this
+ * library can read.
  */
 export const read = (bytes: Uint8Array): ReadResult => {
 	const text = decode(bytes);

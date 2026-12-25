@@ -3,6 +3,10 @@ import { closed, label, slug } from "./common.ts";
 
 const inset = () => Type.Integer({ minimum: 1 });
 
+/**
+ * The definitions of finishing: stretches of a piece's edge, seam methods and
+ * seams.
+ */
 export const finishingDefinitions = {
 	edgeStretch: Type.Object(
 		{
