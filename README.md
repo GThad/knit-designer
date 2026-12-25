@@ -142,6 +142,22 @@ statements, branches, functions and lines of its `src/` that the unit tests run.
 steps print it to their logs, which GitHub Actions keeps with each run. It reports only and never
 fails a check.
 
+**Unit tests.** Each test is an example in three parts: a given (the situation), a when (the one
+action under test) and a then (what comes of it).
+
+- The top-level `describe` names the unit under test (`"resolve"`), a nested `describe` names the
+  given (`"a short row"`), and `it` names the then, as behavior in the present tense, without
+  "should" (`"leaves its loops waiting"`). Read together they make a sentence.
+- The test's body has the three parts in order, separated by blank lines: build the input, make
+  exactly one call to the unit, then assert on just the part of the output the test's name
+  promises. Prefer one `toEqual` on that part to many assertions. A test that needs two calls is
+  two tests, or one `it.each`.
+- Write what the then depends on in the test; helpers build only what it doesn't depend on. A
+  given shared by every test in a `describe` may go at the top of that `describe`.
+- Use `it` for one case and `it.each` for a fixed set of cases that must all pass, with the case
+  in the test's name (`"can be sewn by %s"`), never a loop inside one test.
+- No snapshots. pattern-core's reference results are the one golden file.
+
 **Dependencies.** Versions are pinned exactly, and the lockfile is committed. pnpm refuses
 versions published less than a day ago and runs no install scripts; keep it that way. Update
 dependencies in their own PR. Exceptions are explained where they're made: the docs site's

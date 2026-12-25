@@ -3,13 +3,13 @@ import { FORMAT_VERSION, type Pattern, write } from "../../src/index.ts";
 import { textOf } from "./bytes.ts";
 import { EMPTY } from "./patterns.ts";
 
-// Keys are given in reverse schema order, so the tests show write reordering
-// them.
-const minimal = (pieces: Pattern["pieces"]): Pattern =>
+/** A pattern with the given pieces, its keys in reverse schema order. */
+const outOfOrder = (pieces: Pattern["pieces"]): Pattern =>
 	Object.fromEntries(
 		Object.entries({ ...EMPTY, label: "Swatch", pieces }).reverse(),
 	) as Pattern;
 
+/** The keys in a file's text, in the order written. */
 const keysIn = (text: string): string[] =>
 	[...text.matchAll(/"(?<key>[A-Za-z]+)":/gu)].map(({ groups }) => {
 		const { key = "" } = groups ?? {};
@@ -17,113 +17,122 @@ const keysIn = (text: string): string[] =>
 	});
 
 describe("write", () => {
-	it("writes top-level keys in schema order with a final newline", () => {
-		expect(textOf(write(minimal([])))).toBe(
-			`${JSON.stringify(
+	describe("a pattern whose keys are out of order", () => {
+		it("writes the top-level keys in schema order, with a final newline", () => {
+			const pattern = outOfOrder([]);
+
+			const text = textOf(write(pattern));
+
+			expect(text).toBe(
+				`${JSON.stringify(
+					{
+						version: FORMAT_VERSION,
+						slug: "test",
+						label: "Swatch",
+						description: "",
+						sizes: [],
+						gauges: [],
+						measurements: [],
+						formulas: [],
+						construction: "flat",
+						yarns: [],
+						pieces: [],
+						finishing: [],
+					},
+					null,
+					2,
+				)}\n`,
+			);
+		});
+
+		it("orders keys at every depth, telling union variants apart by their keys", () => {
+			const pattern = outOfOrder([
 				{
-					version: FORMAT_VERSION,
-					slug: "test",
-					label: "Swatch",
-					description: "",
-					sizes: [],
-					gauges: [],
-					measurements: [],
-					formulas: [],
-					construction: "flat",
-					yarns: [],
-					pieces: [],
-					finishing: [],
+					segments: [
+						{
+							rows: [
+								{
+									short: true,
+									operations: [
+										{
+											times: { untilRemaining: 0 },
+											repeat: [{ yarn: "mc", stitch: "k" }],
+										},
+									],
+								},
+							],
+							label: "",
+							slug: "body",
+							type: "pattern",
+						},
+					],
+					firstRow: "rs",
+					label: "",
+					slug: "panel",
 				},
-				null,
-				2,
-			)}\n`,
-		);
+			]);
+
+			const text = textOf(write(pattern));
+
+			expect(keysIn(text.slice(text.indexOf('"pieces"')))).toEqual([
+				"pieces",
+				"slug",
+				"label",
+				"firstRow",
+				"segments",
+				"type",
+				"slug",
+				"label",
+				"rows",
+				"operations",
+				"repeat",
+				"stitch",
+				"yarn",
+				"times",
+				"untilRemaining",
+				"short",
+				"finishing",
+			]);
+		});
 	});
 
-	it("indents by the number of spaces asked for", () => {
-		const text = textOf(write(minimal([]), { indent: 4 }));
-		expect(text).toBe(`${JSON.stringify(JSON.parse(text), null, 4)}\n`);
-		expect(text).toContain('\n    "version"');
+	describe("an indent", () => {
+		it("indents each level by that many spaces", () => {
+			const pattern = outOfOrder([]);
+
+			const text = textOf(write(pattern, { indent: 4 }));
+
+			expect(text).toBe(`${JSON.stringify(JSON.parse(text), null, 4)}\n`);
+		});
 	});
 
-	it("orders keys at every depth, telling union variants apart by their keys", () => {
-		const text = textOf(
-			write(
-				minimal([
-					{
-						segments: [
-							{
-								rows: [
-									{
-										short: true,
-										operations: [
-											{
-												times: { untilRemaining: 0 },
-												repeat: [{ yarn: "mc", stitch: "k" }],
-											},
-										],
-									},
-								],
-								label: "",
-								slug: "body",
-								type: "pattern",
-							},
-						],
-						firstRow: "rs",
-						label: "",
-						slug: "panel",
-					},
-				]),
-			),
-		);
-		expect(keysIn(text.slice(text.indexOf('"pieces"')))).toEqual([
-			"pieces",
-			"slug",
-			"label",
-			"firstRow",
-			"segments",
-			"type",
-			"slug",
-			"label",
-			"rows",
-			"operations",
-			"repeat",
-			"stitch",
-			"yarn",
-			"times",
-			"untilRemaining",
-			"short",
-			"finishing",
-		]);
-	});
+	describe("a record whose keys are data", () => {
+		it("keeps the keys in their order, as perSize's sizes", () => {
+			const pattern = outOfOrder([
+				{
+					slug: "panel",
+					label: "",
+					firstRow: "rs",
+					segments: [
+						{
+							type: "pattern",
+							slug: "body",
+							label: "",
+							rows: [{ repeat: [], times: { perSize: { m: 2, s: 1, l: 3 } } }],
+						},
+					],
+				},
+			]);
 
-	it("keeps the order of keys that are data, such as perSize's sizes", () => {
-		const text = textOf(
-			write(
-				minimal([
-					{
-						slug: "panel",
-						label: "",
-						firstRow: "rs",
-						segments: [
-							{
-								type: "pattern",
-								slug: "body",
-								label: "",
+			const text = textOf(write(pattern));
 
-								rows: [
-									{
-										repeat: [],
-										times: { perSize: { m: 2, s: 1, l: 3 } },
-									},
-								],
-							},
-						],
-					},
-				]),
-			),
-		);
-		expect(text.indexOf('"m"')).toBeLessThan(text.indexOf('"s"'));
-		expect(text.indexOf('"s"')).toBeLessThan(text.indexOf('"l"'));
+			expect(keysIn(text.slice(text.indexOf('"perSize"')))).toEqual([
+				"perSize",
+				"m",
+				"s",
+				"l",
+				"finishing",
+			]);
+		});
 	});
 });

@@ -1,84 +1,104 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { type Pattern, read, resolve } from "../../src/index.ts";
+import { type Pattern, resolve } from "../../src/index.ts";
+import { examplePattern } from "./examples.ts";
 import { across, k, resolveOnly, swatch } from "./patterns.ts";
 
 const castOnStitch = { stitch: "long-tail-cast-on", yarn: "mc" } as const;
 const bindOffStitch = { stitch: "bo-kwise", yarn: "mc" } as const;
 
-/** The rules and places of the issues resolving a one-piece pattern reports. */
-const issuesOf = (rows: Parameters<typeof swatch>[0]) =>
-	resolveOnly(swatch(rows, { stitches: 6 })).issues.map(
-		({ rule, piece, segment }) => ({
-			rule,
-			piece,
-			segment,
-		}),
-	);
+describe("resolve", () => {
+	describe("stitches cast on outside a cast-on segment", () => {
+		it("reports a cast-on edge issue for the segment", () => {
+			const pattern = swatch(
+				[{ operations: [across(k), castOnStitch, castOnStitch], short: false }],
+				{ stitches: 6 },
+			);
 
-describe("resolve's edge checks", () => {
-	it("reports stitches cast on outside a cast-on segment", () => {
-		const rows = [
-			{ operations: [across(k), castOnStitch, castOnStitch], short: false },
-		];
-		expect(issuesOf(rows)).toEqual([
-			{ rule: "edges/cast-on", piece: 0, segment: 1 },
-		]);
+			const { issues } = resolveOnly(pattern);
+
+			expect(issues).toEqual([
+				expect.objectContaining({
+					rule: "edges/cast-on",
+					piece: 0,
+					segment: 1,
+				}),
+			]);
+		});
 	});
 
-	it("reports stitches bound off after a live stitch in the same row", () => {
-		// Knit 2, then bind off 2: the bound loops are at the row's far end.
-		const rows = [
-			{
-				operations: [k, k, k, bindOffStitch, bindOffStitch, across(k)],
-				short: false,
-			},
-		];
-		expect(issuesOf(rows)).toEqual([
-			{ rule: "edges/bind-off", piece: 0, segment: 1 },
-		]);
+	describe("stitches bound off after a live stitch in the same row", () => {
+		it("reports a bind-off edge issue for the segment", () => {
+			// Knit 3, then bind off 2: the bound loops are inside the row, not at
+			// its start.
+			const pattern = swatch(
+				[
+					{
+						operations: [k, k, k, bindOffStitch, bindOffStitch, across(k)],
+						short: false,
+					},
+				],
+				{ stitches: 6 },
+			);
+
+			const { issues } = resolveOnly(pattern);
+
+			expect(issues).toEqual([
+				expect.objectContaining({
+					rule: "edges/bind-off",
+					piece: 0,
+					segment: 1,
+				}),
+			]);
+		});
 	});
 
-	it("doesn't report a bind off at the start of a row, as a stepped armhole has", () => {
-		const rows = [
-			{
-				operations: [k, bindOffStitch, bindOffStitch, across(k)],
-				short: false,
-			},
-		];
-		expect(issuesOf(rows)).toEqual([]);
+	describe("stitches bound off at the start of a row, as a stepped armhole has", () => {
+		it("reports nothing", () => {
+			const pattern = swatch(
+				[
+					{
+						operations: [k, bindOffStitch, bindOffStitch, across(k)],
+						short: false,
+					},
+				],
+				{ stitches: 6 },
+			);
+
+			const { issues } = resolveOnly(pattern);
+
+			expect(issues).toEqual([]);
+		});
 	});
 
-	it("reports stitches picked up outside a pick-up segment, once per segment", () => {
-		const bytes = readFileSync(
-			join(import.meta.dirname, "../fixtures/examples/picked-up-band.json"),
-		);
-		const result = read(bytes);
-		if (!result.ok) {
-			throw new Error("picked-up-band.json can't be read");
-		}
-		const [panel, band] = result.pattern.pieces;
-		if (panel === undefined || band === undefined) {
-			throw new Error("picked-up-band.json has two pieces");
-		}
-		const [pickUp, ...rest] = band.segments;
-		if (pickUp === undefined) {
-			throw new Error("the band starts with a pick-up segment");
-		}
-		const pattern: Pattern = {
-			...result.pattern,
-			pieces: [
-				panel,
-				{ ...band, segments: [{ ...pickUp, type: "pattern" }, ...rest] },
-			],
-		};
-		expect(
-			resolve(pattern, undefined).issues.map(({ rule, piece, segment }) => ({
-				rule,
-				piece,
-				segment,
-			})),
-		).toEqual([{ rule: "edges/pick-up", piece: 1, segment: 0 }]);
+	describe("stitches picked up outside a pick-up segment", () => {
+		it("reports a pick-up edge issue once for the segment", () => {
+			// picked-up-band, with the band's pick-up segment made a pattern
+			// segment.
+			const example = examplePattern("picked-up-band");
+			const [panel, band] = example.pieces;
+			const [pickUp, ...rest] = band?.segments ?? [];
+			if (panel === undefined || band === undefined || pickUp === undefined) {
+				throw new Error(
+					"picked-up-band has a panel, and a band that starts with a pick-up",
+				);
+			}
+			const pattern: Pattern = {
+				...example,
+				pieces: [
+					panel,
+					{ ...band, segments: [{ ...pickUp, type: "pattern" }, ...rest] },
+				],
+			};
+
+			const { issues } = resolve(pattern, undefined);
+
+			expect(issues).toEqual([
+				expect.objectContaining({
+					rule: "edges/pick-up",
+					piece: 1,
+					segment: 0,
+				}),
+			]);
+		});
 	});
 });

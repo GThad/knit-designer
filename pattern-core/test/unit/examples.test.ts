@@ -1,22 +1,21 @@
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { read, write } from "../../src/index.ts";
+import { EXAMPLES, exampleBytes } from "./examples.ts";
 
-const examplesDir = join(import.meta.dirname, "../fixtures/examples");
-const examples = readdirSync(examplesDir).filter((name) =>
-	name.endsWith(".json"),
-);
+describe("read and write", () => {
+	describe("the example patterns", () => {
+		it("are there to test", () => {
+			expect(EXAMPLES.length).toBeGreaterThan(0);
+		});
 
-describe("example patterns", () => {
-	it("has examples to test", () => {
-		expect(examples.length).toBeGreaterThan(0);
-	});
+		it.each(EXAMPLES)("round-trip byte for byte: %s", (name) => {
+			const bytes = exampleBytes(name);
 
-	it.each(examples)("%s reads and round-trips byte for byte", (name) => {
-		const bytes = readFileSync(join(examplesDir, name));
-		const result = read(bytes);
-		expect(result.ok || result.issues).toBe(true);
-		expect(result.ok && Buffer.from(write(result.pattern))).toEqual(bytes);
+			// The action is the round trip: read, then write what was read.
+			const result = read(bytes);
+			const written = result.ok && Buffer.from(write(result.pattern));
+
+			expect(written).toEqual(bytes);
+		});
 	});
 });

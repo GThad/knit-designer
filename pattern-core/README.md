@@ -83,7 +83,9 @@ them: each directory's types are in its own `model/`.
 
 ## Tests
 
-`test/unit/` covers each part. Example patterns in the format are in `test/fixtures/examples/`.
+`test/unit/` covers each part, following the given / when / then convention in the root README.
+Example patterns in the format are in `test/fixtures/examples/`; `test/unit/examples.ts` loads them,
+and `patterns.ts` builds small patterns for givens.
 `resolve-examples.test.ts` checks every example in every size against
 `test/unit/fixtures/reference-results.json`: what the reference engine derives
 (stitch and row counts, edges, seams, and a digest of every loop's position and every row). A

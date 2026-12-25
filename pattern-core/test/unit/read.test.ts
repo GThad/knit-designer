@@ -3,77 +3,127 @@ import { read } from "../../src/index.ts";
 import { bytesOf } from "./bytes.ts";
 import { EMPTY } from "./patterns.ts";
 
-const minimal = EMPTY;
-
 describe("read", () => {
-	it("reads a pattern whose top level has the right shape", () => {
-		const result = read(bytesOf(JSON.stringify(minimal)));
-		expect(result).toEqual({ ok: true, pattern: minimal });
+	describe("a pattern of the right shape", () => {
+		it("reads it", () => {
+			const bytes = bytesOf(JSON.stringify(EMPTY));
+
+			const result = read(bytes);
+
+			expect(result).toEqual({ ok: true, pattern: EMPTY });
+		});
 	});
 
-	it("reports text that isn't JSON, without throwing", () => {
-		const result = read(bytesOf("{ not json"));
-		expect(result.ok).toBe(false);
-		expect(result.ok || result.issues.map((issue) => issue.rule)).toEqual([
-			"syntax/json",
-		]);
+	describe("bytes that aren't UTF-8 text", () => {
+		it("reports an encoding issue for the whole file, without throwing", () => {
+			const bytes = Uint8Array.of(0x7b, 0xff, 0x7d);
+
+			const result = read(bytes);
+
+			expect(result).toEqual({
+				ok: false,
+				issues: [
+					expect.objectContaining({ rule: "syntax/encoding", path: "" }),
+				],
+			});
+		});
 	});
 
-	it("reports bytes that aren't UTF-8 text, without throwing", () => {
-		const result = read(Uint8Array.of(0x7b, 0xff, 0x7d));
-		expect(result.ok || result.issues).toEqual([
-			expect.objectContaining({ rule: "syntax/encoding", path: "" }),
-		]);
+	describe("text that isn't JSON", () => {
+		it("reports a JSON issue for the whole file, without throwing", () => {
+			const bytes = bytesOf("{ not json");
+
+			const result = read(bytes);
+
+			expect(result).toEqual({
+				ok: false,
+				issues: [expect.objectContaining({ rule: "syntax/json", path: "" })],
+			});
+		});
 	});
 
-	it("reports a document that isn't an object", () => {
-		const result = read(bytesOf("[]"));
-		expect(result.ok || result.issues).toEqual([
-			expect.objectContaining({ rule: "format/shape", path: "" }),
-		]);
+	describe("a document that isn't an object", () => {
+		it.each([
+			["an array", "[]"],
+			["null", "null"],
+			["a number", "42"],
+			["a string", '"pattern"'],
+			["a boolean", "true"],
+		])("reports %s as the wrong shape for the whole file", (_, text) => {
+			const bytes = bytesOf(text);
+
+			const result = read(bytes);
+
+			expect(result).toEqual({
+				ok: false,
+				issues: [expect.objectContaining({ rule: "format/shape", path: "" })],
+			});
+		});
 	});
 
-	it("refuses other format versions", () => {
-		const result = read(bytesOf(JSON.stringify({ ...minimal, version: 12 })));
-		expect(result.ok || result.issues).toEqual([
-			expect.objectContaining({ rule: "format/version", path: "/version" }),
-		]);
+	describe("a pattern of another format version", () => {
+		it("reports the version", () => {
+			const bytes = bytesOf(JSON.stringify({ ...EMPTY, version: 12 }));
+
+			const result = read(bytes);
+
+			expect(result).toEqual({
+				ok: false,
+				issues: [
+					expect.objectContaining({ rule: "format/version", path: "/version" }),
+				],
+			});
+		});
 	});
 
-	it("reports a wrong top-level shape with paths", () => {
-		const result = read(
-			bytesOf(JSON.stringify({ ...minimal, construction: "round" })),
-		);
-		expect(result.ok).toBe(false);
-		expect(result.ok || result.issues.map((issue) => issue.path)).toContain(
-			"/construction",
-		);
+	describe("a pattern without a version", () => {
+		it("reports the missing version", () => {
+			const { version: _, ...unversioned } = EMPTY;
+			const bytes = bytesOf(JSON.stringify(unversioned));
+
+			const result = read(bytes);
+
+			expect(result).toEqual({
+				ok: false,
+				issues: [
+					expect.objectContaining({ rule: "format/version", path: "/version" }),
+				],
+			});
+		});
 	});
 
-	it("reports unknown top-level properties", () => {
-		const result = read(bytesOf(JSON.stringify({ ...minimal, notes: "hi" })));
-		expect(result.ok).toBe(false);
-	});
-});
+	describe("a property with a value the schema doesn't allow", () => {
+		it("reports the wrong shape at the property's path", () => {
+			const bytes = bytesOf(
+				JSON.stringify({ ...EMPTY, construction: "round" }),
+			);
 
-describe("read on documents that can't be patterns", () => {
-	it.each([
-		["null", "null"],
-		["a number", "42"],
-		["a string", '"pattern"'],
-		["a boolean", "true"],
-	])("reports %s as a document that isn't an object", (_, text) => {
-		const result = read(bytesOf(text));
-		expect(result.ok || result.issues).toEqual([
-			expect.objectContaining({ rule: "format/shape", path: "" }),
-		]);
+			const result = read(bytes);
+
+			expect(result).toEqual({
+				ok: false,
+				issues: expect.arrayContaining([
+					expect.objectContaining({
+						rule: "format/shape",
+						path: "/construction",
+					}),
+				]),
+			});
+		});
 	});
 
-	it("refuses a pattern without a version", () => {
-		const { version: _, ...unversioned } = minimal;
-		const result = read(bytesOf(JSON.stringify(unversioned)));
-		expect(result.ok || result.issues).toEqual([
-			expect.objectContaining({ rule: "format/version", path: "/version" }),
-		]);
+	describe("a property the schema doesn't have", () => {
+		it("reports the wrong shape at the property's path", () => {
+			const bytes = bytesOf(JSON.stringify({ ...EMPTY, notes: "hi" }));
+
+			const result = read(bytes);
+
+			expect(result).toEqual({
+				ok: false,
+				issues: expect.arrayContaining([
+					expect.objectContaining({ rule: "format/shape", path: "/notes" }),
+				]),
+			});
+		});
 	});
 });
