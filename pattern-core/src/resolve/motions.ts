@@ -191,7 +191,7 @@ const runMotion = (step: Step, motion: Motion): void => {
 			passOver(step);
 			return;
 		case "cutYarn":
-			// Yarns being joined or cut only matters to validation.
+			// Which yarns are attached only matters to validation.
 			return;
 		case "pullThrough": {
 			const [loop] = takeLoops(simulation.right, 1);

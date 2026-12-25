@@ -27,9 +27,6 @@
           "label": "Long tail cast on",
           "rows": [
             {
-              "join": "mc"
-            },
-            {
               "operations": [
                 {
                   "stitch": "slip-knot",
@@ -224,9 +221,6 @@
           "slug": "right-side",
           "label": "Right side",
           "rows": [
-            {
-              "join": "mc"
-            },
             {
               "operations": [
                 {

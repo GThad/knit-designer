@@ -59,7 +59,7 @@ export type Operation =
 export type Row = Infer<"row">;
 
 /** One entry in a segment's rows. */
-export type RowEntry = Row | Infer<"rowRepeat"> | Infer<"join"> | Infer<"cut">;
+export type RowEntry = Row | Infer<"rowRepeat"> | Infer<"cut">;
 
 /** The face of the fabric a row is worked on: right side or wrong side. */
 export type Side = Piece["firstRow"];

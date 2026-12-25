@@ -43,9 +43,6 @@
           "label": "Long tail cast on",
           "rows": [
             {
-              "join": "mc"
-            },
-            {
               "operations": [
                 {
                   "stitch": "slip-knot",
@@ -448,9 +445,6 @@
           "label": "Long tail cast on",
           "rows": [
             {
-              "join": "mc"
-            },
-            {
               "operations": [
                 {
                   "stitch": "slip-knot",
@@ -852,9 +846,6 @@
           "slug": "pick-up",
           "label": "Pick up",
           "rows": [
-            {
-              "join": "mc"
-            },
             {
               "operations": [
                 {

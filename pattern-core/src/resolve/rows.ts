@@ -66,8 +66,7 @@ export const liveLoops = (simulation: Simulation): number =>
 	countLoops(simulation.left) + countLoops(simulation.right);
 
 /**
- * Works one entry of a segment's rows: a row, a repeat of rows, a join or a
- * cut.
+ * Works one entry of a segment's rows: a row, a repeat of rows or a cut.
  *
  * @param work - The piece being worked.
  * @param entry - The entry.
@@ -78,7 +77,7 @@ export const workRowEntry = (work: PieceWork, entry: RowEntry): void => {
 		return;
 	}
 	if (!("repeat" in entry)) {
-		// join and cut only matter to validation: which yarns are active.
+		// A cut only matters to validation: which yarns are attached.
 		return;
 	}
 	const { evaluator } = work.simulation;

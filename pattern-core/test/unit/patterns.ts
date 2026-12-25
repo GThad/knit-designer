@@ -22,7 +22,6 @@ const castOn = (stitches: number): Segment => ({
 	slug: "cast-on",
 	label: "",
 	rows: [
-		{ join: "mc" },
 		{
 			operations: [
 				{ stitch: "slip-knot", yarn: "mc" },

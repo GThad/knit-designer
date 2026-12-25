@@ -37,9 +37,6 @@
           "label": "Long tail cast on",
           "rows": [
             {
-              "join": "mc"
-            },
-            {
               "operations": [
                 {
                   "stitch": "slip-knot",
@@ -64,12 +61,6 @@
           "slug": "diagonals",
           "label": "Diagonals",
           "rows": [
-            {
-              "join": "c1"
-            },
-            {
-              "join": "c2"
-            },
             {
               "operations": [
                 {

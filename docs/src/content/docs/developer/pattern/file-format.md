@@ -75,6 +75,19 @@ yarn in back; `bo-kwise`: bind off one stitch knitwise). One the Council has no 
 spelled out (`double-stitch`, `fasten-off`). Names for people, such as "Knit two together", are
 the app's to give.
 
+## Yarns are joined where they are worked, and cut where the designer says
+
+A pattern doesn't say where a yarn is joined. Joining a yarn means working a stitch with it, so a
+yarn is joined at the first stitch worked in it, or the first after it was cut.
+
+Cutting can't be inferred the same way. After a yarn's last stitch for a while, a knitter can
+carry it, up the side or behind the work, until it is used again, or cut it and join it again
+later. The two make different fabric: a carried yarn leaves a strand, a cut one leaves two ends to
+weave in. The choice is the designer's, so the format doesn't impose one: a `cut` entry between
+rows says the yarn is cut there, and a yarn that isn't cut is carried. Cutting a yarn and joining
+it again rather than carrying it is as valid as carrying it. Fastening off at the end of a bind
+off cuts the working yarn too, so a pattern only needs `cut` part of the way through a piece.
+
 ## Arithmetic is binary
 
 `add`, `subtract`, `multiply` and `divide` each take exactly two operands:
