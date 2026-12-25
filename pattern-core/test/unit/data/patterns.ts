@@ -11,29 +11,45 @@ type Operation = Extract<
 	{ operations: unknown }
 >["operations"][number];
 
+/** A pattern with nothing in it. */
+export const EMPTY: Pattern = {
+	version: FORMAT_VERSION,
+	slug: "test",
+	label: "",
+	description: "",
+	sizes: [],
+	gauges: [],
+	measurements: [],
+	formulas: [],
+	construction: "flat",
+	yarns: [],
+	pieces: [],
+	finishing: [],
+};
+
 /** The main color, the only yarn the patterns here use. */
-const MC = { slug: "mc", label: "", color: "" };
+export const MC = { slug: "mc", label: "", color: "" };
 
 /** A knit stitch in the main color. */
-const K: Operation = { stitch: "k", yarn: "mc" };
+export const K: Operation = { stitch: "k", yarn: "mc" };
 
 /** A purl stitch in the main color. */
-const P: Operation = { stitch: "p", yarn: "mc" };
+export const P: Operation = { stitch: "p", yarn: "mc" };
 
 /** Knits every loop left on the left needle. */
-const KNIT_ACROSS: Operation = {
+export const KNIT_ACROSS: Operation = {
 	repeat: [K],
 	times: { untilRemaining: 0 },
 };
 
 /** Purls every loop left on the left needle. */
-const PURL_ACROSS: Operation = {
+export const PURL_ACROSS: Operation = {
 	repeat: [P],
 	times: { untilRemaining: 0 },
 };
 
 /** Casts on 4 stitches: a slip knot, then 3 long-tail cast ons. */
-const CAST_ON: Segment = {
+export const CAST_ON: Segment = {
 	type: "castOn",
 	slug: "cast-on",
 	label: "",
@@ -52,7 +68,7 @@ const CAST_ON: Segment = {
 };
 
 /** Two rows of stockinette: a knit row, then a purl row. */
-const STOCKINETTE: Segment = {
+export const STOCKINETTE: Segment = {
 	type: "pattern",
 	slug: "pattern",
 	label: "",
@@ -63,7 +79,7 @@ const STOCKINETTE: Segment = {
 };
 
 /** Knits one, binds off every other loop knitwise, then fastens off. */
-const BIND_OFF: Segment = {
+export const BIND_OFF: Segment = {
 	type: "bindOff",
 	slug: "bind-off",
 	label: "",
@@ -80,22 +96,6 @@ const BIND_OFF: Segment = {
 			short: false,
 		},
 	],
-};
-
-/** A pattern with nothing in it. */
-export const EMPTY: Pattern = {
-	version: FORMAT_VERSION,
-	slug: "test",
-	label: "",
-	description: "",
-	sizes: [],
-	gauges: [],
-	measurements: [],
-	formulas: [],
-	construction: "flat",
-	yarns: [],
-	pieces: [],
-	finishing: [],
 };
 
 /** A 4-stitch swatch: cast on, two rows of stockinette from the right side, bind off. */
