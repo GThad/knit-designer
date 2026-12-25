@@ -111,6 +111,16 @@
 			}
 		},
 		{
+			// The expected results of resolving the examples include a digest of
+			// each layout: hex strings that only look like secrets.
+			"includes": ["pattern-core/test/unit/data/resolved/**"],
+			"linter": {
+				"rules": {
+					"security": { "noSecrets": "off" }
+				}
+			}
+		},
+		{
 			// Tests and repo tooling (configs, scripts/) run in Node.
 			// Library and renderer code stays free of Node built-ins.
 			"includes": ["**/test/**", "*.config.ts", "**/*.config.ts", "scripts/**"],
