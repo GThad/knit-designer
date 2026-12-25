@@ -16,7 +16,7 @@ import {
 	withNonSlugKey,
 	withoutProperty,
 	withUnknownProperty,
-} from "../data/documents.ts";
+} from "../data/changes.ts";
 import { EXAMPLE_FILES, exampleFilePattern } from "../data/example-files.ts";
 import { NON_JSON_TEXTS, NON_UTF8_FILES } from "../data/files.ts";
 import { bytesOf } from "./bytes.ts";
