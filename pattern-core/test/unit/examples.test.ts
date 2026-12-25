@@ -16,7 +16,7 @@ describe("example patterns", () => {
 	it.each(examples)("%s reads and round-trips byte for byte", (name) => {
 		const bytes = readFileSync(join(examplesDir, name));
 		const result = read(bytes);
-		expect(result.ok || result.diagnostics).toBe(true);
+		expect(result.ok || result.issues).toBe(true);
 		expect(result.ok && Buffer.from(write(result.pattern))).toEqual(bytes);
 	});
 });

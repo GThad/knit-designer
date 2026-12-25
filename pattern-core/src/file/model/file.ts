@@ -1,15 +1,15 @@
-import type { Diagnostic } from "../../model/diagnostic.ts";
+import type { Issue } from "../../model/issue.ts";
 import type { Pattern } from "../../model/schema/types.ts";
 
 // The types reading and writing pattern files work with.
 
 /**
- * The result of reading a pattern file: the pattern, or the diagnostics that
+ * The result of reading a pattern file: the pattern, or the issues that
  * say why it can't be read.
  */
 export type ReadResult =
 	| { readonly ok: true; readonly pattern: Pattern }
-	| { readonly ok: false; readonly diagnostics: readonly Diagnostic[] };
+	| { readonly ok: false; readonly issues: readonly Issue[] };
 
 /** How {@link write} lays out a pattern file. */
 export interface WriteOptions {

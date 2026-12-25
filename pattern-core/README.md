@@ -15,7 +15,7 @@ Import it only through its entry point, `src/index.ts`.
 
 - `read(bytes)`: reads a pattern file's bytes (a `Uint8Array`) into a `Pattern`. It never throws:
   bytes that aren't UTF-8 JSON, a different format version or a document that doesn't match the
-  schema come back as diagnostics, each with a JSON Pointer to where it is.
+  schema come back as issues, each with a JSON Pointer to where it is.
 - `write(pattern, options?)`: writes a `Pattern` as a file's bytes, with every object's keys in
   schema order, so the same pattern with the same options always gives the same bytes. `indent`
   (default 2) sets the spaces per level. Every example in `test/fixtures/examples/` round-trips
@@ -34,7 +34,7 @@ The exports are what the app and tests use today; more are added as they are nee
 
 - **Validation.** `resolve` assumes a valid pattern: references resolve, counts come out whole,
   repeats reach their stop condition. An invalid pattern can resolve to nonsense or never finish.
-  Validation rules, diagnostics with sizes and resolved positions, and resolving invalid
+  Validation rules, issues with sizes and resolved positions, and resolving invalid
   patterns as far as possible (architecture section 3) come next.
 - Standard edits, migrations, the operation catalog and source maps from resolved rows back to the
   document.
@@ -47,7 +47,7 @@ them: each directory's types are in its own `model/`.
 - `model/`: the pattern document. `schema/` has the format as TypeBox definitions, one file per
   area, merged in `pattern.ts`; `types.ts` has the static types. Every definition is an object and
   unions are written inline, because TypeBox infers `any` where a union refers back to itself.
-  `diagnostic.ts` is the problem report that reading (and later validation) returns.
+  `issue.ts` is the problem that reading (and later validation) reports.
 - `file/`: reading and writing pattern files. `write` walks the JSON Schema to order keys.
   `model/file.ts` has the types they use.
 - `resolve/`: the needle simulation, ported from the reference engine in `docs/spec.html` (since

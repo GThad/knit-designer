@@ -11,10 +11,10 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
  * Reads a pattern file into a pattern, checking that it is one.
  *
  * @remarks
- * Never throws: anything wrong with the file comes back as diagnostics.
+ * Never throws: anything wrong with the file comes back as issues.
  *
  * @param bytes - The file's contents.
- * @returns The pattern, or diagnostics saying why the file isn't one this
+ * @returns The pattern, or issues saying why the file isn't one this
  * library can read.
  */
 export const read = (bytes: Uint8Array): ReadResult => {
@@ -28,7 +28,7 @@ export const read = (bytes: Uint8Array): ReadResult => {
 		if (thrown instanceof TypeError) {
 			return {
 				ok: false,
-				diagnostics: [
+				issues: [
 					{
 						severity: "error",
 						rule: "syntax/encoding",
@@ -41,7 +41,7 @@ export const read = (bytes: Uint8Array): ReadResult => {
 		if (thrown instanceof SyntaxError) {
 			return {
 				ok: false,
-				diagnostics: [
+				issues: [
 					{
 						severity: "error",
 						rule: "syntax/json",
@@ -56,7 +56,7 @@ export const read = (bytes: Uint8Array): ReadResult => {
 	if (!isObject(value)) {
 		return {
 			ok: false,
-			diagnostics: [
+			issues: [
 				{
 					severity: "error",
 					rule: "format/shape",
@@ -70,7 +70,7 @@ export const read = (bytes: Uint8Array): ReadResult => {
 	if (version !== FORMAT_VERSION) {
 		return {
 			ok: false,
-			diagnostics: [
+			issues: [
 				{
 					severity: "error",
 					rule: "format/version",
@@ -83,7 +83,7 @@ export const read = (bytes: Uint8Array): ReadResult => {
 	if (!Value.Check(PATTERN_SCHEMA, value)) {
 		return {
 			ok: false,
-			diagnostics: Value.Errors(PATTERN_SCHEMA, value).map((schemaError) => ({
+			issues: Value.Errors(PATTERN_SCHEMA, value).map((schemaError) => ({
 				severity: "error",
 				rule: "format/shape",
 				message: schemaError.message,

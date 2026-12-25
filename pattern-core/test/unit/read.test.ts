@@ -19,28 +19,28 @@ describe("read", () => {
 	it("reports text that isn't JSON, without throwing", () => {
 		const result = read(bytesOf("{ not json"));
 		expect(result.ok).toBe(false);
-		expect(result.ok || result.diagnostics.map((d) => d.rule)).toEqual([
+		expect(result.ok || result.issues.map((issue) => issue.rule)).toEqual([
 			"syntax/json",
 		]);
 	});
 
 	it("reports bytes that aren't UTF-8 text, without throwing", () => {
 		const result = read(Uint8Array.of(0x7b, 0xff, 0x7d));
-		expect(result.ok || result.diagnostics).toEqual([
+		expect(result.ok || result.issues).toEqual([
 			expect.objectContaining({ rule: "syntax/encoding", path: "" }),
 		]);
 	});
 
 	it("reports a document that isn't an object", () => {
 		const result = read(bytesOf("[]"));
-		expect(result.ok || result.diagnostics).toEqual([
+		expect(result.ok || result.issues).toEqual([
 			expect.objectContaining({ rule: "format/shape", path: "" }),
 		]);
 	});
 
 	it("refuses other format versions", () => {
 		const result = read(bytesOf(JSON.stringify({ ...minimal, version: 12 })));
-		expect(result.ok || result.diagnostics).toEqual([
+		expect(result.ok || result.issues).toEqual([
 			expect.objectContaining({ rule: "format/version", path: "/version" }),
 		]);
 	});
@@ -50,7 +50,7 @@ describe("read", () => {
 			bytesOf(JSON.stringify({ ...minimal, construction: "round" })),
 		);
 		expect(result.ok).toBe(false);
-		expect(result.ok || result.diagnostics.map((d) => d.path)).toContain(
+		expect(result.ok || result.issues.map((issue) => issue.path)).toContain(
 			"/construction",
 		);
 	});
@@ -69,7 +69,7 @@ describe("read on documents that can't be patterns", () => {
 		["a boolean", "true"],
 	])("reports %s as a document that isn't an object", (_, text) => {
 		const result = read(bytesOf(text));
-		expect(result.ok || result.diagnostics).toEqual([
+		expect(result.ok || result.issues).toEqual([
 			expect.objectContaining({ rule: "format/shape", path: "" }),
 		]);
 	});
@@ -77,7 +77,7 @@ describe("read on documents that can't be patterns", () => {
 	it("refuses a pattern without a version", () => {
 		const { version: _, ...unversioned } = minimal;
 		const result = read(bytesOf(JSON.stringify(unversioned)));
-		expect(result.ok || result.diagnostics).toEqual([
+		expect(result.ok || result.issues).toEqual([
 			expect.objectContaining({ rule: "format/version", path: "/version" }),
 		]);
 	});

@@ -11,7 +11,7 @@ A pattern file is JSON underneath, encoded as UTF-8, but nothing outside pattern
 on that. Pattern files get their own file extension (such as `.pattern`; not settled yet) rather
 than `.json`, and pattern-core's API deals only in bytes:
 
-- `read(bytes)` takes a file's contents as a `Uint8Array` and returns the pattern, or diagnostics
+- `read(bytes)` takes a file's contents as a `Uint8Array` and returns the pattern, or issues
   saying why the file can't be read.
 - `write(pattern, options?)` returns a file's contents as a `Uint8Array`.
 
@@ -42,7 +42,7 @@ letters and digits in groups separated by `-` (`long-tail-cast-on`).
 ## Versions
 
 Every pattern file has a `version`. The current format is version 1. pattern-core reads only
-files of the current version and refuses others with a diagnostic. Reading files of earlier
+files of the current version and refuses others with an issue. Reading files of earlier
 versions by migrating them to the current one is planned
 ([#61](https://github.com/GThad/knit-designer/issues/61)).
 
