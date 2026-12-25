@@ -114,22 +114,14 @@
                   "yarn": "mc"
                 },
                 {
-                  "operation": "k",
+                  "operation": "bo-kwise",
                   "yarn": "mc"
-                },
-                {
-                  "operation": "pass-over",
-                  "yarn": null
                 },
                 {
                   "repeat": [
                     {
-                      "operation": "k",
+                      "operation": "bo-kwise",
                       "yarn": "mc"
-                    },
-                    {
-                      "operation": "pass-over",
-                      "yarn": null
                     }
                   ],
                   "times": 3
@@ -213,12 +205,8 @@
                 {
                   "repeat": [
                     {
-                      "operation": "k",
+                      "operation": "bo-kwise",
                       "yarn": "mc"
-                    },
-                    {
-                      "operation": "pass-over",
-                      "yarn": null
                     }
                   ],
                   "times": {
@@ -327,12 +315,8 @@
                 {
                   "repeat": [
                     {
-                      "operation": "p",
+                      "operation": "bo-pwise",
                       "yarn": "mc"
-                    },
-                    {
-                      "operation": "pass-over",
-                      "yarn": null
                     }
                   ],
                   "times": {

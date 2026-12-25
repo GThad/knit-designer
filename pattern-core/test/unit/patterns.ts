@@ -45,7 +45,7 @@ const bindOff = (): Segment => ({
 			stitches: [
 				knit,
 				{
-					repeat: [knit, { operation: "pass-over", yarn: null }],
+					repeat: [{ operation: "bo-kwise", yarn: "mc" }],
 					times: { untilRemaining: 0 },
 				},
 				{ operation: "fasten-off", yarn: "mc" },

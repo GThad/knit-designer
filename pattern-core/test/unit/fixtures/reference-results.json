@@ -19,7 +19,7 @@
 				}
 			],
 			"seams": [],
-			"layout": "8a29d3a9913a8e68"
+			"layout": "782d5d44a08b11c4"
 		}
 	],
 	"edge-increases": [
@@ -42,7 +42,7 @@
 				}
 			],
 			"seams": [],
-			"layout": "6489a09009207d40"
+			"layout": "4dbd94920facbaf0"
 		}
 	],
 	"garter-seed": [
@@ -65,7 +65,7 @@
 				}
 			],
 			"seams": [],
-			"layout": "aca0255d71f61e39"
+			"layout": "1c012d01b3736410"
 		}
 	],
 	"graded-panel": [
@@ -88,7 +88,7 @@
 				}
 			],
 			"seams": [],
-			"layout": "6b27eb4749c36866"
+			"layout": "f76a100d07ec435a"
 		},
 		{
 			"size": "m",
@@ -109,7 +109,7 @@
 				}
 			],
 			"seams": [],
-			"layout": "7bddd5531ba33c52"
+			"layout": "27b12d0f6d9fa2d4"
 		},
 		{
 			"size": "l",
@@ -130,7 +130,7 @@
 				}
 			],
 			"seams": [],
-			"layout": "6f33115c489914c0"
+			"layout": "0601d10296a18382"
 		}
 	],
 	"heel-stitch": [
@@ -153,7 +153,7 @@
 				}
 			],
 			"seams": [],
-			"layout": "a2326b2fc0286380"
+			"layout": "3d99d4a53234cd58"
 		}
 	],
 	"long-floats": [
@@ -176,7 +176,7 @@
 				}
 			],
 			"seams": [],
-			"layout": "daac07d3e4775c21"
+			"layout": "726d71934e24ee08"
 		}
 	],
 	"markers": [
@@ -199,7 +199,7 @@
 				}
 			],
 			"seams": [],
-			"layout": "607f6679ac1caf0b"
+			"layout": "fb235cc11b3ce08b"
 		}
 	],
 	"mosaic": [
@@ -222,7 +222,7 @@
 				}
 			],
 			"seams": [],
-			"layout": "176bee090232e252"
+			"layout": "a4579208a324f0d5"
 		}
 	],
 	"neck-split": [
@@ -245,7 +245,7 @@
 				}
 			],
 			"seams": [],
-			"layout": "081a822e81822b65"
+			"layout": "4d4c2ba5412cde5e"
 		}
 	],
 	"picked-up-band": [
@@ -281,7 +281,7 @@
 				}
 			],
 			"seams": [],
-			"layout": "dca34e2588ec9583"
+			"layout": "265fb0504aa377ec"
 		}
 	],
 	"rib-hem": [
@@ -304,7 +304,7 @@
 				}
 			],
 			"seams": [],
-			"layout": "5f387ba6c9e75a98"
+			"layout": "347aeff1441a7c08"
 		}
 	],
 	"seamed-panels": [
@@ -340,7 +340,7 @@
 				}
 			],
 			"seams": [[12, 12, 12]],
-			"layout": "9cc44fd61c70700a"
+			"layout": "aa3e4e6e89377da2"
 		}
 	],
 	"short-rows": [
@@ -363,7 +363,7 @@
 				}
 			],
 			"seams": [],
-			"layout": "2ebf348375fd9519"
+			"layout": "5ff360a007876dac"
 		}
 	],
 	"sized-panel": [
@@ -386,7 +386,7 @@
 				}
 			],
 			"seams": [],
-			"layout": "4114135bb82bfdfa"
+			"layout": "9b85da905574a407"
 		},
 		{
 			"size": "m",
@@ -407,7 +407,7 @@
 				}
 			],
 			"seams": [],
-			"layout": "58d15f475a13caa1"
+			"layout": "87ebbdbdec8b7c52"
 		},
 		{
 			"size": "l",
@@ -428,7 +428,7 @@
 				}
 			],
 			"seams": [],
-			"layout": "955371e57dd4d8b5"
+			"layout": "7e49696c0fd9d67e"
 		}
 	],
 	"stockinette": [
@@ -451,7 +451,7 @@
 				}
 			],
 			"seams": [],
-			"layout": "c1f0119d4d08244c"
+			"layout": "9ebb033cbe5e2b47"
 		}
 	],
 	"stranded": [
@@ -474,7 +474,7 @@
 				}
 			],
 			"seams": [],
-			"layout": "ad4079d7733724fa"
+			"layout": "33397cd6080a398d"
 		}
 	],
 	"stripes": [
@@ -497,7 +497,7 @@
 				}
 			],
 			"seams": [],
-			"layout": "eb8665d2a5d36fe5"
+			"layout": "6359befdcbe684e4"
 		}
 	],
 	"vest": [
@@ -546,7 +546,7 @@
 				}
 			],
 			"seams": [[8, 8, 8], [8, 8, 8], [3, 4, 4], [4, 3, 4]],
-			"layout": "58f114d57ee646d3"
+			"layout": "bea56d722a3f4552"
 		},
 		{
 			"size": "m",
@@ -593,7 +593,7 @@
 				}
 			],
 			"seams": [[10, 10, 10], [10, 10, 10], [4, 5, 5], [5, 4, 5]],
-			"layout": "125bd4aee58247a3"
+			"layout": "4a8c927d6857e5c8"
 		},
 		{
 			"size": "l",
@@ -640,7 +640,7 @@
 				}
 			],
 			"seams": [[12, 12, 12], [12, 12, 12], [5, 6, 6], [6, 5, 6]],
-			"layout": "661932637dda08a6"
+			"layout": "88a3cb8537619267"
 		}
 	]
 }

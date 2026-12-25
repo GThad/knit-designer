@@ -109,12 +109,8 @@
                 {
                   "repeat": [
                     {
-                      "operation": "k",
+                      "operation": "bo-kwise",
                       "yarn": "mc"
-                    },
-                    {
-                      "operation": "pass-over",
-                      "yarn": null
                     }
                   ],
                   "times": {

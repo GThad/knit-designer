@@ -28,7 +28,7 @@ describe("the pattern schema", () => {
 			{
 				repeat: [
 					{
-						stitches: [{ repeat: [{ operation: "k", yarn: null }], times: 2 }],
+						stitches: [{ repeat: [{ operation: "k", yarn: "mc" }], times: 2 }],
 						short: false,
 					},
 				],
@@ -125,7 +125,7 @@ describe("a gauge's needle", () => {
 
 describe("an operation", () => {
 	const withStitch = (operation: string): Uint8Array =>
-		withRows([{ stitches: [{ operation, yarn: null }], short: false }]);
+		withRows([{ stitches: [{ operation, yarn: "mc" }], short: false }]);
 
 	it.each(OPERATIONS)("can be %s", (operation) => {
 		expect(read(withStitch(operation)).ok).toBe(true);
@@ -134,8 +134,16 @@ describe("an operation", () => {
 	it.each([
 		["a stitch the library doesn't have", "k3tog"],
 		["an abbreviation in another case", "K2TOG"],
+		["a move of the needles alone", "pass-over"],
 	])("can't be %s", (_, operation) => {
 		expect(read(withStitch(operation)).ok).toBe(false);
+	});
+
+	it("is always worked in a yarn", () => {
+		const withoutYarn = withRows([
+			{ stitches: [{ operation: "k", yarn: null }], short: false },
+		]);
+		expect(read(withoutYarn).ok).toBe(false);
 	});
 });
 

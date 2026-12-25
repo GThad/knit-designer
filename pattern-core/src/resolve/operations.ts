@@ -34,6 +34,7 @@ export const MOTIONS: { readonly [Slug in Operation]: readonly Motion[] } = {
 		{ do: "knitHeld", yarn: "working" },
 	],
 	"pick-up-and-knit": [{ do: "pickUp" }],
-	"pass-over": [{ do: "passOver" }],
+	"bo-kwise": [{ do: "knit", loops: 1, through: "front" }, { do: "passOver" }],
+	"bo-pwise": [{ do: "purl", loops: 1, through: "front" }, { do: "passOver" }],
 	"fasten-off": [{ do: "cutYarn" }, { do: "pullThrough" }],
 };

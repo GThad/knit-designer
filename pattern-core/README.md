@@ -30,7 +30,7 @@ Import it only through its entry point, `src/index.ts`.
   operations and don't define them. Slugs follow the [Craft Yarn Council's knitting
 abbreviations](https://www.craftyarncouncil.com/standards/knitting-abbreviations) in lowercase
   (`k2tog`, `ssk`, `m1l`), joined with `-` where an operation combines them (`sl1p-wyib`), and are
-  spelled out where the Council has no abbreviation (`pass-over`). Use the Council's terms when
+  spelled out where the Council has no abbreviation (`fasten-off`). Use the Council's terms when
   adding one.
 - Types: `Pattern` and `ResolvedPattern`, and every type the functions and those two refer to,
   such as `ReadResult`, `Issue`, `Loop` and `ResolvedRow`, so callers can name anything the API

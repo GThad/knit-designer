@@ -7,7 +7,9 @@
  * new release of the library. Slugs follow the Craft Yarn Council's knitting
  * abbreviations in lowercase (`k2tog`, `m1l`), joined with `-` where an
  * operation combines them (`sl1p-wyib`). An operation the Council has no
- * abbreviation for is spelled out (`pass-over`).
+ * abbreviation for is spelled out (`fasten-off`). Every operation is worked
+ * in a yarn: moves of the needles alone, such as passing a stitch over, are
+ * part of the operation they finish.
  */
 export const OPERATIONS = [
 	// Knit and purl one stitch.
@@ -33,9 +35,11 @@ export const OPERATIONS = [
 	"long-tail-cast-on",
 	// Pick up and knit a stitch from a piece's edge.
 	"pick-up-and-knit",
-	// Binding off: pass the second stitch on the right needle over the first.
-	// Then cut the yarn and pull it through the last loop to fasten off.
-	"pass-over",
+	// Binding off one stitch knitwise or purlwise: knit or purl it, then pass
+	// the stitch before it over it. After the last, cut the yarn and pull it
+	// through the last loop to fasten off.
+	"bo-kwise",
+	"bo-pwise",
 	"fasten-off",
 ] as const;
 

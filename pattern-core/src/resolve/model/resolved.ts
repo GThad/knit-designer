@@ -88,8 +88,8 @@ export interface Loop {
 	readonly kind: LoopKind;
 	/** The direction the loop was pulled through its parents: knit pulls toward the knitter. */
 	readonly pull: "front" | "back" | undefined;
-	/** The slug of the loop's yarn; `null` for an operation without one. */
-	readonly yarn: string | null;
+	/** The slug of the loop's yarn. */
+	readonly yarn: string;
 	/** The slug of the operation that made it. */
 	readonly operation: Operation;
 	/** The index of its piece in {@link ResolvedPattern.pieces}. */
@@ -114,8 +114,8 @@ export interface Loop {
 
 /** A yarn strand left across a slipped loop, on one face. */
 export interface Slip {
-	/** The slug of the yarn carried across; `null` for an operation without one. */
-	readonly yarn: string | null;
+	/** The slug of the yarn carried across. */
+	readonly yarn: string;
 	/** The face the strand lies on, as the knitter saw it. */
 	readonly held: "front" | "back";
 	/** The slug of the operation that slipped the loop. */
@@ -129,8 +129,8 @@ export type RowEvent =
 			readonly kind: "operation";
 			/** The operation's slug. */
 			readonly operation: Operation;
-			/** The slug of the yarn it was worked in; `null` for an operation without one. */
-			readonly yarn: string | null;
+			/** The slug of the yarn it was worked in. */
+			readonly yarn: string;
 			/** The loops it made. */
 			readonly created: readonly Loop[];
 	  }

@@ -54,9 +54,15 @@ Operation slugs follow the [Craft Yarn Council's knitting
 abbreviations](https://www.craftyarncouncil.com/standards/knitting-abbreviations), the standard
 the yarn industry's designers and publishers use, written in lowercase (`k2tog`, `m1l`, `ssk`).
 An operation that combines abbreviations joins them with `-` (`sl1p-wyib`: slip one purlwise with
-the yarn in back). One the Council has no abbreviation for is spelled out (`pass-over`,
-`double-stitch`, `fasten-off`). Names for people, such as "Knit two together", are the app's to
-give.
+the yarn in back; `bo-kwise`: bind off one stitch knitwise). One the Council has no abbreviation
+for is spelled out (`double-stitch`, `fasten-off`). Names for people, such as "Knit two together",
+are the app's to give.
+
+Every operation is worked in a yarn, so every stitch entry names one. A move of the needles alone,
+such as passing one stitch over another, isn't an operation of its own: it is part of the
+operation it finishes. Binding off is `bo-kwise` (knit a stitch, then pass the one before it
+over), not a knit followed by a separate pass over. Other instructions that use no yarn, such as
+placing a marker or holding stitches, are entries of their own kinds rather than operations.
 
 ## Arithmetic is binary
 
@@ -81,9 +87,9 @@ missing property meant some default, that default would live in the code that re
 could drift from what the format says. Files are written by programs and are small, so the extra
 length costs little.
 
-Where "there isn't one" has no plain value, the property is `null`: a stitch worked in no yarn
-(`"yarn": null`), a segment with no gauge, a seam method that doesn't sew one kind of edge, and an edge stretch that runs from the edge's start
-or to its end. `null` is the exception, kept for these cases.
+Where "there isn't one" has no plain value, the property is `null`: a segment with no gauge
+(`"gauge": null`), a seam method that doesn't sew one kind of edge, and an edge stretch that runs
+from the edge's start or to its end. `null` is the exception, kept for these cases.
 
 Nothing is inherited either. Each piece states the side of its first row (`firstRow`); a pattern
 has none to fall back on, because the first row's side depends on the piece. Rows don't state a
