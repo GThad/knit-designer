@@ -187,7 +187,7 @@ same files and `describe`s, and follow the same conventions, with two difference
   tested by properties: a valid pattern changed in one place, such as given a property no object
   of its shape has, and the one issue that change gets.
 
-Each property tries 10 inputs per run, set with `fc.configureGlobal` in each project's Vitest setup
+Each property tries 50 inputs per run, set with `fc.configureGlobal` in each project's Vitest setup
 file, so the unit tests stay fast. A failing property prints its seed and the smallest input it
 found that fails (the counterexample). Passing `{ seed, path }` as the property's parameters
 replays it. Example tests stay for realistic cases, such as the example files, and for specific

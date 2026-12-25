@@ -151,4 +151,4 @@ export type Infer<Name extends keyof typeof DEFINITIONS> = DeepReadonly<
 >;
 
 export type { DeepReadonly };
-export { FORMAT_VERSION, PATTERN_SCHEMA };
+export { FORMAT_VERSION, METRIC_NEEDLE_SIZES, PATTERN_SCHEMA, US_NEEDLE_SIZES };

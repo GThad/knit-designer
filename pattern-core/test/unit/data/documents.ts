@@ -1,5 +1,6 @@
 import { fc } from "@fast-check/vitest";
 import type { Pattern } from "../../../src/index.ts";
+import { SLUG_REGEX } from "../../../src/model/schema/common.ts";
 import { PATTERNS } from "./arbitraries.ts";
 
 // Arbitraries of documents that are patterns but for one change, for read's
@@ -36,8 +37,6 @@ interface Removed {
 
 /** The keys of the format's records: perSize, keyed by size, and a size's measurements. */
 const RECORD_KEYS: ReadonlySet<string> = new Set(["perSize", "measurements"]);
-
-const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 
 /** An array index in a JSON Pointer. */
 const INDEX = /^(?:0|[1-9][0-9]*)$/u;
@@ -215,8 +214,8 @@ const UNKNOWN_KEYS = fc.oneof(
 
 /** Keys that aren't slugs, including inherited ones that aren't. */
 const NON_SLUG_KEYS = fc.oneof(
-	fc.constantFrom(...INHERITED_KEYS.filter((key) => !SLUG.test(key))),
-	fc.string({ unit: "binary" }).filter((key) => !SLUG.test(key)),
+	fc.constantFrom(...INHERITED_KEYS.filter((key) => !SLUG_REGEX.test(key))),
+	fc.string({ unit: "binary" }).filter((key) => !SLUG_REGEX.test(key)),
 );
 
 /** A pattern with an entry of any value added to one of its objects, under a key no object in the format has. */

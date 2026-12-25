@@ -17,7 +17,10 @@ import Type from "typebox";
 export const CLOSED = { additionalProperties: false } as const;
 
 /** The regular expression every slug matches. */
-export const SLUG_PATTERN = "^[a-z0-9]+(-[a-z0-9]+)*$";
+export const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
+
+/** {@link SLUG_REGEX}'s source, as a JSON Schema `pattern`. */
+export const SLUG_PATTERN = SLUG_REGEX.source;
 
 /**
  * A slug: an identifier of lowercase ASCII letters and digits, in groups

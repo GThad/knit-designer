@@ -68,7 +68,7 @@ area, as `src/` is:
 
 - `file/`: `read` and `write`, and `bytes.ts`, which converts between text and bytes for them.
 - `data/`: the test data.
-- `setup.ts`: Vitest's setup file, which sets how many inputs each property-based test tries (10).
+- `setup.ts`: Vitest's setup file, which sets how many inputs each property-based test tries (50).
 
 Most tests are property-based: they check what holds for any pattern, or any document that is a
 pattern but for one change, with fast-check generating them. Example tests check the example files.
@@ -79,7 +79,9 @@ The test data is in `test/unit/data/`:
   which `example-files.ts` loads.
 - `arbitraries.ts`: `PATTERNS`, which generates any pattern the format allows, with its keys in
   schema order. Each object's arbitrary lists its keys in the order the schema does, so a change
-  to the schema's order or shape needs the same change here.
+  to the schema's order or shape needs the same change here. It takes the format's fixed values, such as
+  `SLUG_REGEX` and the needle sizes, from `src/model/`, so it generates every value the schema
+  allows; the rest of the tests import only through `src/index.ts`.
 - `documents.ts`: arbitraries of documents that are patterns but for one change (keys out of
   order, a property no object of its shape has, a record key that isn't a slug, a missing
   property, any value replaced), and helpers for JSON Pointers into them.

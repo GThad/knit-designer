@@ -94,7 +94,7 @@ covering only its own files: `pnpm --filter <project> run <script>`.
   Given = an arbitrary, in `test/unit/data/`, named for what it generates (`PATTERNS`); expected
   results written in the test from the generated input. Which documents break the format's rules,
   and `read`'s issue for each: properties that change a valid pattern in one place and assert the
-  one issue. 10 runs per property (`fc.configureGlobal` in each project's Vitest setup file); a
+  one issue. 50 runs per property (`fc.configureGlobal` in each project's Vitest setup file); a
   failure prints seed and shrunk counterexample, replay with `{ seed, path }` as parameters.
   Example tests stay for realistic cases (example files) and specific bugs.
 - Smoke suite = e2e tests tagged `{ tag: "@smoke" }`; runs on every PR in `Knit Designer

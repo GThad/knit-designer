@@ -10,6 +10,11 @@ import {
 	SEAM_METHODS,
 	STITCHES,
 } from "../../../src/index.ts";
+import { SLUG_REGEX } from "../../../src/model/schema/common.ts";
+import {
+	METRIC_NEEDLE_SIZES,
+	US_NEEDLE_SIZES,
+} from "../../../src/model/schema/pattern.ts";
 
 // Arbitraries: generators of test data for property-based tests. PATTERNS
 // generates any pattern the format allows, with every object's keys in schema
@@ -29,8 +34,12 @@ interface Recursive {
 /** Recursive values share one depth, so a pattern's nesting stays shallow. */
 const DEPTH = "pattern";
 
-/** Unions in recursive values pick their first, simplest variant more often the deeper they are. */
-const UNION = {
+/**
+ * The constraints of `fc.oneof` for recursive values: the deeper a value is,
+ * the more often it is the union's first variant, which doesn't recurse, and
+ * from depth 4 always is, so generating a value always ends.
+ */
+const RECURSIVE_UNION = {
 	depthIdentifier: DEPTH,
 	depthSize: "small",
 	maxDepth: 4,
@@ -42,7 +51,7 @@ const LIST = { maxLength: 3, depthIdentifier: DEPTH } as const;
 /** Records are plain objects, as JSON.parse makes them. */
 const RECORD = { maxKeys: 3, noNullPrototype: true } as const;
 
-const slug = fc.stringMatching(/^[a-z0-9]+(?:-[a-z0-9]+)*$/u);
+const slug = fc.stringMatching(SLUG_REGEX);
 
 /** Any text, of any Unicode code points. */
 const text = fc.string({ unit: "binary" });
@@ -69,10 +78,9 @@ const length = fc.record({
 	unit: fc.constantFrom("mm", "cm", "in"),
 });
 
-/** A few needle sizes of each system: the sizes are plain values, and which ones doesn't change how a gauge is read or written. */
 const needle: fc.Arbitrary<Gauge["needle"]> = fc.oneof(
-	fc.record({ us: fc.constantFrom("0000", "1.5", "10.75", "50") }),
-	fc.record({ metric: fc.constantFrom("1.25mm", "3.5mm", "25mm") }),
+	fc.record({ us: fc.constantFrom(...US_NEEDLE_SIZES) }),
+	fc.record({ metric: fc.constantFrom(...METRIC_NEEDLE_SIZES) }),
 );
 
 const edgeStretch = fc.record({
@@ -92,7 +100,7 @@ const workStitch = fc.record({
 const { expression, rowEntry } = fc.letrec<Recursive & Record<string, unknown>>(
 	(tie) => ({
 		expression: fc.oneof(
-			UNION,
+			RECURSIVE_UNION,
 			number,
 			fc.record({ perSize: fc.dictionary(slug, tie("expression"), RECORD) }),
 			fc.record({ formula: slug }),
@@ -112,13 +120,13 @@ const { expression, rowEntry } = fc.letrec<Recursive & Record<string, unknown>>(
 			}),
 		),
 		operationTimes: fc.oneof(
-			UNION,
+			RECURSIVE_UNION,
 			tie("expression"),
 			fc.record({ untilRemaining: tie("expression") }),
 			fc.record({ untilMarker: slug, before: tie("expression") }),
 		),
 		operation: fc.oneof(
-			UNION,
+			RECURSIVE_UNION,
 			workStitch,
 			fc.record({
 				repeat: fc.array(tie("operation"), LIST),
@@ -138,7 +146,7 @@ const { expression, rowEntry } = fc.letrec<Recursive & Record<string, unknown>>(
 			fc.record({ catch: slug }),
 		),
 		rowEntry: fc.oneof(
-			UNION,
+			RECURSIVE_UNION,
 			fc.record({
 				operations: fc.array(tie("operation"), LIST),
 				short: fc.boolean(),
@@ -150,7 +158,7 @@ const { expression, rowEntry } = fc.letrec<Recursive & Record<string, unknown>>(
 			fc.record({ cut: slug }),
 		),
 		rowTimes: fc.oneof(
-			UNION,
+			RECURSIVE_UNION,
 			tie("expression"),
 			fc.record({ untilStitches: tie("expression") }),
 		),
