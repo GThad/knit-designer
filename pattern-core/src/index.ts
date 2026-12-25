@@ -10,10 +10,15 @@
  * @packageDocumentation
  */
 
-export type { ReadResult, WriteOptions } from "./file/model/file.ts";
+export type {
+	ReadIssue,
+	ReadResult,
+	ReadRule,
+	WriteOptions,
+} from "./file/model/file.ts";
+export { READ_RULES } from "./file/model/file.ts";
 export { read } from "./file/read.ts";
 export { write } from "./file/write.ts";
-export type { Issue, Severity } from "./model/issue.ts";
 export type { DeepReadonly, Infer } from "./model/schema/pattern.ts";
 export { FORMAT_VERSION } from "./model/schema/pattern.ts";
 export type {
@@ -30,6 +35,12 @@ export type { SeamMethod } from "./model/seams.ts";
 export { SEAM_METHODS } from "./model/seams.ts";
 export type { Stitch } from "./model/stitches.ts";
 export { STITCHES } from "./model/stitches.ts";
+export type {
+	ResolveIssue,
+	ResolveRule,
+	Severity,
+} from "./resolve/model/issue.ts";
+export { RESOLVE_RULES } from "./resolve/model/issue.ts";
 export type {
 	EdgePoint,
 	Edges,

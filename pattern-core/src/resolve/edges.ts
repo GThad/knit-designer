@@ -1,9 +1,9 @@
-import type { Issue } from "../model/issue.ts";
 import type {
 	EdgeName,
 	EdgeStretch,
 	SegmentType,
 } from "../model/schema/types.ts";
+import type { ResolveIssue, ResolveRule } from "./model/issue.ts";
 import type { LoopKind } from "./model/resolved.ts";
 import type {
 	EdgePointState,
@@ -95,17 +95,18 @@ const boundPoint = (
 	};
 };
 
+/** The resolve rules about edges. */
+type EdgeRule = Extract<ResolveRule, `edges/${string}`>;
+
 /** What each edge rule check reports, by its rule. */
-const EDGE_ISSUES = {
+const EDGE_ISSUES: Record<EdgeRule, string> = {
 	"edges/cast-on":
 		"Stitches cast on outside a cast-on segment aren't on any edge yet.",
 	"edges/pick-up":
 		"Stitches picked up outside a pick-up segment aren't on any edge yet.",
 	"edges/bind-off":
 		"Stitches bound off after a live stitch in the same row, outside a bind-off segment, are put on the wrong edge.",
-} as const;
-
-type EdgeRule = keyof typeof EDGE_ISSUES;
+};
 
 /**
  * The loops the edge rules put on the bottom edge: the segment type each must
@@ -191,22 +192,21 @@ export const deriveEdges = (
  * type doesn't say how.
  *
  * @remarks
- * Each rule reports once per segment, pointing at the segment, since resolved
- * rows don't yet map back to the entries that made them. The rules go when
+ * Each rule reports once per segment. The rules go when
  * edges are derived from the piece's outline instead.
  *
  * @param piece - The piece, worked.
  * @returns The issues found, in the order of the piece's segments.
  */
-export const checkEdges = (piece: PieceState): Issue[] => {
-	const found = new Map<string, Issue>();
+export const checkEdges = (piece: PieceState): ResolveIssue[] => {
+	const found = new Map<string, ResolveIssue>();
 	const report = (row: RowState, rule: EdgeRule): void => {
-		const path = `/pieces/${piece.index}/segments/${row.segment}`;
-		found.set(`${path} ${rule}`, {
+		found.set(`${row.segment} ${rule}`, {
 			severity: "error",
 			rule,
 			message: EDGE_ISSUES[rule],
-			path,
+			piece: piece.index,
+			segment: row.segment,
 		});
 	};
 	for (const row of piece.rows) {

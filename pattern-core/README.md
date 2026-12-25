@@ -15,7 +15,8 @@ Import it only through its entry point, `src/index.ts`.
 
 - `read(bytes)`: reads a pattern file's bytes (a `Uint8Array`) into a `Pattern`. It never throws:
   bytes that aren't UTF-8 JSON, a different format version or a document that doesn't match the
-  schema come back as issues, each with a JSON Pointer to where it is.
+  schema come back as read issues (`ReadIssue`), each with a rule from `READ_RULES` and a JSON
+  Pointer to where in the file it is. Any read issue means the file can't be read.
 - `write(pattern, options?)`: writes a `Pattern` as a file's bytes, with every object's keys in
   schema order, so the same pattern with the same options always gives the same bytes. `indent`
   (default 2) sets the spaces per level. Every example in `test/fixtures/examples/` round-trips
@@ -23,8 +24,9 @@ Import it only through its entry point, `src/index.ts`.
 - `resolve(pattern, size)`: runs a pattern's rows on a model of the needles, for one size
   (`undefined` for a pattern without sizes), piece by piece. It returns a `ResolvedPattern`: every
   row and loop with its stitch, yarn and the loops it was made from, laid out across the fabric
-  (`x`) and up it (`level`), with each piece's edges and the seams between pieces, and the issues
-  found while resolving. This is the shared input of the views.
+  (`x`) and up it (`level`), with each piece's edges and the seams between pieces, and the
+  problems found while resolving (`ResolveIssue`: a rule from `RESOLVE_RULES`, a severity, and the
+  piece and segment it comes from). This is the shared input of the views.
 - `FORMAT_VERSION`, the version of the format this library reads and writes.
 - `STITCHES`, the stitches a pattern can work, by slug. A row is a list of operations, the actions
   a knitter takes in order; working a stitch in a yarn is one kind, and placing a marker or
@@ -37,7 +39,7 @@ abbreviations](https://www.craftyarncouncil.com/standards/knitting-abbreviations
 - `SEAM_METHODS`, the ways a pattern can sew edges together, by slug. Fixed in the same way: a
   seam names its method (`mattress-stitch`) and says how far in from each edge it is sewn.
 - Types: `Pattern` and `ResolvedPattern`, and every type the functions and those two refer to,
-  such as `ReadResult`, `Issue`, `Loop` and `ResolvedRow`, so callers can name anything the API
+  such as `ReadResult`, `ReadIssue`, `Loop` and `ResolvedRow`, so callers can name anything the API
   hands them. Everything in a `Pattern` is read-only: changing a pattern makes a new one.
 
 Functions and values are exported when the app needs them. Types are exported whenever the public
@@ -63,17 +65,19 @@ them: each directory's types are in its own `model/`.
 - `model/`: the pattern document. `schema/` has the format as TypeBox definitions, one file per
   area, merged in `pattern.ts`; `types.ts` has the static types. Every definition is an object and
   unions are written inline, because TypeBox infers `any` where a union refers back to itself.
-  `issue.ts` is the problem that reading (and later validation) reports. `stitches.ts` and `seams.ts` list
-  the stitches and seam methods a pattern can name.
+  `stitches.ts` and `seams.ts` list the stitches and seam methods a pattern can name.
 - `file/`: reading and writing pattern files. `write` walks the JSON Schema to order keys.
-  `model/file.ts` has the types they use, and `utils.ts` the helpers they share.
+  `model/file.ts` has the types they use, including the issues reading finds and their rules, and
+  `utils.ts` the helpers they share.
 - `resolve/`: the needle simulation, ported from the reference engine in `docs/spec.html` (since
   deleted from `docs/`; git history keeps it). `evaluate.ts` works out counts from expressions
   (`perSize`, formulas, measurements, gauges, arithmetic with units, explicit rounding);
-  `state.ts` has helpers for the simulation's state; `stitches.ts` has the hand motions
-  each stitch is made of; `motions.ts` works a stitch's motions, `operations.ts` a row's
-  operations and `rows.ts` its rows; the other files lay out rows and derive edges. In `model/`, `resolved.ts` is the read-only output, `state.ts` the mutable
-  state it is built in, `motions.ts` the motions' types and `evaluate.ts` the evaluator's types.
+  `stitches.ts` has the hand motions each stitch is made of; `motions.ts` works a stitch's
+  motions, `operations.ts` a row's operations and `rows.ts` its rows; `layout.ts` lays rows out
+  and `edges.ts` derives edges and checks the loops it can't place; `state.ts` has helpers for the
+  simulation's state. In `model/`, `resolved.ts` is the read-only output, `issue.ts` the issues
+  resolving finds and their rules, `state.ts` the mutable state the output is built in,
+  `motions.ts` the motions' types and `evaluate.ts` the evaluator's types.
 - `encoding.d.ts`: declares `TextEncoder` and `TextDecoder`, which every runtime has but
   TypeScript declares only alongside the DOM and Node APIs that `src/` leaves out.
 

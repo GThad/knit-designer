@@ -7,12 +7,15 @@ import { across, k, resolveOnly, swatch } from "./patterns.ts";
 const castOnStitch = { stitch: "long-tail-cast-on", yarn: "mc" } as const;
 const bindOffStitch = { stitch: "bo-kwise", yarn: "mc" } as const;
 
-/** The rules and paths of the issues resolving a one-piece pattern reports. */
+/** The rules and places of the issues resolving a one-piece pattern reports. */
 const issuesOf = (rows: Parameters<typeof swatch>[0]) =>
-	resolveOnly(swatch(rows, { stitches: 6 })).issues.map(({ rule, path }) => ({
-		rule,
-		path,
-	}));
+	resolveOnly(swatch(rows, { stitches: 6 })).issues.map(
+		({ rule, piece, segment }) => ({
+			rule,
+			piece,
+			segment,
+		}),
+	);
 
 describe("resolve's edge checks", () => {
 	it("reports stitches cast on outside a cast-on segment", () => {
@@ -20,7 +23,7 @@ describe("resolve's edge checks", () => {
 			{ operations: [across(k), castOnStitch, castOnStitch], short: false },
 		];
 		expect(issuesOf(rows)).toEqual([
-			{ rule: "edges/cast-on", path: "/pieces/0/segments/1" },
+			{ rule: "edges/cast-on", piece: 0, segment: 1 },
 		]);
 	});
 
@@ -33,7 +36,7 @@ describe("resolve's edge checks", () => {
 			},
 		];
 		expect(issuesOf(rows)).toEqual([
-			{ rule: "edges/bind-off", path: "/pieces/0/segments/1" },
+			{ rule: "edges/bind-off", piece: 0, segment: 1 },
 		]);
 	});
 
@@ -71,10 +74,11 @@ describe("resolve's edge checks", () => {
 			],
 		};
 		expect(
-			resolve(pattern, undefined).issues.map(({ rule, path }) => ({
+			resolve(pattern, undefined).issues.map(({ rule, piece, segment }) => ({
 				rule,
-				path,
+				piece,
+				segment,
 			})),
-		).toEqual([{ rule: "edges/pick-up", path: "/pieces/1/segments/0" }]);
+		).toEqual([{ rule: "edges/pick-up", piece: 1, segment: 0 }]);
 	});
 });

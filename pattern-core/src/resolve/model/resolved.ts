@@ -1,4 +1,3 @@
-import type { Issue } from "../../model/issue.ts";
 import type {
 	EdgeName,
 	EdgeStretch,
@@ -7,6 +6,7 @@ import type {
 } from "../../model/schema/types.ts";
 import type { SeamMethod } from "../../model/seams.ts";
 import type { Stitch } from "../../model/stitches.ts";
+import type { ResolveIssue } from "./issue.ts";
 
 // The resolved model: what a pattern makes, in one size, as the needles were
 // run. It is the shared input of every view (chart, 3D, instructions).
@@ -255,5 +255,5 @@ export interface ResolvedPattern {
 	/** Every seam, in the pattern's order. */
 	readonly seams: readonly ResolvedSeam[];
 	/** Problems found while resolving, in the order found. */
-	readonly issues: readonly Issue[];
+	readonly issues: readonly ResolveIssue[];
 }

@@ -1,4 +1,3 @@
-import type { Issue } from "../../model/issue.ts";
 import type {
 	EdgeName,
 	Pattern,
@@ -8,6 +7,7 @@ import type {
 } from "../../model/schema/types.ts";
 import type { Stitch } from "../../model/stitches.ts";
 import type { Evaluator } from "./evaluate.ts";
+import type { ResolveIssue } from "./issue.ts";
 import type {
 	EdgePoint,
 	Loop,
@@ -149,7 +149,7 @@ export interface Simulation {
 	/** The edge point being picked up through, inside a pick-up entry. */
 	pickPoint: EdgePointState | undefined;
 	/** Problems found so far. */
-	readonly issues: Issue[];
+	readonly issues: ResolveIssue[];
 }
 
 /** The piece being worked and where its rows have got to. */

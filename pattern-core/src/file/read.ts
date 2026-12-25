@@ -28,7 +28,6 @@ export const read = (bytes: Uint8Array): ReadResult => {
 				ok: false,
 				issues: [
 					{
-						severity: "error",
 						rule: "syntax/encoding",
 						message: "The file isn't UTF-8 text.",
 						path: "",
@@ -41,7 +40,6 @@ export const read = (bytes: Uint8Array): ReadResult => {
 				ok: false,
 				issues: [
 					{
-						severity: "error",
 						rule: "syntax/json",
 						message: thrown.message,
 						path: "",
@@ -56,7 +54,6 @@ export const read = (bytes: Uint8Array): ReadResult => {
 			ok: false,
 			issues: [
 				{
-					severity: "error",
 					rule: "format/shape",
 					message: "A pattern must be a JSON object.",
 					path: "",
@@ -70,7 +67,6 @@ export const read = (bytes: Uint8Array): ReadResult => {
 			ok: false,
 			issues: [
 				{
-					severity: "error",
 					rule: "format/version",
 					message: `Only format version ${FORMAT_VERSION} can be read.`,
 					path: "/version",
@@ -82,7 +78,6 @@ export const read = (bytes: Uint8Array): ReadResult => {
 		return {
 			ok: false,
 			issues: Value.Errors(PATTERN_SCHEMA, value).map((schemaError) => ({
-				severity: "error",
 				rule: "format/shape",
 				message: schemaError.message,
 				path: schemaError.instancePath,

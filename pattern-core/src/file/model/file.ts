@@ -1,7 +1,36 @@
-import type { Issue } from "../../model/issue.ts";
 import type { Pattern } from "../../model/schema/types.ts";
 
 // The types reading and writing pattern files work with.
+
+/** The rules {@link read} checks a file by, each named `category/rule`. */
+export const READ_RULES = [
+	// The bytes aren't UTF-8 text.
+	"syntax/encoding",
+	// The text isn't JSON.
+	"syntax/json",
+	// The JSON isn't a pattern: it doesn't match the format's schema.
+	"format/shape",
+	// The file is of a format version this library doesn't read.
+	"format/version",
+] as const;
+
+/** One of the {@link READ_RULES}. */
+export type ReadRule = (typeof READ_RULES)[number];
+
+/**
+ * A reason a file can't be read, pointing at where in the file it is.
+ *
+ * @remarks
+ * Every read issue stops the file being read, so none has a severity.
+ */
+export interface ReadIssue {
+	/** The rule the file breaks. */
+	readonly rule: ReadRule;
+	/** What is wrong, for people. */
+	readonly message: string;
+	/** Where it is, as a JSON Pointer into the file's JSON; the empty string is the whole file. */
+	readonly path: string;
+}
 
 /**
  * The result of reading a pattern file: the pattern, or the issues that
@@ -9,7 +38,7 @@ import type { Pattern } from "../../model/schema/types.ts";
  */
 export type ReadResult =
 	| { readonly ok: true; readonly pattern: Pattern }
-	| { readonly ok: false; readonly issues: readonly Issue[] };
+	| { readonly ok: false; readonly issues: readonly ReadIssue[] };
 
 /** How {@link write} lays out a pattern file. */
 export interface WriteOptions {
