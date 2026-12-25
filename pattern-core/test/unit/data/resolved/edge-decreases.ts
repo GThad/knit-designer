@@ -20,6 +20,6 @@ export const EDGE_DECREASES: readonly ResolvedSummary[] = [
 			},
 		],
 		seams: [],
-		layout: "782d5d44a08b11c4",
+		layout: "9e0426133c97112d",
 	},
 ];

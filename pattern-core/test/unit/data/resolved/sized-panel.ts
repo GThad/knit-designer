@@ -22,7 +22,7 @@ export const SIZED_PANEL: readonly ResolvedSummary[] = [
 			},
 		],
 		seams: [],
-		layout: "9b85da905574a407",
+		layout: "2177dfe14f04d843",
 	},
 	{
 		size: "m",
@@ -44,7 +44,7 @@ export const SIZED_PANEL: readonly ResolvedSummary[] = [
 			},
 		],
 		seams: [],
-		layout: "87ebbdbdec8b7c52",
+		layout: "ff17d746ca46fbd5",
 	},
 	{
 		size: "l",
@@ -66,6 +66,6 @@ export const SIZED_PANEL: readonly ResolvedSummary[] = [
 			},
 		],
 		seams: [],
-		layout: "7e49696c0fd9d67e",
+		layout: "2736d9d8cd78570f",
 	},
 ];

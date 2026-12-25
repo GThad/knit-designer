@@ -20,6 +20,6 @@ export const MARKERS: readonly ResolvedSummary[] = [
 			},
 		],
 		seams: [],
-		layout: "fb235cc11b3ce08b",
+		layout: "5ad6b3a251352361",
 	},
 ];

@@ -59,11 +59,16 @@ const makeLoop = (
 	simulation.right.unshift(loop);
 };
 
-/** Records loops from earlier rows as worked by this row. */
+/**
+ * Records loops from earlier rows as worked by this row, each once: a stitch
+ * such as ssk slips its loops, then knits them.
+ */
 const consume = (work: Work, items: readonly NeedleItem[]): void => {
 	for (const item of items) {
 		if (isLoop(item) && item.row < work.row.index) {
-			work.row.consumed.push(item);
+			if (!work.row.consumed.includes(item)) {
+				work.row.consumed.push(item);
+			}
 			work.row.lastConsumed = item;
 		}
 	}

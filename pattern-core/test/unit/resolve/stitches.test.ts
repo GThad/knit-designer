@@ -67,6 +67,46 @@ describe("resolve", () => {
 		});
 	});
 
+	describe("a slip slip knit", () => {
+		const decrease: Pattern = {
+			...EMPTY,
+			yarns: [MC],
+			pieces: [
+				{
+					slug: "swatch",
+					label: "",
+					firstRow: "rs",
+					segments: [
+						CAST_ON,
+						{
+							...STOCKINETTE,
+							rows: [
+								{
+									operations: [{ stitch: "ssk", yarn: "mc" }, KNIT_ACROSS],
+									short: false,
+								},
+								{ operations: [PURL_ACROSS], short: false },
+							],
+						},
+						BIND_OFF,
+					],
+				},
+			],
+		};
+
+		it("records each loop the row works once, though it slips them before knitting them", () => {
+			const [castOn, row] = resolve(decrease, undefined).rows;
+
+			// The first row is worked right to left, from the cast on's last loop.
+			expect(row?.consumed).toEqual([
+				castOn?.created[3],
+				castOn?.created[2],
+				castOn?.created[1],
+				castOn?.created[0],
+			]);
+		});
+	});
+
 	describe("a make one left", () => {
 		const increase: Pattern = {
 			...EMPTY,
