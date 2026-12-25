@@ -21,7 +21,8 @@ export const STITCH_ENTRY = Type.Union([
 /** The definitions of the entries in a row's stitch list. */
 export const STITCH_DEFINITIONS = {
 	operationEntry: Type.Object(
-		{ operation: SLUG, yarn: Type.Optional(SLUG) },
+		// The yarn the operation is worked in; null for one that uses none.
+		{ operation: SLUG, yarn: Type.Union([SLUG, Type.Null()]) },
 		CLOSED,
 	),
 	stitchRepeat: Type.Object(

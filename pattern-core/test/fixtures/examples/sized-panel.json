@@ -6,17 +6,23 @@
   "sizes": [
     {
       "slug": "s",
-      "label": "S"
+      "label": "S",
+      "measurements": {}
     },
     {
       "slug": "m",
-      "label": "M"
+      "label": "M",
+      "measurements": {}
     },
     {
       "slug": "l",
-      "label": "L"
+      "label": "L",
+      "measurements": {}
     }
   ],
+  "gauges": [],
+  "measurements": [],
+  "formulas": [],
   "construction": "flat",
   "yarns": [
     {
@@ -110,11 +116,13 @@
       "motions": [
         {
           "do": "slip",
-          "as": "knitwise"
+          "as": "knitwise",
+          "yarnHeld": null
         },
         {
           "do": "slip",
-          "as": "knitwise"
+          "as": "knitwise",
+          "yarnHeld": null
         },
         {
           "do": "returnToLeft",
@@ -132,6 +140,7 @@
     {
       "slug": "panel",
       "label": "Panel",
+      "firstRow": "rs",
       "segments": [
         {
           "type": "castOn",
@@ -162,9 +171,11 @@
                     }
                   }
                 }
-              ]
+              ],
+              "short": false
             }
-          ]
+          ],
+          "gauge": null
         },
         {
           "type": "pattern",
@@ -206,7 +217,8 @@
                       "operation": "k",
                       "yarn": "mc"
                     }
-                  ]
+                  ],
+                  "short": false
                 },
                 {
                   "stitches": [
@@ -241,12 +253,14 @@
                         "untilRemaining": 0
                       }
                     }
-                  ]
+                  ],
+                  "short": false
                 }
               ],
               "times": 2
             }
-          ]
+          ],
+          "gauge": null
         },
         {
           "type": "pattern",
@@ -268,7 +282,8 @@
                         "untilRemaining": 0
                       }
                     }
-                  ]
+                  ],
+                  "short": false
                 },
                 {
                   "stitches": [
@@ -283,7 +298,8 @@
                         "untilRemaining": 0
                       }
                     }
-                  ]
+                  ],
+                  "short": false
                 }
               ],
               "times": {
@@ -294,7 +310,8 @@
                 }
               }
             }
-          ]
+          ],
+          "gauge": null
         },
         {
           "type": "pattern",
@@ -332,7 +349,8 @@
                       "operation": "k",
                       "yarn": "mc"
                     }
-                  ]
+                  ],
+                  "short": false
                 },
                 {
                   "stitches": [
@@ -347,7 +365,8 @@
                         "untilRemaining": 0
                       }
                     }
-                  ]
+                  ],
+                  "short": false
                 },
                 {
                   "repeat": [
@@ -364,7 +383,8 @@
                             "untilRemaining": 0
                           }
                         }
-                      ]
+                      ],
+                      "short": false
                     },
                     {
                       "stitches": [
@@ -379,7 +399,8 @@
                             "untilRemaining": 0
                           }
                         }
-                      ]
+                      ],
+                      "short": false
                     }
                   ],
                   "times": {
@@ -399,7 +420,8 @@
                 }
               }
             }
-          ]
+          ],
+          "gauge": null
         },
         {
           "type": "bindOff",
@@ -419,7 +441,8 @@
                       "yarn": "mc"
                     },
                     {
-                      "operation": "pso"
+                      "operation": "pso",
+                      "yarn": null
                     }
                   ],
                   "times": {
@@ -430,11 +453,15 @@
                   "operation": "fasten-off",
                   "yarn": "mc"
                 }
-              ]
+              ],
+              "short": false
             }
-          ]
+          ],
+          "gauge": null
         }
       ]
     }
-  ]
+  ],
+  "seamMethods": [],
+  "finishing": []
 }

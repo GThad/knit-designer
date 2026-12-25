@@ -3,6 +3,10 @@
   "slug": "heel-stitch",
   "label": "Heel stitch with slipped edge",
   "description": "Slip every other stitch with the yarn behind on right-side rows, and slip the first stitch with the yarn in front on wrong-side rows.",
+  "sizes": [],
+  "gauges": [],
+  "measurements": [],
+  "formulas": [],
   "construction": "flat",
   "yarns": [
     {
@@ -106,6 +110,7 @@
     {
       "slug": "panel",
       "label": "Panel",
+      "firstRow": "rs",
       "segments": [
         {
           "type": "castOn",
@@ -130,9 +135,11 @@
                   ],
                   "times": 11
                 }
-              ]
+              ],
+              "short": false
             }
-          ]
+          ],
+          "gauge": null
         },
         {
           "type": "pattern",
@@ -158,7 +165,8 @@
                         "untilRemaining": 0
                       }
                     }
-                  ]
+                  ],
+                  "short": false
                 },
                 {
                   "stitches": [
@@ -177,12 +185,14 @@
                         "untilRemaining": 0
                       }
                     }
-                  ]
+                  ],
+                  "short": false
                 }
               ],
               "times": 4
             }
-          ]
+          ],
+          "gauge": null
         },
         {
           "type": "bindOff",
@@ -202,7 +212,8 @@
                       "yarn": "mc"
                     },
                     {
-                      "operation": "pso"
+                      "operation": "pso",
+                      "yarn": null
                     }
                   ],
                   "times": {
@@ -213,11 +224,15 @@
                   "operation": "fasten-off",
                   "yarn": "mc"
                 }
-              ]
+              ],
+              "short": false
             }
-          ]
+          ],
+          "gauge": null
         }
       ]
     }
-  ]
+  ],
+  "seamMethods": [],
+  "finishing": []
 }

@@ -3,6 +3,10 @@
   "slug": "picked-up-band",
   "label": "Picked-up band",
   "description": "Removable markers on the panel mark where a garter band is picked up along its left edge.",
+  "sizes": [],
+  "gauges": [],
+  "measurements": [],
+  "formulas": [],
   "construction": "flat",
   "yarns": [
     {
@@ -93,6 +97,7 @@
     {
       "slug": "panel",
       "label": "Panel",
+      "firstRow": "rs",
       "segments": [
         {
           "type": "castOn",
@@ -117,9 +122,11 @@
                   ],
                   "times": 11
                 }
-              ]
+              ],
+              "short": false
             }
-          ]
+          ],
+          "gauge": null
         },
         {
           "type": "pattern",
@@ -139,7 +146,8 @@
                     "untilRemaining": 0
                   }
                 }
-              ]
+              ],
+              "short": false
             },
             {
               "stitches": [
@@ -154,7 +162,8 @@
                     "untilRemaining": 0
                   }
                 }
-              ]
+              ],
+              "short": false
             },
             {
               "stitches": [
@@ -175,7 +184,8 @@
                     "label": "Band start"
                   }
                 }
-              ]
+              ],
+              "short": false
             },
             {
               "stitches": [
@@ -190,7 +200,8 @@
                     "untilRemaining": 0
                   }
                 }
-              ]
+              ],
+              "short": false
             },
             {
               "repeat": [
@@ -207,7 +218,8 @@
                         "untilRemaining": 0
                       }
                     }
-                  ]
+                  ],
+                  "short": false
                 },
                 {
                   "stitches": [
@@ -222,7 +234,8 @@
                         "untilRemaining": 0
                       }
                     }
-                  ]
+                  ],
+                  "short": false
                 }
               ],
               "times": 3
@@ -246,7 +259,8 @@
                     "label": "Band end"
                   }
                 }
-              ]
+              ],
+              "short": false
             },
             {
               "stitches": [
@@ -261,7 +275,8 @@
                     "untilRemaining": 0
                   }
                 }
-              ]
+              ],
+              "short": false
             },
             {
               "stitches": [
@@ -276,7 +291,8 @@
                     "untilRemaining": 0
                   }
                 }
-              ]
+              ],
+              "short": false
             },
             {
               "stitches": [
@@ -291,9 +307,11 @@
                     "untilRemaining": 0
                   }
                 }
-              ]
+              ],
+              "short": false
             }
-          ]
+          ],
+          "gauge": null
         },
         {
           "type": "bindOff",
@@ -313,7 +331,8 @@
                       "yarn": "mc"
                     },
                     {
-                      "operation": "pso"
+                      "operation": "pso",
+                      "yarn": null
                     }
                   ],
                   "times": {
@@ -324,9 +343,11 @@
                   "operation": "fasten-off",
                   "yarn": "mc"
                 }
-              ]
+              ],
+              "short": false
             }
-          ]
+          ],
+          "gauge": null
         }
       ]
     },
@@ -350,7 +371,8 @@
                     "piece": "panel",
                     "edge": "left",
                     "from": "band-start",
-                    "to": "band-end"
+                    "to": "band-end",
+                    "reversed": false
                   },
                   "with": {
                     "operation": "pick-up-knit",
@@ -358,9 +380,11 @@
                   },
                   "stitches": 7
                 }
-              ]
+              ],
+              "short": false
             }
-          ]
+          ],
+          "gauge": null
         },
         {
           "type": "pattern",
@@ -382,7 +406,8 @@
                         "untilRemaining": 0
                       }
                     }
-                  ]
+                  ],
+                  "short": false
                 },
                 {
                   "stitches": [
@@ -397,12 +422,14 @@
                         "untilRemaining": 0
                       }
                     }
-                  ]
+                  ],
+                  "short": false
                 }
               ],
               "times": 2
             }
-          ]
+          ],
+          "gauge": null
         },
         {
           "type": "bindOff",
@@ -422,7 +449,8 @@
                       "yarn": "mc"
                     },
                     {
-                      "operation": "pso"
+                      "operation": "pso",
+                      "yarn": null
                     }
                   ],
                   "times": {
@@ -433,11 +461,15 @@
                   "operation": "fasten-off",
                   "yarn": "mc"
                 }
-              ]
+              ],
+              "short": false
             }
-          ]
+          ],
+          "gauge": null
         }
       ]
     }
-  ]
+  ],
+  "seamMethods": [],
+  "finishing": []
 }

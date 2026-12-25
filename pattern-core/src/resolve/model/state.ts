@@ -45,7 +45,7 @@ type RowEventState =
 	| {
 			readonly kind: "operation";
 			readonly operation: string;
-			readonly yarn: string | undefined;
+			readonly yarn: string | null;
 			readonly created: readonly LoopState[];
 	  }
 	| { readonly kind: "slip"; readonly loop: LoopState; readonly slip: Slip }

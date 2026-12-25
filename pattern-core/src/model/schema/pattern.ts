@@ -1,5 +1,5 @@
 import Type, { type Static, type TCyclic } from "typebox";
-import { CLOSED, COMMON_DEFINITIONS, LABEL, SIDE, SLUG } from "./common.ts";
+import { CLOSED, COMMON_DEFINITIONS, LABEL, SLUG } from "./common.ts";
 import { EXPRESSION, EXPRESSION_DEFINITIONS } from "./expressions.ts";
 import { FINISHING_DEFINITIONS } from "./finishing.ts";
 import { OPERATION_DEFINITIONS } from "./operations.ts";
@@ -86,7 +86,7 @@ const DEFINITIONS = {
 		{
 			slug: SLUG,
 			label: LABEL,
-			measurements: Type.Optional(Type.Record(SLUG, Type.Ref("length"))),
+			measurements: Type.Record(SLUG, Type.Ref("length")),
 		},
 		CLOSED,
 	),
@@ -111,27 +111,23 @@ const DEFINITIONS = {
 		{ slug: SLUG, label: LABEL, expression: EXPRESSION },
 		CLOSED,
 	),
-	yarn: Type.Object(
-		{ slug: SLUG, label: LABEL, color: Type.Optional(Type.String()) },
-		CLOSED,
-	),
+	yarn: Type.Object({ slug: SLUG, label: LABEL, color: Type.String() }, CLOSED),
 	pattern: Type.Object(
 		{
 			version: Type.Literal(FORMAT_VERSION),
-			slug: Type.Optional(SLUG),
+			slug: SLUG,
 			label: LABEL,
-			description: Type.Optional(Type.String()),
-			sizes: Type.Optional(Type.Array(Type.Ref("size"))),
-			gauges: Type.Optional(Type.Array(Type.Ref("gauge"))),
-			measurements: Type.Optional(Type.Array(Type.Ref("definition"))),
-			formulas: Type.Optional(Type.Array(Type.Ref("formula"))),
+			description: Type.String(),
+			sizes: Type.Array(Type.Ref("size")),
+			gauges: Type.Array(Type.Ref("gauge")),
+			measurements: Type.Array(Type.Ref("definition")),
+			formulas: Type.Array(Type.Ref("formula")),
 			construction: Type.Literal("flat"),
-			firstRow: Type.Optional(SIDE),
 			yarns: Type.Array(Type.Ref("yarn")),
 			operations: Type.Array(Type.Ref("operation")),
 			pieces: Type.Array(Type.Ref("piece")),
-			seamMethods: Type.Optional(Type.Array(Type.Ref("seamMethod"))),
-			finishing: Type.Optional(Type.Array(Type.Ref("seam"))),
+			seamMethods: Type.Array(Type.Ref("seamMethod")),
+			finishing: Type.Array(Type.Ref("seam")),
 		},
 		CLOSED,
 	),

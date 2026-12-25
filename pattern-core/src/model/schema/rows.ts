@@ -17,9 +17,8 @@ const ROW_ENTRY = Type.Union([
 export const ROW_DEFINITIONS = {
 	row: Type.Object(
 		{
-			side: Type.Optional(SIDE),
 			stitches: Type.Array(STITCH_ENTRY),
-			short: Type.Optional(Type.Boolean()),
+			short: Type.Boolean(),
 		},
 		CLOSED,
 	),
@@ -32,10 +31,11 @@ export const ROW_DEFINITIONS = {
 	segment: Type.Object(
 		{
 			type: Type.Enum(["castOn", "pickUp", "pattern", "bindOff"]),
-			slug: Type.Optional(SLUG),
+			slug: SLUG,
 			label: LABEL,
 			rows: Type.Array(ROW_ENTRY),
-			gauge: Type.Optional(SLUG),
+			// The gauge the segment is knit at; null when it doesn't give one.
+			gauge: Type.Union([SLUG, Type.Null()]),
 		},
 		CLOSED,
 	),
@@ -43,7 +43,7 @@ export const ROW_DEFINITIONS = {
 		{
 			slug: SLUG,
 			label: LABEL,
-			firstRow: Type.Optional(SIDE),
+			firstRow: SIDE,
 			segments: Type.Array(Type.Ref("segment")),
 		},
 		CLOSED,

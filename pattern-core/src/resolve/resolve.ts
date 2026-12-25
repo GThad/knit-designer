@@ -20,7 +20,7 @@ const resolvePiece = (
 		index,
 		slug: definition.slug,
 		label: definition.label,
-		firstRow: definition.firstRow ?? simulation.pattern.firstRow ?? "rs",
+		firstRow: definition.firstRow,
 		rows: [],
 		patternRows: 0,
 		segments: [],
@@ -140,7 +140,7 @@ export const resolve = (
 		pieces: simulation.pieces,
 		rows: simulation.rows,
 		loops: simulation.loops,
-		seams: (pattern.finishing ?? []).map((seam, index) =>
+		seams: pattern.finishing.map((seam, index) =>
 			resolveSeam(simulation, seam, index),
 		),
 	};

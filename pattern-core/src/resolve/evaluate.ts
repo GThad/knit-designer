@@ -88,7 +88,7 @@ const gaugeValue = (
 };
 
 const measurement = (scope: Scope, slug: string): Quantity => {
-	const measured = scope.sizeDocument?.measurements?.[slug];
+	const measured = scope.sizeDocument?.measurements[slug];
 	if (measured === undefined) {
 		return { value: 0, dimension: 0 };
 	}
@@ -150,11 +150,11 @@ export const createEvaluator = (
 ): Evaluator => {
 	const scope: Scope = {
 		size,
-		sizeDocument: pattern.sizes?.find((entry) => entry.slug === size),
+		sizeDocument: pattern.sizes.find((entry) => entry.slug === size),
 		formulas: new Map(
-			(pattern.formulas ?? []).map((formula) => [formula.slug, formula]),
+			pattern.formulas.map((formula) => [formula.slug, formula]),
 		),
-		gauges: new Map((pattern.gauges ?? []).map((gauge) => [gauge.slug, gauge])),
+		gauges: new Map(pattern.gauges.map((gauge) => [gauge.slug, gauge])),
 		memo: new Map(),
 	};
 	return {

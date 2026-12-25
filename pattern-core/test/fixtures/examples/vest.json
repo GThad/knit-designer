@@ -6,17 +6,23 @@
   "sizes": [
     {
       "slug": "s",
-      "label": "S"
+      "label": "S",
+      "measurements": {}
     },
     {
       "slug": "m",
-      "label": "M"
+      "label": "M",
+      "measurements": {}
     },
     {
       "slug": "l",
-      "label": "L"
+      "label": "L",
+      "measurements": {}
     }
   ],
+  "gauges": [],
+  "measurements": [],
+  "formulas": [],
   "construction": "flat",
   "yarns": [
     {
@@ -107,6 +113,7 @@
     {
       "slug": "back",
       "label": "Back",
+      "firstRow": "rs",
       "segments": [
         {
           "type": "castOn",
@@ -137,9 +144,11 @@
                     }
                   }
                 }
-              ]
+              ],
+              "short": false
             }
-          ]
+          ],
+          "gauge": null
         },
         {
           "type": "pattern",
@@ -179,7 +188,8 @@
                   "operation": "k",
                   "yarn": "mc"
                 }
-              ]
+              ],
+              "short": false
             },
             {
               "stitches": [
@@ -214,9 +224,11 @@
                     "untilRemaining": 0
                   }
                 }
-              ]
+              ],
+              "short": false
             }
-          ]
+          ],
+          "gauge": null
         },
         {
           "type": "pattern",
@@ -238,7 +250,8 @@
                         "untilRemaining": 0
                       }
                     }
-                  ]
+                  ],
+                  "short": false
                 },
                 {
                   "stitches": [
@@ -253,7 +266,8 @@
                         "untilRemaining": 0
                       }
                     }
-                  ]
+                  ],
+                  "short": false
                 }
               ],
               "times": {
@@ -272,7 +286,8 @@
                 },
                 {
                   "clip": {
-                    "slug": "underarm"
+                    "slug": "underarm",
+                    "label": ""
                   }
                 },
                 {
@@ -286,7 +301,8 @@
                     "untilRemaining": 0
                   }
                 }
-              ]
+              ],
+              "short": false
             },
             {
               "stitches": [
@@ -301,9 +317,11 @@
                     "untilRemaining": 0
                   }
                 }
-              ]
+              ],
+              "short": false
             }
-          ]
+          ],
+          "gauge": null
         },
         {
           "type": "pattern",
@@ -323,7 +341,8 @@
                       "yarn": "mc"
                     },
                     {
-                      "operation": "pso"
+                      "operation": "pso",
+                      "yarn": null
                     }
                   ],
                   "times": {
@@ -345,7 +364,8 @@
                     "untilRemaining": 0
                   }
                 }
-              ]
+              ],
+              "short": false
             },
             {
               "stitches": [
@@ -360,7 +380,8 @@
                       "yarn": "mc"
                     },
                     {
-                      "operation": "pso"
+                      "operation": "pso",
+                      "yarn": null
                     }
                   ],
                   "times": {
@@ -382,7 +403,8 @@
                     "untilRemaining": 0
                   }
                 }
-              ]
+              ],
+              "short": false
             },
             {
               "repeat": [
@@ -399,7 +421,8 @@
                         "untilRemaining": 0
                       }
                     }
-                  ]
+                  ],
+                  "short": false
                 },
                 {
                   "stitches": [
@@ -414,7 +437,8 @@
                         "untilRemaining": 0
                       }
                     }
-                  ]
+                  ],
+                  "short": false
                 }
               ],
               "times": {
@@ -425,7 +449,8 @@
                 }
               }
             }
-          ]
+          ],
+          "gauge": null
         },
         {
           "type": "bindOff",
@@ -445,7 +470,8 @@
                       "yarn": "mc"
                     },
                     {
-                      "operation": "pso"
+                      "operation": "pso",
+                      "yarn": null
                     }
                   ],
                   "times": {
@@ -469,7 +495,8 @@
                       "yarn": "mc"
                     },
                     {
-                      "operation": "pso"
+                      "operation": "pso",
+                      "yarn": null
                     }
                   ],
                   "times": {
@@ -493,7 +520,8 @@
                       "yarn": "mc"
                     },
                     {
-                      "operation": "pso"
+                      "operation": "pso",
+                      "yarn": null
                     }
                   ],
                   "times": {
@@ -504,15 +532,18 @@
                   "operation": "fasten-off",
                   "yarn": "mc"
                 }
-              ]
+              ],
+              "short": false
             }
-          ]
+          ],
+          "gauge": null
         }
       ]
     },
     {
       "slug": "front",
       "label": "Front",
+      "firstRow": "rs",
       "segments": [
         {
           "type": "castOn",
@@ -543,9 +574,11 @@
                     }
                   }
                 }
-              ]
+              ],
+              "short": false
             }
-          ]
+          ],
+          "gauge": null
         },
         {
           "type": "pattern",
@@ -585,7 +618,8 @@
                   "operation": "k",
                   "yarn": "mc"
                 }
-              ]
+              ],
+              "short": false
             },
             {
               "stitches": [
@@ -620,9 +654,11 @@
                     "untilRemaining": 0
                   }
                 }
-              ]
+              ],
+              "short": false
             }
-          ]
+          ],
+          "gauge": null
         },
         {
           "type": "pattern",
@@ -644,7 +680,8 @@
                         "untilRemaining": 0
                       }
                     }
-                  ]
+                  ],
+                  "short": false
                 },
                 {
                   "stitches": [
@@ -659,7 +696,8 @@
                         "untilRemaining": 0
                       }
                     }
-                  ]
+                  ],
+                  "short": false
                 }
               ],
               "times": {
@@ -678,7 +716,8 @@
                 },
                 {
                   "clip": {
-                    "slug": "underarm"
+                    "slug": "underarm",
+                    "label": ""
                   }
                 },
                 {
@@ -692,7 +731,8 @@
                     "untilRemaining": 0
                   }
                 }
-              ]
+              ],
+              "short": false
             },
             {
               "stitches": [
@@ -707,9 +747,11 @@
                     "untilRemaining": 0
                   }
                 }
-              ]
+              ],
+              "short": false
             }
-          ]
+          ],
+          "gauge": null
         },
         {
           "type": "pattern",
@@ -729,7 +771,8 @@
                       "yarn": "mc"
                     },
                     {
-                      "operation": "pso"
+                      "operation": "pso",
+                      "yarn": null
                     }
                   ],
                   "times": {
@@ -751,7 +794,8 @@
                     "untilRemaining": 0
                   }
                 }
-              ]
+              ],
+              "short": false
             },
             {
               "stitches": [
@@ -766,7 +810,8 @@
                       "yarn": "mc"
                     },
                     {
-                      "operation": "pso"
+                      "operation": "pso",
+                      "yarn": null
                     }
                   ],
                   "times": {
@@ -788,7 +833,8 @@
                     "untilRemaining": 0
                   }
                 }
-              ]
+              ],
+              "short": false
             },
             {
               "repeat": [
@@ -805,7 +851,8 @@
                         "untilRemaining": 0
                       }
                     }
-                  ]
+                  ],
+                  "short": false
                 },
                 {
                   "stitches": [
@@ -820,7 +867,8 @@
                         "untilRemaining": 0
                       }
                     }
-                  ]
+                  ],
+                  "short": false
                 }
               ],
               "times": {
@@ -831,7 +879,8 @@
                 }
               }
             }
-          ]
+          ],
+          "gauge": null
         },
         {
           "type": "bindOff",
@@ -851,7 +900,8 @@
                       "yarn": "mc"
                     },
                     {
-                      "operation": "pso"
+                      "operation": "pso",
+                      "yarn": null
                     }
                   ],
                   "times": {
@@ -875,7 +925,8 @@
                       "yarn": "mc"
                     },
                     {
-                      "operation": "pso"
+                      "operation": "pso",
+                      "yarn": null
                     }
                   ],
                   "times": {
@@ -899,7 +950,8 @@
                       "yarn": "mc"
                     },
                     {
-                      "operation": "pso"
+                      "operation": "pso",
+                      "yarn": null
                     }
                   ],
                   "times": {
@@ -910,9 +962,11 @@
                   "operation": "fasten-off",
                   "yarn": "mc"
                 }
-              ]
+              ],
+              "short": false
             }
-          ]
+          ],
+          "gauge": null
         }
       ]
     },
@@ -936,7 +990,8 @@
                     "piece": "front",
                     "edge": "top",
                     "from": "neck-end",
-                    "to": "neck-start"
+                    "to": "neck-start",
+                    "reversed": false
                   },
                   "with": {
                     "operation": "pick-up-knit",
@@ -955,7 +1010,8 @@
                     "piece": "back",
                     "edge": "top",
                     "from": "neck-end",
-                    "to": "neck-start"
+                    "to": "neck-start",
+                    "reversed": false
                   },
                   "with": {
                     "operation": "pick-up-knit",
@@ -969,9 +1025,11 @@
                     }
                   }
                 }
-              ]
+              ],
+              "short": false
             }
-          ]
+          ],
+          "gauge": null
         },
         {
           "type": "pattern",
@@ -991,7 +1049,8 @@
                     "untilRemaining": 0
                   }
                 }
-              ]
+              ],
+              "short": false
             },
             {
               "stitches": [
@@ -1006,9 +1065,11 @@
                     "untilRemaining": 0
                   }
                 }
-              ]
+              ],
+              "short": false
             }
-          ]
+          ],
+          "gauge": null
         },
         {
           "type": "bindOff",
@@ -1028,7 +1089,8 @@
                       "yarn": "mc"
                     },
                     {
-                      "operation": "pso"
+                      "operation": "pso",
+                      "yarn": null
                     }
                   ],
                   "times": {
@@ -1039,9 +1101,11 @@
                   "operation": "fasten-off",
                   "yarn": "mc"
                 }
-              ]
+              ],
+              "short": false
             }
-          ]
+          ],
+          "gauge": null
         }
       ]
     }
@@ -1066,12 +1130,16 @@
         {
           "piece": "back",
           "edge": "left",
-          "to": "underarm"
+          "from": null,
+          "to": "underarm",
+          "reversed": false
         },
         {
           "piece": "front",
           "edge": "right",
-          "to": "underarm"
+          "from": null,
+          "to": "underarm",
+          "reversed": false
         }
       ],
       "yarn": "mc",
@@ -1082,12 +1150,16 @@
         {
           "piece": "back",
           "edge": "right",
-          "to": "underarm"
+          "from": null,
+          "to": "underarm",
+          "reversed": false
         },
         {
           "piece": "front",
           "edge": "left",
-          "to": "underarm"
+          "from": null,
+          "to": "underarm",
+          "reversed": false
         }
       ],
       "yarn": "mc",
@@ -1098,11 +1170,14 @@
         {
           "piece": "back",
           "edge": "top",
-          "from": "neck-start"
+          "from": "neck-start",
+          "to": null,
+          "reversed": false
         },
         {
           "piece": "front",
           "edge": "top",
+          "from": null,
           "to": "neck-end",
           "reversed": true
         }
@@ -1115,12 +1190,15 @@
         {
           "piece": "back",
           "edge": "top",
-          "to": "neck-end"
+          "from": null,
+          "to": "neck-end",
+          "reversed": false
         },
         {
           "piece": "front",
           "edge": "top",
           "from": "neck-start",
+          "to": null,
           "reversed": true
         }
       ],

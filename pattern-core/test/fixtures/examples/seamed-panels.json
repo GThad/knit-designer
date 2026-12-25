@@ -3,6 +3,10 @@
   "slug": "seamed-panels",
   "label": "Two panels seamed",
   "description": "Two stockinette panels, joined by a seam along their touching side edges.",
+  "sizes": [],
+  "gauges": [],
+  "measurements": [],
+  "formulas": [],
   "construction": "flat",
   "yarns": [
     {
@@ -84,6 +88,7 @@
     {
       "slug": "left-panel",
       "label": "Left panel",
+      "firstRow": "rs",
       "segments": [
         {
           "type": "castOn",
@@ -108,9 +113,11 @@
                   ],
                   "times": 7
                 }
-              ]
+              ],
+              "short": false
             }
-          ]
+          ],
+          "gauge": null
         },
         {
           "type": "pattern",
@@ -132,7 +139,8 @@
                         "untilRemaining": 0
                       }
                     }
-                  ]
+                  ],
+                  "short": false
                 },
                 {
                   "stitches": [
@@ -147,12 +155,14 @@
                         "untilRemaining": 0
                       }
                     }
-                  ]
+                  ],
+                  "short": false
                 }
               ],
               "times": 5
             }
-          ]
+          ],
+          "gauge": null
         },
         {
           "type": "bindOff",
@@ -172,7 +182,8 @@
                       "yarn": "mc"
                     },
                     {
-                      "operation": "pso"
+                      "operation": "pso",
+                      "yarn": null
                     }
                   ],
                   "times": {
@@ -183,15 +194,18 @@
                   "operation": "fasten-off",
                   "yarn": "mc"
                 }
-              ]
+              ],
+              "short": false
             }
-          ]
+          ],
+          "gauge": null
         }
       ]
     },
     {
       "slug": "right-panel",
       "label": "Right panel",
+      "firstRow": "rs",
       "segments": [
         {
           "type": "castOn",
@@ -216,9 +230,11 @@
                   ],
                   "times": 7
                 }
-              ]
+              ],
+              "short": false
             }
-          ]
+          ],
+          "gauge": null
         },
         {
           "type": "pattern",
@@ -240,7 +256,8 @@
                         "untilRemaining": 0
                       }
                     }
-                  ]
+                  ],
+                  "short": false
                 },
                 {
                   "stitches": [
@@ -255,12 +272,14 @@
                         "untilRemaining": 0
                       }
                     }
-                  ]
+                  ],
+                  "short": false
                 }
               ],
               "times": 5
             }
-          ]
+          ],
+          "gauge": null
         },
         {
           "type": "bindOff",
@@ -280,7 +299,8 @@
                       "yarn": "mc"
                     },
                     {
-                      "operation": "pso"
+                      "operation": "pso",
+                      "yarn": null
                     }
                   ],
                   "times": {
@@ -291,9 +311,11 @@
                   "operation": "fasten-off",
                   "yarn": "mc"
                 }
-              ]
+              ],
+              "short": false
             }
-          ]
+          ],
+          "gauge": null
         }
       ]
     }
@@ -317,11 +339,17 @@
       "seam": [
         {
           "piece": "left-panel",
-          "edge": "right"
+          "edge": "right",
+          "from": null,
+          "to": null,
+          "reversed": false
         },
         {
           "piece": "right-panel",
-          "edge": "left"
+          "edge": "left",
+          "from": null,
+          "to": null,
+          "reversed": false
         }
       ],
       "yarn": "mc",

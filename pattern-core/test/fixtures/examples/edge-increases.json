@@ -3,6 +3,10 @@
   "slug": "edge-increases",
   "label": "Edge increases",
   "description": "m1r near the right edge and m1l near the left edge, so each increase leans with the edge, until there are 14 stitches.",
+  "sizes": [],
+  "gauges": [],
+  "measurements": [],
+  "formulas": [],
   "construction": "flat",
   "yarns": [
     {
@@ -114,6 +118,7 @@
     {
       "slug": "panel",
       "label": "Panel",
+      "firstRow": "rs",
       "segments": [
         {
           "type": "castOn",
@@ -138,9 +143,11 @@
                   ],
                   "times": 7
                 }
-              ]
+              ],
+              "short": false
             }
-          ]
+          ],
+          "gauge": null
         },
         {
           "type": "pattern",
@@ -178,7 +185,8 @@
                       "operation": "k",
                       "yarn": "mc"
                     }
-                  ]
+                  ],
+                  "short": false
                 },
                 {
                   "stitches": [
@@ -193,14 +201,16 @@
                         "untilRemaining": 0
                       }
                     }
-                  ]
+                  ],
+                  "short": false
                 }
               ],
               "times": {
                 "untilStitches": 14
               }
             }
-          ]
+          ],
+          "gauge": null
         },
         {
           "type": "bindOff",
@@ -220,7 +230,8 @@
                       "yarn": "mc"
                     },
                     {
-                      "operation": "pso"
+                      "operation": "pso",
+                      "yarn": null
                     }
                   ],
                   "times": {
@@ -231,11 +242,15 @@
                   "operation": "fasten-off",
                   "yarn": "mc"
                 }
-              ]
+              ],
+              "short": false
             }
-          ]
+          ],
+          "gauge": null
         }
       ]
     }
-  ]
+  ],
+  "seamMethods": [],
+  "finishing": []
 }

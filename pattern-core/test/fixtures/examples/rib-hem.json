@@ -3,6 +3,10 @@
   "slug": "rib-hem",
   "label": "Ribbed hem into stockinette",
   "description": "2x2 rib, then stockinette with purl ridges. Uses a nested row repeat, and asserts that the body's plain rows are right-side rows.",
+  "sizes": [],
+  "gauges": [],
+  "measurements": [],
+  "formulas": [],
   "construction": "flat",
   "yarns": [
     {
@@ -84,6 +88,7 @@
     {
       "slug": "panel",
       "label": "Panel",
+      "firstRow": "rs",
       "segments": [
         {
           "type": "castOn",
@@ -108,9 +113,11 @@
                   ],
                   "times": 13
                 }
-              ]
+              ],
+              "short": false
             }
-          ]
+          ],
+          "gauge": null
         },
         {
           "type": "pattern",
@@ -152,7 +159,8 @@
                       "operation": "k",
                       "yarn": "mc"
                     }
-                  ]
+                  ],
+                  "short": false
                 },
                 {
                   "stitches": [
@@ -187,12 +195,14 @@
                         "untilRemaining": 0
                       }
                     }
-                  ]
+                  ],
+                  "short": false
                 }
               ],
               "times": 2
             }
-          ]
+          ],
+          "gauge": null
         },
         {
           "type": "pattern",
@@ -204,7 +214,6 @@
                 {
                   "repeat": [
                     {
-                      "side": "rs",
                       "stitches": [
                         {
                           "repeat": [
@@ -217,7 +226,8 @@
                             "untilRemaining": 0
                           }
                         }
-                      ]
+                      ],
+                      "short": false
                     },
                     {
                       "stitches": [
@@ -232,7 +242,8 @@
                             "untilRemaining": 0
                           }
                         }
-                      ]
+                      ],
+                      "short": false
                     }
                   ],
                   "times": 2
@@ -250,7 +261,8 @@
                         "untilRemaining": 0
                       }
                     }
-                  ]
+                  ],
+                  "short": false
                 },
                 {
                   "stitches": [
@@ -265,12 +277,14 @@
                         "untilRemaining": 0
                       }
                     }
-                  ]
+                  ],
+                  "short": false
                 }
               ],
               "times": 2
             }
-          ]
+          ],
+          "gauge": null
         },
         {
           "type": "bindOff",
@@ -290,7 +304,8 @@
                       "yarn": "mc"
                     },
                     {
-                      "operation": "pso"
+                      "operation": "pso",
+                      "yarn": null
                     }
                   ],
                   "times": {
@@ -301,11 +316,15 @@
                   "operation": "fasten-off",
                   "yarn": "mc"
                 }
-              ]
+              ],
+              "short": false
             }
-          ]
+          ],
+          "gauge": null
         }
       ]
     }
-  ]
+  ],
+  "seamMethods": [],
+  "finishing": []
 }

@@ -1,15 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { FORMAT_VERSION, type Pattern, write } from "../../src/index.ts";
 import { textOf } from "./bytes.ts";
+import { EMPTY } from "./patterns.ts";
 
-const minimal = (pieces: Pattern["pieces"]): Pattern => ({
-	pieces,
-	operations: [],
-	yarns: [],
-	construction: "flat",
-	label: "Swatch",
-	version: FORMAT_VERSION,
-});
+// Keys are given in reverse schema order, so the tests show write reordering
+// them.
+const minimal = (pieces: Pattern["pieces"]): Pattern =>
+	Object.fromEntries(
+		Object.entries({ ...EMPTY, label: "Swatch", pieces }).reverse(),
+	) as Pattern;
 
 const keysIn = (text: string): string[] =>
 	[...text.matchAll(/"(?<key>[A-Za-z]+)":/gu)].map(({ groups }) => {
@@ -23,11 +22,19 @@ describe("write", () => {
 			`${JSON.stringify(
 				{
 					version: FORMAT_VERSION,
+					slug: "test",
 					label: "Swatch",
+					description: "",
+					sizes: [],
+					gauges: [],
+					measurements: [],
+					formulas: [],
 					construction: "flat",
 					yarns: [],
 					operations: [],
 					pieces: [],
+					seamMethods: [],
+					finishing: [],
 				},
 				null,
 				2,
@@ -48,6 +55,7 @@ describe("write", () => {
 					{
 						segments: [
 							{
+								gauge: null,
 								rows: [
 									{
 										short: true,
@@ -57,12 +65,15 @@ describe("write", () => {
 												repeat: [{ yarn: "mc", operation: "k" }],
 											},
 										],
-										side: "rs",
 									},
 								],
+								label: "",
+								slug: "body",
 								type: "pattern",
 							},
 						],
+						firstRow: "rs",
+						label: "",
 						slug: "panel",
 					},
 				]),
@@ -71,10 +82,13 @@ describe("write", () => {
 		expect(keysIn(text.slice(text.indexOf('"pieces"')))).toEqual([
 			"pieces",
 			"slug",
+			"label",
+			"firstRow",
 			"segments",
 			"type",
+			"slug",
+			"label",
 			"rows",
-			"side",
 			"stitches",
 			"repeat",
 			"operation",
@@ -82,6 +96,9 @@ describe("write", () => {
 			"times",
 			"untilRemaining",
 			"short",
+			"gauge",
+			"seamMethods",
+			"finishing",
 		]);
 	});
 
@@ -91,9 +108,14 @@ describe("write", () => {
 				minimal([
 					{
 						slug: "panel",
+						label: "",
+						firstRow: "rs",
 						segments: [
 							{
 								type: "pattern",
+								slug: "body",
+								label: "",
+								gauge: null,
 								rows: [
 									{
 										repeat: [],

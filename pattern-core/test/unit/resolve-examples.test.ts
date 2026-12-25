@@ -132,7 +132,13 @@ describe("resolve on the example patterns", () => {
 
 	it.each(examples)("%s matches the reference engine in every size", (name) => {
 		const pattern = load(name);
-		const sizes = pattern.sizes?.map((size) => size.slug) ?? [undefined];
+		// A pattern without sizes resolves once, for no size.
+		const sizes: (string | undefined)[] = pattern.sizes.map(
+			(size) => size.slug,
+		);
+		if (sizes.length === 0) {
+			sizes.push(undefined);
+		}
 		expect(sizes.map((size) => summarize(resolve(pattern, size)))).toEqual(
 			reference[name],
 		);

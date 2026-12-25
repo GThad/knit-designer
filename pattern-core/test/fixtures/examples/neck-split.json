@@ -3,6 +3,10 @@
   "slug": "neck-split",
   "label": "Neck split with a holder",
   "description": "The right side's stitches go on a holder while the center is bound off and the left side is worked. The right side is then resumed and worked to the same height. It was held before being worked in the split row, so it needs one more row.",
+  "sizes": [],
+  "gauges": [],
+  "measurements": [],
+  "formulas": [],
   "construction": "flat",
   "yarns": [
     {
@@ -84,6 +88,7 @@
     {
       "slug": "back",
       "label": "Back",
+      "firstRow": "rs",
       "segments": [
         {
           "type": "castOn",
@@ -108,9 +113,11 @@
                   ],
                   "times": 13
                 }
-              ]
+              ],
+              "short": false
             }
-          ]
+          ],
+          "gauge": null
         },
         {
           "type": "pattern",
@@ -132,7 +139,8 @@
                         "untilRemaining": 0
                       }
                     }
-                  ]
+                  ],
+                  "short": false
                 },
                 {
                   "stitches": [
@@ -147,12 +155,14 @@
                         "untilRemaining": 0
                       }
                     }
-                  ]
+                  ],
+                  "short": false
                 }
               ],
               "times": 3
             }
-          ]
+          ],
+          "gauge": null
         },
         {
           "type": "pattern",
@@ -177,7 +187,8 @@
                   "yarn": "mc"
                 },
                 {
-                  "operation": "pso"
+                  "operation": "pso",
+                  "yarn": null
                 },
                 {
                   "repeat": [
@@ -186,7 +197,8 @@
                       "yarn": "mc"
                     },
                     {
-                      "operation": "pso"
+                      "operation": "pso",
+                      "yarn": null
                     }
                   ],
                   "times": 3
@@ -202,7 +214,8 @@
                     "untilRemaining": 0
                   }
                 }
-              ]
+              ],
+              "short": false
             },
             {
               "stitches": [
@@ -217,7 +230,8 @@
                     "untilRemaining": 0
                   }
                 }
-              ]
+              ],
+              "short": false
             },
             {
               "stitches": [
@@ -232,7 +246,8 @@
                     "untilRemaining": 0
                   }
                 }
-              ]
+              ],
+              "short": false
             },
             {
               "stitches": [
@@ -247,9 +262,11 @@
                     "untilRemaining": 0
                   }
                 }
-              ]
+              ],
+              "short": false
             }
-          ]
+          ],
+          "gauge": null
         },
         {
           "type": "bindOff",
@@ -269,7 +286,8 @@
                       "yarn": "mc"
                     },
                     {
-                      "operation": "pso"
+                      "operation": "pso",
+                      "yarn": null
                     }
                   ],
                   "times": {
@@ -280,9 +298,11 @@
                   "operation": "fasten-off",
                   "yarn": "mc"
                 }
-              ]
+              ],
+              "short": false
             }
-          ]
+          ],
+          "gauge": null
         },
         {
           "type": "pattern",
@@ -308,7 +328,8 @@
                     "untilRemaining": 0
                   }
                 }
-              ]
+              ],
+              "short": false
             },
             {
               "stitches": [
@@ -323,7 +344,8 @@
                     "untilRemaining": 0
                   }
                 }
-              ]
+              ],
+              "short": false
             },
             {
               "stitches": [
@@ -338,7 +360,8 @@
                     "untilRemaining": 0
                   }
                 }
-              ]
+              ],
+              "short": false
             },
             {
               "stitches": [
@@ -353,9 +376,11 @@
                     "untilRemaining": 0
                   }
                 }
-              ]
+              ],
+              "short": false
             }
-          ]
+          ],
+          "gauge": null
         },
         {
           "type": "bindOff",
@@ -375,7 +400,8 @@
                       "yarn": "mc"
                     },
                     {
-                      "operation": "pso"
+                      "operation": "pso",
+                      "yarn": null
                     }
                   ],
                   "times": {
@@ -386,11 +412,15 @@
                   "operation": "fasten-off",
                   "yarn": "mc"
                 }
-              ]
+              ],
+              "short": false
             }
-          ]
+          ],
+          "gauge": null
         }
       ]
     }
-  ]
+  ],
+  "seamMethods": [],
+  "finishing": []
 }

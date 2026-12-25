@@ -25,7 +25,9 @@ export const OPERATION_DEFINITIONS = {
 		{
 			do: Type.Literal("slip"),
 			as: Type.Enum(["knitwise", "purlwise"]),
-			yarnHeld: Type.Optional(Type.Enum(["front", "back"])),
+			// The face a strand is carried across the slipped loop on; null when no
+			// strand is left across it.
+			yarnHeld: Type.Union([Type.Enum(["front", "back"]), Type.Null()]),
 		},
 		CLOSED,
 	),

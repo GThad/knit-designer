@@ -72,7 +72,7 @@ export type Row = Infer<"row">;
 export type RowEntry = Row | Infer<"rowRepeat"> | Infer<"join"> | Infer<"cut">;
 
 /** The face of the fabric a row is worked on: right side or wrong side. */
-export type Side = NonNullable<Row["side"]>;
+export type Side = Piece["firstRow"];
 /** The kind of a segment, which decides how its rows are worked. */
 export type SegmentType = Segment["type"];
 /** One of a piece's four edges. */

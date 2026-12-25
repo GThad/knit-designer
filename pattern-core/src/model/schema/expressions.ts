@@ -61,9 +61,6 @@ export const EXPRESSION_DEFINITIONS = {
 		CLOSED,
 	),
 	untilRemaining: Type.Object({ untilRemaining: EXPRESSION }, CLOSED),
-	untilMarker: Type.Object(
-		{ untilMarker: SLUG, before: Type.Optional(EXPRESSION) },
-		CLOSED,
-	),
+	untilMarker: Type.Object({ untilMarker: SLUG, before: EXPRESSION }, CLOSED),
 	untilStitches: Type.Object({ untilStitches: EXPRESSION }, CLOSED),
 };

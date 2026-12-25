@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { across, k, p, resolveOnly, swatch } from "./patterns.ts";
 
-const stockinette = [{ stitches: [across(k)] }, { stitches: [across(p)] }];
+const stockinette = [
+	{ stitches: [across(k)], short: false },
+	{ stitches: [across(p)], short: false },
+];
 
 describe("resolve", () => {
 	it("works each row and counts stitches per segment", () => {
@@ -45,8 +48,11 @@ describe("resolve", () => {
 	it("records a knit two together's two parents, front to back", () => {
 		const resolved = resolveOnly(
 			swatch([
-				{ stitches: [{ operation: "k2tog", yarn: "mc" }, across(k)] },
-				{ stitches: [across(p)] },
+				{
+					stitches: [{ operation: "k2tog", yarn: "mc" }, across(k)],
+					short: false,
+				},
+				{ stitches: [across(p)], short: false },
 			]),
 		);
 		const decrease = resolved.rows[1]?.created[0];
@@ -57,8 +63,11 @@ describe("resolve", () => {
 	it("lifts the running strand for an increase", () => {
 		const resolved = resolveOnly(
 			swatch([
-				{ stitches: [k, { operation: "m1l", yarn: "mc" }, across(k)] },
-				{ stitches: [across(p)] },
+				{
+					stitches: [k, { operation: "m1l", yarn: "mc" }, across(k)],
+					short: false,
+				},
+				{ stitches: [across(p)], short: false },
 			]),
 		);
 		const increase = resolved.rows[1]?.created[1];
@@ -71,13 +80,17 @@ describe("resolve", () => {
 	it("records ring markers by how many loops sit to their left", () => {
 		const resolved = resolveOnly(
 			swatch([
-				{ stitches: [k, { pm: { slug: "a" } }, across(k)] },
+				{
+					stitches: [k, { pm: { slug: "a", label: "" } }, across(k)],
+					short: false,
+				},
 				{
 					stitches: [
-						{ repeat: [p], times: { untilMarker: "a" } },
+						{ repeat: [p], times: { untilMarker: "a", before: 0 } },
 						{ rm: "a" },
 						p,
 					],
+					short: false,
 				},
 			]),
 		);
@@ -91,9 +104,9 @@ describe("resolve", () => {
 		const resolved = resolveOnly(
 			swatch([
 				{ stitches: [k, k], short: true },
-				{ stitches: [p, p] },
-				{ stitches: [across(k)] },
-				{ stitches: [across(p)] },
+				{ stitches: [p, p], short: false },
+				{ stitches: [across(k)], short: false },
+				{ stitches: [across(p)], short: false },
 			]),
 		);
 		const [piece] = resolved.pieces;
@@ -114,10 +127,14 @@ describe("resolve", () => {
 					stitches: [
 						k,
 						k,
-						{ hold: { slug: "rest" }, stitches: { untilRemaining: 0 } },
+						{
+							hold: { slug: "rest", label: "" },
+							stitches: { untilRemaining: 0 },
+						},
 					],
+					short: false,
 				},
-				{ stitches: [{ resume: "rest" }, across(p)] },
+				{ stitches: [{ resume: "rest" }, across(p)], short: false },
 			]),
 		);
 		const [, first, second] = held.rows;

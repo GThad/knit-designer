@@ -39,6 +39,24 @@ such as segment types and motion names, are camelCase (`firstRow`, `untilRemaini
 other parts, are data rather than names the format defines, and use their own syntax: lowercase
 letters and digits in groups separated by `-` (`long-tail-cast-on`).
 
+## Every property is required
+
+No property in the format is optional. A file states every value, including the plain ones:
+`"label": ""` for no label, `[]` for no sizes or gauges, `false` for a row that isn't short. If a
+missing property meant some default, that default would live in the code that reads the file, and
+could drift from what the format says. Files are written by programs and are small, so the extra
+length costs little.
+
+Where "there isn't one" has no plain value, the property is `null`: a stitch worked in no yarn
+(`"yarn": null`), a slip that carries no strand (`"yarnHeld": null`), a segment with no gauge, a
+seam method that doesn't sew one kind of edge, and an edge stretch that runs from the edge's start
+or to its end. `null` is the exception, kept for these cases.
+
+Nothing is inherited either. Each piece states the side of its first row (`firstRow`); a pattern
+has none to fall back on, because the first row's side depends on the piece. Rows don't state a
+side: sides alternate from the piece's `firstRow`, and inside a repeat with an odd number of rows
+one row falls on both sides.
+
 ## Needles are named in one system
 
 A gauge names its needle in either the US system or the metric system, never both:

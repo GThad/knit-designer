@@ -3,6 +3,10 @@
   "slug": "markers",
   "label": "Center shaping with markers",
   "description": "Markers around the center stitch. Increases until 15 stitches, then decreases (using before) until 11. The bind off asserts it is a wrong-side row.",
+  "sizes": [],
+  "gauges": [],
+  "measurements": [],
+  "formulas": [],
   "construction": "flat",
   "yarns": [
     {
@@ -126,11 +130,13 @@
       "motions": [
         {
           "do": "slip",
-          "as": "knitwise"
+          "as": "knitwise",
+          "yarnHeld": null
         },
         {
           "do": "slip",
-          "as": "knitwise"
+          "as": "knitwise",
+          "yarnHeld": null
         },
         {
           "do": "returnToLeft",
@@ -148,6 +154,7 @@
     {
       "slug": "panel",
       "label": "Panel",
+      "firstRow": "rs",
       "segments": [
         {
           "type": "castOn",
@@ -172,9 +179,11 @@
                   ],
                   "times": 8
                 }
-              ]
+              ],
+              "short": false
             }
-          ]
+          ],
+          "gauge": null
         },
         {
           "type": "pattern",
@@ -194,7 +203,8 @@
                 },
                 {
                   "pm": {
-                    "slug": "a"
+                    "slug": "a",
+                    "label": ""
                   }
                 },
                 {
@@ -203,7 +213,8 @@
                 },
                 {
                   "pm": {
-                    "slug": "b"
+                    "slug": "b",
+                    "label": ""
                   }
                 },
                 {
@@ -217,7 +228,8 @@
                     "untilRemaining": 0
                   }
                 }
-              ]
+              ],
+              "short": false
             },
             {
               "stitches": [
@@ -229,7 +241,8 @@
                     }
                   ],
                   "times": {
-                    "untilMarker": "b"
+                    "untilMarker": "b",
+                    "before": 0
                   }
                 },
                 {
@@ -253,7 +266,8 @@
                     "untilRemaining": 0
                   }
                 }
-              ]
+              ],
+              "short": false
             },
             {
               "repeat": [
@@ -267,7 +281,8 @@
                         }
                       ],
                       "times": {
-                        "untilMarker": "a"
+                        "untilMarker": "a",
+                        "before": 0
                       }
                     },
                     {
@@ -299,7 +314,8 @@
                         "untilRemaining": 0
                       }
                     }
-                  ]
+                  ],
+                  "short": false
                 },
                 {
                   "stitches": [
@@ -311,7 +327,8 @@
                         }
                       ],
                       "times": {
-                        "untilMarker": "b"
+                        "untilMarker": "b",
+                        "before": 0
                       }
                     },
                     {
@@ -335,7 +352,8 @@
                         "untilRemaining": 0
                       }
                     }
-                  ]
+                  ],
+                  "short": false
                 }
               ],
               "times": {
@@ -387,7 +405,8 @@
                         "untilRemaining": 0
                       }
                     }
-                  ]
+                  ],
+                  "short": false
                 },
                 {
                   "stitches": [
@@ -399,7 +418,8 @@
                         }
                       ],
                       "times": {
-                        "untilMarker": "b"
+                        "untilMarker": "b",
+                        "before": 0
                       }
                     },
                     {
@@ -423,7 +443,8 @@
                         "untilRemaining": 0
                       }
                     }
-                  ]
+                  ],
+                  "short": false
                 }
               ],
               "times": {
@@ -440,7 +461,8 @@
                     }
                   ],
                   "times": {
-                    "untilMarker": "a"
+                    "untilMarker": "a",
+                    "before": 0
                   }
                 },
                 {
@@ -464,9 +486,11 @@
                     "untilRemaining": 0
                   }
                 }
-              ]
+              ],
+              "short": false
             }
-          ]
+          ],
+          "gauge": null
         },
         {
           "type": "bindOff",
@@ -474,7 +498,6 @@
           "label": "Standard bind off",
           "rows": [
             {
-              "side": "ws",
               "stitches": [
                 {
                   "operation": "p",
@@ -487,7 +510,8 @@
                       "yarn": "mc"
                     },
                     {
-                      "operation": "pso"
+                      "operation": "pso",
+                      "yarn": null
                     }
                   ],
                   "times": {
@@ -498,11 +522,15 @@
                   "operation": "fasten-off",
                   "yarn": "mc"
                 }
-              ]
+              ],
+              "short": false
             }
-          ]
+          ],
+          "gauge": null
         }
       ]
     }
-  ]
+  ],
+  "seamMethods": [],
+  "finishing": []
 }

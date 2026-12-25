@@ -1,22 +1,26 @@
 import { describe, expect, it } from "vitest";
-import { FORMAT_VERSION, type Pattern } from "../../src/index.ts";
+import type { Pattern } from "../../src/index.ts";
 import { createEvaluator } from "../../src/resolve/evaluate.ts";
+import { EMPTY } from "./patterns.ts";
 
 const sized: Pattern = {
-	version: FORMAT_VERSION,
+	...EMPTY,
 	sizes: [
 		{
 			slug: "s",
+			label: "",
 			measurements: { width: { value: 18, unit: "cm" } },
 		},
 		{
 			slug: "m",
+			label: "",
 			measurements: { width: { value: 8, unit: "in" } },
 		},
 	],
 	gauges: [
 		{
 			slug: "stockinette",
+			label: "",
 			needle: { us: "6" },
 			stitches: 22,
 			width: { value: 4, unit: "in" },
@@ -24,10 +28,11 @@ const sized: Pattern = {
 			height: { value: 4, unit: "in" },
 		},
 	],
-	measurements: [{ slug: "width" }],
+	measurements: [{ slug: "width", label: "" }],
 	formulas: [
 		{
 			slug: "width-stitches",
+			label: "",
 			expression: {
 				divide: [
 					{
@@ -42,6 +47,7 @@ const sized: Pattern = {
 		},
 		{
 			slug: "cast-on",
+			label: "",
 			expression: {
 				add: [
 					{
@@ -54,10 +60,6 @@ const sized: Pattern = {
 			},
 		},
 	],
-	construction: "flat",
-	yarns: [],
-	operations: [],
-	pieces: [],
 };
 
 describe("createEvaluator", () => {

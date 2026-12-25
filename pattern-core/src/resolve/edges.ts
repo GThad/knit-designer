@@ -159,15 +159,15 @@ export const edgeStretch = (
 	const markerPosition = (slug: string): number =>
 		piece.markers.get(slug)?.[key] ?? Number.NaN;
 	let points = piece.edges[stretch.edge];
-	if (stretch.from !== undefined) {
+	if (stretch.from !== null) {
 		const from = markerPosition(stretch.from);
 		points = points.filter((point) => position(point) >= from - EPSILON);
 	}
-	if (stretch.to !== undefined) {
+	if (stretch.to !== null) {
 		const to = markerPosition(stretch.to);
 		points = points.filter((point) => position(point) <= to + EPSILON);
 	}
-	if (stretch.reversed === true) {
+	if (stretch.reversed) {
 		return points.toReversed();
 	}
 	return points;

@@ -31,7 +31,7 @@ const repeat = (work: Work, times: StitchTimes, once: () => void): void => {
 		return;
 	}
 	if (typeof times === "object" && "untilMarker" in times) {
-		const goal = evaluator.count(times.before ?? 0);
+		const goal = evaluator.count(times.before);
 		const beforeMarker = (): number =>
 			countLoops(
 				simulation.left.slice(

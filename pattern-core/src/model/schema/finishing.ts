@@ -12,9 +12,11 @@ export const FINISHING_DEFINITIONS = {
 		{
 			piece: SLUG,
 			edge: Type.Enum(["left", "right", "top", "bottom"]),
-			from: Type.Optional(SLUG),
-			to: Type.Optional(SLUG),
-			reversed: Type.Optional(Type.Boolean()),
+			// The removable markers the stretch runs between; null runs from the
+			// edge's start or to its end.
+			from: Type.Union([SLUG, Type.Null()]),
+			to: Type.Union([SLUG, Type.Null()]),
+			reversed: Type.Boolean(),
 		},
 		CLOSED,
 	),
@@ -22,12 +24,15 @@ export const FINISHING_DEFINITIONS = {
 		{
 			slug: SLUG,
 			label: LABEL,
-			rowEnds: Type.Optional(
+			// How the method sews each kind of edge; null where it doesn't.
+			rowEnds: Type.Union([
 				Type.Object({ under: Type.Literal("bar"), inset: INSET }, CLOSED),
-			),
-			stitchEdges: Type.Optional(
+				Type.Null(),
+			]),
+			stitchEdges: Type.Union([
 				Type.Object({ under: Type.Literal("stitch"), inset: INSET }, CLOSED),
-			),
+				Type.Null(),
+			]),
 		},
 		CLOSED,
 	),

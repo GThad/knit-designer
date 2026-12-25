@@ -20,7 +20,7 @@ const workRow = (work: PieceWork, entry: Row): void => {
 		segment: work.segmentIndex,
 		segmentType: segment.type,
 		side,
-		short: entry.short === true,
+		short: entry.short,
 		number,
 		level: 0,
 		created: [],

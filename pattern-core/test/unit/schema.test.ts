@@ -1,17 +1,24 @@
 import { describe, expect, it } from "vitest";
-import { FORMAT_VERSION, type Pattern, read } from "../../src/index.ts";
+import { type Pattern, read } from "../../src/index.ts";
 import { bytesOf } from "./bytes.ts";
+import { EMPTY } from "./patterns.ts";
 
 type Rows = Pattern["pieces"][number]["segments"][number]["rows"];
 
 const withRows = (rows: unknown): Uint8Array =>
 	bytesOf(
 		JSON.stringify({
-			version: FORMAT_VERSION,
-			construction: "flat",
-			yarns: [],
-			operations: [],
-			pieces: [{ slug: "panel", segments: [{ type: "pattern", rows }] }],
+			...EMPTY,
+			pieces: [
+				{
+					slug: "panel",
+					label: "",
+					firstRow: "rs",
+					segments: [
+						{ type: "pattern", slug: "body", label: "", rows, gauge: null },
+					],
+				},
+			],
 		}),
 	);
 
@@ -19,13 +26,21 @@ describe("the pattern schema", () => {
 	it("checks the shape of nested, recursive entries", () => {
 		const nested = [
 			{
-				repeat: [{ stitches: [{ repeat: [{ operation: "k" }], times: 2 }] }],
+				repeat: [
+					{
+						stitches: [{ repeat: [{ operation: "k", yarn: null }], times: 2 }],
+						short: false,
+					},
+				],
 				times: { add: [1, { perSize: { s: 1 } }] },
 			},
 		];
 		expect(read(withRows(nested)).ok).toBe(true);
 		const misspelt = [
-			{ stitches: [{ repeat: [{ operation: "k", yarnn: "mc" }], times: 2 }] },
+			{
+				stitches: [{ repeat: [{ operation: "k", yarnn: "mc" }], times: 2 }],
+				short: false,
+			},
 		];
 		expect(read(withRows(misspelt)).ok).toBe(false);
 	});
@@ -33,7 +48,12 @@ describe("the pattern schema", () => {
 	it("infers precise types through recursion", () => {
 		const rows: Rows = [
 			{
-				repeat: [{ stitches: [{ repeat: [], times: { untilRemaining: 0 } }] }],
+				repeat: [
+					{
+						stitches: [{ repeat: [], times: { untilRemaining: 0 } }],
+						short: false,
+					},
+				],
 				times: { add: [1, { multiply: [2, { perSize: { s: 3 } }] }] },
 			},
 		];
@@ -60,6 +80,7 @@ describe("the pattern schema", () => {
 						times: 1,
 					},
 				],
+				short: false,
 			},
 		];
 		expect([rows, wrongExpression, wrongStitch]).toHaveLength(3);
@@ -69,11 +90,11 @@ describe("the pattern schema", () => {
 const withNeedle = (needle: unknown): Uint8Array =>
 	bytesOf(
 		JSON.stringify({
-			version: FORMAT_VERSION,
-			construction: "flat",
+			...EMPTY,
 			gauges: [
 				{
 					slug: "main",
+					label: "",
 					needle,
 					stitches: 20,
 					width: { value: 10, unit: "cm" },
@@ -81,9 +102,6 @@ const withNeedle = (needle: unknown): Uint8Array =>
 					height: { value: 10, unit: "cm" },
 				},
 			],
-			yarns: [],
-			operations: [],
-			pieces: [],
 		}),
 	);
 

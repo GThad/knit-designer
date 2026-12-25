@@ -1,14 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { FORMAT_VERSION, read } from "../../src/index.ts";
+import { read } from "../../src/index.ts";
 import { bytesOf } from "./bytes.ts";
+import { EMPTY } from "./patterns.ts";
 
-const minimal = {
-	version: FORMAT_VERSION,
-	construction: "flat",
-	yarns: [],
-	operations: [],
-	pieces: [],
-};
+const minimal = EMPTY;
 
 describe("read", () => {
 	it("reads a pattern whose top level has the right shape", () => {

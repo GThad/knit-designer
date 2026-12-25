@@ -3,6 +3,10 @@
   "slug": "edge-decreases",
   "label": "Edge decreases",
   "description": "ssk near the right edge and k2tog near the left edge, so each decrease leans with the edge, until 8 stitches remain.",
+  "sizes": [],
+  "gauges": [],
+  "measurements": [],
+  "formulas": [],
   "construction": "flat",
   "yarns": [
     {
@@ -96,11 +100,13 @@
       "motions": [
         {
           "do": "slip",
-          "as": "knitwise"
+          "as": "knitwise",
+          "yarnHeld": null
         },
         {
           "do": "slip",
-          "as": "knitwise"
+          "as": "knitwise",
+          "yarnHeld": null
         },
         {
           "do": "returnToLeft",
@@ -118,6 +124,7 @@
     {
       "slug": "panel",
       "label": "Panel",
+      "firstRow": "rs",
       "segments": [
         {
           "type": "castOn",
@@ -142,9 +149,11 @@
                   ],
                   "times": 13
                 }
-              ]
+              ],
+              "short": false
             }
-          ]
+          ],
+          "gauge": null
         },
         {
           "type": "pattern",
@@ -182,7 +191,8 @@
                       "operation": "k",
                       "yarn": "mc"
                     }
-                  ]
+                  ],
+                  "short": false
                 },
                 {
                   "stitches": [
@@ -197,14 +207,16 @@
                         "untilRemaining": 0
                       }
                     }
-                  ]
+                  ],
+                  "short": false
                 }
               ],
               "times": {
                 "untilStitches": 8
               }
             }
-          ]
+          ],
+          "gauge": null
         },
         {
           "type": "bindOff",
@@ -224,7 +236,8 @@
                       "yarn": "mc"
                     },
                     {
-                      "operation": "pso"
+                      "operation": "pso",
+                      "yarn": null
                     }
                   ],
                   "times": {
@@ -235,11 +248,15 @@
                   "operation": "fasten-off",
                   "yarn": "mc"
                 }
-              ]
+              ],
+              "short": false
             }
-          ]
+          ],
+          "gauge": null
         }
       ]
     }
-  ]
+  ],
+  "seamMethods": [],
+  "finishing": []
 }

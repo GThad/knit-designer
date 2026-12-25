@@ -15,33 +15,51 @@ type StitchEntry = Extract<RowEntry, { stitches: unknown }>["stitches"][number];
 const knit: StitchEntry = { operation: "k", yarn: "mc" };
 
 const operations: Pattern["operations"] = [
-	{ slug: "k", motions: [{ do: "knit", loops: 1, through: "front" }] },
-	{ slug: "p", motions: [{ do: "purl", loops: 1, through: "front" }] },
-	{ slug: "k2tog", motions: [{ do: "knit", loops: 2, through: "front" }] },
+	{
+		slug: "k",
+		label: "",
+		motions: [{ do: "knit", loops: 1, through: "front" }],
+	},
+	{
+		slug: "p",
+		label: "",
+		motions: [{ do: "purl", loops: 1, through: "front" }],
+	},
+	{
+		slug: "k2tog",
+		label: "",
+		motions: [{ do: "knit", loops: 2, through: "front" }],
+	},
 	{
 		slug: "m1l",
+		label: "",
 		motions: [
 			{ do: "liftStrand", from: "front" },
 			{ do: "knit", loops: 1, through: "back" },
 		],
 	},
-	{ slug: "slip-knot", motions: [{ do: "slipKnot" }] },
+	{ slug: "slip-knot", label: "", motions: [{ do: "slipKnot" }] },
 	{
 		slug: "long-tail",
+		label: "",
 		motions: [
 			{ do: "formLoop", yarn: "tail", on: "thumb" },
 			{ do: "knitHeld", yarn: "working" },
 		],
 	},
-	{ slug: "pso", motions: [{ do: "passOver" }] },
+	{ slug: "pso", label: "", motions: [{ do: "passOver" }] },
 	{
 		slug: "fasten-off",
+		label: "",
 		motions: [{ do: "cutYarn" }, { do: "pullThrough" }],
 	},
 ];
 
 const castOn = (stitches: number): Segment => ({
 	type: "castOn",
+	slug: "cast-on",
+	label: "",
+	gauge: null,
 	rows: [
 		{ join: "mc" },
 		{
@@ -52,6 +70,7 @@ const castOn = (stitches: number): Segment => ({
 					times: stitches - 1,
 				},
 			],
+			short: false,
 		},
 	],
 });
@@ -59,16 +78,20 @@ const castOn = (stitches: number): Segment => ({
 /** The standard bind off, after a wrong-side row, then the yarn cut. */
 const bindOff = (): Segment => ({
 	type: "bindOff",
+	slug: "bind-off",
+	label: "",
+	gauge: null,
 	rows: [
 		{
 			stitches: [
 				knit,
 				{
-					repeat: [knit, { operation: "pso" }],
+					repeat: [knit, { operation: "pso", yarn: null }],
 					times: { untilRemaining: 0 },
 				},
 				{ operation: "fasten-off", yarn: "mc" },
 			],
+			short: false,
 		},
 	],
 });
@@ -82,22 +105,40 @@ export const across = (stitch: StitchEntry, remaining = 0): StitchEntry => ({
 	times: { untilRemaining: remaining },
 });
 
+/** A pattern with nothing in it, for tests to build on. */
+export const EMPTY: Pattern = {
+	version: FORMAT_VERSION,
+	slug: "test",
+	label: "",
+	description: "",
+	sizes: [],
+	gauges: [],
+	measurements: [],
+	formulas: [],
+	construction: "flat",
+	yarns: [],
+	operations: [],
+	pieces: [],
+	seamMethods: [],
+	finishing: [],
+};
+
 /** A one-piece pattern; segments default to a cast on, `rows`, a bind off. */
 export const swatch = (
 	rows: readonly RowEntry[],
 	options: { readonly stitches?: number; readonly firstRow?: "rs" | "ws" } = {},
 ): Pattern => ({
-	version: FORMAT_VERSION,
-	construction: "flat",
-	firstRow: options.firstRow ?? "rs",
-	yarns: [{ slug: "mc" }],
+	...EMPTY,
+	yarns: [{ slug: "mc", label: "", color: "" }],
 	operations,
 	pieces: [
 		{
 			slug: "swatch",
+			label: "",
+			firstRow: options.firstRow ?? "rs",
 			segments: [
 				castOn(options.stitches ?? 4),
-				{ type: "pattern", rows },
+				{ type: "pattern", slug: "pattern", label: "", rows, gauge: null },
 				bindOff(),
 			],
 		},
