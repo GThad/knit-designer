@@ -116,10 +116,24 @@ describe("resolve", () => {
 			{ operations: [across(p)], short: false },
 		]);
 
-		it("records both loops it is worked through as its parents", () => {
-			const [, row] = resolveOnly(decrease).rows;
+		it("records the two loops it is worked through as its parents", () => {
+			const [castOn, row] = resolveOnly(decrease).rows;
 
-			expect(row?.created[0]?.parents).toHaveLength(2);
+			// The first row is worked right to left, from the cast on's last loop.
+			expect(row?.created[0]?.parents).toEqual([
+				{
+					kind: "loop",
+					loop: castOn?.created[2],
+					twisted: false,
+					passedOver: false,
+				},
+				{
+					kind: "loop",
+					loop: castOn?.created[3],
+					twisted: false,
+					passedOver: false,
+				},
+			]);
 		});
 
 		it("leaves one stitch fewer", () => {
@@ -139,10 +153,16 @@ describe("resolve", () => {
 		]);
 
 		it("lifts the running strand, mounted on the right", () => {
-			const [, row] = resolveOnly(increase).rows;
+			const [castOn, row] = resolveOnly(increase).rows;
 
+			// After knitting the cast on's last loop, the strand runs from it to
+			// the next.
 			expect(row?.created[1]?.parents).toEqual([
-				expect.objectContaining({ kind: "strand", mount: "right" }),
+				{
+					kind: "strand",
+					between: [castOn?.created[3], castOn?.created[2]],
+					mount: "right",
+				},
 			]);
 		});
 

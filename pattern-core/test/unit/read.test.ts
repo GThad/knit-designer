@@ -51,7 +51,13 @@ describe("read", () => {
 			expect(result).toEqual({
 				ok: false,
 				issues: [
-					{ rule: "syntax/json", message: expect.any(String), path: "" },
+					{
+						rule: "syntax/json",
+						// JSON.parse's own message, as Node (pinned in .nvmrc) words it.
+						message:
+							"Expected property name or '}' in JSON at position 2 (line 1 column 3)",
+						path: "",
+					},
 				],
 			});
 		});

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { read, STITCHES } from "../../../src/index.ts";
+import { textOf } from "../bytes.ts";
 import { withOperation } from "./files.ts";
 
 describe("the schema", () => {
@@ -9,7 +10,7 @@ describe("the schema", () => {
 
 			const result = read(bytes);
 
-			expect(result.ok).toBe(true);
+			expect(result).toEqual({ ok: true, pattern: JSON.parse(textOf(bytes)) });
 		});
 
 		it("can't be a stitch the library doesn't have", () => {
@@ -22,7 +23,8 @@ describe("the schema", () => {
 				issues: [
 					{
 						rule: "format/shape",
-						message: expect.stringContaining('"k2tog"'),
+						message:
+							'Expected one of "k", "p", "k2tog", "ssk", "m1l", "m1r", "sl1p-wyib", "sl1p-wyif", "double-stitch", "slip-knot", "long-tail-cast-on", "pick-up-and-knit", "bo-kwise", "bo-pwise", "fasten-off".',
 						path: "/pieces/0/segments/0/rows/0/operations/0/stitch",
 					},
 				],
@@ -39,7 +41,8 @@ describe("the schema", () => {
 				issues: [
 					{
 						rule: "format/shape",
-						message: expect.stringContaining('"k2tog"'),
+						message:
+							'Expected one of "k", "p", "k2tog", "ssk", "m1l", "m1r", "sl1p-wyib", "sl1p-wyif", "double-stitch", "slip-knot", "long-tail-cast-on", "pick-up-and-knit", "bo-kwise", "bo-pwise", "fasten-off".',
 						path: "/pieces/0/segments/0/rows/0/operations/0/stitch",
 					},
 				],
@@ -56,7 +59,8 @@ describe("the schema", () => {
 				issues: [
 					{
 						rule: "format/shape",
-						message: expect.stringContaining('"k2tog"'),
+						message:
+							'Expected one of "k", "p", "k2tog", "ssk", "m1l", "m1r", "sl1p-wyib", "sl1p-wyif", "double-stitch", "slip-knot", "long-tail-cast-on", "pick-up-and-knit", "bo-kwise", "bo-pwise", "fasten-off".',
 						path: "/pieces/0/segments/0/rows/0/operations/0/stitch",
 					},
 				],

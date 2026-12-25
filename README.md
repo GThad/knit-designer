@@ -152,6 +152,10 @@ action under test) and a then (what comes of it).
   exactly one call to the unit, then assert on just the part of the output the test's name
   promises. Prefer one `toEqual` on that part to many assertions. A test that needs two calls is
   two tests, or one `it.each`.
+- Assert with full equality on complete values: the whole issue, the whole parent, the whole
+  message. No partial matchers (`expect.objectContaining`, `expect.stringContaining`,
+  `expect.any`, `expect.arrayContaining`) and no checks of only a length or a flag where the
+  value itself can be compared.
 - Write what the then depends on in the test; helpers build only what it doesn't depend on. A
   given shared by every test in a `describe` may go at the top of that `describe`.
 - Use `it` for one case and `it.each` for a fixed set of cases that must all pass, with the case

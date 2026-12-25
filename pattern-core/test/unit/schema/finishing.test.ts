@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { read, SEAM_METHODS } from "../../../src/index.ts";
+import { textOf } from "../bytes.ts";
 import { withSeam } from "./files.ts";
 
 describe("the schema", () => {
@@ -9,7 +10,7 @@ describe("the schema", () => {
 
 			const result = read(bytes);
 
-			expect(result.ok).toBe(true);
+			expect(result).toEqual({ ok: true, pattern: JSON.parse(textOf(bytes)) });
 		});
 
 		it("can't be sewn by a method the library doesn't have", () => {
@@ -22,7 +23,7 @@ describe("the schema", () => {
 				issues: [
 					{
 						rule: "format/shape",
-						message: expect.stringContaining('"mattress-stitch"'),
+						message: 'Expected "mattress-stitch".',
 						path: "/finishing/0/method",
 					},
 				],

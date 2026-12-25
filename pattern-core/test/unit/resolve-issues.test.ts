@@ -17,11 +17,14 @@ describe("resolve", () => {
 			const { issues } = resolveOnly(pattern);
 
 			expect(issues).toEqual([
-				expect.objectContaining({
+				{
+					severity: "error",
 					rule: "edges/cast-on",
+					message:
+						"Stitches cast on outside a cast-on segment aren't on any edge yet.",
 					piece: 0,
 					segment: 1,
-				}),
+				},
 			]);
 		});
 	});
@@ -43,11 +46,14 @@ describe("resolve", () => {
 			const { issues } = resolveOnly(pattern);
 
 			expect(issues).toEqual([
-				expect.objectContaining({
+				{
+					severity: "error",
 					rule: "edges/bind-off",
+					message:
+						"Stitches bound off after a live stitch in the same row, outside a bind-off segment, are put on the wrong edge.",
 					piece: 0,
 					segment: 1,
-				}),
+				},
 			]);
 		});
 	});
@@ -93,11 +99,14 @@ describe("resolve", () => {
 			const { issues } = resolve(pattern, undefined);
 
 			expect(issues).toEqual([
-				expect.objectContaining({
+				{
+					severity: "error",
 					rule: "edges/pick-up",
+					message:
+						"Stitches picked up outside a pick-up segment aren't on any edge yet.",
 					piece: 1,
 					segment: 0,
-				}),
+				},
 			]);
 		});
 	});

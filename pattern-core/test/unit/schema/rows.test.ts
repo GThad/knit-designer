@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { read } from "../../../src/index.ts";
+import { textOf } from "../bytes.ts";
 import { type Rows, withRows } from "./files.ts";
 
 describe("the schema", () => {
@@ -19,7 +20,7 @@ describe("the schema", () => {
 
 			const result = read(bytes);
 
-			expect(result.ok).toBe(true);
+			expect(result).toEqual({ ok: true, pattern: JSON.parse(textOf(bytes)) });
 		});
 
 		it("rejects a misspelt key deep inside", () => {

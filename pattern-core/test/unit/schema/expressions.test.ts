@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { read } from "../../../src/index.ts";
+import { textOf } from "../bytes.ts";
 import { ARITHMETIC, withNeedle, withTimes } from "./files.ts";
 
 describe("the schema", () => {
@@ -12,7 +13,7 @@ describe("the schema", () => {
 
 			const result = read(bytes);
 
-			expect(result.ok).toBe(true);
+			expect(result).toEqual({ ok: true, pattern: JSON.parse(textOf(bytes)) });
 		});
 
 		it("can't name both systems", () => {
@@ -61,7 +62,8 @@ describe("the schema", () => {
 				issues: [
 					{
 						rule: "format/shape",
-						message: expect.stringContaining('"3.5mm"'),
+						message:
+							'Expected one of "1.25mm", "1.5mm", "1.75mm", "2mm", "2.25mm", "2.5mm", "2.75mm", "3mm", "3.25mm", "3.5mm", "3.75mm", "4mm", "4.5mm", "5mm", "5.5mm", "6mm", "6.5mm", "7mm", "7.5mm", "8mm", "9mm", "10mm", "12mm", "15mm", "19mm", "20mm", "25mm".',
 						path: "/gauges/0/needle/metric",
 					},
 				],
@@ -78,7 +80,8 @@ describe("the schema", () => {
 				issues: [
 					{
 						rule: "format/shape",
-						message: expect.stringContaining('"3.5mm"'),
+						message:
+							'Expected one of "1.25mm", "1.5mm", "1.75mm", "2mm", "2.25mm", "2.5mm", "2.75mm", "3mm", "3.25mm", "3.5mm", "3.75mm", "4mm", "4.5mm", "5mm", "5.5mm", "6mm", "6.5mm", "7mm", "7.5mm", "8mm", "9mm", "10mm", "12mm", "15mm", "19mm", "20mm", "25mm".',
 						path: "/gauges/0/needle/metric",
 					},
 				],
@@ -92,7 +95,7 @@ describe("the schema", () => {
 
 			const result = read(bytes);
 
-			expect(result.ok).toBe(true);
+			expect(result).toEqual({ ok: true, pattern: JSON.parse(textOf(bytes)) });
 		});
 
 		it.each(ARITHMETIC)("can't %s one operand", (operation) => {
@@ -141,9 +144,8 @@ describe("the schema", () => {
 				issues: [
 					{
 						rule: "format/shape",
-						message: expect.stringContaining(
-							'Expected a number, or an object with "perSize", or ',
-						),
+						message:
+							'Expected a number, or an object with "perSize", or an object with "formula", or an object with "measurement", or an object with "gauge" and "of", or an object with "add", or an object with "subtract", or an object with "multiply", or an object with "divide", or an object with "round", "to" and "direction", or an object with "untilStitches".',
 						path: "/pieces/0/segments/0/rows/0/times",
 					},
 				],
@@ -160,9 +162,8 @@ describe("the schema", () => {
 				issues: [
 					{
 						rule: "format/shape",
-						message: expect.stringContaining(
-							'Expected a number, or an object with "perSize", or ',
-						),
+						message:
+							'Expected a number, or an object with "perSize", or an object with "formula", or an object with "measurement", or an object with "gauge" and "of", or an object with "add", or an object with "subtract", or an object with "multiply", or an object with "divide", or an object with "round", "to" and "direction".',
 						path: "/pieces/0/segments/0/rows/0/times/perSize/m",
 					},
 				],
