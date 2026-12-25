@@ -1,0 +1,405 @@
+{
+  "version": 1,
+  "slug": "graded-panel",
+  "label": "Graded panel",
+  "description": "Stitch and row counts are computed from the size's measurements and the gauge: cast on to the width (rounded for 2x2 rib), then stockinette to the length. Rib depth is a static count per size, used inside a formula.",
+  "sizes": [
+    {
+      "slug": "s",
+      "label": "S",
+      "measurements": {
+        "width": {
+          "value": 16,
+          "unit": "cm"
+        },
+        "length": {
+          "value": 12,
+          "unit": "cm"
+        }
+      }
+    },
+    {
+      "slug": "m",
+      "label": "M",
+      "measurements": {
+        "width": {
+          "value": 18,
+          "unit": "cm"
+        },
+        "length": {
+          "value": 14,
+          "unit": "cm"
+        }
+      }
+    },
+    {
+      "slug": "l",
+      "label": "L",
+      "measurements": {
+        "width": {
+          "value": 20,
+          "unit": "cm"
+        },
+        "length": {
+          "value": 16,
+          "unit": "cm"
+        }
+      }
+    }
+  ],
+  "gauges": [
+    {
+      "slug": "rib",
+      "label": "2x2 rib, blocked",
+      "needle": {
+        "metric": "3.5mm"
+      },
+      "stitches": 26,
+      "width": {
+        "value": 4,
+        "unit": "in"
+      },
+      "rows": 32,
+      "height": {
+        "value": 4,
+        "unit": "in"
+      }
+    },
+    {
+      "slug": "stockinette",
+      "label": "Stockinette, blocked",
+      "needle": {
+        "metric": "4mm"
+      },
+      "stitches": 22,
+      "width": {
+        "value": 4,
+        "unit": "in"
+      },
+      "rows": 30,
+      "height": {
+        "value": 4,
+        "unit": "in"
+      }
+    }
+  ],
+  "measurements": [
+    {
+      "slug": "width",
+      "label": "Width"
+    },
+    {
+      "slug": "length",
+      "label": "Length"
+    }
+  ],
+  "formulas": [
+    {
+      "slug": "cast-on",
+      "label": "Stitches to cast on: the width at stockinette gauge, rounded to a multiple of 4, plus 2 for 2x2 rib",
+      "expression": {
+        "add": [
+          {
+            "round": {
+              "divide": [
+                {
+                  "multiply": [
+                    {
+                      "measurement": "width"
+                    },
+                    {
+                      "gauge": "stockinette",
+                      "of": "stitches"
+                    }
+                  ]
+                },
+                {
+                  "gauge": "stockinette",
+                  "of": "width"
+                }
+              ]
+            },
+            "to": 4,
+            "direction": "nearest"
+          },
+          2
+        ]
+      }
+    },
+    {
+      "slug": "rib-rows",
+      "label": "Rows of rib",
+      "expression": {
+        "perSize": {
+          "s": 4,
+          "m": 4,
+          "l": 6
+        }
+      }
+    },
+    {
+      "slug": "total-rows",
+      "label": "Rows for the full length, rounded to an even number",
+      "expression": {
+        "round": {
+          "divide": [
+            {
+              "multiply": [
+                {
+                  "measurement": "length"
+                },
+                {
+                  "gauge": "stockinette",
+                  "of": "rows"
+                }
+              ]
+            },
+            {
+              "gauge": "stockinette",
+              "of": "height"
+            }
+          ]
+        },
+        "to": 2,
+        "direction": "nearest"
+      }
+    },
+    {
+      "slug": "body-pairs",
+      "label": "Pairs of stockinette rows after the rib",
+      "expression": {
+        "divide": [
+          {
+            "subtract": [
+              {
+                "formula": "total-rows"
+              },
+              {
+                "formula": "rib-rows"
+              }
+            ]
+          },
+          2
+        ]
+      }
+    }
+  ],
+  "construction": "flat",
+  "yarns": [
+    {
+      "slug": "mc",
+      "label": "Main color",
+      "color": "rust"
+    }
+  ],
+  "pieces": [
+    {
+      "slug": "panel",
+      "label": "Panel",
+      "firstRow": "rs",
+      "segments": [
+        {
+          "type": "castOn",
+          "slug": "long-tail-cast-on",
+          "label": "Long tail cast on",
+          "rows": [
+            {
+              "operations": [
+                {
+                  "stitch": "slip-knot",
+                  "yarn": "mc"
+                },
+                {
+                  "repeat": [
+                    {
+                      "stitch": "long-tail-cast-on",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "subtract": [
+                      {
+                        "formula": "cast-on"
+                      },
+                      1
+                    ]
+                  }
+                }
+              ],
+              "short": false
+            }
+          ]
+        },
+        {
+          "type": "pattern",
+          "slug": "rib",
+          "label": "Rib",
+          "rows": [
+            {
+              "repeat": [
+                {
+                  "operations": [
+                    {
+                      "repeat": [
+                        {
+                          "stitch": "k",
+                          "yarn": "mc"
+                        },
+                        {
+                          "stitch": "k",
+                          "yarn": "mc"
+                        },
+                        {
+                          "stitch": "p",
+                          "yarn": "mc"
+                        },
+                        {
+                          "stitch": "p",
+                          "yarn": "mc"
+                        }
+                      ],
+                      "times": {
+                        "untilRemaining": 2
+                      }
+                    },
+                    {
+                      "stitch": "k",
+                      "yarn": "mc"
+                    },
+                    {
+                      "stitch": "k",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "short": false
+                },
+                {
+                  "operations": [
+                    {
+                      "stitch": "p",
+                      "yarn": "mc"
+                    },
+                    {
+                      "stitch": "p",
+                      "yarn": "mc"
+                    },
+                    {
+                      "repeat": [
+                        {
+                          "stitch": "k",
+                          "yarn": "mc"
+                        },
+                        {
+                          "stitch": "k",
+                          "yarn": "mc"
+                        },
+                        {
+                          "stitch": "p",
+                          "yarn": "mc"
+                        },
+                        {
+                          "stitch": "p",
+                          "yarn": "mc"
+                        }
+                      ],
+                      "times": {
+                        "untilRemaining": 0
+                      }
+                    }
+                  ],
+                  "short": false
+                }
+              ],
+              "times": {
+                "divide": [
+                  {
+                    "formula": "rib-rows"
+                  },
+                  2
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "pattern",
+          "slug": "body",
+          "label": "Body",
+          "rows": [
+            {
+              "repeat": [
+                {
+                  "operations": [
+                    {
+                      "repeat": [
+                        {
+                          "stitch": "k",
+                          "yarn": "mc"
+                        }
+                      ],
+                      "times": {
+                        "untilRemaining": 0
+                      }
+                    }
+                  ],
+                  "short": false
+                },
+                {
+                  "operations": [
+                    {
+                      "repeat": [
+                        {
+                          "stitch": "p",
+                          "yarn": "mc"
+                        }
+                      ],
+                      "times": {
+                        "untilRemaining": 0
+                      }
+                    }
+                  ],
+                  "short": false
+                }
+              ],
+              "times": {
+                "formula": "body-pairs"
+              }
+            }
+          ]
+        },
+        {
+          "type": "bindOff",
+          "slug": "standard-bind-off",
+          "label": "Standard bind off",
+          "rows": [
+            {
+              "operations": [
+                {
+                  "stitch": "k",
+                  "yarn": "mc"
+                },
+                {
+                  "repeat": [
+                    {
+                      "stitch": "bo-kwise",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "untilRemaining": 0
+                  }
+                },
+                {
+                  "stitch": "fasten-off",
+                  "yarn": "mc"
+                }
+              ],
+              "short": false
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "finishing": []
+}

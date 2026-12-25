@@ -1,0 +1,136 @@
+{
+  "version": 1,
+  "slug": "heel-stitch",
+  "label": "Heel stitch with slipped edge",
+  "description": "Slip every other stitch with the yarn behind on right-side rows, and slip the first stitch with the yarn in front on wrong-side rows.",
+  "sizes": [],
+  "gauges": [],
+  "measurements": [],
+  "formulas": [],
+  "construction": "flat",
+  "yarns": [
+    {
+      "slug": "mc",
+      "label": "Main color",
+      "color": "rust"
+    }
+  ],
+  "pieces": [
+    {
+      "slug": "panel",
+      "label": "Panel",
+      "firstRow": "rs",
+      "segments": [
+        {
+          "type": "castOn",
+          "slug": "long-tail-cast-on",
+          "label": "Long tail cast on",
+          "rows": [
+            {
+              "operations": [
+                {
+                  "stitch": "slip-knot",
+                  "yarn": "mc"
+                },
+                {
+                  "repeat": [
+                    {
+                      "stitch": "long-tail-cast-on",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": 11
+                }
+              ],
+              "short": false
+            }
+          ]
+        },
+        {
+          "type": "pattern",
+          "slug": "heel-stitch",
+          "label": "Heel stitch",
+          "rows": [
+            {
+              "repeat": [
+                {
+                  "operations": [
+                    {
+                      "repeat": [
+                        {
+                          "stitch": "sl1p-wyib",
+                          "yarn": "mc"
+                        },
+                        {
+                          "stitch": "k",
+                          "yarn": "mc"
+                        }
+                      ],
+                      "times": {
+                        "untilRemaining": 0
+                      }
+                    }
+                  ],
+                  "short": false
+                },
+                {
+                  "operations": [
+                    {
+                      "stitch": "sl1p-wyif",
+                      "yarn": "mc"
+                    },
+                    {
+                      "repeat": [
+                        {
+                          "stitch": "p",
+                          "yarn": "mc"
+                        }
+                      ],
+                      "times": {
+                        "untilRemaining": 0
+                      }
+                    }
+                  ],
+                  "short": false
+                }
+              ],
+              "times": 4
+            }
+          ]
+        },
+        {
+          "type": "bindOff",
+          "slug": "standard-bind-off",
+          "label": "Standard bind off",
+          "rows": [
+            {
+              "operations": [
+                {
+                  "stitch": "k",
+                  "yarn": "mc"
+                },
+                {
+                  "repeat": [
+                    {
+                      "stitch": "bo-kwise",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "untilRemaining": 0
+                  }
+                },
+                {
+                  "stitch": "fasten-off",
+                  "yarn": "mc"
+                }
+              ],
+              "short": false
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "finishing": []
+}

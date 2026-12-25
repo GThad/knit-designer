@@ -1,0 +1,1055 @@
+{
+  "version": 1,
+  "slug": "vest",
+  "label": "Vest in three sizes",
+  "description": "Back and front with stepped armhole bind offs, joined by side and shoulder seams, with a neckband picked up from both neck edges. Cast on 14 (18, 22) stitches.",
+  "sizes": [
+    {
+      "slug": "s",
+      "label": "S",
+      "measurements": {}
+    },
+    {
+      "slug": "m",
+      "label": "M",
+      "measurements": {}
+    },
+    {
+      "slug": "l",
+      "label": "L",
+      "measurements": {}
+    }
+  ],
+  "gauges": [],
+  "measurements": [],
+  "formulas": [],
+  "construction": "flat",
+  "yarns": [
+    {
+      "slug": "mc",
+      "label": "Main color",
+      "color": "rust"
+    }
+  ],
+  "pieces": [
+    {
+      "slug": "back",
+      "label": "Back",
+      "firstRow": "rs",
+      "segments": [
+        {
+          "type": "castOn",
+          "slug": "long-tail-cast-on",
+          "label": "Long tail cast on",
+          "rows": [
+            {
+              "operations": [
+                {
+                  "stitch": "slip-knot",
+                  "yarn": "mc"
+                },
+                {
+                  "repeat": [
+                    {
+                      "stitch": "long-tail-cast-on",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "perSize": {
+                      "s": 13,
+                      "m": 17,
+                      "l": 21
+                    }
+                  }
+                }
+              ],
+              "short": false
+            }
+          ]
+        },
+        {
+          "type": "pattern",
+          "slug": "rib",
+          "label": "Rib",
+          "rows": [
+            {
+              "operations": [
+                {
+                  "repeat": [
+                    {
+                      "stitch": "k",
+                      "yarn": "mc"
+                    },
+                    {
+                      "stitch": "k",
+                      "yarn": "mc"
+                    },
+                    {
+                      "stitch": "p",
+                      "yarn": "mc"
+                    },
+                    {
+                      "stitch": "p",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "untilRemaining": 2
+                  }
+                },
+                {
+                  "stitch": "k",
+                  "yarn": "mc"
+                },
+                {
+                  "stitch": "k",
+                  "yarn": "mc"
+                }
+              ],
+              "short": false
+            },
+            {
+              "operations": [
+                {
+                  "stitch": "p",
+                  "yarn": "mc"
+                },
+                {
+                  "stitch": "p",
+                  "yarn": "mc"
+                },
+                {
+                  "repeat": [
+                    {
+                      "stitch": "k",
+                      "yarn": "mc"
+                    },
+                    {
+                      "stitch": "k",
+                      "yarn": "mc"
+                    },
+                    {
+                      "stitch": "p",
+                      "yarn": "mc"
+                    },
+                    {
+                      "stitch": "p",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "untilRemaining": 0
+                  }
+                }
+              ],
+              "short": false
+            }
+          ]
+        },
+        {
+          "type": "pattern",
+          "slug": "body",
+          "label": "Body",
+          "rows": [
+            {
+              "repeat": [
+                {
+                  "operations": [
+                    {
+                      "repeat": [
+                        {
+                          "stitch": "k",
+                          "yarn": "mc"
+                        }
+                      ],
+                      "times": {
+                        "untilRemaining": 0
+                      }
+                    }
+                  ],
+                  "short": false
+                },
+                {
+                  "operations": [
+                    {
+                      "repeat": [
+                        {
+                          "stitch": "p",
+                          "yarn": "mc"
+                        }
+                      ],
+                      "times": {
+                        "untilRemaining": 0
+                      }
+                    }
+                  ],
+                  "short": false
+                }
+              ],
+              "times": {
+                "perSize": {
+                  "s": 2,
+                  "m": 3,
+                  "l": 4
+                }
+              }
+            },
+            {
+              "operations": [
+                {
+                  "stitch": "k",
+                  "yarn": "mc"
+                },
+                {
+                  "clip": {
+                    "slug": "underarm",
+                    "label": ""
+                  }
+                },
+                {
+                  "repeat": [
+                    {
+                      "stitch": "k",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "untilRemaining": 0
+                  }
+                }
+              ],
+              "short": false
+            },
+            {
+              "operations": [
+                {
+                  "repeat": [
+                    {
+                      "stitch": "p",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "untilRemaining": 0
+                  }
+                }
+              ],
+              "short": false
+            }
+          ]
+        },
+        {
+          "type": "pattern",
+          "slug": "armholes",
+          "label": "Armholes",
+          "rows": [
+            {
+              "operations": [
+                {
+                  "stitch": "k",
+                  "yarn": "mc"
+                },
+                {
+                  "repeat": [
+                    {
+                      "stitch": "bo-kwise",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "perSize": {
+                      "s": 2,
+                      "m": 2,
+                      "l": 3
+                    }
+                  }
+                },
+                {
+                  "repeat": [
+                    {
+                      "stitch": "k",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "untilRemaining": 0
+                  }
+                }
+              ],
+              "short": false
+            },
+            {
+              "operations": [
+                {
+                  "stitch": "p",
+                  "yarn": "mc"
+                },
+                {
+                  "repeat": [
+                    {
+                      "stitch": "bo-pwise",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "perSize": {
+                      "s": 2,
+                      "m": 2,
+                      "l": 3
+                    }
+                  }
+                },
+                {
+                  "repeat": [
+                    {
+                      "stitch": "p",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "untilRemaining": 0
+                  }
+                }
+              ],
+              "short": false
+            },
+            {
+              "repeat": [
+                {
+                  "operations": [
+                    {
+                      "repeat": [
+                        {
+                          "stitch": "k",
+                          "yarn": "mc"
+                        }
+                      ],
+                      "times": {
+                        "untilRemaining": 0
+                      }
+                    }
+                  ],
+                  "short": false
+                },
+                {
+                  "operations": [
+                    {
+                      "repeat": [
+                        {
+                          "stitch": "p",
+                          "yarn": "mc"
+                        }
+                      ],
+                      "times": {
+                        "untilRemaining": 0
+                      }
+                    }
+                  ],
+                  "short": false
+                }
+              ],
+              "times": {
+                "perSize": {
+                  "s": 1,
+                  "m": 2,
+                  "l": 2
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "bindOff",
+          "slug": "shoulders-and-neck",
+          "label": "Shoulders and neck",
+          "rows": [
+            {
+              "operations": [
+                {
+                  "stitch": "k",
+                  "yarn": "mc"
+                },
+                {
+                  "repeat": [
+                    {
+                      "stitch": "bo-kwise",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "perSize": {
+                      "s": 2,
+                      "m": 3,
+                      "l": 4
+                    }
+                  }
+                },
+                {
+                  "clip": {
+                    "slug": "neck-start",
+                    "label": "Neck start"
+                  }
+                },
+                {
+                  "repeat": [
+                    {
+                      "stitch": "bo-kwise",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "perSize": {
+                      "s": 4,
+                      "m": 6,
+                      "l": 6
+                    }
+                  }
+                },
+                {
+                  "clip": {
+                    "slug": "neck-end",
+                    "label": "Neck end"
+                  }
+                },
+                {
+                  "repeat": [
+                    {
+                      "stitch": "bo-kwise",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "untilRemaining": 0
+                  }
+                },
+                {
+                  "stitch": "fasten-off",
+                  "yarn": "mc"
+                }
+              ],
+              "short": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "front",
+      "label": "Front",
+      "firstRow": "rs",
+      "segments": [
+        {
+          "type": "castOn",
+          "slug": "long-tail-cast-on",
+          "label": "Long tail cast on",
+          "rows": [
+            {
+              "operations": [
+                {
+                  "stitch": "slip-knot",
+                  "yarn": "mc"
+                },
+                {
+                  "repeat": [
+                    {
+                      "stitch": "long-tail-cast-on",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "perSize": {
+                      "s": 13,
+                      "m": 17,
+                      "l": 21
+                    }
+                  }
+                }
+              ],
+              "short": false
+            }
+          ]
+        },
+        {
+          "type": "pattern",
+          "slug": "rib",
+          "label": "Rib",
+          "rows": [
+            {
+              "operations": [
+                {
+                  "repeat": [
+                    {
+                      "stitch": "k",
+                      "yarn": "mc"
+                    },
+                    {
+                      "stitch": "k",
+                      "yarn": "mc"
+                    },
+                    {
+                      "stitch": "p",
+                      "yarn": "mc"
+                    },
+                    {
+                      "stitch": "p",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "untilRemaining": 2
+                  }
+                },
+                {
+                  "stitch": "k",
+                  "yarn": "mc"
+                },
+                {
+                  "stitch": "k",
+                  "yarn": "mc"
+                }
+              ],
+              "short": false
+            },
+            {
+              "operations": [
+                {
+                  "stitch": "p",
+                  "yarn": "mc"
+                },
+                {
+                  "stitch": "p",
+                  "yarn": "mc"
+                },
+                {
+                  "repeat": [
+                    {
+                      "stitch": "k",
+                      "yarn": "mc"
+                    },
+                    {
+                      "stitch": "k",
+                      "yarn": "mc"
+                    },
+                    {
+                      "stitch": "p",
+                      "yarn": "mc"
+                    },
+                    {
+                      "stitch": "p",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "untilRemaining": 0
+                  }
+                }
+              ],
+              "short": false
+            }
+          ]
+        },
+        {
+          "type": "pattern",
+          "slug": "body",
+          "label": "Body",
+          "rows": [
+            {
+              "repeat": [
+                {
+                  "operations": [
+                    {
+                      "repeat": [
+                        {
+                          "stitch": "k",
+                          "yarn": "mc"
+                        }
+                      ],
+                      "times": {
+                        "untilRemaining": 0
+                      }
+                    }
+                  ],
+                  "short": false
+                },
+                {
+                  "operations": [
+                    {
+                      "repeat": [
+                        {
+                          "stitch": "p",
+                          "yarn": "mc"
+                        }
+                      ],
+                      "times": {
+                        "untilRemaining": 0
+                      }
+                    }
+                  ],
+                  "short": false
+                }
+              ],
+              "times": {
+                "perSize": {
+                  "s": 2,
+                  "m": 3,
+                  "l": 4
+                }
+              }
+            },
+            {
+              "operations": [
+                {
+                  "stitch": "k",
+                  "yarn": "mc"
+                },
+                {
+                  "clip": {
+                    "slug": "underarm",
+                    "label": ""
+                  }
+                },
+                {
+                  "repeat": [
+                    {
+                      "stitch": "k",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "untilRemaining": 0
+                  }
+                }
+              ],
+              "short": false
+            },
+            {
+              "operations": [
+                {
+                  "repeat": [
+                    {
+                      "stitch": "p",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "untilRemaining": 0
+                  }
+                }
+              ],
+              "short": false
+            }
+          ]
+        },
+        {
+          "type": "pattern",
+          "slug": "armholes",
+          "label": "Armholes",
+          "rows": [
+            {
+              "operations": [
+                {
+                  "stitch": "k",
+                  "yarn": "mc"
+                },
+                {
+                  "repeat": [
+                    {
+                      "stitch": "bo-kwise",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "perSize": {
+                      "s": 2,
+                      "m": 2,
+                      "l": 3
+                    }
+                  }
+                },
+                {
+                  "repeat": [
+                    {
+                      "stitch": "k",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "untilRemaining": 0
+                  }
+                }
+              ],
+              "short": false
+            },
+            {
+              "operations": [
+                {
+                  "stitch": "p",
+                  "yarn": "mc"
+                },
+                {
+                  "repeat": [
+                    {
+                      "stitch": "bo-pwise",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "perSize": {
+                      "s": 2,
+                      "m": 2,
+                      "l": 3
+                    }
+                  }
+                },
+                {
+                  "repeat": [
+                    {
+                      "stitch": "p",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "untilRemaining": 0
+                  }
+                }
+              ],
+              "short": false
+            },
+            {
+              "repeat": [
+                {
+                  "operations": [
+                    {
+                      "repeat": [
+                        {
+                          "stitch": "k",
+                          "yarn": "mc"
+                        }
+                      ],
+                      "times": {
+                        "untilRemaining": 0
+                      }
+                    }
+                  ],
+                  "short": false
+                },
+                {
+                  "operations": [
+                    {
+                      "repeat": [
+                        {
+                          "stitch": "p",
+                          "yarn": "mc"
+                        }
+                      ],
+                      "times": {
+                        "untilRemaining": 0
+                      }
+                    }
+                  ],
+                  "short": false
+                }
+              ],
+              "times": {
+                "perSize": {
+                  "s": 1,
+                  "m": 2,
+                  "l": 2
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "bindOff",
+          "slug": "shoulders-and-neck",
+          "label": "Shoulders and neck",
+          "rows": [
+            {
+              "operations": [
+                {
+                  "stitch": "k",
+                  "yarn": "mc"
+                },
+                {
+                  "repeat": [
+                    {
+                      "stitch": "bo-kwise",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "perSize": {
+                      "s": 2,
+                      "m": 3,
+                      "l": 4
+                    }
+                  }
+                },
+                {
+                  "clip": {
+                    "slug": "neck-start",
+                    "label": "Neck start"
+                  }
+                },
+                {
+                  "repeat": [
+                    {
+                      "stitch": "bo-kwise",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "perSize": {
+                      "s": 4,
+                      "m": 6,
+                      "l": 6
+                    }
+                  }
+                },
+                {
+                  "clip": {
+                    "slug": "neck-end",
+                    "label": "Neck end"
+                  }
+                },
+                {
+                  "repeat": [
+                    {
+                      "stitch": "bo-kwise",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "untilRemaining": 0
+                  }
+                },
+                {
+                  "stitch": "fasten-off",
+                  "yarn": "mc"
+                }
+              ],
+              "short": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "neckband",
+      "label": "Neckband",
+      "firstRow": "ws",
+      "segments": [
+        {
+          "type": "pickUp",
+          "slug": "pick-up",
+          "label": "Pick up",
+          "rows": [
+            {
+              "operations": [
+                {
+                  "pickUp": {
+                    "piece": "front",
+                    "edge": "top",
+                    "from": "neck-end",
+                    "to": "neck-start",
+                    "reversed": false
+                  },
+                  "with": {
+                    "stitch": "pick-up-and-knit",
+                    "yarn": "mc"
+                  },
+                  "stitches": {
+                    "perSize": {
+                      "s": 5,
+                      "m": 7,
+                      "l": 7
+                    }
+                  }
+                },
+                {
+                  "pickUp": {
+                    "piece": "back",
+                    "edge": "top",
+                    "from": "neck-end",
+                    "to": "neck-start",
+                    "reversed": false
+                  },
+                  "with": {
+                    "stitch": "pick-up-and-knit",
+                    "yarn": "mc"
+                  },
+                  "stitches": {
+                    "perSize": {
+                      "s": 5,
+                      "m": 7,
+                      "l": 7
+                    }
+                  }
+                }
+              ],
+              "short": false
+            }
+          ]
+        },
+        {
+          "type": "pattern",
+          "slug": "garter",
+          "label": "Garter",
+          "rows": [
+            {
+              "operations": [
+                {
+                  "repeat": [
+                    {
+                      "stitch": "k",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "untilRemaining": 0
+                  }
+                }
+              ],
+              "short": false
+            },
+            {
+              "operations": [
+                {
+                  "repeat": [
+                    {
+                      "stitch": "k",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "untilRemaining": 0
+                  }
+                }
+              ],
+              "short": false
+            }
+          ]
+        },
+        {
+          "type": "bindOff",
+          "slug": "standard-bind-off",
+          "label": "Standard bind off",
+          "rows": [
+            {
+              "operations": [
+                {
+                  "stitch": "k",
+                  "yarn": "mc"
+                },
+                {
+                  "repeat": [
+                    {
+                      "stitch": "bo-kwise",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "untilRemaining": 0
+                  }
+                },
+                {
+                  "stitch": "fasten-off",
+                  "yarn": "mc"
+                }
+              ],
+              "short": false
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "finishing": [
+    {
+      "seam": [
+        {
+          "piece": "back",
+          "edge": "left",
+          "from": null,
+          "to": "underarm",
+          "reversed": false
+        },
+        {
+          "piece": "front",
+          "edge": "right",
+          "from": null,
+          "to": "underarm",
+          "reversed": false
+        }
+      ],
+      "yarn": "mc",
+      "method": "mattress-stitch",
+      "inset": 1
+    },
+    {
+      "seam": [
+        {
+          "piece": "back",
+          "edge": "right",
+          "from": null,
+          "to": "underarm",
+          "reversed": false
+        },
+        {
+          "piece": "front",
+          "edge": "left",
+          "from": null,
+          "to": "underarm",
+          "reversed": false
+        }
+      ],
+      "yarn": "mc",
+      "method": "mattress-stitch",
+      "inset": 1
+    },
+    {
+      "seam": [
+        {
+          "piece": "back",
+          "edge": "top",
+          "from": "neck-start",
+          "to": null,
+          "reversed": false
+        },
+        {
+          "piece": "front",
+          "edge": "top",
+          "from": null,
+          "to": "neck-end",
+          "reversed": true
+        }
+      ],
+      "yarn": "mc",
+      "method": "mattress-stitch",
+      "inset": 1
+    },
+    {
+      "seam": [
+        {
+          "piece": "back",
+          "edge": "top",
+          "from": null,
+          "to": "neck-end",
+          "reversed": false
+        },
+        {
+          "piece": "front",
+          "edge": "top",
+          "from": "neck-start",
+          "to": null,
+          "reversed": true
+        }
+      ],
+      "yarn": "mc",
+      "method": "mattress-stitch",
+      "inset": 1
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 # knit-designer
 
 A local desktop app (Electron + TypeScript) for designing hand-knit garments, built around a
-JSON knitting pattern format (currently format version 11).
+JSON knitting pattern format (currently format version 1).
 
 Its public-facing documentation is a [Starlight](https://starlight.astro.build/) website in
 [docs/](docs/), with a user guide and a developer guide (concepts and APIs). It isn't deployed yet;
@@ -38,7 +38,9 @@ display: WSLg provides one; elsewhere, run them under `xvfb-run` (`sudo apt inst
 - `.github/workflows/`: the CI workflows, and `.github/actions/setup` the setup steps they share.
 - `tsconfig.base.json`: the one shared TypeScript config; each project's tsconfig extends it.
 - Each project keeps its tests in its own `test/` folder: `test/unit/`, and `test/e2e/` for the desktop app.
-  pattern-core's example patterns are test fixtures, in `pattern-core/test/fixtures/examples/`.
+  Unit tests are organized by area, as the project's `src/` is. pattern-core's test data is in
+  `pattern-core/test/unit/data/`: its example files (pattern files, in `example-files/`) and
+  patterns as domain objects.
 
 ## Commands
 
@@ -142,6 +144,38 @@ yourself.
 statements, branches, functions and lines of its `src/` that the unit tests run. CI's `Unit Tests`
 steps print it to their logs, which GitHub Actions keeps with each run. It reports only and never
 fails a check.
+
+**Unit tests.** Each test is an example in three parts: a given (the situation), a when (the one
+action under test) and a then (what comes of it).
+
+- The top-level `describe` names the unit under test (`"read"`), a nested `describe` names the
+  given (`"text that isn't JSON"`), and `it` names the then, as behavior in the present tense,
+  without "should" (`"reports a JSON issue"`). Read together they make a sentence.
+- The test's body has the three parts in order, separated by blank lines: build the input, make
+  exactly one call to the unit, then assert on just the part of the output the test's name
+  promises. Prefer one `toEqual` on that part to many assertions. A test that needs two calls is
+  two tests, or one `it.each`.
+- Assert with full equality on complete values: the whole issue, the whole parent, the whole
+  message. No partial matchers (`expect.objectContaining`, `expect.stringContaining`,
+  `expect.any`, `expect.arrayContaining`) and no checks of only a length or a flag where the
+  value itself can be compared.
+- Write what the then depends on in the test. Test data is hardcoded: constants and literals,
+  spread to change a part (`{ ...EMPTY, finishing: [{ ...SEAM, inset: 0 }] }`), not functions
+  that build it. Functions that generate test data come with property-based tests
+  ([#64](https://github.com/GThad/knit-designer/issues/64)). A given shared by every test in a
+  `describe` may go at the top of that `describe`.
+- Use `it` for one case and `it.each` for a fixed set of cases that must all pass, with the case
+  in the test's name (`"can be sewn by %s"`), never a loop inside one test.
+- Where a unit accepts or rejects input, write one `it` for the positive case, parameterized with
+  `it.each` over several valid inputs, and one `it` for each way the input can be wrong. Each
+  negative test asserts on the issue it expects, so their assertions differ; repeating the setup
+  between them is fine.
+- Test the code's own logic, not a library's. Which documents break the pattern format's rules,
+  and the issues `read` reports for each, are left to property-based tests, which can try many
+  documents (#64). Types aren't tested either: the typecheck checks them.
+- Inputs that are files, such as example pattern files, are kept as files, in the project's
+  `test/unit/data/`. Everything else, including expected results, is TypeScript, so the compiler
+  checks it against the types: no expected output in JSON files, and no snapshots.
 
 **Dependencies.** Versions are pinned exactly, and the lockfile is committed. pnpm refuses
 versions published less than a day ago and runs no install scripts; keep it that way. Update

@@ -1,0 +1,154 @@
+import Type, { type Static, type TCyclic } from "typebox";
+import { CLOSED, COMMON_DEFINITIONS, LABEL, SLUG } from "./common.ts";
+import { EXPRESSION, EXPRESSION_DEFINITIONS } from "./expressions.ts";
+import { FINISHING_DEFINITIONS } from "./finishing.ts";
+import { OPERATION_DEFINITIONS } from "./operations.ts";
+import { ROW_DEFINITIONS } from "./rows.ts";
+
+/**
+ * The version of the pattern format this library reads and writes. Files of
+ * any other version are refused.
+ */
+const FORMAT_VERSION = 1;
+
+/** The US needle sizes the format accepts, smallest first. */
+const US_NEEDLE_SIZES = [
+	"0000",
+	"000",
+	"00",
+	"0",
+	"1",
+	"1.5",
+	"2",
+	"2.5",
+	"3",
+	"4",
+	"5",
+	"6",
+	"7",
+	"8",
+	"9",
+	"10",
+	"10.5",
+	"10.75",
+	"11",
+	"13",
+	"15",
+	"17",
+	"19",
+	"35",
+	"50",
+] as const;
+
+/**
+ * The metric needle sizes the format accepts, smallest first. A size names a
+ * needle as knitters do ("3.5mm"); it isn't a length to convert.
+ */
+const METRIC_NEEDLE_SIZES = [
+	"1.25mm",
+	"1.5mm",
+	"1.75mm",
+	"2mm",
+	"2.25mm",
+	"2.5mm",
+	"2.75mm",
+	"3mm",
+	"3.25mm",
+	"3.5mm",
+	"3.75mm",
+	"4mm",
+	"4.5mm",
+	"5mm",
+	"5.5mm",
+	"6mm",
+	"6.5mm",
+	"7mm",
+	"7.5mm",
+	"8mm",
+	"9mm",
+	"10mm",
+	"12mm",
+	"15mm",
+	"19mm",
+	"20mm",
+	"25mm",
+] as const;
+
+const DEFINITIONS = {
+	...COMMON_DEFINITIONS,
+	...EXPRESSION_DEFINITIONS,
+	...OPERATION_DEFINITIONS,
+	...ROW_DEFINITIONS,
+	...FINISHING_DEFINITIONS,
+	size: Type.Object(
+		{
+			slug: SLUG,
+			label: LABEL,
+			measurements: Type.Record(SLUG, Type.Ref("length"), CLOSED),
+		},
+		CLOSED,
+	),
+	gauge: Type.Object(
+		{
+			slug: SLUG,
+			label: LABEL,
+			// A needle is named in one system: US and metric sizes don't line up
+			// exactly, so naming both could describe two different needles.
+			needle: Type.Union([
+				Type.Object({ us: Type.Enum(US_NEEDLE_SIZES) }, CLOSED),
+				Type.Object({ metric: Type.Enum(METRIC_NEEDLE_SIZES) }, CLOSED),
+			]),
+			stitches: Type.Number({ exclusiveMinimum: 0 }),
+			width: Type.Ref("length"),
+			rows: Type.Number({ exclusiveMinimum: 0 }),
+			height: Type.Ref("length"),
+		},
+		CLOSED,
+	),
+	formula: Type.Object(
+		{ slug: SLUG, label: LABEL, expression: EXPRESSION },
+		CLOSED,
+	),
+	yarn: Type.Object({ slug: SLUG, label: LABEL, color: Type.String() }, CLOSED),
+	pattern: Type.Object(
+		{
+			version: Type.Literal(FORMAT_VERSION),
+			slug: SLUG,
+			label: LABEL,
+			description: Type.String(),
+			sizes: Type.Array(Type.Ref("size")),
+			gauges: Type.Array(Type.Ref("gauge")),
+			measurements: Type.Array(Type.Ref("definition")),
+			formulas: Type.Array(Type.Ref("formula")),
+			construction: Type.Literal("flat"),
+			yarns: Type.Array(Type.Ref("yarn")),
+			pieces: Type.Array(Type.Ref("piece")),
+			finishing: Type.Array(Type.Ref("seam")),
+		},
+		CLOSED,
+	),
+};
+
+/**
+ * The JSON Schema of a whole pattern document: reading checks files against
+ * it, and writing orders keys by it.
+ */
+const PATTERN_SCHEMA = Type.Cyclic(DEFINITIONS, "pattern");
+
+/** Makes every property and array of a type read-only, at every depth. */
+type DeepReadonly<Value> = Value extends object
+	? { readonly [Key in keyof Value]: DeepReadonly<Value[Key]> }
+	: Value;
+
+/**
+ * The static type of one of the format's definitions, read-only at every
+ * depth.
+ *
+ * @typeParam Name - The definition's name.
+ */
+export type Infer<Name extends keyof typeof DEFINITIONS> = DeepReadonly<
+	Static<TCyclic<typeof DEFINITIONS, Name>>
+>;
+
+export type { DeepReadonly };
+export { FORMAT_VERSION, PATTERN_SCHEMA };

@@ -1,0 +1,390 @@
+{
+  "version": 1,
+  "slug": "markers",
+  "label": "Center shaping with markers",
+  "description": "Markers around the center stitch. Increases until 15 stitches, then decreases (using before) until 11. The bind off asserts it is a wrong-side row.",
+  "sizes": [],
+  "gauges": [],
+  "measurements": [],
+  "formulas": [],
+  "construction": "flat",
+  "yarns": [
+    {
+      "slug": "mc",
+      "label": "Main color",
+      "color": "rust"
+    }
+  ],
+  "pieces": [
+    {
+      "slug": "panel",
+      "label": "Panel",
+      "firstRow": "rs",
+      "segments": [
+        {
+          "type": "castOn",
+          "slug": "long-tail-cast-on",
+          "label": "Long tail cast on",
+          "rows": [
+            {
+              "operations": [
+                {
+                  "stitch": "slip-knot",
+                  "yarn": "mc"
+                },
+                {
+                  "repeat": [
+                    {
+                      "stitch": "long-tail-cast-on",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": 8
+                }
+              ],
+              "short": false
+            }
+          ]
+        },
+        {
+          "type": "pattern",
+          "slug": "center-shaping",
+          "label": "Center shaping",
+          "rows": [
+            {
+              "operations": [
+                {
+                  "repeat": [
+                    {
+                      "stitch": "k",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": 4
+                },
+                {
+                  "pm": {
+                    "slug": "a",
+                    "label": ""
+                  }
+                },
+                {
+                  "stitch": "k",
+                  "yarn": "mc"
+                },
+                {
+                  "pm": {
+                    "slug": "b",
+                    "label": ""
+                  }
+                },
+                {
+                  "repeat": [
+                    {
+                      "stitch": "k",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "untilRemaining": 0
+                  }
+                }
+              ],
+              "short": false
+            },
+            {
+              "operations": [
+                {
+                  "repeat": [
+                    {
+                      "stitch": "p",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "untilMarker": "b",
+                    "before": 0
+                  }
+                },
+                {
+                  "sm": "b"
+                },
+                {
+                  "stitch": "p",
+                  "yarn": "mc"
+                },
+                {
+                  "sm": "a"
+                },
+                {
+                  "repeat": [
+                    {
+                      "stitch": "p",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "untilRemaining": 0
+                  }
+                }
+              ],
+              "short": false
+            },
+            {
+              "repeat": [
+                {
+                  "operations": [
+                    {
+                      "repeat": [
+                        {
+                          "stitch": "k",
+                          "yarn": "mc"
+                        }
+                      ],
+                      "times": {
+                        "untilMarker": "a",
+                        "before": 0
+                      }
+                    },
+                    {
+                      "stitch": "m1r",
+                      "yarn": "mc"
+                    },
+                    {
+                      "sm": "a"
+                    },
+                    {
+                      "stitch": "k",
+                      "yarn": "mc"
+                    },
+                    {
+                      "sm": "b"
+                    },
+                    {
+                      "stitch": "m1l",
+                      "yarn": "mc"
+                    },
+                    {
+                      "repeat": [
+                        {
+                          "stitch": "k",
+                          "yarn": "mc"
+                        }
+                      ],
+                      "times": {
+                        "untilRemaining": 0
+                      }
+                    }
+                  ],
+                  "short": false
+                },
+                {
+                  "operations": [
+                    {
+                      "repeat": [
+                        {
+                          "stitch": "p",
+                          "yarn": "mc"
+                        }
+                      ],
+                      "times": {
+                        "untilMarker": "b",
+                        "before": 0
+                      }
+                    },
+                    {
+                      "sm": "b"
+                    },
+                    {
+                      "stitch": "p",
+                      "yarn": "mc"
+                    },
+                    {
+                      "sm": "a"
+                    },
+                    {
+                      "repeat": [
+                        {
+                          "stitch": "p",
+                          "yarn": "mc"
+                        }
+                      ],
+                      "times": {
+                        "untilRemaining": 0
+                      }
+                    }
+                  ],
+                  "short": false
+                }
+              ],
+              "times": {
+                "untilStitches": 15
+              }
+            },
+            {
+              "repeat": [
+                {
+                  "operations": [
+                    {
+                      "repeat": [
+                        {
+                          "stitch": "k",
+                          "yarn": "mc"
+                        }
+                      ],
+                      "times": {
+                        "untilMarker": "a",
+                        "before": 2
+                      }
+                    },
+                    {
+                      "stitch": "k2tog",
+                      "yarn": "mc"
+                    },
+                    {
+                      "sm": "a"
+                    },
+                    {
+                      "stitch": "k",
+                      "yarn": "mc"
+                    },
+                    {
+                      "sm": "b"
+                    },
+                    {
+                      "stitch": "ssk",
+                      "yarn": "mc"
+                    },
+                    {
+                      "repeat": [
+                        {
+                          "stitch": "k",
+                          "yarn": "mc"
+                        }
+                      ],
+                      "times": {
+                        "untilRemaining": 0
+                      }
+                    }
+                  ],
+                  "short": false
+                },
+                {
+                  "operations": [
+                    {
+                      "repeat": [
+                        {
+                          "stitch": "p",
+                          "yarn": "mc"
+                        }
+                      ],
+                      "times": {
+                        "untilMarker": "b",
+                        "before": 0
+                      }
+                    },
+                    {
+                      "sm": "b"
+                    },
+                    {
+                      "stitch": "p",
+                      "yarn": "mc"
+                    },
+                    {
+                      "sm": "a"
+                    },
+                    {
+                      "repeat": [
+                        {
+                          "stitch": "p",
+                          "yarn": "mc"
+                        }
+                      ],
+                      "times": {
+                        "untilRemaining": 0
+                      }
+                    }
+                  ],
+                  "short": false
+                }
+              ],
+              "times": {
+                "untilStitches": 11
+              }
+            },
+            {
+              "operations": [
+                {
+                  "repeat": [
+                    {
+                      "stitch": "k",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "untilMarker": "a",
+                    "before": 0
+                  }
+                },
+                {
+                  "rm": "a"
+                },
+                {
+                  "stitch": "k",
+                  "yarn": "mc"
+                },
+                {
+                  "rm": "b"
+                },
+                {
+                  "repeat": [
+                    {
+                      "stitch": "k",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "untilRemaining": 0
+                  }
+                }
+              ],
+              "short": false
+            }
+          ]
+        },
+        {
+          "type": "bindOff",
+          "slug": "standard-bind-off",
+          "label": "Standard bind off",
+          "rows": [
+            {
+              "operations": [
+                {
+                  "stitch": "p",
+                  "yarn": "mc"
+                },
+                {
+                  "repeat": [
+                    {
+                      "stitch": "bo-pwise",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "untilRemaining": 0
+                  }
+                },
+                {
+                  "stitch": "fasten-off",
+                  "yarn": "mc"
+                }
+              ],
+              "short": false
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "finishing": []
+}

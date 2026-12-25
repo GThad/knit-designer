@@ -6,9 +6,9 @@
 		"useIgnoreFile": true
 	},
 	"files": {
-		// The example patterns are in the pattern format's own layout, which
-		// serialize() must reproduce byte for byte, not in Biome's.
-		"includes": ["**", "!pattern-core/test/fixtures"]
+		// The example files are in the pattern format's own layout, which
+		// write() must reproduce byte for byte, not in Biome's.
+		"includes": ["**", "!pattern-core/test/unit/data/example-files"]
 	},
 	"markdown": {
 		// Starlight pages start with YAML frontmatter. Without this, Biome
@@ -59,6 +59,54 @@
 			"linter": {
 				"rules": {
 					"correctness": { "noUnresolvedImports": "off" }
+				}
+			}
+		},
+		{
+			// Code is written out rather than split into small helpers that only
+			// save keystrokes, so a function with several flat cases, such as
+			// read(), runs past the default 50 lines without being complex.
+			// noExcessiveCognitiveComplexity still guards against complex
+			// functions; this only keeps very long ones in check.
+			"includes": ["**"],
+			"linter": {
+				"rules": {
+					"complexity": {
+						"noExcessiveLinesPerFunction": {
+							"level": "error",
+							"options": { "maxLines": 150 }
+						}
+					}
+				}
+			}
+		},
+		{
+			// Code and tests are written out in full: no helpers that only save
+			// keystrokes, hardcoded test data, and one test per way input can be
+			// wrong. A file covering one unit that way runs past the default 300
+			// lines, and splitting it would scatter the unit's cases.
+			"includes": ["**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noExcessiveLinesPerFile": {
+							"level": "error",
+							"options": { "maxLines": 500 }
+						}
+					}
+				}
+			}
+		},
+		{
+			// Test data and expected results are literal numbers on purpose:
+			// naming each one would hide what a test checks. A describe
+			// callback is a list of test cases, not logic, so its length
+			// says nothing about complexity.
+			"includes": ["**/test/**"],
+			"linter": {
+				"rules": {
+					"complexity": { "noExcessiveLinesPerFunction": "off" },
+					"style": { "noMagicNumbers": "off" }
 				}
 			}
 		},

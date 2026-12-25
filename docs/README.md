@@ -32,6 +32,12 @@ Add a Markdown (`.md`) or MDX (`.mdx`) file under `src/content/docs/user/` or
 page needs a `title` in its frontmatter; `sidebar.order` sets its place in the group. The home page
 is `src/content/docs/index.mdx`, and the sidebar is configured in `astro.config.ts`.
 
+A subfolder is a group in the sidebar, such as the Developer Guide's Pattern section
+(`src/content/docs/developer/pattern/`). Give a new subfolder its own entry, with a label, in
+`astro.config.ts`; without one, Starlight labels the group with the folder's name. The Developer
+Guide lists its pages explicitly for the same reason, so add a page placed directly in
+`developer/` there too.
+
 ## Notes
 
 - `typescript` here is 6.x, not the workspace's 7.x: `@astrojs/check` supports only TypeScript 5

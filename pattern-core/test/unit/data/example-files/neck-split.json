@@ -1,0 +1,328 @@
+{
+  "version": 1,
+  "slug": "neck-split",
+  "label": "Neck split with a holder",
+  "description": "The right side's stitches go on a holder while the center is bound off and the left side is worked. The right side is then resumed and worked to the same height. It was held before being worked in the split row, so it needs one more row.",
+  "sizes": [],
+  "gauges": [],
+  "measurements": [],
+  "formulas": [],
+  "construction": "flat",
+  "yarns": [
+    {
+      "slug": "mc",
+      "label": "Main color",
+      "color": "rust"
+    }
+  ],
+  "pieces": [
+    {
+      "slug": "back",
+      "label": "Back",
+      "firstRow": "rs",
+      "segments": [
+        {
+          "type": "castOn",
+          "slug": "long-tail-cast-on",
+          "label": "Long tail cast on",
+          "rows": [
+            {
+              "operations": [
+                {
+                  "stitch": "slip-knot",
+                  "yarn": "mc"
+                },
+                {
+                  "repeat": [
+                    {
+                      "stitch": "long-tail-cast-on",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": 13
+                }
+              ],
+              "short": false
+            }
+          ]
+        },
+        {
+          "type": "pattern",
+          "slug": "body",
+          "label": "Body",
+          "rows": [
+            {
+              "repeat": [
+                {
+                  "operations": [
+                    {
+                      "repeat": [
+                        {
+                          "stitch": "k",
+                          "yarn": "mc"
+                        }
+                      ],
+                      "times": {
+                        "untilRemaining": 0
+                      }
+                    }
+                  ],
+                  "short": false
+                },
+                {
+                  "operations": [
+                    {
+                      "repeat": [
+                        {
+                          "stitch": "p",
+                          "yarn": "mc"
+                        }
+                      ],
+                      "times": {
+                        "untilRemaining": 0
+                      }
+                    }
+                  ],
+                  "short": false
+                }
+              ],
+              "times": 3
+            }
+          ]
+        },
+        {
+          "type": "pattern",
+          "slug": "left-side",
+          "label": "Left side",
+          "rows": [
+            {
+              "operations": [
+                {
+                  "hold": {
+                    "slug": "right-side",
+                    "label": "Right side"
+                  },
+                  "stitches": 5
+                },
+                {
+                  "stitch": "k",
+                  "yarn": "mc"
+                },
+                {
+                  "stitch": "bo-kwise",
+                  "yarn": "mc"
+                },
+                {
+                  "repeat": [
+                    {
+                      "stitch": "bo-kwise",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": 3
+                },
+                {
+                  "repeat": [
+                    {
+                      "stitch": "k",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "untilRemaining": 0
+                  }
+                }
+              ],
+              "short": false
+            },
+            {
+              "operations": [
+                {
+                  "repeat": [
+                    {
+                      "stitch": "p",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "untilRemaining": 0
+                  }
+                }
+              ],
+              "short": false
+            },
+            {
+              "operations": [
+                {
+                  "repeat": [
+                    {
+                      "stitch": "k",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "untilRemaining": 0
+                  }
+                }
+              ],
+              "short": false
+            },
+            {
+              "operations": [
+                {
+                  "repeat": [
+                    {
+                      "stitch": "p",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "untilRemaining": 0
+                  }
+                }
+              ],
+              "short": false
+            }
+          ]
+        },
+        {
+          "type": "bindOff",
+          "slug": "left-shoulder",
+          "label": "Left shoulder",
+          "rows": [
+            {
+              "operations": [
+                {
+                  "stitch": "k",
+                  "yarn": "mc"
+                },
+                {
+                  "repeat": [
+                    {
+                      "stitch": "bo-kwise",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "untilRemaining": 0
+                  }
+                },
+                {
+                  "stitch": "fasten-off",
+                  "yarn": "mc"
+                }
+              ],
+              "short": false
+            }
+          ]
+        },
+        {
+          "type": "pattern",
+          "slug": "right-side",
+          "label": "Right side",
+          "rows": [
+            {
+              "operations": [
+                {
+                  "resume": "right-side"
+                },
+                {
+                  "repeat": [
+                    {
+                      "stitch": "p",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "untilRemaining": 0
+                  }
+                }
+              ],
+              "short": false
+            },
+            {
+              "operations": [
+                {
+                  "repeat": [
+                    {
+                      "stitch": "k",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "untilRemaining": 0
+                  }
+                }
+              ],
+              "short": false
+            },
+            {
+              "operations": [
+                {
+                  "repeat": [
+                    {
+                      "stitch": "p",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "untilRemaining": 0
+                  }
+                }
+              ],
+              "short": false
+            },
+            {
+              "operations": [
+                {
+                  "repeat": [
+                    {
+                      "stitch": "k",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "untilRemaining": 0
+                  }
+                }
+              ],
+              "short": false
+            }
+          ]
+        },
+        {
+          "type": "bindOff",
+          "slug": "right-shoulder",
+          "label": "Right shoulder",
+          "rows": [
+            {
+              "operations": [
+                {
+                  "stitch": "p",
+                  "yarn": "mc"
+                },
+                {
+                  "repeat": [
+                    {
+                      "stitch": "bo-pwise",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "untilRemaining": 0
+                  }
+                },
+                {
+                  "stitch": "fasten-off",
+                  "yarn": "mc"
+                }
+              ],
+              "short": false
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "finishing": []
+}

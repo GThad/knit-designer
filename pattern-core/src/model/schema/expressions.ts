@@ -1,0 +1,71 @@
+import Type from "typebox";
+import { CLOSED, SLUG } from "./common.ts";
+
+/**
+ * A count or a length: a number, or an expression that evaluates to one.
+ */
+export const EXPRESSION = Type.Union([
+	Type.Number(),
+	Type.Ref("perSize"),
+	Type.Ref("formulaReference"),
+	Type.Ref("measurementReference"),
+	Type.Ref("gaugeReference"),
+	Type.Ref("add"),
+	Type.Ref("subtract"),
+	Type.Ref("multiply"),
+	Type.Ref("divide"),
+	Type.Ref("round"),
+]);
+
+/**
+ * How many times an operation repeat runs, or how many stitches to hold: an
+ * expression, or a condition on the needle.
+ */
+export const OPERATION_TIMES = Type.Union([
+	EXPRESSION,
+	Type.Ref("untilRemaining"),
+	Type.Ref("untilMarker"),
+]);
+
+/**
+ * How many times a row repeat runs: an expression, or until the needle holds
+ * a number of stitches.
+ */
+export const ROW_TIMES = Type.Union([EXPRESSION, Type.Ref("untilStitches")]);
+
+/** The definitions of expressions and of the conditions that end repeats. */
+export const EXPRESSION_DEFINITIONS = {
+	perSize: Type.Object(
+		{ perSize: Type.Record(SLUG, EXPRESSION, CLOSED) },
+		CLOSED,
+	),
+	formulaReference: Type.Object({ formula: SLUG }, CLOSED),
+	measurementReference: Type.Object({ measurement: SLUG }, CLOSED),
+	gaugeReference: Type.Object(
+		{ gauge: SLUG, of: Type.Enum(["stitches", "rows", "width", "height"]) },
+		CLOSED,
+	),
+	// Arithmetic is binary: each takes exactly two operands, so a
+	// longer sum or product is a tree of them.
+	add: Type.Object({ add: Type.Tuple([EXPRESSION, EXPRESSION]) }, CLOSED),
+	subtract: Type.Object(
+		{ subtract: Type.Tuple([EXPRESSION, EXPRESSION]) },
+		CLOSED,
+	),
+	multiply: Type.Object(
+		{ multiply: Type.Tuple([EXPRESSION, EXPRESSION]) },
+		CLOSED,
+	),
+	divide: Type.Object({ divide: Type.Tuple([EXPRESSION, EXPRESSION]) }, CLOSED),
+	round: Type.Object(
+		{
+			round: EXPRESSION,
+			to: Type.Number({ exclusiveMinimum: 0 }),
+			direction: Type.Enum(["nearest", "up", "down"]),
+		},
+		CLOSED,
+	),
+	untilRemaining: Type.Object({ untilRemaining: EXPRESSION }, CLOSED),
+	untilMarker: Type.Object({ untilMarker: SLUG, before: EXPRESSION }, CLOSED),
+	untilStitches: Type.Object({ untilStitches: EXPRESSION }, CLOSED),
+};

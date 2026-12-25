@@ -16,7 +16,9 @@ export default defineConfig({
 				},
 			],
 			// Two top-level sections, each listing the pages in its folder of
-			// src/content/docs/ automatically.
+			// src/content/docs/ automatically. A subfolder becomes a group of its
+			// own, listed here so it gets a label: Starlight would label it with
+			// the folder's name.
 			sidebar: [
 				{
 					label: "User Guide",
@@ -24,7 +26,13 @@ export default defineConfig({
 				},
 				{
 					label: "Developer Guide",
-					items: [{ autogenerate: { directory: "developer" } }],
+					items: [
+						{ slug: "developer" },
+						{
+							label: "Pattern",
+							items: [{ autogenerate: { directory: "developer/pattern" } }],
+						},
+					],
 				},
 			],
 		}),

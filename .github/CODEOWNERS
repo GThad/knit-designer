@@ -39,5 +39,5 @@ package.json @GThad
 # The documentation site's build configuration.
 /docs/astro.config.ts @GThad
 
-# The pattern format: the library that parses and serializes it.
+# The pattern format: the library that reads and writes it.
 /pattern-core/src/ @GThad

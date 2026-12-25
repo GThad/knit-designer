@@ -1,16 +1,77 @@
 # pattern-core
 
-The library for Knit Designer's JSON pattern format.
-It reads and writes pattern files, and will hold everything derived from a pattern.
+The library for Knit Designer's pattern format.
+It reads and writes pattern files.
 
-Today it exports:
-
-- `parse`: reads a pattern file's text into a `Pattern`, returning diagnostics instead of throwing.
-- `serialize`: writes a `Pattern` back out in the format's stable layout.
-- `FORMAT_VERSION` and the `Pattern` type.
+A pattern file is JSON underneath, but callers only see its bytes: reading takes bytes and writing
+gives bytes, so the storage format can change without changing them. Getting the bytes to and from
+disk or anywhere else is the caller's job.
 
 It is pure TypeScript: its `src/` can't use Node or DOM APIs, so it runs anywhere, including the
-desktop app's renderer. Import it only through its entry point, `src/index.ts`.
+desktop app's renderer and, later, web workers. Every function is deterministic and synchronous.
+Import it only through its entry point, `src/index.ts`.
 
-Example patterns in the format are in `test/fixtures/examples/`; the unit tests check that each
-one parses and serializes back to exactly the same text.
+## API
+
+- `read(bytes)`: reads a pattern file's bytes (a `Uint8Array`) into a `Pattern`. It never throws:
+  bytes that aren't UTF-8 JSON, a different format version or a document that doesn't match the
+  schema come back as read issues (`ReadIssue`), each with a rule from `READ_RULES` and a JSON
+  Pointer to where in the file it is. Any read issue means the file can't be read. Where a value
+  can take one of several shapes, such as an operation or an expression, the shape it was meant
+  to be is told by its keys, and only that shape's issues are reported.
+- `write(pattern, options?)`: writes a `Pattern` as a file's bytes, with every object's keys in
+  schema order, so the same pattern with the same options always gives the same bytes. `indent`
+  (default 2) sets the spaces per level. Every example file in `test/unit/data/example-files/`
+  round-trips byte for byte.
+- `FORMAT_VERSION`, the version of the format this library reads and writes.
+- `STITCHES`, the stitches a pattern can work, by slug. A row is a list of operations, the actions
+  a knitter takes in order; working a stitch in a yarn is one kind, and placing a marker or
+  holding stitches are others. The set of stitches is fixed: patterns name stitches and don't
+  define them. Slugs follow the [Craft Yarn Council's knitting
+abbreviations](https://www.craftyarncouncil.com/standards/knitting-abbreviations) in lowercase
+  (`k2tog`, `ssk`, `m1l`), joined with `-` where a stitch combines them (`sl1p-wyib`), and are
+  spelled out where the Council has no abbreviation (`fasten-off`). Use the Council's terms when
+  adding one.
+- `SEAM_METHODS`, the ways a pattern can sew edges together, by slug. Fixed in the same way: a
+  seam names its method (`mattress-stitch`) and says how far in from each edge it is sewn.
+- Types: `Pattern`, and every type the functions and it refer to, such as `ReadResult` and
+  `ReadIssue`, so callers can name anything the API hands them. Everything in a `Pattern` is read-only: changing a pattern makes a new one.
+
+Functions and values are exported when the app needs them. Types are exported whenever the public
+API uses them.
+
+## Not yet
+
+- Working out what a pattern makes (resolving it), which comes in the next pull request.
+- More operations (only the ones the examples use exist so far), standard edits and migrations.
+
+## Layout
+
+Code is grouped by what it does, and types (models) are kept apart from the functions that use
+them: each directory's types are in its own `model/`.
+
+- `model/`: the pattern document. `schema/` has the format as TypeBox definitions, one file per
+  area, merged in `pattern.ts`; `types.ts` has the static types. Every definition is an object and
+  unions are written inline, because TypeBox infers `any` where a union refers back to itself.
+  `stitches.ts` and `seams.ts` list the stitches and seam methods a pattern can name.
+- `file/`: reading and writing pattern files. `write` walks the JSON Schema to order keys, and
+  `shape.ts` walks it to say why a value doesn't match.
+  `model/file.ts` has the types they use, including the issues reading finds and their rules, and
+  `utils.ts` the helpers they share.
+- `encoding.d.ts`: declares `TextEncoder` and `TextDecoder`, which every runtime has but
+  TypeScript declares only alongside the DOM and Node APIs that `src/` leaves out.
+
+## Tests
+
+`test/unit/` follows the given / when / then convention in the root README, and is organized by
+area, as `src/` is:
+
+- `file/`: `read` and `write`, and `bytes.ts`, which converts between text and bytes for them.
+- `data/`: the test data.
+
+The test data is in `test/unit/data/`:
+
+- `example-files/`: example files, patterns in the format as they are kept on the filesystem,
+  which `example-files.ts` loads.
+- `patterns.ts`: test data of the domain, small hardcoded patterns and parts of patterns for
+  givens.
