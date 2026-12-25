@@ -130,7 +130,7 @@
                     }
                   ],
                   "times": {
-                    "per_size": {
+                    "perSize": {
                       "s": 13,
                       "m": 17,
                       "l": 21
@@ -168,7 +168,7 @@
                     }
                   ],
                   "times": {
-                    "until_remaining": 2
+                    "untilRemaining": 2
                   }
                 },
                 {
@@ -211,7 +211,7 @@
                     }
                   ],
                   "times": {
-                    "until_remaining": 0
+                    "untilRemaining": 0
                   }
                 }
               ]
@@ -235,7 +235,7 @@
                         }
                       ],
                       "times": {
-                        "until_remaining": 0
+                        "untilRemaining": 0
                       }
                     }
                   ]
@@ -250,14 +250,14 @@
                         }
                       ],
                       "times": {
-                        "until_remaining": 0
+                        "untilRemaining": 0
                       }
                     }
                   ]
                 }
               ],
               "times": {
-                "per_size": {
+                "perSize": {
                   "s": 2,
                   "m": 3,
                   "l": 4
@@ -283,7 +283,7 @@
                     }
                   ],
                   "times": {
-                    "until_remaining": 0
+                    "untilRemaining": 0
                   }
                 }
               ]
@@ -298,7 +298,7 @@
                     }
                   ],
                   "times": {
-                    "until_remaining": 0
+                    "untilRemaining": 0
                   }
                 }
               ]
@@ -327,7 +327,7 @@
                     }
                   ],
                   "times": {
-                    "per_size": {
+                    "perSize": {
                       "s": 2,
                       "m": 2,
                       "l": 3
@@ -342,7 +342,7 @@
                     }
                   ],
                   "times": {
-                    "until_remaining": 0
+                    "untilRemaining": 0
                   }
                 }
               ]
@@ -364,7 +364,7 @@
                     }
                   ],
                   "times": {
-                    "per_size": {
+                    "perSize": {
                       "s": 2,
                       "m": 2,
                       "l": 3
@@ -379,7 +379,7 @@
                     }
                   ],
                   "times": {
-                    "until_remaining": 0
+                    "untilRemaining": 0
                   }
                 }
               ]
@@ -396,7 +396,7 @@
                         }
                       ],
                       "times": {
-                        "until_remaining": 0
+                        "untilRemaining": 0
                       }
                     }
                   ]
@@ -411,14 +411,14 @@
                         }
                       ],
                       "times": {
-                        "until_remaining": 0
+                        "untilRemaining": 0
                       }
                     }
                   ]
                 }
               ],
               "times": {
-                "per_size": {
+                "perSize": {
                   "s": 1,
                   "m": 2,
                   "l": 2
@@ -449,7 +449,7 @@
                     }
                   ],
                   "times": {
-                    "per_size": {
+                    "perSize": {
                       "s": 2,
                       "m": 3,
                       "l": 4
@@ -473,7 +473,7 @@
                     }
                   ],
                   "times": {
-                    "per_size": {
+                    "perSize": {
                       "s": 4,
                       "m": 6,
                       "l": 6
@@ -497,7 +497,7 @@
                     }
                   ],
                   "times": {
-                    "until_remaining": 0
+                    "untilRemaining": 0
                   }
                 },
                 {
@@ -536,7 +536,7 @@
                     }
                   ],
                   "times": {
-                    "per_size": {
+                    "perSize": {
                       "s": 13,
                       "m": 17,
                       "l": 21
@@ -574,7 +574,7 @@
                     }
                   ],
                   "times": {
-                    "until_remaining": 2
+                    "untilRemaining": 2
                   }
                 },
                 {
@@ -617,7 +617,7 @@
                     }
                   ],
                   "times": {
-                    "until_remaining": 0
+                    "untilRemaining": 0
                   }
                 }
               ]
@@ -641,7 +641,7 @@
                         }
                       ],
                       "times": {
-                        "until_remaining": 0
+                        "untilRemaining": 0
                       }
                     }
                   ]
@@ -656,14 +656,14 @@
                         }
                       ],
                       "times": {
-                        "until_remaining": 0
+                        "untilRemaining": 0
                       }
                     }
                   ]
                 }
               ],
               "times": {
-                "per_size": {
+                "perSize": {
                   "s": 2,
                   "m": 3,
                   "l": 4
@@ -689,7 +689,7 @@
                     }
                   ],
                   "times": {
-                    "until_remaining": 0
+                    "untilRemaining": 0
                   }
                 }
               ]
@@ -704,7 +704,7 @@
                     }
                   ],
                   "times": {
-                    "until_remaining": 0
+                    "untilRemaining": 0
                   }
                 }
               ]
@@ -733,7 +733,7 @@
                     }
                   ],
                   "times": {
-                    "per_size": {
+                    "perSize": {
                       "s": 2,
                       "m": 2,
                       "l": 3
@@ -748,7 +748,7 @@
                     }
                   ],
                   "times": {
-                    "until_remaining": 0
+                    "untilRemaining": 0
                   }
                 }
               ]
@@ -770,7 +770,7 @@
                     }
                   ],
                   "times": {
-                    "per_size": {
+                    "perSize": {
                       "s": 2,
                       "m": 2,
                       "l": 3
@@ -785,7 +785,7 @@
                     }
                   ],
                   "times": {
-                    "until_remaining": 0
+                    "untilRemaining": 0
                   }
                 }
               ]
@@ -802,7 +802,7 @@
                         }
                       ],
                       "times": {
-                        "until_remaining": 0
+                        "untilRemaining": 0
                       }
                     }
                   ]
@@ -817,14 +817,14 @@
                         }
                       ],
                       "times": {
-                        "until_remaining": 0
+                        "untilRemaining": 0
                       }
                     }
                   ]
                 }
               ],
               "times": {
-                "per_size": {
+                "perSize": {
                   "s": 1,
                   "m": 2,
                   "l": 2
@@ -855,7 +855,7 @@
                     }
                   ],
                   "times": {
-                    "per_size": {
+                    "perSize": {
                       "s": 2,
                       "m": 3,
                       "l": 4
@@ -879,7 +879,7 @@
                     }
                   ],
                   "times": {
-                    "per_size": {
+                    "perSize": {
                       "s": 4,
                       "m": 6,
                       "l": 6
@@ -903,7 +903,7 @@
                     }
                   ],
                   "times": {
-                    "until_remaining": 0
+                    "untilRemaining": 0
                   }
                 },
                 {
@@ -919,7 +919,7 @@
     {
       "slug": "neckband",
       "label": "Neckband",
-      "first_row": "ws",
+      "firstRow": "ws",
       "segments": [
         {
           "type": "pick_up",
@@ -932,7 +932,7 @@
             {
               "stitches": [
                 {
-                  "pick_up": {
+                  "pickUp": {
                     "piece": "front",
                     "edge": "top",
                     "from": "neck-end",
@@ -943,7 +943,7 @@
                     "yarn": "mc"
                   },
                   "stitches": {
-                    "per_size": {
+                    "perSize": {
                       "s": 5,
                       "m": 7,
                       "l": 7
@@ -951,7 +951,7 @@
                   }
                 },
                 {
-                  "pick_up": {
+                  "pickUp": {
                     "piece": "back",
                     "edge": "top",
                     "from": "neck-end",
@@ -962,7 +962,7 @@
                     "yarn": "mc"
                   },
                   "stitches": {
-                    "per_size": {
+                    "perSize": {
                       "s": 5,
                       "m": 7,
                       "l": 7
@@ -988,7 +988,7 @@
                     }
                   ],
                   "times": {
-                    "until_remaining": 0
+                    "untilRemaining": 0
                   }
                 }
               ]
@@ -1003,7 +1003,7 @@
                     }
                   ],
                   "times": {
-                    "until_remaining": 0
+                    "untilRemaining": 0
                   }
                 }
               ]
@@ -1032,7 +1032,7 @@
                     }
                   ],
                   "times": {
-                    "until_remaining": 0
+                    "untilRemaining": 0
                   }
                 },
                 {
@@ -1046,15 +1046,15 @@
       ]
     }
   ],
-  "seam_methods": [
+  "seamMethods": [
     {
       "slug": "mattress",
       "label": "Mattress stitch",
-      "row_ends": {
+      "rowEnds": {
         "under": "bar",
         "inset": 1
       },
-      "stitch_edges": {
+      "stitchEdges": {
         "under": "stitch",
         "inset": 1
       }

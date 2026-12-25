@@ -20,7 +20,7 @@ const resolvePiece = (
 		index,
 		slug: definition.slug,
 		label: definition.label,
-		firstRow: definition.first_row ?? simulation.pattern.first_row ?? "rs",
+		firstRow: definition.firstRow ?? simulation.pattern.firstRow ?? "rs",
 		rows: [],
 		patternRows: 0,
 		segments: [],

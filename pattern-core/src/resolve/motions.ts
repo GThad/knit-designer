@@ -107,10 +107,10 @@ const slip = (step: Step, motion: Extract<Motion, { do: "slip" }>): void => {
 	}
 	simulation.right.unshift(loop);
 	step.touched.add(loop);
-	if (motion.yarn_held !== undefined) {
+	if (motion.yarnHeld !== undefined) {
 		const held = {
 			yarn: step.entry.yarn,
-			held: motion.yarn_held,
+			held: motion.yarnHeld,
 			operation: step.entry.operation,
 		};
 		row.slips.set(loop, held);

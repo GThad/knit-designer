@@ -1,5 +1,5 @@
 import Type from "typebox";
-import { closed, label, slug } from "./common.ts";
+import { CLOSED, label, slug } from "./common.ts";
 
 const inset = () => Type.Integer({ minimum: 1 });
 
@@ -7,7 +7,7 @@ const inset = () => Type.Integer({ minimum: 1 });
  * The definitions of finishing: stretches of a piece's edge, seam methods and
  * seams.
  */
-export const finishingDefinitions = {
+export const FINISHING_DEFINITIONS = {
 	edgeStretch: Type.Object(
 		{
 			piece: slug(),
@@ -16,20 +16,20 @@ export const finishingDefinitions = {
 			to: Type.Optional(slug()),
 			reversed: Type.Optional(Type.Boolean()),
 		},
-		closed,
+		CLOSED,
 	),
 	seamMethod: Type.Object(
 		{
 			slug: slug(),
 			label: label(),
-			row_ends: Type.Optional(
-				Type.Object({ under: Type.Literal("bar"), inset: inset() }, closed),
+			rowEnds: Type.Optional(
+				Type.Object({ under: Type.Literal("bar"), inset: inset() }, CLOSED),
 			),
-			stitch_edges: Type.Optional(
-				Type.Object({ under: Type.Literal("stitch"), inset: inset() }, closed),
+			stitchEdges: Type.Optional(
+				Type.Object({ under: Type.Literal("stitch"), inset: inset() }, CLOSED),
 			),
 		},
-		closed,
+		CLOSED,
 	),
 	seam: Type.Object(
 		{
@@ -37,6 +37,6 @@ export const finishingDefinitions = {
 			yarn: slug(),
 			method: slug(),
 		},
-		closed,
+		CLOSED,
 	),
 };

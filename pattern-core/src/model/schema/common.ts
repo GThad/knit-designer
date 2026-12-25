@@ -14,7 +14,7 @@ import Type from "typebox";
  * Schema options that make an object allow no properties beyond those it
  * defines, as every object in the format does.
  */
-export const closed = { additionalProperties: false } as const;
+export const CLOSED = { additionalProperties: false } as const;
 
 /**
  * A slug: an identifier of lowercase ASCII letters and digits, in groups
@@ -32,13 +32,13 @@ export const slug = () => Type.String({ pattern: "^[a-z0-9]+(-[a-z0-9]+)*$" });
 export const label = () => Type.Optional(Type.String());
 
 /** The definitions every part of the format uses: a named definition and a length. */
-export const commonDefinitions = {
-	definition: Type.Object({ slug: slug(), label: label() }, closed),
+export const COMMON_DEFINITIONS = {
+	definition: Type.Object({ slug: slug(), label: label() }, CLOSED),
 	length: Type.Object(
 		{
 			value: Type.Number({ exclusiveMinimum: 0 }),
 			unit: Type.Enum(["mm", "cm", "in"]),
 		},
-		closed,
+		CLOSED,
 	),
 };

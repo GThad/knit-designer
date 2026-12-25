@@ -167,7 +167,7 @@
                         }
                       ],
                       "times": {
-                        "until_remaining": 1
+                        "untilRemaining": 1
                       }
                     },
                     {
@@ -190,14 +190,14 @@
                         }
                       ],
                       "times": {
-                        "until_remaining": 0
+                        "untilRemaining": 0
                       }
                     }
                   ]
                 }
               ],
               "times": {
-                "until_stitches": 14
+                "untilStitches": 14
               }
             }
           ]
@@ -224,7 +224,7 @@
                     }
                   ],
                   "times": {
-                    "until_remaining": 0
+                    "untilRemaining": 0
                   }
                 },
                 {

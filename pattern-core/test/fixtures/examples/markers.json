@@ -214,7 +214,7 @@
                     }
                   ],
                   "times": {
-                    "until_remaining": 0
+                    "untilRemaining": 0
                   }
                 }
               ]
@@ -229,7 +229,7 @@
                     }
                   ],
                   "times": {
-                    "until_marker": "b"
+                    "untilMarker": "b"
                   }
                 },
                 {
@@ -250,7 +250,7 @@
                     }
                   ],
                   "times": {
-                    "until_remaining": 0
+                    "untilRemaining": 0
                   }
                 }
               ]
@@ -267,7 +267,7 @@
                         }
                       ],
                       "times": {
-                        "until_marker": "a"
+                        "untilMarker": "a"
                       }
                     },
                     {
@@ -296,7 +296,7 @@
                         }
                       ],
                       "times": {
-                        "until_remaining": 0
+                        "untilRemaining": 0
                       }
                     }
                   ]
@@ -311,7 +311,7 @@
                         }
                       ],
                       "times": {
-                        "until_marker": "b"
+                        "untilMarker": "b"
                       }
                     },
                     {
@@ -332,14 +332,14 @@
                         }
                       ],
                       "times": {
-                        "until_remaining": 0
+                        "untilRemaining": 0
                       }
                     }
                   ]
                 }
               ],
               "times": {
-                "until_stitches": 15
+                "untilStitches": 15
               }
             },
             {
@@ -354,7 +354,7 @@
                         }
                       ],
                       "times": {
-                        "until_marker": "a",
+                        "untilMarker": "a",
                         "before": 2
                       }
                     },
@@ -384,7 +384,7 @@
                         }
                       ],
                       "times": {
-                        "until_remaining": 0
+                        "untilRemaining": 0
                       }
                     }
                   ]
@@ -399,7 +399,7 @@
                         }
                       ],
                       "times": {
-                        "until_marker": "b"
+                        "untilMarker": "b"
                       }
                     },
                     {
@@ -420,14 +420,14 @@
                         }
                       ],
                       "times": {
-                        "until_remaining": 0
+                        "untilRemaining": 0
                       }
                     }
                   ]
                 }
               ],
               "times": {
-                "until_stitches": 11
+                "untilStitches": 11
               }
             },
             {
@@ -440,7 +440,7 @@
                     }
                   ],
                   "times": {
-                    "until_marker": "a"
+                    "untilMarker": "a"
                   }
                 },
                 {
@@ -461,7 +461,7 @@
                     }
                   ],
                   "times": {
-                    "until_remaining": 0
+                    "untilRemaining": 0
                   }
                 }
               ]
@@ -491,7 +491,7 @@
                     }
                   ],
                   "times": {
-                    "until_remaining": 0
+                    "untilRemaining": 0
                   }
                 },
                 {

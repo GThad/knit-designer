@@ -61,11 +61,11 @@ const sized: Pattern = {
 };
 
 describe("createEvaluator", () => {
-	it("evaluates numbers and the current size's per_size entry", () => {
+	it("evaluates numbers and the current size's perSize entry", () => {
 		const small = createEvaluator(sized, "s");
 		const medium = createEvaluator(sized, "m");
 		const plain = 7;
-		const perSize = { per_size: { s: 3, m: 5 } };
+		const perSize = { perSize: { s: 3, m: 5 } };
 		expect({
 			plain: small.count(plain),
 			small: small.count(perSize),

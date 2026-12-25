@@ -65,7 +65,7 @@ const bindOff = (): Segment => ({
 				knit,
 				{
 					repeat: [knit, { operation: "pso" }],
-					times: { until_remaining: 0 },
+					times: { untilRemaining: 0 },
 				},
 				{ operation: "fasten-off", yarn: "mc" },
 			],
@@ -79,7 +79,7 @@ export const p: StitchEntry = { operation: "p", yarn: "mc" };
 /** Repeats a stitch until the left needle holds `remaining` loops. */
 export const across = (stitch: StitchEntry, remaining = 0): StitchEntry => ({
 	repeat: [stitch],
-	times: { until_remaining: remaining },
+	times: { untilRemaining: remaining },
 });
 
 /** A one-piece pattern; segments default to a cast on, `rows`, a bind off. */
@@ -89,7 +89,7 @@ export const swatch = (
 ): Pattern => ({
 	version: FORMAT_VERSION,
 	construction: "flat",
-	first_row: options.firstRow ?? "rs",
+	firstRow: options.firstRow ?? "rs",
 	yarns: [{ slug: "mc" }],
 	operations,
 	pieces: [

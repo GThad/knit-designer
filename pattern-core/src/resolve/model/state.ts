@@ -147,7 +147,7 @@ export interface Simulation {
 	left: NeedleItem[];
 	/** The needle new stitches go onto. */
 	right: NeedleItem[];
-	/** The edge point being picked up through, inside a pick_up entry. */
+	/** The edge point being picked up through, inside a pick-up entry. */
 	pickPoint: EdgePointState | undefined;
 }
 

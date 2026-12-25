@@ -20,7 +20,7 @@ describe("the pattern schema", () => {
 		const nested = [
 			{
 				repeat: [{ stitches: [{ repeat: [{ operation: "k" }], times: 2 }] }],
-				times: { add: [1, { per_size: { s: 1 } }] },
+				times: { add: [1, { perSize: { s: 1 } }] },
 			},
 		];
 		expect(read(withRows(nested)).ok).toBe(true);
@@ -33,8 +33,8 @@ describe("the pattern schema", () => {
 	it("infers precise types through recursion", () => {
 		const rows: Rows = [
 			{
-				repeat: [{ stitches: [{ repeat: [], times: { until_remaining: 0 } }] }],
-				times: { add: [1, { multiply: [2, { per_size: { s: 3 } }] }] },
+				repeat: [{ stitches: [{ repeat: [], times: { untilRemaining: 0 } }] }],
+				times: { add: [1, { multiply: [2, { perSize: { s: 3 } }] }] },
 			},
 		];
 		const wrongExpression: Rows = [
@@ -44,7 +44,7 @@ describe("the pattern schema", () => {
 					add: [
 						1,
 						// @ts-expect-error A number deep inside an expression can't be text.
-						{ per_size: { s: "3" } },
+						{ perSize: { s: "3" } },
 					],
 				},
 			},

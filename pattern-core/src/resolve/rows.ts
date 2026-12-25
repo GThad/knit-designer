@@ -88,8 +88,8 @@ export const workRowEntry = (work: PieceWork, entry: RowEntry): void => {
 		}
 	};
 	const { times } = entry;
-	if (typeof times === "object" && "until_stitches" in times) {
-		const goal = evaluator.count(times.until_stitches);
+	if (typeof times === "object" && "untilStitches" in times) {
+		const goal = evaluator.count(times.untilStitches);
 		while (liveLoops(work.simulation) !== goal) {
 			once();
 		}

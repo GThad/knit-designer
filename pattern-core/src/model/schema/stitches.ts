@@ -1,5 +1,5 @@
 import Type from "typebox";
-import { closed, slug } from "./common.ts";
+import { CLOSED, slug } from "./common.ts";
 import { expression, stitchTimes } from "./expressions.ts";
 
 /**
@@ -22,31 +22,31 @@ export const stitchEntry = () =>
 	]);
 
 /** The definitions of the entries in a row's stitch list. */
-export const stitchDefinitions = {
+export const STITCH_DEFINITIONS = {
 	operationEntry: Type.Object(
 		{ operation: slug(), yarn: Type.Optional(slug()) },
-		closed,
+		CLOSED,
 	),
 	stitchRepeat: Type.Object(
 		{ repeat: Type.Array(stitchEntry()), times: stitchTimes() },
-		closed,
+		CLOSED,
 	),
-	placeMarker: Type.Object({ pm: Type.Ref("definition") }, closed),
-	slipMarker: Type.Object({ sm: slug() }, closed),
-	removeMarker: Type.Object({ rm: slug() }, closed),
-	clip: Type.Object({ clip: Type.Ref("definition") }, closed),
+	placeMarker: Type.Object({ pm: Type.Ref("definition") }, CLOSED),
+	slipMarker: Type.Object({ sm: slug() }, CLOSED),
+	removeMarker: Type.Object({ rm: slug() }, CLOSED),
+	clip: Type.Object({ clip: Type.Ref("definition") }, CLOSED),
 	hold: Type.Object(
 		{ hold: Type.Ref("definition"), stitches: stitchTimes() },
-		closed,
+		CLOSED,
 	),
-	resume: Type.Object({ resume: slug() }, closed),
+	resume: Type.Object({ resume: slug() }, CLOSED),
 	pickUp: Type.Object(
 		{
-			pick_up: Type.Ref("edgeStretch"),
+			pickUp: Type.Ref("edgeStretch"),
 			with: Type.Ref("operationEntry"),
 			stitches: expression(),
 		},
-		closed,
+		CLOSED,
 	),
-	catch: Type.Object({ catch: slug() }, closed),
+	catch: Type.Object({ catch: slug() }, CLOSED),
 };

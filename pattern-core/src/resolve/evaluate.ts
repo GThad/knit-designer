@@ -22,8 +22,6 @@ const ROUNDING = {
 /** How far a quotient may be from a whole number and still count as one. */
 const EPSILON = 1e-9;
 
-const count = (value: number): Quantity => ({ value, dimension: 0 });
-
 const length = ({ value, unit }: Length): Quantity => ({
 	value: value * MILLIMETRES[unit],
 	dimension: 1,
@@ -34,7 +32,10 @@ const sum = (terms: readonly Quantity[]): Quantity => ({
 	dimension: terms[0]?.dimension ?? 0,
 });
 
-const difference = ([first = count(0), ...rest]: readonly Quantity[]) => ({
+const difference = ([
+	first = { value: 0, dimension: 0 },
+	...rest
+]: readonly Quantity[]) => ({
 	value: rest.reduce((total, term) => total - term.value, first.value),
 	dimension: first.dimension,
 });
@@ -45,12 +46,12 @@ const product = (terms: readonly Quantity[]): Quantity =>
 			value: total.value * term.value,
 			dimension: total.dimension + term.dimension,
 		}),
-		count(1),
+		{ value: 1, dimension: 0 },
 	);
 
 const quotient = ([
-	dividend = count(0),
-	divisor = count(1),
+	dividend = { value: 0, dimension: 0 },
+	divisor = { value: 1, dimension: 0 },
 ]: readonly Quantity[]) => ({
 	value: dividend.value / divisor.value,
 	dimension: dividend.dimension - divisor.dimension,
@@ -78,10 +79,10 @@ const gaugeValue = (
 ): Quantity => {
 	const gauge = scope.gauges.get(slug);
 	if (gauge === undefined) {
-		return count(0);
+		return { value: 0, dimension: 0 };
 	}
 	if (of === "stitches" || of === "rows") {
-		return count(gauge[of]);
+		return { value: gauge[of], dimension: 0 };
 	}
 	return length(gauge[of]);
 };
@@ -89,7 +90,7 @@ const gaugeValue = (
 const measurement = (scope: Scope, slug: string): Quantity => {
 	const measured = scope.sizeDocument?.measurements?.[slug];
 	if (measured === undefined) {
-		return count(0);
+		return { value: 0, dimension: 0 };
 	}
 	return length(measured);
 };
@@ -97,10 +98,10 @@ const measurement = (scope: Scope, slug: string): Quantity => {
 const evaluate = (scope: Scope, expression: Expression): Quantity => {
 	const recurse = (inner: Expression) => evaluate(scope, inner);
 	if (typeof expression === "number") {
-		return count(expression);
+		return { value: expression, dimension: 0 };
 	}
-	if ("per_size" in expression) {
-		return recurse(expression.per_size[scope.size ?? ""] ?? 0);
+	if ("perSize" in expression) {
+		return recurse(expression.perSize[scope.size ?? ""] ?? 0);
 	}
 	if ("formula" in expression) {
 		const slug = expression.formula;
@@ -122,7 +123,10 @@ const evaluate = (scope: Scope, expression: Expression): Quantity => {
 		if (Math.abs(multiples - Math.round(multiples)) < EPSILON) {
 			multiples = Math.round(multiples);
 		}
-		return count(ROUNDING[expression.direction](multiples) * expression.to);
+		return {
+			value: ROUNDING[expression.direction](multiples) * expression.to,
+			dimension: 0,
+		};
 	}
 	return arithmetic(expression, recurse);
 };

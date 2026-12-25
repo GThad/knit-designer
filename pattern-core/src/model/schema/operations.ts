@@ -1,5 +1,5 @@
 import Type from "typebox";
-import { closed, label, slug } from "./common.ts";
+import { CLOSED, label, slug } from "./common.ts";
 
 const motion = () =>
 	Type.Union([
@@ -13,30 +13,30 @@ const motion = () =>
 	]);
 
 /** The definitions of operations and the hand motions they are made of. */
-export const operationDefinitions = {
+export const OPERATION_DEFINITIONS = {
 	workMotion: Type.Object(
 		{
 			do: Type.Enum(["knit", "purl"]),
 			loops: Type.Integer({ minimum: 1 }),
 			through: Type.Enum(["front", "back"]),
 		},
-		closed,
+		CLOSED,
 	),
 	slipMotion: Type.Object(
 		{
 			do: Type.Literal("slip"),
 			as: Type.Enum(["knitwise", "purlwise"]),
-			yarn_held: Type.Optional(Type.Enum(["front", "back"])),
+			yarnHeld: Type.Optional(Type.Enum(["front", "back"])),
 		},
-		closed,
+		CLOSED,
 	),
 	returnToLeftMotion: Type.Object(
 		{ do: Type.Literal("return_to_left"), loops: Type.Integer({ minimum: 1 }) },
-		closed,
+		CLOSED,
 	),
 	liftStrandMotion: Type.Object(
 		{ do: Type.Literal("lift_strand"), from: Type.Enum(["front", "back"]) },
-		closed,
+		CLOSED,
 	),
 	formLoopMotion: Type.Object(
 		{
@@ -44,11 +44,11 @@ export const operationDefinitions = {
 			yarn: Type.Literal("tail"),
 			on: Type.Literal("thumb"),
 		},
-		closed,
+		CLOSED,
 	),
 	knitHeldMotion: Type.Object(
 		{ do: Type.Literal("knit_held"), yarn: Type.Literal("working") },
-		closed,
+		CLOSED,
 	),
 	plainMotion: Type.Object(
 		{
@@ -61,10 +61,10 @@ export const operationDefinitions = {
 				"pick_up",
 			]),
 		},
-		closed,
+		CLOSED,
 	),
 	operation: Type.Object(
 		{ slug: slug(), label: label(), motions: Type.Array(motion()) },
-		closed,
+		CLOSED,
 	),
 };

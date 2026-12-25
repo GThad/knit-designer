@@ -74,7 +74,7 @@ describe("resolve", () => {
 				{ stitches: [k, { pm: { slug: "a" } }, across(k)] },
 				{
 					stitches: [
-						{ repeat: [p], times: { until_marker: "a" } },
+						{ repeat: [p], times: { untilMarker: "a" } },
 						{ rm: "a" },
 						p,
 					],
@@ -114,7 +114,7 @@ describe("resolve", () => {
 					stitches: [
 						k,
 						k,
-						{ hold: { slug: "rest" }, stitches: { until_remaining: 0 } },
+						{ hold: { slug: "rest" }, stitches: { untilRemaining: 0 } },
 					],
 				},
 				{ stitches: [{ resume: "rest" }, across(p)] },

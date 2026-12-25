@@ -52,7 +52,7 @@ them: each directory's types are in its own `model/`.
   `model/file.ts` has the types they use.
 - `resolve/`: the needle simulation, ported from the reference engine in `docs/spec.html` (since
   deleted from `docs/`; git history keeps it). `evaluate.ts` works out counts from expressions
-  (`per_size`, formulas, measurements, gauges, arithmetic with units, explicit rounding);
+  (`perSize`, formulas, measurements, gauges, arithmetic with units, explicit rounding);
   `state.ts` has helpers for the simulation's state; the other files work motions, stitch entries
   and rows, lay out rows and derive edges. In `model/`, `resolved.ts` is the read-only output,
   `state.ts` the mutable state it is built in and `evaluate.ts` the evaluator's types.

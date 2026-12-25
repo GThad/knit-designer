@@ -19,7 +19,7 @@
         {
           "do": "slip",
           "as": "purlwise",
-          "yarn_held": "front"
+          "yarnHeld": "front"
         },
         {
           "do": "yarn_over"
@@ -152,7 +152,7 @@
                     }
                   ],
                   "times": {
-                    "until_remaining": 0
+                    "untilRemaining": 0
                   }
                 }
               ]
@@ -167,7 +167,7 @@
                     }
                   ],
                   "times": {
-                    "until_remaining": 0
+                    "untilRemaining": 0
                   }
                 }
               ]
@@ -200,7 +200,7 @@
                     }
                   ],
                   "times": {
-                    "until_remaining": 0
+                    "untilRemaining": 0
                   }
                 }
               ]
@@ -233,7 +233,7 @@
                     }
                   ],
                   "times": {
-                    "until_remaining": 0
+                    "untilRemaining": 0
                   }
                 }
               ]
@@ -273,7 +273,7 @@
                     }
                   ],
                   "times": {
-                    "until_remaining": 0
+                    "untilRemaining": 0
                   }
                 }
               ]
@@ -288,7 +288,7 @@
                     }
                   ],
                   "times": {
-                    "until_remaining": 0
+                    "untilRemaining": 0
                   }
                 }
               ]
@@ -317,7 +317,7 @@
                     }
                   ],
                   "times": {
-                    "until_remaining": 0
+                    "untilRemaining": 0
                   }
                 },
                 {

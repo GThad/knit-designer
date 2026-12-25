@@ -129,7 +129,7 @@
                         }
                       ],
                       "times": {
-                        "until_remaining": 0
+                        "untilRemaining": 0
                       }
                     }
                   ]
@@ -144,7 +144,7 @@
                         }
                       ],
                       "times": {
-                        "until_remaining": 0
+                        "untilRemaining": 0
                       }
                     }
                   ]
@@ -179,7 +179,7 @@
                         }
                       ],
                       "times": {
-                        "until_remaining": 0
+                        "untilRemaining": 0
                       }
                     }
                   ]
@@ -202,7 +202,7 @@
                         }
                       ],
                       "times": {
-                        "until_remaining": 0
+                        "untilRemaining": 0
                       }
                     }
                   ]
@@ -234,7 +234,7 @@
                     }
                   ],
                   "times": {
-                    "until_remaining": 0
+                    "untilRemaining": 0
                   }
                 },
                 {

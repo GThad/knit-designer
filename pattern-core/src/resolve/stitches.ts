@@ -23,20 +23,20 @@ const isMarker = (slug: string) => (item: NeedleItem) =>
 const repeat = (work: Work, times: StitchTimes, once: () => void): void => {
 	const { simulation } = work;
 	const { evaluator } = simulation;
-	if (typeof times === "object" && "until_remaining" in times) {
-		const goal = evaluator.count(times.until_remaining);
+	if (typeof times === "object" && "untilRemaining" in times) {
+		const goal = evaluator.count(times.untilRemaining);
 		while (countLoops(simulation.left) > goal) {
 			once();
 		}
 		return;
 	}
-	if (typeof times === "object" && "until_marker" in times) {
+	if (typeof times === "object" && "untilMarker" in times) {
 		const goal = evaluator.count(times.before ?? 0);
 		const beforeMarker = (): number =>
 			countLoops(
 				simulation.left.slice(
 					0,
-					simulation.left.findIndex(isMarker(times.until_marker)),
+					simulation.left.findIndex(isMarker(times.untilMarker)),
 				),
 			);
 		while (beforeMarker() > goal) {
@@ -137,8 +137,8 @@ export const workStitchEntry = (work: Work, entry: StitchEntry): void => {
 		hold(work, entry.hold.slug, entry.stitches);
 	} else if ("resume" in entry) {
 		resume(work, entry.resume);
-	} else if ("pick_up" in entry) {
-		pickUp(work, entry.pick_up, entry.with, entry.stitches);
+	} else if ("pickUp" in entry) {
+		pickUp(work, entry.pickUp, entry.with, entry.stitches);
 	} else {
 		row.events.push({
 			kind: "catch",

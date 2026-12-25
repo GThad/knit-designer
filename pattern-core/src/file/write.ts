@@ -1,10 +1,10 @@
-import { PatternSchema } from "../model/schema/pattern.ts";
+import { PATTERN_SCHEMA } from "../model/schema/pattern.ts";
 import type { Pattern } from "../model/schema/types.ts";
 import type { SchemaNode, WriteOptions } from "./model/file.ts";
 
 const DEFAULT_INDENT = 2;
 
-const encoder = new TextEncoder();
+const ENCODER = new TextEncoder();
 
 const isObject = (value: unknown): value is Readonly<Record<string, unknown>> =>
 	typeof value === "object" && value !== null && !Array.isArray(value);
@@ -12,17 +12,17 @@ const isObject = (value: unknown): value is Readonly<Record<string, unknown>> =>
 // Every keyword SchemaNode names is optional, so any object can be read as one.
 const isSchemaNode = (value: unknown): value is SchemaNode => isObject(value);
 
-const root: SchemaNode = PatternSchema;
-const definitions: Readonly<Record<string, unknown>> = PatternSchema.$defs;
-const anything: SchemaNode = {};
+const ROOT: SchemaNode = PATTERN_SCHEMA;
+const DEFINITIONS: Readonly<Record<string, unknown>> = PATTERN_SCHEMA.$defs;
+const ANYTHING: SchemaNode = {};
 
 const resolve = (schema: SchemaNode): SchemaNode => {
 	if (schema.$ref === undefined) {
 		return schema;
 	}
-	const target = definitions[schema.$ref];
+	const target = DEFINITIONS[schema.$ref];
 	if (!isSchemaNode(target)) {
-		return anything;
+		return ANYTHING;
 	}
 	return resolve(target);
 };
@@ -47,10 +47,10 @@ const fits = (
 };
 
 const itemSchema = (node: SchemaNode, index: number): SchemaNode => {
-	const { items = anything } = node;
+	const { items = ANYTHING } = node;
 	// A tuple lists one schema per position; an array has one for every item.
 	if ("length" in items) {
-		return items[index] ?? anything;
+		return items[index] ?? ANYTHING;
 	}
 	return items;
 };
@@ -84,8 +84,8 @@ const layOut = (value: unknown, schema: SchemaNode): unknown => {
 		return ordered;
 	}
 	if (node.patternProperties !== undefined) {
-		// A record, such as per_size: its keys are data, so they keep their order.
-		const [entry = anything] = Object.values(node.patternProperties);
+		// A record, such as perSize: its keys are data, so they keep their order.
+		const [entry = ANYTHING] = Object.values(node.patternProperties);
 		return Object.fromEntries(
 			Object.entries(value).map(([key, item]) => [key, layOut(item, entry)]),
 		);
@@ -97,9 +97,9 @@ const layOut = (value: unknown, schema: SchemaNode): unknown => {
  * Writes a pattern as a pattern file.
  *
  * @remarks
- * Storing the bytes is the caller's job. Every object's keys come in schema
- * order, so the same pattern with the same options always gives the same
- * bytes, and a file {@link read} returns writes back unchanged.
+ * Every object's keys come in schema order, so the same pattern with the same
+ * options always gives the same bytes, and a file {@link read} returns writes
+ * back unchanged.
  *
  * @param pattern - The pattern to write.
  * @param options - How to lay out the file.
@@ -109,4 +109,4 @@ export const write = (
 	pattern: Pattern,
 	{ indent = DEFAULT_INDENT }: WriteOptions = {},
 ): Uint8Array =>
-	encoder.encode(`${JSON.stringify(layOut(pattern, root), null, indent)}\n`);
+	ENCODER.encode(`${JSON.stringify(layOut(pattern, ROOT), null, indent)}\n`);

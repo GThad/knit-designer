@@ -82,7 +82,7 @@
         {
           "do": "slip",
           "as": "purlwise",
-          "yarn_held": "back"
+          "yarnHeld": "back"
         }
       ]
     },
@@ -93,7 +93,7 @@
         {
           "do": "slip",
           "as": "purlwise",
-          "yarn_held": "front"
+          "yarnHeld": "front"
         }
       ]
     },
@@ -159,7 +159,7 @@
                         }
                       ],
                       "times": {
-                        "until_remaining": 0
+                        "untilRemaining": 0
                       }
                     }
                   ]
@@ -174,7 +174,7 @@
                         }
                       ],
                       "times": {
-                        "until_remaining": 0
+                        "untilRemaining": 0
                       }
                     }
                   ]
@@ -193,7 +193,7 @@
                         }
                       ],
                       "times": {
-                        "until_remaining": 0
+                        "untilRemaining": 0
                       }
                     }
                   ]
@@ -212,7 +212,7 @@
                         }
                       ],
                       "times": {
-                        "until_remaining": 0
+                        "untilRemaining": 0
                       }
                     }
                   ]
@@ -233,7 +233,7 @@
                     }
                   ],
                   "times": {
-                    "until_remaining": 0
+                    "untilRemaining": 0
                   }
                 }
               ]
@@ -248,7 +248,7 @@
                     }
                   ],
                   "times": {
-                    "until_remaining": 0
+                    "untilRemaining": 0
                   }
                 }
               ]
@@ -277,7 +277,7 @@
                     }
                   ],
                   "times": {
-                    "until_remaining": 0
+                    "untilRemaining": 0
                   }
                 },
                 {

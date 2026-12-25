@@ -12,7 +12,7 @@ const minimal = (pieces: Pattern["pieces"]): Pattern => ({
 });
 
 const keysIn = (text: string): string[] =>
-	[...text.matchAll(/"(?<key>[a-z_]+)":/gu)].map(({ groups }) => {
+	[...text.matchAll(/"(?<key>[A-Za-z]+)":/gu)].map(({ groups }) => {
 		const { key = "" } = groups ?? {};
 		return key;
 	});
@@ -53,7 +53,7 @@ describe("write", () => {
 										short: true,
 										stitches: [
 											{
-												times: { until_remaining: 0 },
+												times: { untilRemaining: 0 },
 												repeat: [{ yarn: "mc", operation: "k" }],
 											},
 										],
@@ -80,12 +80,12 @@ describe("write", () => {
 			"operation",
 			"yarn",
 			"times",
-			"until_remaining",
+			"untilRemaining",
 			"short",
 		]);
 	});
 
-	it("keeps the order of keys that are data, such as per_size's sizes", () => {
+	it("keeps the order of keys that are data, such as perSize's sizes", () => {
 		const text = textOf(
 			write(
 				minimal([
@@ -97,7 +97,7 @@ describe("write", () => {
 								rows: [
 									{
 										repeat: [],
-										times: { per_size: { m: 2, s: 1, l: 3 } },
+										times: { perSize: { m: 2, s: 1, l: 3 } },
 									},
 								],
 							},

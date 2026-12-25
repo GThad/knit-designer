@@ -155,7 +155,7 @@
                     }
                   ],
                   "times": {
-                    "per_size": {
+                    "perSize": {
                       "s": 21,
                       "m": 25,
                       "l": 29
@@ -195,7 +195,7 @@
                         }
                       ],
                       "times": {
-                        "until_remaining": 2
+                        "untilRemaining": 2
                       }
                     },
                     {
@@ -238,7 +238,7 @@
                         }
                       ],
                       "times": {
-                        "until_remaining": 0
+                        "untilRemaining": 0
                       }
                     }
                   ]
@@ -265,7 +265,7 @@
                         }
                       ],
                       "times": {
-                        "until_remaining": 0
+                        "untilRemaining": 0
                       }
                     }
                   ]
@@ -280,14 +280,14 @@
                         }
                       ],
                       "times": {
-                        "until_remaining": 0
+                        "untilRemaining": 0
                       }
                     }
                   ]
                 }
               ],
               "times": {
-                "per_size": {
+                "perSize": {
                   "s": 2,
                   "m": 3,
                   "l": 3
@@ -321,7 +321,7 @@
                         }
                       ],
                       "times": {
-                        "until_remaining": 3
+                        "untilRemaining": 3
                       }
                     },
                     {
@@ -344,7 +344,7 @@
                         }
                       ],
                       "times": {
-                        "until_remaining": 0
+                        "untilRemaining": 0
                       }
                     }
                   ]
@@ -361,7 +361,7 @@
                             }
                           ],
                           "times": {
-                            "until_remaining": 0
+                            "untilRemaining": 0
                           }
                         }
                       ]
@@ -376,14 +376,14 @@
                             }
                           ],
                           "times": {
-                            "until_remaining": 0
+                            "untilRemaining": 0
                           }
                         }
                       ]
                     }
                   ],
                   "times": {
-                    "per_size": {
+                    "perSize": {
                       "s": 1,
                       "m": 1,
                       "l": 2
@@ -392,7 +392,7 @@
                 }
               ],
               "times": {
-                "per_size": {
+                "perSize": {
                   "s": 3,
                   "m": 5,
                   "l": 4
@@ -423,7 +423,7 @@
                     }
                   ],
                   "times": {
-                    "until_remaining": 0
+                    "untilRemaining": 0
                   }
                 },
                 {

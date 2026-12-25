@@ -99,29 +99,6 @@
 			}
 		},
 		{
-			// The pattern format names its properties in snake_case (first_row,
-			// until_remaining, per_size, ...), and pattern-core builds its schema
-			// and test patterns from object literals with those names.
-			"includes": ["pattern-core/**"],
-			"linter": {
-				"rules": {
-					"style": {
-						"useNamingConvention": {
-							"level": "error",
-							"options": {
-								"conventions": [
-									{
-										"selector": { "kind": "objectLiteralProperty" },
-										"formats": ["camelCase", "snake_case"]
-									}
-								]
-							}
-						}
-					}
-				}
-			}
-		},
-		{
 			// pattern-core's src/index.ts is its single public entry point, and
 			// other packages may import only from it, so it re-exports.
 			"includes": ["pattern-core/src/index.ts"],

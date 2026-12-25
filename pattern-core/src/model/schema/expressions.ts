@@ -1,5 +1,5 @@
 import Type from "typebox";
-import { closed, slug } from "./common.ts";
+import { CLOSED, slug } from "./common.ts";
 
 /**
  * A count or a length: a number, or an expression that evaluates to one.
@@ -43,26 +43,26 @@ export const rowTimes = () =>
 	Type.Union([expression(), Type.Ref("untilStitches")]);
 
 /** The definitions of expressions and of the conditions that end repeats. */
-export const expressionDefinitions = {
-	perSize: Type.Object({ per_size: Type.Record(slug(), expression()) }, closed),
-	formulaReference: Type.Object({ formula: slug() }, closed),
-	measurementReference: Type.Object({ measurement: slug() }, closed),
+export const EXPRESSION_DEFINITIONS = {
+	perSize: Type.Object({ perSize: Type.Record(slug(), expression()) }, CLOSED),
+	formulaReference: Type.Object({ formula: slug() }, CLOSED),
+	measurementReference: Type.Object({ measurement: slug() }, CLOSED),
 	gaugeReference: Type.Object(
 		{ gauge: slug(), of: Type.Enum(["stitches", "rows", "width", "height"]) },
-		closed,
+		CLOSED,
 	),
-	add: Type.Object({ add: Type.Array(expression(), { minItems: 2 }) }, closed),
+	add: Type.Object({ add: Type.Array(expression(), { minItems: 2 }) }, CLOSED),
 	subtract: Type.Object(
 		{ subtract: Type.Array(expression(), { minItems: 2 }) },
-		closed,
+		CLOSED,
 	),
 	multiply: Type.Object(
 		{ multiply: Type.Array(expression(), { minItems: 2 }) },
-		closed,
+		CLOSED,
 	),
 	divide: Type.Object(
 		{ divide: Type.Tuple([expression(), expression()]) },
-		closed,
+		CLOSED,
 	),
 	round: Type.Object(
 		{
@@ -70,12 +70,12 @@ export const expressionDefinitions = {
 			to: Type.Number({ exclusiveMinimum: 0 }),
 			direction: Type.Enum(["nearest", "up", "down"]),
 		},
-		closed,
+		CLOSED,
 	),
-	untilRemaining: Type.Object({ until_remaining: expression() }, closed),
+	untilRemaining: Type.Object({ untilRemaining: expression() }, CLOSED),
 	untilMarker: Type.Object(
-		{ until_marker: slug(), before: Type.Optional(expression()) },
-		closed,
+		{ untilMarker: slug(), before: Type.Optional(expression()) },
+		CLOSED,
 	),
-	untilStitches: Type.Object({ until_stitches: expression() }, closed),
+	untilStitches: Type.Object({ untilStitches: expression() }, CLOSED),
 };
