@@ -161,18 +161,38 @@ action under test) and a then (what comes of it).
   value itself can be compared.
 - Write what the then depends on in the test. Test data is hardcoded: constants and literals,
   spread to change a part (`{ ...EMPTY, finishing: [{ ...SEAM, inset: 0 }] }`), not functions
-  that build it. Functions that generate test data come with property-based tests
-  ([#64](https://github.com/GThad/knit-designer/issues/64)). A given shared by every test in a
+  that build it. Property-based tests are the exception (below). A given shared by every test in a
   `describe` may go at the top of that `describe`.
 - Use `it` for one case and `it.each` for a fixed set of cases that must all pass, with the case
   in the test's name (`"can be sewn by %s"`), never a loop inside one test.
-- Where a unit accepts or rejects input, write one `it` for the positive case, parameterized with
-  `it.each` over several valid inputs, and one `it` for each way the input can be wrong. Each
-  negative test asserts on the issue it expects, so their assertions differ; repeating the setup
-  between them is fine.
-- Test the code's own logic, not a library's. Which documents break the pattern format's rules,
-  and the issues `read` reports for each, are left to property-based tests, which can try many
-  documents (#64). Types aren't tested either: the typecheck checks them.
+- Where a unit accepts or rejects input, write one `it` for the positive case and one `it` for each
+  way the input can be wrong. The positive case is a property over valid inputs, an `it.each` over
+  realistic ones such as the example files, or both. Each negative test asserts on the issue it
+  expects, so their assertions differ; repeating the setup between them is fine.
+- Test the code's own logic, not a library's. Types aren't tested either: the typecheck checks
+  them.
+- Inputs that are files, such as example pattern files, are kept as files, in the project's
+  `test/unit/data/`. Everything else, including expected results, is TypeScript, so the compiler
+  checks it against the types: no expected output in JSON files, and no snapshots.
+
+**Property-based tests.** Where a then holds for every input of a kind, such as "any pattern reads
+back as written", the test is a property: [fast-check](https://fast-check.dev/) generates the
+inputs, through `it.prop` from `@fast-check/vitest`. Properties sit beside example tests, in the
+same files and `describe`s, and follow the same conventions, with two differences:
+
+- The given is an arbitrary, a generator of inputs, instead of hardcoded data. Arbitraries are
+  test data, so they live in `test/unit/data/` and are named for what they generate
+  (`PATTERNS`). Expected results are written in the test, from the generated input.
+- Which documents break the pattern format's rules, and the issues `read` reports for each, are
+  tested by properties: a valid pattern changed in one place, such as given a property no object
+  of its shape has, and the one issue that change gets.
+
+Each property tries 10 inputs per run, set with `fc.configureGlobal` in each project's Vitest setup
+file, so the unit tests stay fast. A failing property prints its seed and the smallest input it
+found that fails (the counterexample). Passing `{ seed, path }` as the property's parameters
+replays it. Example tests stay for realistic cases, such as the example files, and for specific
+bugs.
+
 - Inputs that are files, such as example pattern files, are kept as files, in the project's
   `test/unit/data/`. Everything else, including expected results, is TypeScript, so the compiler
   checks it against the types: no expected output in JSON files, and no snapshots.
