@@ -56,15 +56,23 @@ jobs:
           github_token: ${{ github.token }}
           prompt: |
             Follow the instructions in .github/agent-prompts/code-review.md to review pull request ${{ github.event.pull_request.number }} in ${{ github.repository }}, at commit ${{ github.event.pull_request.head.sha }}.
+          # Runs every subagent in the foreground. In a headless run Claude Code
+          # can otherwise start the review agents in the background and end the
+          # session's turn before they return, so the review gave its result
+          # unfinished after about a minute (#70).
+          settings: |
+            {"env":{"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS":"1"}}
           # The action runs in auto mode: these commands run without the safety
           # review, and the review decides any other command. The JSON schema
           # gives the step's structured_output, read by the next step.
           claude_args: |
             --model claude-opus-5-5
             --allowedTools "Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*),Bash(gh api repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/comments:*),mcp__github_inline_comment__create_inline_comment"
-            --json-schema '{"type":"object","properties":{"issues":{"type":"integer","minimum":0},"summary":{"type":"string"}},"required":["issues","summary"],"additionalProperties":false}'
-      # Fails unless the review gave a result with no issues; a missing or
-      # malformed result fails too.
+            --json-schema '{"type":"object","properties":{"complete":{"type":"boolean"},"issues":{"type":"integer","minimum":0},"summary":{"type":"string"}},"required":["complete","issues","summary"],"additionalProperties":false}'
+      # Fails unless the review gave a result, finished every step and found
+      # no issues; a missing or malformed result fails too. An unfinished
+      # review fails whatever its issue count, so a pass never depends on how
+      # the model words one.
       - name: Pass Only Without Issues
         env:
           RESULT: ${{ steps.review.outputs.structured_output }}
@@ -74,6 +82,10 @@ jobs:
             exit 1
           fi
           jq -r '.summary' <<<"$RESULT" >>"$GITHUB_STEP_SUMMARY"
+          if [ "$(jq -r '.complete' <<<"$RESULT")" != "true" ]; then
+            echo "::error::The review didn't finish; rerun it."
+            exit 1
+          fi
           issues="$(jq -r '.issues' <<<"$RESULT")"
           if [ "$issues" != "0" ]; then
             echo "::error::The review found $issues issue(s); see its comments on the pull request."
