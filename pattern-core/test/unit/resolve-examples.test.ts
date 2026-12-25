@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { type ResolvedPattern, resolve } from "../../src/index.ts";
-import { EXAMPLES, examplePattern } from "./data/examples.ts";
+import { EXAMPLE_FILES, exampleFilePattern } from "./data/example-files.ts";
 import { RESOLVED, type ResolvedSummary } from "./data/resolved/index.ts";
 
 /** The reference digest rounds positions to millionths. */
@@ -99,7 +99,7 @@ const summarize = (resolved: ResolvedPattern): ResolvedSummary => ({
 
 /** Resolves a pattern in every size, or once for no size if it has none. */
 const resolveEverySize = (name: string): ResolvedPattern[] => {
-	const pattern = examplePattern(name);
+	const pattern = exampleFilePattern(name);
 	const sizes: (string | undefined)[] = pattern.sizes.map((size) => size.slug);
 	if (sizes.length === 0) {
 		sizes.push(undefined);
@@ -114,10 +114,10 @@ describe("resolve", () => {
 
 			const names = Object.keys(RESOLVED).toSorted(byName);
 
-			expect(names).toEqual(EXAMPLES.toSorted(byName));
+			expect(names).toEqual(EXAMPLE_FILES.toSorted(byName));
 		});
 
-		it.each(EXAMPLES)(
+		it.each(EXAMPLE_FILES)(
 			"match the reference engine in every size: %s",
 			(name) => {
 				const resolved = resolveEverySize(name);
@@ -126,7 +126,7 @@ describe("resolve", () => {
 			},
 		);
 
-		it.each(EXAMPLES)("have no issues in any size: %s", (name) => {
+		it.each(EXAMPLE_FILES)("have no issues in any size: %s", (name) => {
 			const resolved = resolveEverySize(name);
 
 			expect(resolved.flatMap((each) => each.issues)).toEqual([]);

@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { FORMAT_VERSION, type Pattern, read, write } from "../../src/index.ts";
 import { bytesOf } from "./bytes.ts";
-import { EXAMPLES, examplePattern } from "./data/examples.ts";
+import { EXAMPLE_FILES, exampleFilePattern } from "./data/example-files.ts";
 import { EMPTY, SWATCH } from "./data/patterns.ts";
 
 /** Valid patterns, by what they are. */
 const VALID: readonly (readonly [string, Pattern])[] = [
 	["an empty pattern", EMPTY],
 	["a swatch", SWATCH],
-	...EXAMPLES.map(
-		(name) => [`the ${name} example`, examplePattern(name)] as const,
+	...EXAMPLE_FILES.map(
+		(name) => [`the ${name} example`, exampleFilePattern(name)] as const,
 	),
 ];
 

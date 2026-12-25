@@ -21,7 +21,7 @@ Import it only through its entry point, `src/index.ts`.
   to be is told by its keys, and only that shape's issues are reported.
 - `write(pattern, options?)`: writes a `Pattern` as a file's bytes, with every object's keys in
   schema order, so the same pattern with the same options always gives the same bytes. `indent`
-  (default 2) sets the spaces per level. Every example file in `test/unit/data/examples/`
+  (default 2) sets the spaces per level. Every example file in `test/unit/data/example-files/`
   round-trips byte for byte.
 - `resolve(pattern, size)`: runs a pattern's rows on a model of the needles, for one size
   (`undefined` for a pattern without sizes), piece by piece. It returns a `ResolvedPattern`: every
@@ -89,8 +89,8 @@ them: each directory's types are in its own `model/`.
 `test/unit/` covers each part, following the given / when / then convention in the root README.
 The test data is in `test/unit/data/`:
 
-- `examples/`: example files, patterns in the format as they are kept on the filesystem, which
-  `examples.ts` loads.
+- `example-files/`: example files, patterns in the format as they are kept on the filesystem,
+  which `example-files.ts` loads.
 - `patterns.ts`: test data of the domain, small hardcoded patterns and parts of patterns for
   givens.
 - `resolved/`: what resolving each example gives in each size, one module per example (stitch

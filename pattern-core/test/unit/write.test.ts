@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FORMAT_VERSION, type Pattern, read, write } from "../../src/index.ts";
 import { textOf } from "./bytes.ts";
-import { EXAMPLES, exampleBytes } from "./data/examples.ts";
+import { EXAMPLE_FILES, exampleFileBytes } from "./data/example-files.ts";
 import { EMPTY } from "./data/patterns.ts";
 
 describe("write", () => {
@@ -156,8 +156,8 @@ describe("write", () => {
 	});
 
 	describe("a pattern read from a file", () => {
-		it.each(EXAMPLES)("writes the file back byte for byte: %s", (name) => {
-			const file = exampleBytes(name);
+		it.each(EXAMPLE_FILES)("writes the file back byte for byte: %s", (name) => {
+			const file = exampleFileBytes(name);
 			const result = read(file);
 			if (!result.ok) {
 				throw new Error(`${name}.json can't be read`);

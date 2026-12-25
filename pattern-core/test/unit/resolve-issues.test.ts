@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type Pattern, resolve } from "../../src/index.ts";
-import { examplePattern } from "./data/examples.ts";
+import { exampleFilePattern } from "./data/example-files.ts";
 import {
 	BIND_OFF,
 	CAST_ON,
@@ -159,7 +159,7 @@ describe("resolve", () => {
 		it("reports a pick-up edge issue once for the segment", () => {
 			// picked-up-band, with the band's pick-up segment made a pattern
 			// segment.
-			const example = examplePattern("picked-up-band");
+			const example = exampleFilePattern("picked-up-band");
 			const [panel, band] = example.pieces;
 			const [pickUp, ...rest] = band?.segments ?? [];
 			if (panel === undefined || band === undefined || pickUp === undefined) {

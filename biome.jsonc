@@ -6,9 +6,9 @@
 		"useIgnoreFile": true
 	},
 	"files": {
-		// The example patterns are in the pattern format's own layout, which
+		// The example files are in the pattern format's own layout, which
 		// write() must reproduce byte for byte, not in Biome's.
-		"includes": ["**", "!pattern-core/test/unit/data/examples"]
+		"includes": ["**", "!pattern-core/test/unit/data/example-files"]
 	},
 	"markdown": {
 		// Starlight pages start with YAML frontmatter. Without this, Biome

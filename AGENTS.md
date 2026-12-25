@@ -21,7 +21,7 @@ Linux/WSL: Electron needs `libnss3 libasound2t64 libxss1`; e2e tests need a disp
 ## Layout
 
 `pattern-core` (pure TS format library; test data in `test/unit/data/`: example files in
-`examples/`, domain patterns, expected resolve results),
+`example-files/`, domain patterns, expected resolve results),
 `knit-designer-desktop` (Electron: main, preload, renderer, shared), `docs` (Starlight site),
 `scripts/pr-template-check` (PR description check), `scripts/determine-risk` (CODEOWNERS matching
 for the risk gate), `scripts/clean`, `.github/workflows/`
