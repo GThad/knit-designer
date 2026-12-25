@@ -1,10 +1,11 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { Pattern } from "../../src/index.ts";
+import type { Pattern } from "../../../src/index.ts";
 
-// The example patterns in test/fixtures/examples/, for tests to use as givens.
+// The example files: pattern files as they are kept on the filesystem, in
+// examples/, for tests to use as givens.
 
-const EXAMPLES_DIR = join(import.meta.dirname, "../fixtures/examples");
+const EXAMPLES_DIR = join(import.meta.dirname, "examples");
 
 /** The names of the example patterns, without `.json`. */
 export const EXAMPLES = readdirSync(EXAMPLES_DIR)

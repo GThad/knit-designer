@@ -10,7 +10,7 @@ import {
 	P,
 	PURL_ACROSS,
 	STOCKINETTE,
-} from "./patterns.ts";
+} from "./data/patterns.ts";
 
 describe("resolve", () => {
 	describe("a knit two together", () => {

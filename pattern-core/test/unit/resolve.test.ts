@@ -7,7 +7,7 @@ import {
 	MC,
 	STOCKINETTE,
 	SWATCH,
-} from "./patterns.ts";
+} from "./data/patterns.ts";
 
 describe("resolve", () => {
 	describe("a stockinette swatch", () => {

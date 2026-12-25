@@ -38,7 +38,9 @@ display: WSLg provides one; elsewhere, run them under `xvfb-run` (`sudo apt inst
 - `.github/workflows/`: the CI workflows, and `.github/actions/setup` the setup steps they share.
 - `tsconfig.base.json`: the one shared TypeScript config; each project's tsconfig extends it.
 - Each project keeps its tests in its own `test/` folder: `test/unit/`, and `test/e2e/` for the desktop app.
-  pattern-core's example patterns are test fixtures, in `pattern-core/test/fixtures/examples/`.
+  pattern-core's test data is in `pattern-core/test/unit/data/`: its example files (pattern
+  files, in `examples/`), patterns as domain objects, and the expected results of resolving each
+  example.
 
 ## Commands
 
@@ -170,7 +172,9 @@ action under test) and a then (what comes of it).
 - Test the code's own logic, not a library's. Which documents break the pattern format's rules is
   TypeBox's work, and is left to property-based tests, which can try many documents (#64);
   example tests cover how `read` reports a broken rule, with one example of each kind of issue.
-- No snapshots. pattern-core's reference results are the one golden file.
+- Inputs that are files, such as example pattern files, are kept as files, in the project's
+  `test/unit/data/`. Everything else, including expected results, is TypeScript, so the compiler
+  checks it against the types: no expected output in JSON files, and no snapshots.
 
 **Dependencies.** Versions are pinned exactly, and the lockfile is committed. pnpm refuses
 versions published less than a day ago and runs no install scripts; keep it that way. Update

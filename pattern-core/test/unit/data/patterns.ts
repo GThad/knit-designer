@@ -1,6 +1,7 @@
-import { FORMAT_VERSION, type Pattern } from "../../src/index.ts";
+import { FORMAT_VERSION, type Pattern } from "../../../src/index.ts";
 
-// Hardcoded patterns and parts of patterns, for tests to build givens from.
+// Test data of the domain: hardcoded patterns and parts of patterns, for tests
+// to build givens from.
 
 type Piece = Pattern["pieces"][number];
 type Segment = Piece["segments"][number];

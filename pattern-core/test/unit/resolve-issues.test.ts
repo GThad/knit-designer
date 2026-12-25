@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type Pattern, resolve } from "../../src/index.ts";
-import { examplePattern } from "./examples.ts";
+import { examplePattern } from "./data/examples.ts";
 import {
 	BIND_OFF,
 	CAST_ON,
@@ -9,7 +9,7 @@ import {
 	KNIT_ACROSS,
 	MC,
 	STOCKINETTE,
-} from "./patterns.ts";
+} from "./data/patterns.ts";
 
 /** Casts on 6 stitches, enough to work and bind off a few in one row. */
 const CAST_ON_6 = {

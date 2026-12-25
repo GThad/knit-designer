@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { FORMAT_VERSION, type Pattern, read, write } from "../../src/index.ts";
 import { textOf } from "./bytes.ts";
-import { EXAMPLES, exampleBytes } from "./examples.ts";
-import { EMPTY } from "./patterns.ts";
+import { EXAMPLES, exampleBytes } from "./data/examples.ts";
+import { EMPTY } from "./data/patterns.ts";
 
 describe("write", () => {
 	describe("a pattern whose keys are out of order", () => {

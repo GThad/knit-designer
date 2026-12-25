@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { read } from "../../src/index.ts";
 import { bytesOf } from "./bytes.ts";
-import { EMPTY } from "./patterns.ts";
+import { EMPTY } from "./data/patterns.ts";
 
 describe("read", () => {
 	// How read reports a file that doesn't match the format: one issue for

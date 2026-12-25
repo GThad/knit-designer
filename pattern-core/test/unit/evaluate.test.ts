@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Pattern } from "../../src/index.ts";
 import { createEvaluator } from "../../src/resolve/evaluate.ts";
-import { EMPTY } from "./patterns.ts";
+import { EMPTY } from "./data/patterns.ts";
 
 const sized: Pattern = {
 	...EMPTY,

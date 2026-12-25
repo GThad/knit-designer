@@ -1,22 +1,8 @@
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { type ResolvedPattern, resolve } from "../../src/index.ts";
-import { EXAMPLES, examplePattern } from "./examples.ts";
-
-// reference-results.json holds what the reference engine (the simulator in
-// docs/spec.html, which this library's resolver is ported from; that page has
-// since been deleted from docs/, and git history keeps it) derives from
-// each example in each size. `layout` is a digest of every loop's position,
-// every row and every edge point and seam pair, so any change to the layout
-// shows up; the other fields say roughly what changed.
-
-const reference: Record<string, unknown[]> = JSON.parse(
-	readFileSync(join(import.meta.dirname, "fixtures/reference-results.json"), {
-		encoding: "utf8",
-	}),
-);
+import { EXAMPLES, examplePattern } from "./data/examples.ts";
+import { RESOLVED, type ResolvedSummary } from "./data/resolved/index.ts";
 
 /** The reference digest rounds positions to millionths. */
 const PRECISION = 1e6;
@@ -81,27 +67,33 @@ const layoutDigest = (resolved: ResolvedPattern): string => {
 		.slice(0, DIGEST_LENGTH);
 };
 
-const summarize = (resolved: ResolvedPattern) => ({
+/** A resolved pattern summed up, as the expected results are. */
+const summarize = (resolved: ResolvedPattern): ResolvedSummary => ({
 	size: resolved.size ?? null,
 	loops: resolved.loops.length,
 	pieces: resolved.pieces.map((piece) => ({
 		slug: piece.slug,
 		rows: piece.rows.length,
 		patternRows: piece.patternRows,
-		segments: piece.segments.map((segment) => [segment.rows, segment.stitches]),
-		edges: Object.fromEntries(
-			Object.entries(piece.edges).map(([edge, points]) => [
-				edge,
-				points.length,
-			]),
+		segments: piece.segments.map(
+			(segment) => [segment.rows, segment.stitches] as const,
 		),
+		edges: {
+			left: piece.edges.left.length,
+			right: piece.edges.right.length,
+			top: piece.edges.top.length,
+			bottom: piece.edges.bottom.length,
+		},
 		markers: [...piece.markers.keys()],
 	})),
-	seams: resolved.seams.map((seam) => [
-		seam.points[0].length,
-		seam.points[1].length,
-		seam.pairs.length,
-	]),
+	seams: resolved.seams.map(
+		(seam) =>
+			[
+				seam.points[0].length,
+				seam.points[1].length,
+				seam.pairs.length,
+			] as const,
+	),
 	layout: layoutDigest(resolved),
 });
 
@@ -120,7 +112,7 @@ describe("resolve", () => {
 		it("each have a reference result", () => {
 			const byName = (a: string, b: string) => a.localeCompare(b);
 
-			const names = Object.keys(reference).toSorted(byName);
+			const names = Object.keys(RESOLVED).toSorted(byName);
 
 			expect(names).toEqual(EXAMPLES.toSorted(byName));
 		});
@@ -130,7 +122,7 @@ describe("resolve", () => {
 			(name) => {
 				const resolved = resolveEverySize(name);
 
-				expect(resolved.map(summarize)).toEqual(reference[name]);
+				expect(resolved.map(summarize)).toEqual(RESOLVED[name]);
 			},
 		);
 

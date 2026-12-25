@@ -8,7 +8,7 @@
 	"files": {
 		// The example patterns are in the pattern format's own layout, which
 		// write() must reproduce byte for byte, not in Biome's.
-		"includes": ["**", "!pattern-core/test/fixtures"]
+		"includes": ["**", "!pattern-core/test/unit/data/examples"]
 	},
 	"markdown": {
 		// Starlight pages start with YAML frontmatter. Without this, Biome
@@ -90,6 +90,16 @@
 				"rules": {
 					"complexity": { "noExcessiveLinesPerFunction": "off" },
 					"style": { "noMagicNumbers": "off" }
+				}
+			}
+		},
+		{
+			// The expected results of resolving the examples include a digest of
+			// each layout: hex strings that only look like secrets.
+			"includes": ["pattern-core/test/unit/data/resolved/**"],
+			"linter": {
+				"rules": {
+					"security": { "noSecrets": "off" }
 				}
 			}
 		},

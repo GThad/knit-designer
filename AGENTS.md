@@ -20,7 +20,8 @@ Linux/WSL: Electron needs `libnss3 libasound2t64 libxss1`; e2e tests need a disp
 
 ## Layout
 
-`pattern-core` (pure TS format library; example patterns in `test/fixtures/examples/`),
+`pattern-core` (pure TS format library; test data in `test/unit/data/`: example files in
+`examples/`, domain patterns, expected resolve results),
 `knit-designer-desktop` (Electron: main, preload, renderer, shared), `docs` (Starlight site),
 `scripts/pr-template-check` (PR description check), `scripts/determine-risk` (CODEOWNERS matching
 for the risk gate), `scripts/clean`, `.github/workflows/`
@@ -80,11 +81,12 @@ covering only its own files: `pnpm --filter <project> run <script>`.
   `any`/`arrayContaining`, no length-only checks), blank lines between. What the then depends on is
   written in the test (test data hardcoded: constants, literals, spreads; no data-building functions
   until property tests, #64; a given shared by a whole `describe` may sit at its top). `it` for one
-  case, `it.each` for a fixed set (case in the name), no loops in a test, no snapshots.
-  Accept/reject units: one positive `it.each` over valid inputs; one `it` per way input can be
-  wrong, each asserting its own issue (duplication between them is fine). Test our logic, not a
-  library's: which documents break the format's rules (TypeBox's work) waits for property tests
-  (#64); example tests cover how `read` reports issues, one per kind.
+  case, `it.each` for a fixed set (case in the name), no loops in a test, no snapshots; only file
+  inputs (example files) live as files, all else (expected results too) is TypeScript. Accept/reject
+  units: one positive `it.each` over valid inputs; one `it` per way input can be wrong, each
+  asserting its own issue (duplication between them is fine). Test our logic, not a library's: which
+  documents break the format's rules (TypeBox's work) waits for property tests (#64); example tests
+  cover how `read` reports issues, one per kind.
 - Smoke suite = e2e tests tagged `{ tag: "@smoke" }`; runs on every PR in `Knit Designer
   Desktop`, so it gates merging. Tag only fast tests of
   core paths (starts, a pattern opens, saving works); keep it within a few minutes.

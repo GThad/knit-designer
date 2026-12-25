@@ -21,8 +21,8 @@ Import it only through its entry point, `src/index.ts`.
   to be is told by its keys, and only that shape's issues are reported.
 - `write(pattern, options?)`: writes a `Pattern` as a file's bytes, with every object's keys in
   schema order, so the same pattern with the same options always gives the same bytes. `indent`
-  (default 2) sets the spaces per level. Every example in `test/fixtures/examples/` round-trips
-  byte for byte.
+  (default 2) sets the spaces per level. Every example file in `test/unit/data/examples/`
+  round-trips byte for byte.
 - `resolve(pattern, size)`: runs a pattern's rows on a model of the needles, for one size
   (`undefined` for a pattern without sizes), piece by piece. It returns a `ResolvedPattern`: every
   row and loop with its stitch, yarn and the loops it was made from, laid out across the fabric
@@ -87,11 +87,16 @@ them: each directory's types are in its own `model/`.
 ## Tests
 
 `test/unit/` covers each part, following the given / when / then convention in the root README.
-Example patterns in the format are in `test/fixtures/examples/`; `test/unit/examples.ts` loads them,
-and `patterns.ts` has small hardcoded patterns and parts of patterns for givens.
-`resolve-examples.test.ts` checks every example in every size against
-`test/unit/fixtures/reference-results.json`: what the reference engine derives
-(stitch and row counts, edges, seams, and a digest of every loop's position and every row). A
-change there means the resolver no longer agrees with the reference engine.
+The test data is in `test/unit/data/`:
+
+- `examples/`: example files, patterns in the format as they are kept on the filesystem, which
+  `examples.ts` loads.
+- `patterns.ts`: test data of the domain, small hardcoded patterns and parts of patterns for
+  givens.
+- `resolved/`: what resolving each example gives in each size, one module per example (stitch
+  and row counts, edges, seams, and a digest of every loop's position and every row), typed by
+  `ResolvedSummary`. `resolve-examples.test.ts` checks every example against it. The values
+  were first made by the reference engine the resolver was ported from, so a change there means
+  the resolver no longer agrees with it.
 
 Resolving takes about 1.5 to 3.5 µs per loop (a 400-stitch by 1,000-row piece in about 1 s).
