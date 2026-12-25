@@ -147,9 +147,9 @@ fails a check.
 **Unit tests.** Each test is an example in three parts: a given (the situation), a when (the one
 action under test) and a then (what comes of it).
 
-- The top-level `describe` names the unit under test (`"resolve"`), a nested `describe` names the
-  given (`"a short row"`), and `it` names the then, as behavior in the present tense, without
-  "should" (`"leaves its loops waiting"`). Read together they make a sentence.
+- The top-level `describe` names the unit under test (`"read"`), a nested `describe` names the
+  given (`"text that isn't JSON"`), and `it` names the then, as behavior in the present tense,
+  without "should" (`"reports a JSON issue"`). Read together they make a sentence.
 - The test's body has the three parts in order, separated by blank lines: build the input, make
   exactly one call to the unit, then assert on just the part of the output the test's name
   promises. Prefer one `toEqual` on that part to many assertions. A test that needs two calls is
