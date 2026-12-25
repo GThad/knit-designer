@@ -32,7 +32,6 @@ describe("write", () => {
 					construction: "flat",
 					yarns: [],
 					pieces: [],
-					seamMethods: [],
 					finishing: [],
 				},
 				null,
@@ -94,7 +93,6 @@ describe("write", () => {
 			"times",
 			"untilRemaining",
 			"short",
-			"seamMethods",
 			"finishing",
 		]);
 	});

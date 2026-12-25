@@ -26,6 +26,8 @@ export type {
 	SegmentType,
 	Side,
 } from "./model/schema/types.ts";
+export type { SeamMethod } from "./model/seams.ts";
+export { SEAM_METHODS } from "./model/seams.ts";
 export type { Stitch } from "./model/stitches.ts";
 export { STITCHES } from "./model/stitches.ts";
 export type {

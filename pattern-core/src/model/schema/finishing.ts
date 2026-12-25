@@ -1,11 +1,9 @@
 import Type from "typebox";
-import { CLOSED, LABEL, SLUG } from "./common.ts";
-
-const INSET = Type.Integer({ minimum: 1 });
+import { SEAM_METHODS } from "../seams.ts";
+import { CLOSED, SLUG } from "./common.ts";
 
 /**
- * The definitions of finishing: stretches of a piece's edge, seam methods and
- * seams.
+ * The definitions of finishing: stretches of a piece's edge, and seams.
  */
 export const FINISHING_DEFINITIONS = {
 	edgeStretch: Type.Object(
@@ -20,27 +18,14 @@ export const FINISHING_DEFINITIONS = {
 		},
 		CLOSED,
 	),
-	seamMethod: Type.Object(
-		{
-			slug: SLUG,
-			label: LABEL,
-			// How the method sews each kind of edge; null where it doesn't.
-			rowEnds: Type.Union([
-				Type.Object({ under: Type.Literal("bar"), inset: INSET }, CLOSED),
-				Type.Null(),
-			]),
-			stitchEdges: Type.Union([
-				Type.Object({ under: Type.Literal("stitch"), inset: INSET }, CLOSED),
-				Type.Null(),
-			]),
-		},
-		CLOSED,
-	),
 	seam: Type.Object(
 		{
 			seam: Type.Tuple([Type.Ref("edgeStretch"), Type.Ref("edgeStretch")]),
 			yarn: SLUG,
-			method: SLUG,
+			method: Type.Enum(SEAM_METHODS),
+			// How far in from each edge the seam is sewn: stitches on a side edge,
+			// rows on a cast-on or bound-off edge.
+			inset: Type.Integer({ minimum: 1 }),
 		},
 		CLOSED,
 	),

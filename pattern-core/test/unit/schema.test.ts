@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type Pattern, read, STITCHES } from "../../src/index.ts";
+import { type Pattern, read, SEAM_METHODS, STITCHES } from "../../src/index.ts";
 import { bytesOf } from "./bytes.ts";
 import { EMPTY } from "./patterns.ts";
 
@@ -161,4 +161,41 @@ describe("arithmetic", () => {
 			}).toEqual({ two: true, one: false, three: false });
 		},
 	);
+});
+
+describe("a seam", () => {
+	const stretch = (piece: string, edge: string) => ({
+		piece,
+		edge,
+		from: null,
+		to: null,
+		reversed: false,
+	});
+	const withSeam = (seam: Record<string, unknown>): Uint8Array =>
+		bytesOf(
+			JSON.stringify({
+				...EMPTY,
+				finishing: [
+					{
+						seam: [stretch("back", "left"), stretch("front", "right")],
+						yarn: "mc",
+						method: "mattress-stitch",
+						inset: 1,
+						...seam,
+					},
+				],
+			}),
+		);
+
+	it.each(SEAM_METHODS)("can be sewn by %s", (method) => {
+		expect(read(withSeam({ method })).ok).toBe(true);
+	});
+
+	it.each([
+		["a method the library doesn't have", { method: "whipstitch" }],
+		["an inset of less than one", { inset: 0 }],
+		["no inset", { inset: undefined }],
+	])("can't be sewn with %s", (_, seam) => {
+		expect(read(withSeam(seam)).ok).toBe(false);
+	});
 });

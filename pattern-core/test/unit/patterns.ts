@@ -77,7 +77,6 @@ export const EMPTY: Pattern = {
 	construction: "flat",
 	yarns: [],
 	pieces: [],
-	seamMethods: [],
 	finishing: [],
 };
 

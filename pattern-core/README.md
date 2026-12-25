@@ -34,6 +34,8 @@ abbreviations](https://www.craftyarncouncil.com/standards/knitting-abbreviations
   (`k2tog`, `ssk`, `m1l`), joined with `-` where a stitch combines them (`sl1p-wyib`), and are
   spelled out where the Council has no abbreviation (`fasten-off`). Use the Council's terms when
   adding one.
+- `SEAM_METHODS`, the ways a pattern can sew edges together, by slug. Fixed in the same way: a
+  seam names its method (`mattress-stitch`) and says how far in from each edge it is sewn.
 - Types: `Pattern` and `ResolvedPattern`, and every type the functions and those two refer to,
   such as `ReadResult`, `Issue`, `Loop` and `ResolvedRow`, so callers can name anything the API
   hands them. Everything in a `Pattern` is read-only: changing a pattern makes a new one.
@@ -61,8 +63,8 @@ them: each directory's types are in its own `model/`.
 - `model/`: the pattern document. `schema/` has the format as TypeBox definitions, one file per
   area, merged in `pattern.ts`; `types.ts` has the static types. Every definition is an object and
   unions are written inline, because TypeBox infers `any` where a union refers back to itself.
-  `issue.ts` is the problem that reading (and later validation) reports. `stitches.ts` lists the
-  stitches a pattern can name.
+  `issue.ts` is the problem that reading (and later validation) reports. `stitches.ts` and `seams.ts` list
+  the stitches and seam methods a pattern can name.
 - `file/`: reading and writing pattern files. `write` walks the JSON Schema to order keys.
   `model/file.ts` has the types they use, and `utils.ts` the helpers they share.
 - `resolve/`: the needle simulation, ported from the reference engine in `docs/spec.html` (since

@@ -231,20 +231,6 @@
       ]
     }
   ],
-  "seamMethods": [
-    {
-      "slug": "mattress",
-      "label": "Mattress stitch",
-      "rowEnds": {
-        "under": "bar",
-        "inset": 1
-      },
-      "stitchEdges": {
-        "under": "stitch",
-        "inset": 1
-      }
-    }
-  ],
   "finishing": [
     {
       "seam": [
@@ -264,7 +250,8 @@
         }
       ],
       "yarn": "mc",
-      "method": "mattress"
+      "method": "mattress-stitch",
+      "inset": 1
     }
   ]
 }

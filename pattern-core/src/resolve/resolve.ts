@@ -92,6 +92,7 @@ const resolveSeam = (
 		index,
 		yarn: seam.yarn,
 		method: seam.method,
+		inset: seam.inset,
 		stretches: seam.seam,
 		points: [a, b],
 		pairs: matchPoints(a, b),

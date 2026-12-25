@@ -123,7 +123,6 @@ const DEFINITIONS = {
 			construction: Type.Literal("flat"),
 			yarns: Type.Array(Type.Ref("yarn")),
 			pieces: Type.Array(Type.Ref("piece")),
-			seamMethods: Type.Array(Type.Ref("seamMethod")),
 			finishing: Type.Array(Type.Ref("seam")),
 		},
 		CLOSED,

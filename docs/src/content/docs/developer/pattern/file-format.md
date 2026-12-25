@@ -75,6 +75,15 @@ yarn in back; `bo-kwise`: bind off one stitch knitwise). One the Council has no 
 spelled out (`double-stitch`, `fasten-off`). Names for people, such as "Knit two together", are
 the app's to give.
 
+## Seam methods come from a fixed set
+
+A seam names the method it is sewn by (`"method": "mattress-stitch"`) and doesn't define it, for
+the same reason a pattern names its stitches: a method is only useful to a program that knows how
+it is sewn. The set is fixed by pattern-core. How far in from each edge a seam is sewn (`inset`:
+stitches on a side edge, rows on a cast-on or bound-off edge) is a choice for each seam, not part
+of the method: mattress stitch is the same technique half a stitch or two stitches in. The
+Council has no abbreviations for seam methods, so their slugs are spelled out.
+
 ## Yarns are joined where they are worked, and cut where the designer says
 
 A pattern doesn't say where a yarn is joined. Joining a yarn means working a stitch with it, so a
@@ -112,9 +121,9 @@ missing property meant some default, that default would live in the code that re
 could drift from what the format says. Files are written by programs and are small, so the extra
 length costs little.
 
-Where "there isn't one" has no plain value, the property is `null`: a seam method that doesn't
-sew one kind of edge (`"rowEnds": null`), and an edge stretch that runs from the edge's start or
-to its end (`"from": null`). `null` is the exception, kept for these cases.
+Where "there isn't one" has no plain value, the property is `null`. The only case left is an edge
+stretch that runs from the edge's start or to its end (`"from": null`). `null` is the exception,
+kept for cases like this.
 
 Nothing is inherited either. Each piece states the side of its first row (`firstRow`); a pattern
 has none to fall back on, because the first row's side depends on the piece. Rows don't state a

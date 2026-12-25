@@ -5,6 +5,7 @@ import type {
 	SegmentType,
 	Side,
 } from "../../model/schema/types.ts";
+import type { SeamMethod } from "../../model/seams.ts";
 import type { Stitch } from "../../model/stitches.ts";
 
 // The resolved model: what a pattern makes, in one size, as the needles were
@@ -229,8 +230,10 @@ export interface ResolvedSeam {
 	readonly index: number;
 	/** The slug of the yarn it is sewn with. */
 	readonly yarn: string;
-	/** The slug of its seam method. */
-	readonly method: string;
+	/** How it is sewn. */
+	readonly method: SeamMethod;
+	/** How far in from each edge it is sewn: stitches on a side edge, rows on a cast-on or bound-off edge. */
+	readonly inset: number;
 	/** The two edge stretches it joins. */
 	readonly stretches: readonly [EdgeStretch, EdgeStretch];
 	/** The points along each stretch, in the stretch's direction. */
