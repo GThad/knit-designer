@@ -28,6 +28,19 @@ const fits = (
 	);
 };
 
+/**
+ * The object schemas a union can be, with unions inside it flattened: a
+ * union written inline in another, as an expression in a repeat's times, is
+ * one more level of anyOf.
+ */
+const variants = (schema: SchemaNode): SchemaNode[] => {
+	const node = dereference(schema);
+	if (node.anyOf === undefined) {
+		return [node];
+	}
+	return node.anyOf.flatMap(variants);
+};
+
 const layOut = (value: unknown, schema: SchemaNode): unknown => {
 	const node = dereference(schema);
 	if (Array.isArray(value)) {
@@ -39,9 +52,7 @@ const layOut = (value: unknown, schema: SchemaNode): unknown => {
 		return value;
 	}
 	if (node.anyOf !== undefined) {
-		const variant = node.anyOf
-			.map(dereference)
-			.find((candidate) => fits(value, candidate));
+		const variant = variants(node).find((candidate) => fits(value, candidate));
 		if (variant === undefined) {
 			return value;
 		}

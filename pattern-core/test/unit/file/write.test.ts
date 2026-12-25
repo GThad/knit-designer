@@ -120,6 +120,58 @@ describe("write", () => {
 		});
 	});
 
+	describe("a union inside a union, as an expression in a repeat's times", () => {
+		it("orders the inner variant's keys", () => {
+			const pattern: Pattern = {
+				...EMPTY,
+				pieces: [
+					{
+						slug: "panel",
+						label: "",
+						firstRow: "rs",
+						segments: [
+							{
+								type: "pattern",
+								slug: "body",
+								label: "",
+								rows: [{ repeat: [], times: { of: "rows", gauge: "main" } }],
+							},
+						],
+					},
+				],
+			};
+
+			const text = textOf(write(pattern));
+
+			expect(text).toBe(
+				`${JSON.stringify(
+					{
+						...EMPTY,
+						pieces: [
+							{
+								slug: "panel",
+								label: "",
+								firstRow: "rs",
+								segments: [
+									{
+										type: "pattern",
+										slug: "body",
+										label: "",
+										rows: [
+											{ repeat: [], times: { gauge: "main", of: "rows" } },
+										],
+									},
+								],
+							},
+						],
+					},
+					null,
+					2,
+				)}\n`,
+			);
+		});
+	});
+
 	describe("an indent", () => {
 		it("indents each level by that many spaces", () => {
 			const pattern = EMPTY;
