@@ -1,11 +1,9 @@
 import Value from "typebox/value";
 import { FORMAT_VERSION, PATTERN_SCHEMA } from "../model/schema/pattern.ts";
 import type { ReadResult } from "./model/file.ts";
+import { isObject } from "./utils.ts";
 
 const DECODER = new TextDecoder("utf-8", { fatal: true });
-
-const isObject = (value: unknown): value is Record<string, unknown> =>
-	typeof value === "object" && value !== null && !Array.isArray(value);
 
 /**
  * Reads a pattern file into a pattern, checking that it is one.

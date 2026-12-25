@@ -49,7 +49,7 @@ them: each directory's types are in its own `model/`.
   unions are written inline, because TypeBox infers `any` where a union refers back to itself.
   `issue.ts` is the problem that reading (and later validation) reports.
 - `file/`: reading and writing pattern files. `write` walks the JSON Schema to order keys.
-  `model/file.ts` has the types they use.
+  `model/file.ts` has the types they use, and `utils.ts` the helpers they share.
 - `resolve/`: the needle simulation, ported from the reference engine in `docs/spec.html` (since
   deleted from `docs/`; git history keeps it). `evaluate.ts` works out counts from expressions
   (`perSize`, formulas, measurements, gauges, arithmetic with units, explicit rounding);

@@ -1,13 +1,11 @@
 import { PATTERN_SCHEMA } from "../model/schema/pattern.ts";
 import type { Pattern } from "../model/schema/types.ts";
 import type { SchemaNode, WriteOptions } from "./model/file.ts";
+import { isObject } from "./utils.ts";
 
 const DEFAULT_INDENT = 2;
 
 const ENCODER = new TextEncoder();
-
-const isObject = (value: unknown): value is Readonly<Record<string, unknown>> =>
-	typeof value === "object" && value !== null && !Array.isArray(value);
 
 // Every keyword SchemaNode names is optional, so any object can be read as one.
 const isSchemaNode = (value: unknown): value is SchemaNode => isObject(value);
