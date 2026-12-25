@@ -31,50 +31,32 @@ const length = ({ value, unit }: Length): Quantity => ({
 	dimension: 1,
 });
 
-const sum = (terms: readonly Quantity[]): Quantity => ({
-	value: terms.reduce((total, term) => total + term.value, 0),
-	dimension: terms[0]?.dimension ?? 0,
-});
-
-const difference = ([
-	first = { value: 0, dimension: 0 },
-	...rest
-]: readonly Quantity[]) => ({
-	value: rest.reduce((total, term) => total - term.value, first.value),
-	dimension: first.dimension,
-});
-
-const product = (terms: readonly Quantity[]): Quantity =>
-	terms.reduce(
-		(total, term) => ({
-			value: total.value * term.value,
-			dimension: total.dimension + term.dimension,
-		}),
-		{ value: 1, dimension: 0 },
-	);
-
-const quotient = ([
-	dividend = { value: 0, dimension: 0 },
-	divisor = { value: 1, dimension: 0 },
-]: readonly Quantity[]) => ({
-	value: dividend.value / divisor.value,
-	dimension: dividend.dimension - divisor.dimension,
-});
-
 const arithmetic = (
 	expression: Arithmetic,
 	evaluateTerm: (term: Expression) => Quantity,
 ): Quantity => {
+	const both = ([left, right]: readonly [Expression, Expression]) =>
+		[evaluateTerm(left), evaluateTerm(right)] as const;
 	if ("add" in expression) {
-		return sum(expression.add.map(evaluateTerm));
+		const [left, right] = both(expression.add);
+		return { value: left.value + right.value, dimension: left.dimension };
 	}
 	if ("subtract" in expression) {
-		return difference(expression.subtract.map(evaluateTerm));
+		const [left, right] = both(expression.subtract);
+		return { value: left.value - right.value, dimension: left.dimension };
 	}
 	if ("multiply" in expression) {
-		return product(expression.multiply.map(evaluateTerm));
+		const [left, right] = both(expression.multiply);
+		return {
+			value: left.value * right.value,
+			dimension: left.dimension + right.dimension,
+		};
 	}
-	return quotient(expression.divide.map(evaluateTerm));
+	const [dividend, divisor] = both(expression.divide);
+	return {
+		value: dividend.value / divisor.value,
+		dimension: dividend.dimension - divisor.dimension,
+	};
 };
 
 const gaugeValue = (

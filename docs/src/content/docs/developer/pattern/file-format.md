@@ -58,6 +58,13 @@ the yarn in back). One the Council has no abbreviation for is spelled out (`pass
 `double-stitch`, `fasten-off`). Names for people, such as "Knit two together", are the app's to
 give.
 
+## Arithmetic is binary
+
+`add`, `subtract`, `multiply` and `divide` each take exactly two operands:
+`{ "add": [{ "formula": "body" }, 2] }`. A longer sum is a tree of them. Every operation then has
+the same shape, and nothing about the order of operands is left to a convention: with any number
+of operands, `subtract` would have needed a rule for what `[10, 3, 2]` means.
+
 ## Rounding to the nearest rounds halves up
 
 A `round` expression with `"direction": "nearest"` rounds a value exactly halfway between two

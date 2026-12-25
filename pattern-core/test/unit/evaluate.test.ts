@@ -114,8 +114,8 @@ describe("createEvaluator", () => {
 		);
 	});
 
-	it("subtracts the rest from the first term", () => {
+	it("subtracts the second operand from the first", () => {
 		const evaluator = createEvaluator(sized, "s");
-		expect(evaluator.count({ subtract: [10, 3, 2] })).toBe(5);
+		expect(evaluator.count({ subtract: [10, 3] })).toBe(7);
 	});
 });

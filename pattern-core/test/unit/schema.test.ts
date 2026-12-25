@@ -138,3 +138,19 @@ describe("an operation", () => {
 		expect(read(withStitch(operation)).ok).toBe(false);
 	});
 });
+
+describe("arithmetic", () => {
+	const withTimes = (times: unknown): Uint8Array =>
+		withRows([{ repeat: [], times }]);
+
+	it.each(["add", "subtract", "multiply", "divide"])(
+		"takes exactly two operands to %s",
+		(operation) => {
+			expect({
+				two: read(withTimes({ [operation]: [6, 2] })).ok,
+				one: read(withTimes({ [operation]: [6] })).ok,
+				three: read(withTimes({ [operation]: [6, 2, 1] })).ok,
+			}).toEqual({ two: true, one: false, three: false });
+		},
+	);
+});

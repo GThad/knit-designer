@@ -42,13 +42,15 @@ export const EXPRESSION_DEFINITIONS = {
 		{ gauge: SLUG, of: Type.Enum(["stitches", "rows", "width", "height"]) },
 		CLOSED,
 	),
-	add: Type.Object({ add: Type.Array(EXPRESSION, { minItems: 2 }) }, CLOSED),
+	// Arithmetic is binary: each operation takes exactly two operands, so a
+	// longer sum or product is a tree of them.
+	add: Type.Object({ add: Type.Tuple([EXPRESSION, EXPRESSION]) }, CLOSED),
 	subtract: Type.Object(
-		{ subtract: Type.Array(EXPRESSION, { minItems: 2 }) },
+		{ subtract: Type.Tuple([EXPRESSION, EXPRESSION]) },
 		CLOSED,
 	),
 	multiply: Type.Object(
-		{ multiply: Type.Array(EXPRESSION, { minItems: 2 }) },
+		{ multiply: Type.Tuple([EXPRESSION, EXPRESSION]) },
 		CLOSED,
 	),
 	divide: Type.Object({ divide: Type.Tuple([EXPRESSION, EXPRESSION]) }, CLOSED),
