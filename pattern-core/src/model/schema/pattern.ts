@@ -1,6 +1,6 @@
-import Type, { type Static } from "typebox";
-import { CLOSED, COMMON_DEFINITIONS, label, slug } from "./common.ts";
-import { EXPRESSION_DEFINITIONS, expression } from "./expressions.ts";
+import Type, { type Static, type TCyclic } from "typebox";
+import { CLOSED, COMMON_DEFINITIONS, LABEL, SLUG } from "./common.ts";
+import { EXPRESSION, EXPRESSION_DEFINITIONS } from "./expressions.ts";
 import { FINISHING_DEFINITIONS } from "./finishing.ts";
 import { OPERATION_DEFINITIONS } from "./operations.ts";
 import { ROW_DEFINITIONS } from "./rows.ts";
@@ -50,16 +50,16 @@ const DEFINITIONS = {
 	...FINISHING_DEFINITIONS,
 	size: Type.Object(
 		{
-			slug: slug(),
-			label: label(),
-			measurements: Type.Optional(Type.Record(slug(), Type.Ref("length"))),
+			slug: SLUG,
+			label: LABEL,
+			measurements: Type.Optional(Type.Record(SLUG, Type.Ref("length"))),
 		},
 		CLOSED,
 	),
 	gauge: Type.Object(
 		{
-			slug: slug(),
-			label: label(),
+			slug: SLUG,
+			label: LABEL,
 			needle: Type.Object(
 				{
 					metric: Type.Optional(Type.Ref("length")),
@@ -75,18 +75,18 @@ const DEFINITIONS = {
 		CLOSED,
 	),
 	formula: Type.Object(
-		{ slug: slug(), label: label(), expression: expression() },
+		{ slug: SLUG, label: LABEL, expression: EXPRESSION },
 		CLOSED,
 	),
 	yarn: Type.Object(
-		{ slug: slug(), label: label(), color: Type.Optional(Type.String()) },
+		{ slug: SLUG, label: LABEL, color: Type.Optional(Type.String()) },
 		CLOSED,
 	),
 	pattern: Type.Object(
 		{
 			version: Type.Literal(FORMAT_VERSION),
-			slug: Type.Optional(slug()),
-			label: label(),
+			slug: Type.Optional(SLUG),
+			label: LABEL,
 			description: Type.Optional(Type.String()),
 			sizes: Type.Optional(Type.Array(Type.Ref("size"))),
 			gauges: Type.Optional(Type.Array(Type.Ref("gauge"))),
@@ -104,23 +104,11 @@ const DEFINITIONS = {
 	),
 };
 
-/** The name of one of the format's definitions. */
-type DefinitionName = keyof typeof DEFINITIONS;
-
-/**
- * The schema of one definition, with every reference it makes resolvable.
- *
- * @param name - The definition's name.
- * @returns A schema of the definition that carries all the others in `$defs`.
- */
-const schemaOf = <const Name extends DefinitionName>(name: Name) =>
-	Type.Cyclic(DEFINITIONS, name);
-
 /**
  * The JSON Schema of a whole pattern document: reading checks files against
  * it, and writing orders keys by it.
  */
-const PATTERN_SCHEMA = schemaOf("pattern");
+const PATTERN_SCHEMA = Type.Cyclic(DEFINITIONS, "pattern");
 
 /** Makes every property and array of a type read-only, at every depth. */
 type DeepReadonly<Value> = Value extends object
@@ -128,13 +116,14 @@ type DeepReadonly<Value> = Value extends object
 	: Value;
 
 /**
- * The static type of one definition, read-only at every depth.
+ * The static type of one of the format's definitions, read-only at every
+ * depth.
  *
  * @typeParam Name - The definition's name.
  */
-export type Infer<Name extends DefinitionName> = DeepReadonly<
-	Static<ReturnType<typeof schemaOf<Name>>>
+export type Infer<Name extends keyof typeof DEFINITIONS> = DeepReadonly<
+	Static<TCyclic<typeof DEFINITIONS, Name>>
 >;
 
-export type { DeepReadonly, DefinitionName };
+export type { DeepReadonly };
 export { FORMAT_VERSION, PATTERN_SCHEMA };

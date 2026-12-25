@@ -1,16 +1,15 @@
 import Type from "typebox";
-import { CLOSED, label, slug } from "./common.ts";
+import { CLOSED, LABEL, SLUG } from "./common.ts";
 
-const motion = () =>
-	Type.Union([
-		Type.Ref("workMotion"),
-		Type.Ref("slipMotion"),
-		Type.Ref("returnToLeftMotion"),
-		Type.Ref("liftStrandMotion"),
-		Type.Ref("formLoopMotion"),
-		Type.Ref("knitHeldMotion"),
-		Type.Ref("plainMotion"),
-	]);
+const MOTION = Type.Union([
+	Type.Ref("workMotion"),
+	Type.Ref("slipMotion"),
+	Type.Ref("returnToLeftMotion"),
+	Type.Ref("liftStrandMotion"),
+	Type.Ref("formLoopMotion"),
+	Type.Ref("knitHeldMotion"),
+	Type.Ref("plainMotion"),
+]);
 
 /** The definitions of operations and the hand motions they are made of. */
 export const OPERATION_DEFINITIONS = {
@@ -64,7 +63,7 @@ export const OPERATION_DEFINITIONS = {
 		CLOSED,
 	),
 	operation: Type.Object(
-		{ slug: slug(), label: label(), motions: Type.Array(motion()) },
+		{ slug: SLUG, label: LABEL, motions: Type.Array(MOTION) },
 		CLOSED,
 	),
 };
