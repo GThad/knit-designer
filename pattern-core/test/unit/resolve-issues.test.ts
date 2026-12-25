@@ -1,7 +1,29 @@
 import { describe, expect, it } from "vitest";
 import { type Pattern, resolve } from "../../src/index.ts";
 import { examplePattern } from "./examples.ts";
-import { across, k, resolveOnly, swatch } from "./patterns.ts";
+import {
+	BIND_OFF,
+	CAST_ON,
+	EMPTY,
+	K,
+	KNIT_ACROSS,
+	MC,
+	STOCKINETTE,
+} from "./patterns.ts";
+
+/** Casts on 6 stitches, enough to work and bind off a few in one row. */
+const CAST_ON_6 = {
+	...CAST_ON,
+	rows: [
+		{
+			operations: [
+				{ stitch: "slip-knot", yarn: "mc" },
+				{ repeat: [{ stitch: "long-tail-cast-on", yarn: "mc" }], times: 5 },
+			],
+			short: false,
+		},
+	],
+} as const;
 
 const castOnStitch = { stitch: "long-tail-cast-on", yarn: "mc" } as const;
 const bindOffStitch = { stitch: "bo-kwise", yarn: "mc" } as const;
@@ -9,12 +31,32 @@ const bindOffStitch = { stitch: "bo-kwise", yarn: "mc" } as const;
 describe("resolve", () => {
 	describe("stitches cast on outside a cast-on segment", () => {
 		it("reports a cast-on edge issue for the segment", () => {
-			const pattern = swatch(
-				[{ operations: [across(k), castOnStitch, castOnStitch], short: false }],
-				{ stitches: 6 },
-			);
+			const pattern: Pattern = {
+				...EMPTY,
+				yarns: [MC],
+				pieces: [
+					{
+						slug: "swatch",
+						label: "",
+						firstRow: "rs",
+						segments: [
+							CAST_ON_6,
+							{
+								...STOCKINETTE,
+								rows: [
+									{
+										operations: [KNIT_ACROSS, castOnStitch, castOnStitch],
+										short: false,
+									},
+								],
+							},
+							BIND_OFF,
+						],
+					},
+				],
+			};
 
-			const { issues } = resolveOnly(pattern);
+			const { issues } = resolve(pattern, undefined);
 
 			expect(issues).toEqual([
 				{
@@ -33,17 +75,39 @@ describe("resolve", () => {
 		it("reports a bind-off edge issue for the segment", () => {
 			// Knit 3, then bind off 2: the bound loops are inside the row, not at
 			// its start.
-			const pattern = swatch(
-				[
+			const pattern: Pattern = {
+				...EMPTY,
+				yarns: [MC],
+				pieces: [
 					{
-						operations: [k, k, k, bindOffStitch, bindOffStitch, across(k)],
-						short: false,
+						slug: "swatch",
+						label: "",
+						firstRow: "rs",
+						segments: [
+							CAST_ON_6,
+							{
+								...STOCKINETTE,
+								rows: [
+									{
+										operations: [
+											K,
+											K,
+											K,
+											bindOffStitch,
+											bindOffStitch,
+											KNIT_ACROSS,
+										],
+										short: false,
+									},
+								],
+							},
+							BIND_OFF,
+						],
 					},
 				],
-				{ stitches: 6 },
-			);
+			};
 
-			const { issues } = resolveOnly(pattern);
+			const { issues } = resolve(pattern, undefined);
 
 			expect(issues).toEqual([
 				{
@@ -60,17 +124,32 @@ describe("resolve", () => {
 
 	describe("stitches bound off at the start of a row, as a stepped armhole has", () => {
 		it("reports nothing", () => {
-			const pattern = swatch(
-				[
+			const pattern: Pattern = {
+				...EMPTY,
+				yarns: [MC],
+				pieces: [
 					{
-						operations: [k, bindOffStitch, bindOffStitch, across(k)],
-						short: false,
+						slug: "swatch",
+						label: "",
+						firstRow: "rs",
+						segments: [
+							CAST_ON_6,
+							{
+								...STOCKINETTE,
+								rows: [
+									{
+										operations: [K, bindOffStitch, bindOffStitch, KNIT_ACROSS],
+										short: false,
+									},
+								],
+							},
+							BIND_OFF,
+						],
 					},
 				],
-				{ stitches: 6 },
-			);
+			};
 
-			const { issues } = resolveOnly(pattern);
+			const { issues } = resolve(pattern, undefined);
 
 			expect(issues).toEqual([]);
 		});

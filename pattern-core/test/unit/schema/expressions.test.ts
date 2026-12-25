@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { read } from "../../../src/index.ts";
-import { textOf } from "../bytes.ts";
-import { ARITHMETIC, withNeedle, withTimes } from "./files.ts";
+import { bytesOf } from "../bytes.ts";
+import { EMPTY } from "../patterns.ts";
+import { ARITHMETIC, BODY, GAUGE, PANEL } from "./documents.ts";
 
 describe("the schema", () => {
 	describe("a gauge's needle", () => {
@@ -9,15 +10,20 @@ describe("the schema", () => {
 			["a US size", { us: "8" }],
 			["a metric size", { metric: "3.5mm" }],
 		])("can be named by %s", (_, needle) => {
-			const bytes = withNeedle(needle);
+			const document = { ...EMPTY, gauges: [{ ...GAUGE, needle }] };
+			const bytes = bytesOf(JSON.stringify(document));
 
 			const result = read(bytes);
 
-			expect(result).toEqual({ ok: true, pattern: JSON.parse(textOf(bytes)) });
+			expect(result).toEqual({ ok: true, pattern: document });
 		});
 
 		it("can't name both systems", () => {
-			const bytes = withNeedle({ us: "4", metric: "3.5mm" });
+			const document = {
+				...EMPTY,
+				gauges: [{ ...GAUGE, needle: { us: "4", metric: "3.5mm" } }],
+			};
+			const bytes = bytesOf(JSON.stringify(document));
 
 			const result = read(bytes);
 
@@ -35,7 +41,8 @@ describe("the schema", () => {
 		});
 
 		it("can't name no system", () => {
-			const bytes = withNeedle({});
+			const document = { ...EMPTY, gauges: [{ ...GAUGE, needle: {} }] };
+			const bytes = bytesOf(JSON.stringify(document));
 
 			const result = read(bytes);
 
@@ -53,7 +60,11 @@ describe("the schema", () => {
 		});
 
 		it("can't be a metric length", () => {
-			const bytes = withNeedle({ metric: { value: 3.5, unit: "mm" } });
+			const document = {
+				...EMPTY,
+				gauges: [{ ...GAUGE, needle: { metric: { value: 3.5, unit: "mm" } } }],
+			};
+			const bytes = bytesOf(JSON.stringify(document));
 
 			const result = read(bytes);
 
@@ -71,7 +82,11 @@ describe("the schema", () => {
 		});
 
 		it("can't be a size the system doesn't have", () => {
-			const bytes = withNeedle({ metric: "3.6mm" });
+			const document = {
+				...EMPTY,
+				gauges: [{ ...GAUGE, needle: { metric: "3.6mm" } }],
+			};
+			const bytes = bytesOf(JSON.stringify(document));
 
 			const result = read(bytes);
 
@@ -91,15 +106,40 @@ describe("the schema", () => {
 
 	describe("arithmetic", () => {
 		it.each(ARITHMETIC)("can %s two operands", (operation) => {
-			const bytes = withTimes({ [operation]: [6, 2] });
+			const document = {
+				...EMPTY,
+				pieces: [
+					{
+						...PANEL,
+						segments: [
+							{
+								...BODY,
+								rows: [{ repeat: [], times: { [operation]: [6, 2] } }],
+							},
+						],
+					},
+				],
+			};
+			const bytes = bytesOf(JSON.stringify(document));
 
 			const result = read(bytes);
 
-			expect(result).toEqual({ ok: true, pattern: JSON.parse(textOf(bytes)) });
+			expect(result).toEqual({ ok: true, pattern: document });
 		});
 
 		it.each(ARITHMETIC)("can't %s one operand", (operation) => {
-			const bytes = withTimes({ [operation]: [6] });
+			const document = {
+				...EMPTY,
+				pieces: [
+					{
+						...PANEL,
+						segments: [
+							{ ...BODY, rows: [{ repeat: [], times: { [operation]: [6] } }] },
+						],
+					},
+				],
+			};
+			const bytes = bytesOf(JSON.stringify(document));
 
 			const result = read(bytes);
 
@@ -116,7 +156,21 @@ describe("the schema", () => {
 		});
 
 		it.each(ARITHMETIC)("can't %s three operands", (operation) => {
-			const bytes = withTimes({ [operation]: [6, 2, 1] });
+			const document = {
+				...EMPTY,
+				pieces: [
+					{
+						...PANEL,
+						segments: [
+							{
+								...BODY,
+								rows: [{ repeat: [], times: { [operation]: [6, 2, 1] } }],
+							},
+						],
+					},
+				],
+			};
+			const bytes = bytesOf(JSON.stringify(document));
 
 			const result = read(bytes);
 
@@ -135,7 +189,16 @@ describe("the schema", () => {
 
 	describe("a count", () => {
 		it("can't be text", () => {
-			const bytes = withTimes("3");
+			const document = {
+				...EMPTY,
+				pieces: [
+					{
+						...PANEL,
+						segments: [{ ...BODY, rows: [{ repeat: [], times: "3" }] }],
+					},
+				],
+			};
+			const bytes = bytesOf(JSON.stringify(document));
 
 			const result = read(bytes);
 
@@ -153,7 +216,21 @@ describe("the schema", () => {
 		});
 
 		it("can't give a size text", () => {
-			const bytes = withTimes({ perSize: { s: 2, m: "3" } });
+			const document = {
+				...EMPTY,
+				pieces: [
+					{
+						...PANEL,
+						segments: [
+							{
+								...BODY,
+								rows: [{ repeat: [], times: { perSize: { s: 2, m: "3" } } }],
+							},
+						],
+					},
+				],
+			};
+			const bytes = bytesOf(JSON.stringify(document));
 
 			const result = read(bytes);
 
@@ -171,7 +248,18 @@ describe("the schema", () => {
 		});
 
 		it("can't be a list", () => {
-			const bytes = withTimes({ perSize: [2, 3] });
+			const document = {
+				...EMPTY,
+				pieces: [
+					{
+						...PANEL,
+						segments: [
+							{ ...BODY, rows: [{ repeat: [], times: { perSize: [2, 3] } }] },
+						],
+					},
+				],
+			};
+			const bytes = bytesOf(JSON.stringify(document));
 
 			const result = read(bytes);
 

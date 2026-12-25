@@ -1,35 +1,68 @@
 import { describe, expect, it } from "vitest";
 import { read } from "../../../src/index.ts";
-import { textOf } from "../bytes.ts";
-import { type Rows, withRows } from "./files.ts";
+import { bytesOf } from "../bytes.ts";
+import { EMPTY } from "../patterns.ts";
+import { BODY, PANEL, type Rows } from "./documents.ts";
 
 describe("the schema", () => {
 	describe("entries nested inside repeats", () => {
 		it("accepts them when each is well formed", () => {
-			const bytes = withRows([
-				{
-					repeat: [
-						{
-							operations: [{ repeat: [{ stitch: "k", yarn: "mc" }], times: 2 }],
-							short: false,
-						},
-					],
-					times: { add: [1, { perSize: { s: 1 } }] },
-				},
-			]);
+			const document = {
+				...EMPTY,
+				pieces: [
+					{
+						...PANEL,
+						segments: [
+							{
+								...BODY,
+								rows: [
+									{
+										repeat: [
+											{
+												operations: [
+													{ repeat: [{ stitch: "k", yarn: "mc" }], times: 2 },
+												],
+												short: false,
+											},
+										],
+										times: { add: [1, { perSize: { s: 1 } }] },
+									},
+								],
+							},
+						],
+					},
+				],
+			};
+			const bytes = bytesOf(JSON.stringify(document));
 
 			const result = read(bytes);
 
-			expect(result).toEqual({ ok: true, pattern: JSON.parse(textOf(bytes)) });
+			expect(result).toEqual({ ok: true, pattern: document });
 		});
 
 		it("rejects a misspelt key deep inside", () => {
-			const bytes = withRows([
-				{
-					operations: [{ repeat: [{ stitch: "k", yarnn: "mc" }], times: 2 }],
-					short: false,
-				},
-			]);
+			const document = {
+				...EMPTY,
+				pieces: [
+					{
+						...PANEL,
+						segments: [
+							{
+								...BODY,
+								rows: [
+									{
+										operations: [
+											{ repeat: [{ stitch: "k", yarnn: "mc" }], times: 2 },
+										],
+										short: false,
+									},
+								],
+							},
+						],
+					},
+				],
+			};
+			const bytes = bytesOf(JSON.stringify(document));
 
 			const result = read(bytes);
 

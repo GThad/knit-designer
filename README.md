@@ -156,8 +156,11 @@ action under test) and a then (what comes of it).
   message. No partial matchers (`expect.objectContaining`, `expect.stringContaining`,
   `expect.any`, `expect.arrayContaining`) and no checks of only a length or a flag where the
   value itself can be compared.
-- Write what the then depends on in the test; helpers build only what it doesn't depend on. A
-  given shared by every test in a `describe` may go at the top of that `describe`.
+- Write what the then depends on in the test. Test data is hardcoded: constants and literals,
+  spread to change a part (`{ ...EMPTY, finishing: [{ ...SEAM, inset: 0 }] }`), not functions
+  that build it. Functions that generate test data come with property-based tests
+  ([#64](https://github.com/GThad/knit-designer/issues/64)). A given shared by every test in a
+  `describe` may go at the top of that `describe`.
 - Use `it` for one case and `it.each` for a fixed set of cases that must all pass, with the case
   in the test's name (`"can be sewn by %s"`), never a loop inside one test.
 - Where a unit accepts or rejects input, write one `it` for the positive case, parameterized with

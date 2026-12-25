@@ -1,70 +1,16 @@
-import {
-	FORMAT_VERSION,
-	type Pattern,
-	type ResolvedPattern,
-	resolve,
-} from "../../src/index.ts";
+import { FORMAT_VERSION, type Pattern } from "../../src/index.ts";
 
-// Small patterns for tests: a yarn and one piece built
-// from a cast on, the given pattern rows and a bind off.
+// Hardcoded patterns and parts of patterns, for tests to build givens from.
 
-type Segment = Pattern["pieces"][number]["segments"][number];
+type Piece = Pattern["pieces"][number];
+type Segment = Piece["segments"][number];
 type RowEntry = Segment["rows"][number];
 type Operation = Extract<
 	RowEntry,
 	{ operations: unknown }
 >["operations"][number];
 
-const knit: Operation = { stitch: "k", yarn: "mc" };
-
-const castOn = (stitches: number): Segment => ({
-	type: "castOn",
-	slug: "cast-on",
-	label: "",
-	rows: [
-		{
-			operations: [
-				{ stitch: "slip-knot", yarn: "mc" },
-				{
-					repeat: [{ stitch: "long-tail-cast-on", yarn: "mc" }],
-					times: stitches - 1,
-				},
-			],
-			short: false,
-		},
-	],
-});
-
-/** The standard bind off, after a wrong-side row, then the yarn cut. */
-const bindOff = (): Segment => ({
-	type: "bindOff",
-	slug: "bind-off",
-	label: "",
-	rows: [
-		{
-			operations: [
-				knit,
-				{
-					repeat: [{ stitch: "bo-kwise", yarn: "mc" }],
-					times: { untilRemaining: 0 },
-				},
-				{ stitch: "fasten-off", yarn: "mc" },
-			],
-			short: false,
-		},
-	],
-});
-
-export const k = knit;
-export const p: Operation = { stitch: "p", yarn: "mc" };
-
-/** Repeats a stitch until the left needle holds `remaining` loops. */
-export const across = (stitch: Operation, remaining = 0): Operation => ({
-	repeat: [stitch],
-	times: { untilRemaining: remaining },
-});
-
-/** A pattern with nothing in it, for tests to build on. */
+/** A pattern with nothing in it. */
 export const EMPTY: Pattern = {
 	version: FORMAT_VERSION,
 	slug: "test",
@@ -80,27 +26,87 @@ export const EMPTY: Pattern = {
 	finishing: [],
 };
 
-/** A one-piece pattern; segments default to a cast on, `rows`, a bind off. */
-export const swatch = (
-	rows: readonly RowEntry[],
-	options: { readonly stitches?: number; readonly firstRow?: "rs" | "ws" } = {},
-): Pattern => ({
+/** The main color, the only yarn the patterns here use. */
+export const MC = { slug: "mc", label: "", color: "" };
+
+/** A knit stitch in the main color. */
+export const K: Operation = { stitch: "k", yarn: "mc" };
+
+/** A purl stitch in the main color. */
+export const P: Operation = { stitch: "p", yarn: "mc" };
+
+/** Knits every loop left on the left needle. */
+export const KNIT_ACROSS: Operation = {
+	repeat: [K],
+	times: { untilRemaining: 0 },
+};
+
+/** Purls every loop left on the left needle. */
+export const PURL_ACROSS: Operation = {
+	repeat: [P],
+	times: { untilRemaining: 0 },
+};
+
+/** Casts on 4 stitches: a slip knot, then 3 long-tail cast ons. */
+export const CAST_ON: Segment = {
+	type: "castOn",
+	slug: "cast-on",
+	label: "",
+	rows: [
+		{
+			operations: [
+				{ stitch: "slip-knot", yarn: "mc" },
+				{
+					repeat: [{ stitch: "long-tail-cast-on", yarn: "mc" }],
+					times: 3,
+				},
+			],
+			short: false,
+		},
+	],
+};
+
+/** Two rows of stockinette: a knit row, then a purl row. */
+export const STOCKINETTE: Segment = {
+	type: "pattern",
+	slug: "pattern",
+	label: "",
+	rows: [
+		{ operations: [KNIT_ACROSS], short: false },
+		{ operations: [PURL_ACROSS], short: false },
+	],
+};
+
+/** Knits one, binds off every other loop knitwise, then fastens off. */
+export const BIND_OFF: Segment = {
+	type: "bindOff",
+	slug: "bind-off",
+	label: "",
+	rows: [
+		{
+			operations: [
+				K,
+				{
+					repeat: [{ stitch: "bo-kwise", yarn: "mc" }],
+					times: { untilRemaining: 0 },
+				},
+				{ stitch: "fasten-off", yarn: "mc" },
+			],
+			short: false,
+		},
+	],
+};
+
+/** A 4-stitch swatch: cast on, two rows of stockinette from the right side, bind off. */
+export const SWATCH: Pattern = {
 	...EMPTY,
-	yarns: [{ slug: "mc", label: "", color: "" }],
+	yarns: [MC],
 	pieces: [
 		{
 			slug: "swatch",
 			label: "",
-			firstRow: options.firstRow ?? "rs",
-			segments: [
-				castOn(options.stitches ?? 4),
-				{ type: "pattern", slug: "pattern", label: "", rows },
-				bindOff(),
-			],
+			firstRow: "rs",
+			segments: [CAST_ON, STOCKINETTE, BIND_OFF],
 		},
 	],
-});
-
-/** Resolves a pattern without sizes. */
-export const resolveOnly = (pattern: Pattern): ResolvedPattern =>
-	resolve(pattern, undefined);
+};

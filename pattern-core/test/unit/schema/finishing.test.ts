@@ -1,20 +1,26 @@
 import { describe, expect, it } from "vitest";
 import { read, SEAM_METHODS } from "../../../src/index.ts";
-import { textOf } from "../bytes.ts";
-import { withSeam } from "./files.ts";
+import { bytesOf } from "../bytes.ts";
+import { EMPTY } from "../patterns.ts";
+import { SEAM } from "./documents.ts";
 
 describe("the schema", () => {
 	describe("a seam", () => {
 		it.each(SEAM_METHODS)("can be sewn by %s", (method) => {
-			const bytes = withSeam({ method });
+			const document = { ...EMPTY, finishing: [{ ...SEAM, method }] };
+			const bytes = bytesOf(JSON.stringify(document));
 
 			const result = read(bytes);
 
-			expect(result).toEqual({ ok: true, pattern: JSON.parse(textOf(bytes)) });
+			expect(result).toEqual({ ok: true, pattern: document });
 		});
 
 		it("can't be sewn by a method the library doesn't have", () => {
-			const bytes = withSeam({ method: "whipstitch" });
+			const document = {
+				...EMPTY,
+				finishing: [{ ...SEAM, method: "whipstitch" }],
+			};
+			const bytes = bytesOf(JSON.stringify(document));
 
 			const result = read(bytes);
 
@@ -31,7 +37,8 @@ describe("the schema", () => {
 		});
 
 		it("can't be sewn less than one stitch in", () => {
-			const bytes = withSeam({ inset: 0 });
+			const document = { ...EMPTY, finishing: [{ ...SEAM, inset: 0 }] };
+			const bytes = bytesOf(JSON.stringify(document));
 
 			const result = read(bytes);
 
@@ -48,7 +55,9 @@ describe("the schema", () => {
 		});
 
 		it("can't be sewn without an inset", () => {
-			const bytes = withSeam({ inset: undefined });
+			const { inset: _, ...seam } = SEAM;
+			const document = { ...EMPTY, finishing: [seam] };
+			const bytes = bytesOf(JSON.stringify(document));
 
 			const result = read(bytes);
 

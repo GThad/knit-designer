@@ -2,12 +2,12 @@ import { describe, expect, it } from "vitest";
 import { FORMAT_VERSION, type Pattern, read, write } from "../../src/index.ts";
 import { bytesOf } from "./bytes.ts";
 import { EXAMPLES, examplePattern } from "./examples.ts";
-import { across, EMPTY, k, swatch } from "./patterns.ts";
+import { EMPTY, SWATCH } from "./patterns.ts";
 
 /** Valid patterns, by what they are. */
 const VALID: readonly (readonly [string, Pattern])[] = [
 	["an empty pattern", EMPTY],
-	["a swatch", swatch([{ operations: [across(k)], short: false }])],
+	["a swatch", SWATCH],
 	...EXAMPLES.map(
 		(name) => [`the ${name} example`, examplePattern(name)] as const,
 	),

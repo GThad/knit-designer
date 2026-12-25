@@ -78,10 +78,11 @@ covering only its own files: `pnpm --filter <project> run <script>`.
   (present tense, no "should"); body = build input, one call, assert just what the name promises
   (prefer one `toEqual`, on complete values: no `expect.objectContaining`/`stringContaining`/
   `any`/`arrayContaining`, no length-only checks), blank lines between. What the then depends on is
-  written in the test (a given shared by a whole `describe` may sit at its top). `it` for one case,
-  `it.each` for a fixed set (case in the name), no loops in a test, no snapshots. Accept/reject
-  units: one positive `it.each` over valid inputs; one `it` per way input can be wrong, each
-  asserting its own issue (duplication between them is fine).
+  written in the test (test data hardcoded: constants, literals, spreads; no data-building functions
+  until property tests, #64; a given shared by a whole `describe` may sit at its top). `it` for one
+  case, `it.each` for a fixed set (case in the name), no loops in a test, no snapshots.
+  Accept/reject units: one positive `it.each` over valid inputs; one `it` per way input can be
+  wrong, each asserting its own issue (duplication between them is fine).
 - Smoke suite = e2e tests tagged `{ tag: "@smoke" }`; runs on every PR in `Knit Designer
   Desktop`, so it gates merging. Tag only fast tests of
   core paths (starts, a pattern opens, saving works); keep it within a few minutes.

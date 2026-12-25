@@ -1,20 +1,54 @@
 import { describe, expect, it } from "vitest";
 import { read, STITCHES } from "../../../src/index.ts";
-import { textOf } from "../bytes.ts";
-import { withOperation } from "./files.ts";
+import { bytesOf } from "../bytes.ts";
+import { EMPTY } from "../patterns.ts";
+import { BODY, PANEL } from "./documents.ts";
 
 describe("the schema", () => {
 	describe("a stitch", () => {
 		it.each(STITCHES)("can be %s", (stitch) => {
-			const bytes = withOperation({ stitch, yarn: "mc" });
+			const document = {
+				...EMPTY,
+				pieces: [
+					{
+						...PANEL,
+						segments: [
+							{
+								...BODY,
+								rows: [{ operations: [{ stitch, yarn: "mc" }], short: false }],
+							},
+						],
+					},
+				],
+			};
+			const bytes = bytesOf(JSON.stringify(document));
 
 			const result = read(bytes);
 
-			expect(result).toEqual({ ok: true, pattern: JSON.parse(textOf(bytes)) });
+			expect(result).toEqual({ ok: true, pattern: document });
 		});
 
 		it("can't be a stitch the library doesn't have", () => {
-			const bytes = withOperation({ stitch: "k3tog", yarn: "mc" });
+			const document = {
+				...EMPTY,
+				pieces: [
+					{
+						...PANEL,
+						segments: [
+							{
+								...BODY,
+								rows: [
+									{
+										operations: [{ stitch: "k3tog", yarn: "mc" }],
+										short: false,
+									},
+								],
+							},
+						],
+					},
+				],
+			};
+			const bytes = bytesOf(JSON.stringify(document));
 
 			const result = read(bytes);
 
@@ -32,7 +66,26 @@ describe("the schema", () => {
 		});
 
 		it("can't be an abbreviation in another case", () => {
-			const bytes = withOperation({ stitch: "K2TOG", yarn: "mc" });
+			const document = {
+				...EMPTY,
+				pieces: [
+					{
+						...PANEL,
+						segments: [
+							{
+								...BODY,
+								rows: [
+									{
+										operations: [{ stitch: "K2TOG", yarn: "mc" }],
+										short: false,
+									},
+								],
+							},
+						],
+					},
+				],
+			};
+			const bytes = bytesOf(JSON.stringify(document));
 
 			const result = read(bytes);
 
@@ -50,7 +103,26 @@ describe("the schema", () => {
 		});
 
 		it("can't be a move of the needles alone", () => {
-			const bytes = withOperation({ stitch: "pass-over", yarn: "mc" });
+			const document = {
+				...EMPTY,
+				pieces: [
+					{
+						...PANEL,
+						segments: [
+							{
+								...BODY,
+								rows: [
+									{
+										operations: [{ stitch: "pass-over", yarn: "mc" }],
+										short: false,
+									},
+								],
+							},
+						],
+					},
+				],
+			};
+			const bytes = bytesOf(JSON.stringify(document));
 
 			const result = read(bytes);
 
@@ -68,7 +140,23 @@ describe("the schema", () => {
 		});
 
 		it("can't be worked without a yarn", () => {
-			const bytes = withOperation({ stitch: "k", yarn: null });
+			const document = {
+				...EMPTY,
+				pieces: [
+					{
+						...PANEL,
+						segments: [
+							{
+								...BODY,
+								rows: [
+									{ operations: [{ stitch: "k", yarn: null }], short: false },
+								],
+							},
+						],
+					},
+				],
+			};
+			const bytes = bytesOf(JSON.stringify(document));
 
 			const result = read(bytes);
 
