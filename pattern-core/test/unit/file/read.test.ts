@@ -17,19 +17,8 @@ import {
 	WITHOUT_PROPERTY,
 } from "../data/documents.ts";
 import { EXAMPLE_FILES, exampleFilePattern } from "../data/example-files.ts";
+import { NON_JSON_TEXTS, NON_UTF8_FILES } from "../data/files.ts";
 import { bytesOf } from "./bytes.ts";
-
-/** JSON.parse's message for text that isn't JSON, which read reports as it is. */
-const parseError = (text: string): string => {
-	try {
-		JSON.parse(text);
-	} catch (thrown) {
-		if (thrown instanceof SyntaxError) {
-			return thrown.message;
-		}
-	}
-	return "";
-};
 
 /** The issues read reports: none for a pattern it reads. */
 const issuesOf = (result: ReadResult): readonly ReadIssue[] => {
@@ -63,12 +52,9 @@ describe("read", () => {
 	});
 
 	describe("bytes that aren't UTF-8 text", () => {
-		it.prop([fc.uint8Array(), fc.uint8Array()])(
+		it.prop([NON_UTF8_FILES])(
 			"reports an encoding issue for the whole file, without throwing",
-			(before, after) => {
-				// 0xff is never part of UTF-8 text.
-				const bytes = Uint8Array.of(...before, 0xff, ...after);
-
+			(bytes) => {
 				const result = read(bytes);
 
 				expect(result).toEqual({
@@ -86,19 +72,16 @@ describe("read", () => {
 	});
 
 	describe("text that isn't JSON", () => {
-		it.prop([fc.json(), fc.constantFrom("}", "]", ",", ":", "x")])(
+		it.prop([NON_JSON_TEXTS])(
 			"reports a JSON issue for the whole file, in JSON.parse's words, without throwing",
-			(json, junk) => {
-				// Nothing but whitespace can follow a whole JSON value.
-				const text = `${json}${junk}`;
+			({ text, message }) => {
+				const bytes = bytesOf(text);
 
-				const result = read(bytesOf(text));
+				const result = read(bytes);
 
 				expect(result).toEqual({
 					ok: false,
-					issues: [
-						{ rule: "syntax/json", message: parseError(text), path: "" },
-					],
+					issues: [{ rule: "syntax/json", message, path: "" }],
 				});
 			},
 		);

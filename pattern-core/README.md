@@ -82,6 +82,9 @@ The test data is in `test/unit/data/`:
   to the schema's order or shape needs the same change here. It takes the format's fixed values, such as
   `SLUG_REGEX` and the needle sizes, from `src/model/`, so it generates every value the schema
   allows; the rest of the tests import only through `src/index.ts`.
+- `files.ts`: arbitraries of files read stops at before any pattern: text in another encoding
+  (UTF-16 with a byte order mark, or Latin-1 that isn't also UTF-8), and any text that isn't
+  JSON.
 - `documents.ts`: arbitraries of documents that are patterns but for one change (keys out of
   order, a property no object of its shape has, a record key that isn't a slug, a missing
   property, any value replaced), and helpers for JSON Pointers into them.
