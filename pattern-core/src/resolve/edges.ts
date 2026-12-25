@@ -1,13 +1,12 @@
-import type { EdgeName, EdgeStretch } from "../schema/types.ts";
-import {
-	type EdgePointState,
-	END_EDGE,
-	type LoopState,
-	type PieceState,
-	type RowState,
-	type Simulation,
-	START_EDGE,
-} from "./state.ts";
+import type { EdgeName, EdgeStretch } from "../model/schema/types.ts";
+import type {
+	EdgePointState,
+	LoopState,
+	PieceState,
+	RowState,
+	Simulation,
+} from "./model/state.ts";
+import { END_EDGE, START_EDGE } from "./state.ts";
 
 /** Tolerance when comparing positions along an edge. */
 const EPSILON = 1e-6;

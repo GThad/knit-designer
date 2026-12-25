@@ -1,7 +1,11 @@
 # pattern-core
 
-The library for Knit Designer's JSON pattern format.
+The library for Knit Designer's pattern format.
 It reads and writes pattern files, and works out what a pattern makes.
+
+A pattern file is JSON underneath, but callers only see its bytes: reading takes bytes and writing
+gives bytes, so the storage format can change without changing them. Getting the bytes to and from
+disk or anywhere else is the caller's job.
 
 It is pure TypeScript: its `src/` can't use Node or DOM APIs, so it runs anywhere, including the
 desktop app's renderer and, later, web workers. Every function is deterministic and synchronous.
@@ -9,12 +13,13 @@ Import it only through its entry point, `src/index.ts`.
 
 ## API
 
-- `parse(text)`: reads a pattern file's text into a `Pattern`. It never throws: text that isn't
-  JSON, a different format version or a document that doesn't match the schema comes back as
-  diagnostics, each with a JSON Pointer to where it is.
-- `serialize(pattern)`: writes a `Pattern` in the format's stable layout: two-space indentation,
-  a final newline and every object's keys in schema order, so the same pattern always gives the
-  same text. Every example in `test/fixtures/examples/` round-trips byte for byte.
+- `read(bytes)`: reads a pattern file's bytes (a `Uint8Array`) into a `Pattern`. It never throws:
+  bytes that aren't UTF-8 JSON, a different format version or a document that doesn't match the
+  schema come back as diagnostics, each with a JSON Pointer to where it is.
+- `write(pattern, options?)`: writes a `Pattern` as a file's bytes, with every object's keys in
+  schema order, so the same pattern with the same options always gives the same bytes. `indent`
+  (default 2) sets the spaces per level. Every example in `test/fixtures/examples/` round-trips
+  byte for byte.
 - `resolve(pattern, size)`: runs a pattern's rows on a model of the needles, for one size
   (`undefined` for a pattern without sizes), piece by piece. It returns a `ResolvedPattern`: every
   row and loop with its operation, yarn and the loops it was made from, laid out across the fabric
@@ -36,16 +41,23 @@ The exports are what the app and tests use today; more are added as they are nee
 
 ## Layout
 
-- `schema/`: the format as TypeBox definitions, one file per area, merged in `pattern.ts`;
-  `types.ts` has the static types. Every definition is an object and unions are written inline,
-  because TypeBox infers `any` where a union refers back to itself.
-- `parse.ts`, `serialize.ts`: file encoding. `serialize` walks the JSON Schema to order keys.
-- `evaluate.ts`: counts from expressions (`per_size`, formulas, measurements, gauges, arithmetic
-  with units, explicit rounding).
+Code is grouped by what it does, and types (models) are kept apart from the functions that use
+them: each directory's types are in its own `model/`.
+
+- `model/`: the pattern document. `schema/` has the format as TypeBox definitions, one file per
+  area, merged in `pattern.ts`; `types.ts` has the static types. Every definition is an object and
+  unions are written inline, because TypeBox infers `any` where a union refers back to itself.
+  `diagnostic.ts` is the problem report that reading (and later validation) returns.
+- `file/`: reading and writing pattern files. `write` walks the JSON Schema to order keys.
+  `model/file.ts` has the types they use.
 - `resolve/`: the needle simulation, ported from the reference engine in `docs/spec.html` (since
-  deleted from `docs/`; git history keeps it).
-  `model.ts` is the read-only output; `state.ts` is the mutable state it is built in; the other
-  files work motions, stitch entries and rows, lay out rows and derive edges.
+  deleted from `docs/`; git history keeps it). `evaluate.ts` works out counts from expressions
+  (`per_size`, formulas, measurements, gauges, arithmetic with units, explicit rounding);
+  `state.ts` has helpers for the simulation's state; the other files work motions, stitch entries
+  and rows, lay out rows and derive edges. In `model/`, `resolved.ts` is the read-only output,
+  `state.ts` the mutable state it is built in and `evaluate.ts` the evaluator's types.
+- `encoding.d.ts`: declares `TextEncoder` and `TextDecoder`, which every runtime has but
+  TypeScript declares only alongside the DOM and Node APIs that `src/` leaves out.
 
 ## Tests
 

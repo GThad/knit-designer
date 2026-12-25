@@ -1,4 +1,4 @@
-import type { LoopState, RowState } from "./state.ts";
+import type { LoopState, RowState } from "./model/state.ts";
 
 const levelOf = (loop: LoopState): number => {
 	if (Number.isNaN(loop.level)) {

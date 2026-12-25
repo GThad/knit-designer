@@ -4,16 +4,11 @@ import type {
 	OperationEntry,
 	StitchEntry,
 	StitchTimes,
-} from "../schema/types.ts";
+} from "../model/schema/types.ts";
 import { edgeStretch } from "./edges.ts";
+import type { LoopState, NeedleItem, Work } from "./model/state.ts";
 import { workOperation } from "./motions.ts";
-import {
-	countLoops,
-	isLoop,
-	type LoopState,
-	type NeedleItem,
-	type Work,
-} from "./state.ts";
+import { countLoops, isLoop } from "./state.ts";
 
 /** Half a stitch's share of a stretch. */
 const HALF = 0.5;

@@ -1,5 +1,5 @@
 {
-  "version": 11,
+  "version": 1,
   "slug": "edge-increases",
   "label": "Edge increases",
   "description": "m1r near the right edge and m1l near the left edge, so each increase leans with the edge, until there are 14 stitches.",

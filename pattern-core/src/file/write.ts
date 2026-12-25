@@ -1,17 +1,10 @@
-import { PatternSchema } from "./schema/pattern.ts";
-import type { Pattern } from "./schema/types.ts";
+import { PatternSchema } from "../model/schema/pattern.ts";
+import type { Pattern } from "../model/schema/types.ts";
+import type { SchemaNode, WriteOptions } from "./model/file.ts";
 
-const INDENT = 2;
+const DEFAULT_INDENT = 2;
 
-/** The parts of a JSON Schema that decide how a value is laid out. */
-interface SchemaNode {
-	readonly $ref?: string;
-	readonly properties?: Readonly<Record<string, SchemaNode>>;
-	readonly required?: readonly string[];
-	readonly patternProperties?: Readonly<Record<string, SchemaNode>>;
-	readonly anyOf?: readonly SchemaNode[];
-	readonly items?: SchemaNode | readonly SchemaNode[];
-}
+const encoder = new TextEncoder();
 
 const isObject = (value: unknown): value is Readonly<Record<string, unknown>> =>
 	typeof value === "object" && value !== null && !Array.isArray(value);
@@ -101,9 +94,12 @@ const layOut = (value: unknown, schema: SchemaNode): unknown => {
 };
 
 /**
- * Writes a pattern in the agreed file layout: two-space indentation, a final
- * newline, and every object's keys in schema order, so the same pattern always
- * produces the same text.
+ * Writes a pattern file's bytes, for the caller to store wherever it likes.
+ * Every object's keys come in schema order, so the same pattern with the same
+ * options always gives the same bytes.
  */
-export const serialize = (pattern: Pattern): string =>
-	`${JSON.stringify(layOut(pattern, root), null, INDENT)}\n`;
+export const write = (
+	pattern: Pattern,
+	{ indent = DEFAULT_INDENT }: WriteOptions = {},
+): Uint8Array =>
+	encoder.encode(`${JSON.stringify(layOut(pattern, root), null, indent)}\n`);

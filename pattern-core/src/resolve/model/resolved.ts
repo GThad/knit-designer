@@ -3,7 +3,7 @@ import type {
 	EdgeStretch,
 	SegmentType,
 	Side,
-} from "../schema/types.ts";
+} from "../../model/schema/types.ts";
 
 // The resolved model: what a pattern makes, in one size, as the needles were
 // run. It is the shared input of every view (chart, 3D, instructions).

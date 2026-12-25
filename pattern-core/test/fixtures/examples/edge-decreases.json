@@ -1,5 +1,5 @@
 {
-  "version": 11,
+  "version": 1,
   "slug": "edge-decreases",
   "label": "Edge decreases",
   "description": "ssk near the right edge and k2tog near the left edge, so each decrease leans with the edge, until 8 stitches remain.",

@@ -6,7 +6,7 @@
 ## What it is
 
 Local Electron + TypeScript desktop app for designing hand-knit garments around a custom JSON
-pattern format (v11). `docs/` is the public-facing documentation website (Starlight, not deployed
+pattern format (v1). `docs/` is the public-facing documentation website (Starlight, not deployed
 yet): sidebar sections User Guide (`src/content/docs/user/`) and Developer Guide
 (`src/content/docs/developer/`: concepts, APIs). Codebase docs stay next to the code as READMEs.
 

@@ -1,11 +1,10 @@
+import type { Expression, Length, Pattern } from "../model/schema/types.ts";
 import type {
-	Expression,
-	Formula,
-	Gauge,
-	Length,
-	Pattern,
-	Size,
-} from "./schema/types.ts";
+	Arithmetic,
+	Evaluator,
+	Quantity,
+	Scope,
+} from "./model/evaluate.ts";
 
 /** Millimetres per unit. */
 const MILLIMETRES: Readonly<Record<Length["unit"], number>> = {
@@ -22,34 +21,6 @@ const ROUNDING = {
 
 /** How far a quotient may be from a whole number and still count as one. */
 const EPSILON = 1e-9;
-
-/**
- * A value an expression evaluates to: a number of millimetres raised to a
- * power. `dimension` 0 is a count, 1 a length; dividing a length by a length
- * gives a count again.
- */
-interface Quantity {
-	readonly value: number;
-	readonly dimension: number;
-}
-
-type Arithmetic = Extract<
-	Expression,
-	| { add: unknown }
-	| { subtract: unknown }
-	| { multiply: unknown }
-	| { divide: unknown }
->;
-
-/** What evaluating expressions in one size needs. */
-interface Scope {
-	readonly size: string | undefined;
-	readonly sizeDocument: Size | undefined;
-	readonly formulas: ReadonlyMap<string, Formula>;
-	readonly gauges: ReadonlyMap<string, Gauge>;
-	/** Formula results so far. */
-	readonly memo: Map<string, Quantity>;
-}
 
 const count = (value: number): Quantity => ({ value, dimension: 0 });
 
@@ -155,12 +126,6 @@ const evaluate = (scope: Scope, expression: Expression): Quantity => {
 	}
 	return arithmetic(expression, recurse);
 };
-
-/** Evaluates the counts of one pattern in one size. */
-export interface Evaluator {
-	/** The whole number an expression in a count position evaluates to. */
-	readonly count: (expression: Expression) => number;
-}
 
 /**
  * Makes an evaluator for one size of a pattern (`undefined` for a pattern

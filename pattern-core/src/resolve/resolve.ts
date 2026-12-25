@@ -1,15 +1,15 @@
-import { createEvaluator } from "../evaluate.ts";
-import type { Pattern, Piece, Seam } from "../schema/types.ts";
+import type { Pattern, Piece, Seam } from "../model/schema/types.ts";
 import { deriveEdges, edgeStretch } from "./edges.ts";
+import { createEvaluator } from "./evaluate.ts";
 import { layOutRows } from "./layout.ts";
-import type { ResolvedPattern, ResolvedSeam } from "./model.ts";
-import { liveLoops, workRowEntry } from "./rows.ts";
+import type { ResolvedPattern, ResolvedSeam } from "./model/resolved.ts";
 import type {
 	EdgePointState,
 	PieceState,
 	PieceWork,
 	Simulation,
-} from "./state.ts";
+} from "./model/state.ts";
+import { liveLoops, workRowEntry } from "./rows.ts";
 
 const resolvePiece = (
 	simulation: Simulation,

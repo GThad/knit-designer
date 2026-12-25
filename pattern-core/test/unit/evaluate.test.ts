@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createEvaluator } from "../../src/evaluate.ts";
 import { FORMAT_VERSION, type Pattern } from "../../src/index.ts";
+import { createEvaluator } from "../../src/resolve/evaluate.ts";
 
 const sized: Pattern = {
 	version: FORMAT_VERSION,

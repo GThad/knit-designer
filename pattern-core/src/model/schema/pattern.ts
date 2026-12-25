@@ -7,7 +7,7 @@ import { rowDefinitions } from "./rows.ts";
 import { stitchDefinitions } from "./stitches.ts";
 
 /** The pattern format version this library reads and writes. */
-const FORMAT_VERSION = 11;
+const FORMAT_VERSION = 1;
 
 /** The US needle sizes the format accepts, smallest first. */
 const US_NEEDLE_SIZES = [

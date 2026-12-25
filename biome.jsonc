@@ -7,7 +7,7 @@
 	},
 	"files": {
 		// The example patterns are in the pattern format's own layout, which
-		// serialize() must reproduce byte for byte, not in Biome's.
+		// write() must reproduce byte for byte, not in Biome's.
 		"includes": ["**", "!pattern-core/test/fixtures"]
 	},
 	"markdown": {

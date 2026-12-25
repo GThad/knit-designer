@@ -1,5 +1,5 @@
 {
-  "version": 11,
+  "version": 1,
   "slug": "rib-hem",
   "label": "Ribbed hem into stockinette",
   "description": "2x2 rib, then stockinette with purl ridges. Uses a nested row repeat, and asserts that the body's plain rows are right-side rows.",

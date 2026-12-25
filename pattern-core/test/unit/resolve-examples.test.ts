@@ -4,8 +4,8 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
 	type Pattern,
-	parse,
 	type ResolvedPattern,
+	read,
 	resolve,
 } from "../../src/index.ts";
 
@@ -24,9 +24,9 @@ const reference: Record<string, unknown[]> = JSON.parse(
 );
 
 const load = (name: string): Pattern => {
-	const result = parse(readFileSync(join(examplesDir, `${name}.json`), "utf8"));
+	const result = read(readFileSync(join(examplesDir, `${name}.json`)));
 	if (!result.ok) {
-		throw new Error(`${name} doesn't parse`);
+		throw new Error(`${name} can't be read`);
 	}
 	return result.pattern;
 };

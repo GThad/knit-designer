@@ -8,7 +8,7 @@ import Type from "typebox";
 // Unions are therefore written inline, by functions such as `expression()`, as
 // unions of references to object definitions.
 //
-// Property order in each object is the order `serialize` writes keys in.
+// Property order in each object is the order `write` writes keys in.
 
 /** Objects in the format allow no properties beyond those defined. */
 export const closed = { additionalProperties: false } as const;

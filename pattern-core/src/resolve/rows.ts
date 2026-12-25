@@ -1,12 +1,6 @@
-import type { Row, RowEntry } from "../schema/types.ts";
-import {
-	countLoops,
-	isLoop,
-	opposite,
-	type PieceWork,
-	type RowState,
-	type Simulation,
-} from "./state.ts";
+import type { Row, RowEntry } from "../model/schema/types.ts";
+import type { PieceWork, RowState, Simulation } from "./model/state.ts";
+import { countLoops, isLoop, opposite } from "./state.ts";
 import { workStitchEntry } from "./stitches.ts";
 
 /** Works one row, then turns. */

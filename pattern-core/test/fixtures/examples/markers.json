@@ -1,5 +1,5 @@
 {
-  "version": 11,
+  "version": 1,
   "slug": "markers",
   "label": "Center shaping with markers",
   "description": "Markers around the center stitch. Increases until 15 stitches, then decreases (using before) until 11. The bind off asserts it is a wrong-side row.",

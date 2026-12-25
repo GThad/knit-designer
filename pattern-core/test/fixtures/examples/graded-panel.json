@@ -1,5 +1,5 @@
 {
-  "version": 11,
+  "version": 1,
   "slug": "graded-panel",
   "label": "Graded panel",
   "description": "Stitch and row counts are computed from the size's measurements and the gauge: cast on to the width (rounded for 2x2 rib), then stockinette to the length. Rib depth is a static count per size, used inside a formula.",

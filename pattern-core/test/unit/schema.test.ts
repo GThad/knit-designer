@@ -1,16 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { FORMAT_VERSION, type Pattern, parse } from "../../src/index.ts";
+import { FORMAT_VERSION, type Pattern, read } from "../../src/index.ts";
+import { bytesOf } from "./bytes.ts";
 
 type Rows = Pattern["pieces"][number]["segments"][number]["rows"];
 
-const withRows = (rows: unknown): string =>
-	JSON.stringify({
-		version: FORMAT_VERSION,
-		construction: "flat",
-		yarns: [],
-		operations: [],
-		pieces: [{ slug: "panel", segments: [{ type: "pattern", rows }] }],
-	});
+const withRows = (rows: unknown): Uint8Array =>
+	bytesOf(
+		JSON.stringify({
+			version: FORMAT_VERSION,
+			construction: "flat",
+			yarns: [],
+			operations: [],
+			pieces: [{ slug: "panel", segments: [{ type: "pattern", rows }] }],
+		}),
+	);
 
 describe("the pattern schema", () => {
 	it("checks the shape of nested, recursive entries", () => {
@@ -20,11 +23,11 @@ describe("the pattern schema", () => {
 				times: { add: [1, { per_size: { s: 1 } }] },
 			},
 		];
-		expect(parse(withRows(nested)).ok).toBe(true);
+		expect(read(withRows(nested)).ok).toBe(true);
 		const misspelt = [
 			{ stitches: [{ repeat: [{ operation: "k", yarnn: "mc" }], times: 2 }] },
 		];
-		expect(parse(withRows(misspelt)).ok).toBe(false);
+		expect(read(withRows(misspelt)).ok).toBe(false);
 	});
 
 	it("infers precise types through recursion", () => {

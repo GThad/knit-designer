@@ -1,31 +1,20 @@
-import type { Motion, OperationEntry } from "../schema/types.ts";
-import type { LoopKind } from "./model.ts";
-import {
-	isLoop,
-	isWorkable,
-	type LoopState,
-	type NeedleItem,
-	type ParentState,
-	type Strand,
-	type Work,
-} from "./state.ts";
+import type { Motion, OperationEntry } from "../model/schema/types.ts";
+import type { LoopKind } from "./model/resolved.ts";
+import type {
+	LoopState,
+	NeedleItem,
+	ParentState,
+	Step,
+	Strand,
+	Work,
+} from "./model/state.ts";
+import { isLoop, isWorkable } from "./state.ts";
 
 /** The way each motion pulls its new loop through: knit toward the knitter. */
 const PULL = { knit: "front", purl: "back" } as const;
 
 /** The mount a lifted strand gets, by the side it is lifted from. */
 const STRAND_MOUNT = { back: "left", front: "right" } as const;
-
-/** What one operation has done so far, while its motions run. */
-interface Step {
-	readonly work: Work;
-	readonly entry: OperationEntry;
-	/** Loops this operation made or moved. */
-	readonly touched: Set<LoopState>;
-	/** Loops formed off the needles, waiting for knit_held. */
-	readonly held: ParentState[];
-	readonly created: LoopState[];
-}
 
 /** Takes `count` loops (or lifted strands) from the tip of a needle. */
 const takeWorkable = (

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { FORMAT_VERSION, type Pattern, serialize } from "../../src/index.ts";
+import { FORMAT_VERSION, type Pattern, write } from "../../src/index.ts";
+import { textOf } from "./bytes.ts";
 
 const minimal = (pieces: Pattern["pieces"]): Pattern => ({
 	pieces,
@@ -16,9 +17,9 @@ const keysIn = (text: string): string[] =>
 		return key;
 	});
 
-describe("serialize", () => {
+describe("write", () => {
 	it("writes top-level keys in schema order with a final newline", () => {
-		expect(serialize(minimal([]))).toBe(
+		expect(textOf(write(minimal([])))).toBe(
 			`${JSON.stringify(
 				{
 					version: FORMAT_VERSION,
@@ -34,30 +35,38 @@ describe("serialize", () => {
 		);
 	});
 
+	it("indents by the number of spaces asked for", () => {
+		const text = textOf(write(minimal([]), { indent: 4 }));
+		expect(text).toBe(`${JSON.stringify(JSON.parse(text), null, 4)}\n`);
+		expect(text).toContain('\n    "version"');
+	});
+
 	it("orders keys at every depth, telling union variants apart by their keys", () => {
-		const text = serialize(
-			minimal([
-				{
-					segments: [
-						{
-							rows: [
-								{
-									short: true,
-									stitches: [
-										{
-											times: { until_remaining: 0 },
-											repeat: [{ yarn: "mc", operation: "k" }],
-										},
-									],
-									side: "rs",
-								},
-							],
-							type: "pattern",
-						},
-					],
-					slug: "panel",
-				},
-			]),
+		const text = textOf(
+			write(
+				minimal([
+					{
+						segments: [
+							{
+								rows: [
+									{
+										short: true,
+										stitches: [
+											{
+												times: { until_remaining: 0 },
+												repeat: [{ yarn: "mc", operation: "k" }],
+											},
+										],
+										side: "rs",
+									},
+								],
+								type: "pattern",
+							},
+						],
+						slug: "panel",
+					},
+				]),
+			),
 		);
 		expect(keysIn(text.slice(text.indexOf('"pieces"')))).toEqual([
 			"pieces",
@@ -77,23 +86,25 @@ describe("serialize", () => {
 	});
 
 	it("keeps the order of keys that are data, such as per_size's sizes", () => {
-		const text = serialize(
-			minimal([
-				{
-					slug: "panel",
-					segments: [
-						{
-							type: "pattern",
-							rows: [
-								{
-									repeat: [],
-									times: { per_size: { m: 2, s: 1, l: 3 } },
-								},
-							],
-						},
-					],
-				},
-			]),
+		const text = textOf(
+			write(
+				minimal([
+					{
+						slug: "panel",
+						segments: [
+							{
+								type: "pattern",
+								rows: [
+									{
+										repeat: [],
+										times: { per_size: { m: 2, s: 1, l: 3 } },
+									},
+								],
+							},
+						],
+					},
+				]),
+			),
 		);
 		expect(text.indexOf('"m"')).toBeLessThan(text.indexOf('"s"'));
 		expect(text.indexOf('"s"')).toBeLessThan(text.indexOf('"l"'));

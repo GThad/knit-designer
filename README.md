@@ -1,7 +1,7 @@
 # knit-designer
 
 A local desktop app (Electron + TypeScript) for designing hand-knit garments, built around a
-JSON knitting pattern format (currently format version 11).
+JSON knitting pattern format (currently format version 1).
 
 Its public-facing documentation is a [Starlight](https://starlight.astro.build/) website in
 [docs/](docs/), with a user guide and a developer guide (concepts and APIs). It isn't deployed yet;

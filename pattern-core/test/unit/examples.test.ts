@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { parse, serialize } from "../../src/index.ts";
+import { read, write } from "../../src/index.ts";
 
 const examplesDir = join(import.meta.dirname, "../fixtures/examples");
 const examples = readdirSync(examplesDir).filter((name) =>
@@ -13,10 +13,10 @@ describe("example patterns", () => {
 		expect(examples.length).toBeGreaterThan(0);
 	});
 
-	it.each(examples)("%s parses and round-trips exactly", (name) => {
-		const text = readFileSync(join(examplesDir, name), "utf8");
-		const result = parse(text);
+	it.each(examples)("%s reads and round-trips byte for byte", (name) => {
+		const bytes = readFileSync(join(examplesDir, name));
+		const result = read(bytes);
 		expect(result.ok || result.diagnostics).toBe(true);
-		expect(result.ok && serialize(result.pattern)).toBe(text);
+		expect(result.ok && Buffer.from(write(result.pattern))).toEqual(bytes);
 	});
 });
