@@ -2,8 +2,8 @@ import Type, { type Static, type TCyclic } from "typebox";
 import { CLOSED, COMMON_DEFINITIONS, LABEL, SLUG } from "./common.ts";
 import { EXPRESSION, EXPRESSION_DEFINITIONS } from "./expressions.ts";
 import { FINISHING_DEFINITIONS } from "./finishing.ts";
+import { OPERATION_DEFINITIONS } from "./operations.ts";
 import { ROW_DEFINITIONS } from "./rows.ts";
-import { STITCH_DEFINITIONS } from "./stitches.ts";
 
 /**
  * The version of the pattern format this library reads and writes. Files of
@@ -77,7 +77,7 @@ const METRIC_NEEDLE_SIZES = [
 const DEFINITIONS = {
 	...COMMON_DEFINITIONS,
 	...EXPRESSION_DEFINITIONS,
-	...STITCH_DEFINITIONS,
+	...OPERATION_DEFINITIONS,
 	...ROW_DEFINITIONS,
 	...FINISHING_DEFINITIONS,
 	size: Type.Object(

@@ -35,41 +35,53 @@ next to these.
 
 The format follows common JSON conventions: property names and the values the format defines,
 such as segment types, are camelCase (`firstRow`, `untilRemaining`, `castOn`, `pickUp`). Slugs,
-the identifiers of pieces, yarns, operations and other parts, use their own syntax: lowercase
+the identifiers of pieces, yarns, stitches and other parts, use their own syntax: lowercase
 letters and digits in groups separated by `-` (`long-tail-cast-on`).
 
-## Operations come from a fixed set
+## Operations and stitches
 
-A pattern names the operations its rows work (`k`, `ssk`, `long-tail-cast-on`), but doesn't define
-them. The set of operations is fixed by pattern-core, which knows how each one is worked. A file
-that defined its own would gain nothing: an operation is only useful to a program that can work
-it, so a stitch that program doesn't know couldn't be shown or checked anyway. Keeping the set in
-one place also means every pattern's `k` is the same stitch, and a misspelt or unknown operation
-is an issue when the file is read.
+A row is a list of **operations**: the actions a knitter takes, in order, to make progress on the
+knitting. A **stitch** is one kind of operation: working yarn in one specific way, such as a knit,
+a purl, a decrease or a cast on (`{ "stitch": "k2tog", "yarn": "mc" }`). Every stitch is worked in a
+yarn, so each one names its yarn. The other operations use no yarn of their own: placing,
+slipping and removing markers, holding and resuming stitches, picking up stitches along an edge,
+catching a float, and repeating other operations.
+
+"Stitches" also keeps its everyday sense of loops on the needle, as in a gauge's 22 stitches,
+holding 5 stitches or repeating until 0 stitches remain. Those are counts of loops, not stitches
+worked.
+
+A move of the needles alone, such as passing one stitch over another, isn't an operation of its
+own: it is part of the stitch it finishes. Binding off is `bo-kwise` (knit a stitch, then pass the
+one before it over), not a knit followed by a separate pass over.
+
+## Stitches come from a fixed set
+
+A pattern names the stitches its rows work (`k`, `ssk`, `long-tail-cast-on`), but doesn't define
+them. The set of stitches is fixed by pattern-core, which knows how each one is worked. A file
+that defined its own would gain nothing: a stitch is only useful to a program that can work it, so
+one that program doesn't know couldn't be shown or checked anyway. Keeping the set in one place
+also means every pattern's `k` is the same stitch, and a misspelt or unknown stitch is an issue
+when the file is read.
 
 The cost is that a new stitch needs a new release of pattern-core, and an older release rejects a
 file that uses a stitch added after it.
 
-Operation slugs follow the [Craft Yarn Council's knitting
+Stitch slugs follow the [Craft Yarn Council's knitting
 abbreviations](https://www.craftyarncouncil.com/standards/knitting-abbreviations), the standard
-the yarn industry's designers and publishers use, written in lowercase (`k2tog`, `m1l`, `ssk`).
-An operation that combines abbreviations joins them with `-` (`sl1p-wyib`: slip one purlwise with
-the yarn in back; `bo-kwise`: bind off one stitch knitwise). One the Council has no abbreviation
-for is spelled out (`double-stitch`, `fasten-off`). Names for people, such as "Knit two together",
-are the app's to give.
-
-Every operation is worked in a yarn, so every stitch entry names one. A move of the needles alone,
-such as passing one stitch over another, isn't an operation of its own: it is part of the
-operation it finishes. Binding off is `bo-kwise` (knit a stitch, then pass the one before it
-over), not a knit followed by a separate pass over. Other instructions that use no yarn, such as
-placing a marker or holding stitches, are entries of their own kinds rather than operations.
+the yarn industry's designers and publishers use, written in lowercase (`k2tog`, `m1l`, `ssk`). A
+stitch that combines abbreviations joins them with `-` (`sl1p-wyib`: slip one purlwise with the
+yarn in back; `bo-kwise`: bind off one stitch knitwise). One the Council has no abbreviation for is
+spelled out (`double-stitch`, `fasten-off`). Names for people, such as "Knit two together", are
+the app's to give.
 
 ## Arithmetic is binary
 
 `add`, `subtract`, `multiply` and `divide` each take exactly two operands:
-`{ "add": [{ "formula": "body" }, 2] }`. A longer sum is a tree of them. Every operation then has
-the same shape, and nothing about the order of operands is left to a convention: with any number
-of operands, `subtract` would have needed a rule for what `[10, 3, 2]` means.
+`{ "add": [{ "formula": "body" }, 2] }`. A longer sum is a tree of them. Every arithmetic
+expression then has the same shape, and nothing about the order of operands is left to a
+convention: with any number of operands, `subtract` would have needed a rule for what
+`[10, 3, 2]` means.
 
 ## Rounding to the nearest rounds halves up
 

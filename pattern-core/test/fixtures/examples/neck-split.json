@@ -30,15 +30,15 @@
               "join": "mc"
             },
             {
-              "stitches": [
+              "operations": [
                 {
-                  "operation": "slip-knot",
+                  "stitch": "slip-knot",
                   "yarn": "mc"
                 },
                 {
                   "repeat": [
                     {
-                      "operation": "long-tail-cast-on",
+                      "stitch": "long-tail-cast-on",
                       "yarn": "mc"
                     }
                   ],
@@ -58,11 +58,11 @@
             {
               "repeat": [
                 {
-                  "stitches": [
+                  "operations": [
                     {
                       "repeat": [
                         {
-                          "operation": "k",
+                          "stitch": "k",
                           "yarn": "mc"
                         }
                       ],
@@ -74,11 +74,11 @@
                   "short": false
                 },
                 {
-                  "stitches": [
+                  "operations": [
                     {
                       "repeat": [
                         {
-                          "operation": "p",
+                          "stitch": "p",
                           "yarn": "mc"
                         }
                       ],
@@ -101,7 +101,7 @@
           "label": "Left side",
           "rows": [
             {
-              "stitches": [
+              "operations": [
                 {
                   "hold": {
                     "slug": "right-side",
@@ -110,17 +110,17 @@
                   "stitches": 5
                 },
                 {
-                  "operation": "k",
+                  "stitch": "k",
                   "yarn": "mc"
                 },
                 {
-                  "operation": "bo-kwise",
+                  "stitch": "bo-kwise",
                   "yarn": "mc"
                 },
                 {
                   "repeat": [
                     {
-                      "operation": "bo-kwise",
+                      "stitch": "bo-kwise",
                       "yarn": "mc"
                     }
                   ],
@@ -129,7 +129,7 @@
                 {
                   "repeat": [
                     {
-                      "operation": "k",
+                      "stitch": "k",
                       "yarn": "mc"
                     }
                   ],
@@ -141,11 +141,11 @@
               "short": false
             },
             {
-              "stitches": [
+              "operations": [
                 {
                   "repeat": [
                     {
-                      "operation": "p",
+                      "stitch": "p",
                       "yarn": "mc"
                     }
                   ],
@@ -157,11 +157,11 @@
               "short": false
             },
             {
-              "stitches": [
+              "operations": [
                 {
                   "repeat": [
                     {
-                      "operation": "k",
+                      "stitch": "k",
                       "yarn": "mc"
                     }
                   ],
@@ -173,11 +173,11 @@
               "short": false
             },
             {
-              "stitches": [
+              "operations": [
                 {
                   "repeat": [
                     {
-                      "operation": "p",
+                      "stitch": "p",
                       "yarn": "mc"
                     }
                   ],
@@ -197,15 +197,15 @@
           "label": "Left shoulder",
           "rows": [
             {
-              "stitches": [
+              "operations": [
                 {
-                  "operation": "k",
+                  "stitch": "k",
                   "yarn": "mc"
                 },
                 {
                   "repeat": [
                     {
-                      "operation": "bo-kwise",
+                      "stitch": "bo-kwise",
                       "yarn": "mc"
                     }
                   ],
@@ -214,7 +214,7 @@
                   }
                 },
                 {
-                  "operation": "fasten-off",
+                  "stitch": "fasten-off",
                   "yarn": "mc"
                 }
               ],
@@ -232,14 +232,14 @@
               "join": "mc"
             },
             {
-              "stitches": [
+              "operations": [
                 {
                   "resume": "right-side"
                 },
                 {
                   "repeat": [
                     {
-                      "operation": "p",
+                      "stitch": "p",
                       "yarn": "mc"
                     }
                   ],
@@ -251,11 +251,11 @@
               "short": false
             },
             {
-              "stitches": [
+              "operations": [
                 {
                   "repeat": [
                     {
-                      "operation": "k",
+                      "stitch": "k",
                       "yarn": "mc"
                     }
                   ],
@@ -267,11 +267,11 @@
               "short": false
             },
             {
-              "stitches": [
+              "operations": [
                 {
                   "repeat": [
                     {
-                      "operation": "p",
+                      "stitch": "p",
                       "yarn": "mc"
                     }
                   ],
@@ -283,11 +283,11 @@
               "short": false
             },
             {
-              "stitches": [
+              "operations": [
                 {
                   "repeat": [
                     {
-                      "operation": "k",
+                      "stitch": "k",
                       "yarn": "mc"
                     }
                   ],
@@ -307,15 +307,15 @@
           "label": "Right shoulder",
           "rows": [
             {
-              "stitches": [
+              "operations": [
                 {
-                  "operation": "p",
+                  "stitch": "p",
                   "yarn": "mc"
                 },
                 {
                   "repeat": [
                     {
-                      "operation": "bo-pwise",
+                      "stitch": "bo-pwise",
                       "yarn": "mc"
                     }
                   ],
@@ -324,7 +324,7 @@
                   }
                 },
                 {
-                  "operation": "fasten-off",
+                  "stitch": "fasten-off",
                   "yarn": "mc"
                 }
               ],

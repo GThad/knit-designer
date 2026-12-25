@@ -1,17 +1,17 @@
 /**
- * The operations a pattern can work, by slug: every stitch, cast on and bind
- * off move the library knows.
+ * The stitches a pattern can work, by slug: every way the library knows of
+ * working yarn, from knits, purls and decreases to cast ons and bind offs.
  *
  * @remarks
  * The set is fixed: a pattern can only name these, and a new one comes with a
  * new release of the library. Slugs follow the Craft Yarn Council's knitting
- * abbreviations in lowercase (`k2tog`, `m1l`), joined with `-` where an
- * operation combines them (`sl1p-wyib`). An operation the Council has no
- * abbreviation for is spelled out (`fasten-off`). Every operation is worked
- * in a yarn: moves of the needles alone, such as passing a stitch over, are
- * part of the operation they finish.
+ * abbreviations in lowercase (`k2tog`, `m1l`), joined with `-` where a stitch
+ * combines them (`sl1p-wyib`). A stitch the Council has no abbreviation for
+ * is spelled out (`fasten-off`). Every stitch is worked in a yarn: moves of
+ * the needles alone, such as passing a stitch over, are part of the stitch
+ * they finish.
  */
-export const OPERATIONS = [
+export const STITCHES = [
 	// Knit and purl one stitch.
 	"k",
 	"p",
@@ -43,5 +43,5 @@ export const OPERATIONS = [
 	"fasten-off",
 ] as const;
 
-/** The slug of one of the {@link OPERATIONS}. */
-export type Operation = (typeof OPERATIONS)[number];
+/** The slug of one of the {@link STITCHES}. */
+export type Stitch = (typeof STITCHES)[number];

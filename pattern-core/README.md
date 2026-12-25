@@ -22,14 +22,16 @@ Import it only through its entry point, `src/index.ts`.
   byte for byte.
 - `resolve(pattern, size)`: runs a pattern's rows on a model of the needles, for one size
   (`undefined` for a pattern without sizes), piece by piece. It returns a `ResolvedPattern`: every
-  row and loop with its operation, yarn and the loops it was made from, laid out across the fabric
+  row and loop with its stitch, yarn and the loops it was made from, laid out across the fabric
   (`x`) and up it (`level`), with each piece's edges and the seams between pieces. This is the
   shared input of the views.
 - `FORMAT_VERSION`, the version of the format this library reads and writes.
-- `OPERATIONS`, the operations a pattern can work, by slug. The set is fixed: patterns name
-  operations and don't define them. Slugs follow the [Craft Yarn Council's knitting
+- `STITCHES`, the stitches a pattern can work, by slug. A row is a list of operations, the actions
+  a knitter takes in order; working a stitch in a yarn is one kind, and placing a marker or
+  holding stitches are others. The set of stitches is fixed: patterns name stitches and don't
+  define them. Slugs follow the [Craft Yarn Council's knitting
 abbreviations](https://www.craftyarncouncil.com/standards/knitting-abbreviations) in lowercase
-  (`k2tog`, `ssk`, `m1l`), joined with `-` where an operation combines them (`sl1p-wyib`), and are
+  (`k2tog`, `ssk`, `m1l`), joined with `-` where a stitch combines them (`sl1p-wyib`), and are
   spelled out where the Council has no abbreviation (`fasten-off`). Use the Council's terms when
   adding one.
 - Types: `Pattern` and `ResolvedPattern`, and every type the functions and those two refer to,
@@ -56,16 +58,16 @@ them: each directory's types are in its own `model/`.
 - `model/`: the pattern document. `schema/` has the format as TypeBox definitions, one file per
   area, merged in `pattern.ts`; `types.ts` has the static types. Every definition is an object and
   unions are written inline, because TypeBox infers `any` where a union refers back to itself.
-  `issue.ts` is the problem that reading (and later validation) reports. `operations.ts` lists the
-  operations a pattern can name.
+  `issue.ts` is the problem that reading (and later validation) reports. `stitches.ts` lists the
+  stitches a pattern can name.
 - `file/`: reading and writing pattern files. `write` walks the JSON Schema to order keys.
   `model/file.ts` has the types they use, and `utils.ts` the helpers they share.
 - `resolve/`: the needle simulation, ported from the reference engine in `docs/spec.html` (since
   deleted from `docs/`; git history keeps it). `evaluate.ts` works out counts from expressions
   (`perSize`, formulas, measurements, gauges, arithmetic with units, explicit rounding);
-  `state.ts` has helpers for the simulation's state; `operations.ts` has the hand motions
-  each operation is made of; the other files work motions, stitch entries and rows, lay out rows
-  and derive edges. In `model/`, `resolved.ts` is the read-only output, `state.ts` the mutable
+  `state.ts` has helpers for the simulation's state; `stitches.ts` has the hand motions
+  each stitch is made of; `motions.ts` works a stitch's motions, `operations.ts` a row's
+  operations and `rows.ts` its rows; the other files lay out rows and derive edges. In `model/`, `resolved.ts` is the read-only output, `state.ts` the mutable
   state it is built in, `motions.ts` the motions' types and `evaluate.ts` the evaluator's types.
 - `encoding.d.ts`: declares `TextEncoder` and `TextDecoder`, which every runtime has but
   TypeScript declares only alongside the DOM and Node APIs that `src/` leaves out.

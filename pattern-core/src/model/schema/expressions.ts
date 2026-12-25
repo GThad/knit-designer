@@ -18,10 +18,10 @@ export const EXPRESSION = Type.Union([
 ]);
 
 /**
- * How many times a stitch repeat runs, or how many stitches to hold: an
+ * How many times an operation repeat runs, or how many stitches to hold: an
  * expression, or a condition on the needle.
  */
-export const STITCH_TIMES = Type.Union([
+export const OPERATION_TIMES = Type.Union([
 	EXPRESSION,
 	Type.Ref("untilRemaining"),
 	Type.Ref("untilMarker"),
@@ -42,7 +42,7 @@ export const EXPRESSION_DEFINITIONS = {
 		{ gauge: SLUG, of: Type.Enum(["stitches", "rows", "width", "height"]) },
 		CLOSED,
 	),
-	// Arithmetic is binary: each operation takes exactly two operands, so a
+	// Arithmetic is binary: each takes exactly two operands, so a
 	// longer sum or product is a tree of them.
 	add: Type.Object({ add: Type.Tuple([EXPRESSION, EXPRESSION]) }, CLOSED),
 	subtract: Type.Object(

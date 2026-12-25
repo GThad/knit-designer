@@ -1,7 +1,7 @@
 import Type from "typebox";
 import { CLOSED, LABEL, SIDE, SLUG } from "./common.ts";
 import { ROW_TIMES } from "./expressions.ts";
-import { STITCH_ENTRY } from "./stitches.ts";
+import { OPERATION } from "./operations.ts";
 
 const ROW_ENTRY = Type.Union([
 	Type.Ref("row"),
@@ -17,7 +17,7 @@ const ROW_ENTRY = Type.Union([
 export const ROW_DEFINITIONS = {
 	row: Type.Object(
 		{
-			stitches: Type.Array(STITCH_ENTRY),
+			operations: Type.Array(OPERATION),
 			short: Type.Boolean(),
 		},
 		CLOSED,

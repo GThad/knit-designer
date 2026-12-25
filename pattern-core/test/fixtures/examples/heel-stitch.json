@@ -30,15 +30,15 @@
               "join": "mc"
             },
             {
-              "stitches": [
+              "operations": [
                 {
-                  "operation": "slip-knot",
+                  "stitch": "slip-knot",
                   "yarn": "mc"
                 },
                 {
                   "repeat": [
                     {
-                      "operation": "long-tail-cast-on",
+                      "stitch": "long-tail-cast-on",
                       "yarn": "mc"
                     }
                   ],
@@ -58,15 +58,15 @@
             {
               "repeat": [
                 {
-                  "stitches": [
+                  "operations": [
                     {
                       "repeat": [
                         {
-                          "operation": "sl1p-wyib",
+                          "stitch": "sl1p-wyib",
                           "yarn": "mc"
                         },
                         {
-                          "operation": "k",
+                          "stitch": "k",
                           "yarn": "mc"
                         }
                       ],
@@ -78,15 +78,15 @@
                   "short": false
                 },
                 {
-                  "stitches": [
+                  "operations": [
                     {
-                      "operation": "sl1p-wyif",
+                      "stitch": "sl1p-wyif",
                       "yarn": "mc"
                     },
                     {
                       "repeat": [
                         {
-                          "operation": "p",
+                          "stitch": "p",
                           "yarn": "mc"
                         }
                       ],
@@ -109,15 +109,15 @@
           "label": "Standard bind off",
           "rows": [
             {
-              "stitches": [
+              "operations": [
                 {
-                  "operation": "k",
+                  "stitch": "k",
                   "yarn": "mc"
                 },
                 {
                   "repeat": [
                     {
-                      "operation": "bo-kwise",
+                      "stitch": "bo-kwise",
                       "yarn": "mc"
                     }
                   ],
@@ -126,7 +126,7 @@
                   }
                 },
                 {
-                  "operation": "fasten-off",
+                  "stitch": "fasten-off",
                   "yarn": "mc"
                 }
               ],

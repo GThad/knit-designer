@@ -35,17 +35,17 @@ export type Expression =
 	| Infer<"divide">
 	| Infer<"round">;
 
-/** How many times a stitch repeat runs, or how many stitches to hold. */
-export type StitchTimes =
+/** How many times an operation repeat runs, or how many stitches to hold. */
+export type OperationTimes =
 	Expression | Infer<"untilRemaining"> | Infer<"untilMarker">;
 
-/** Work an operation, with a yarn if it uses one. */
-export type OperationEntry = Infer<"operationEntry">;
+/** Work a stitch in a yarn. */
+export type WorkStitch = Infer<"workStitch">;
 
-/** One entry in a row's stitch list. */
-export type StitchEntry =
-	| OperationEntry
-	| Infer<"stitchRepeat">
+/** One action in a row: working a stitch, or another operation. */
+export type Operation =
+	| WorkStitch
+	| Infer<"operationRepeat">
 	| Infer<"placeMarker">
 	| Infer<"slipMarker">
 	| Infer<"removeMarker">
@@ -55,7 +55,7 @@ export type StitchEntry =
 	| Infer<"pickUp">
 	| Infer<"catch">;
 
-/** One row: its stitches, worked and then turned. */
+/** One row: its operations, worked in order, and then the work turned. */
 export type Row = Infer<"row">;
 
 /** One entry in a segment's rows. */

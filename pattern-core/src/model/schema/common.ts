@@ -1,8 +1,8 @@
 import Type from "typebox";
 
 // The format is one set of named definitions, spread over the files in this
-// folder and merged in pattern.ts, so that recursive parts (expressions, stitch
-// entries and row entries contain themselves) can refer to each other by name
+// folder and merged in pattern.ts, so that recursive parts (expressions,
+// operations and row entries contain themselves) can refer to each other by name
 // with `Type.Ref`. Every definition is an object: TypeBox infers precise static
 // types through objects, but infers `any` where a union refers back to itself.
 // Unions are therefore written inline, as constants such as `EXPRESSION` that

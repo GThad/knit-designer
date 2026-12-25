@@ -1,11 +1,11 @@
-// The hand motions operations are made of. They are how resolve simulates an
-// operation on the needles, not part of the file format: a pattern names
-// operations, and resolve looks up their motions.
+// The hand motions stitches are made of. They are how resolve simulates a
+// stitch on the needles, not part of the file format: a pattern names
+// stitches, and resolve looks up their motions.
 
 /** A face of the fabric, or a leg of a loop. */
 type Face = "front" | "back";
 
-/** One hand motion inside an operation. */
+/** One hand motion inside a stitch. */
 export type Motion =
 	| {
 			/** Knit or purl loops from the left needle together into one. */

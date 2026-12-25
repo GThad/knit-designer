@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { across, k, p, resolveOnly, swatch } from "./patterns.ts";
 
 const stockinette = [
-	{ stitches: [across(k)], short: false },
-	{ stitches: [across(p)], short: false },
+	{ operations: [across(k)], short: false },
+	{ operations: [across(p)], short: false },
 ];
 
 describe("resolve", () => {
@@ -49,10 +49,10 @@ describe("resolve", () => {
 		const resolved = resolveOnly(
 			swatch([
 				{
-					stitches: [{ operation: "k2tog", yarn: "mc" }, across(k)],
+					operations: [{ stitch: "k2tog", yarn: "mc" }, across(k)],
 					short: false,
 				},
-				{ stitches: [across(p)], short: false },
+				{ operations: [across(p)], short: false },
 			]),
 		);
 		const decrease = resolved.rows[1]?.created[0];
@@ -64,10 +64,10 @@ describe("resolve", () => {
 		const resolved = resolveOnly(
 			swatch([
 				{
-					stitches: [k, { operation: "m1l", yarn: "mc" }, across(k)],
+					operations: [k, { stitch: "m1l", yarn: "mc" }, across(k)],
 					short: false,
 				},
-				{ stitches: [across(p)], short: false },
+				{ operations: [across(p)], short: false },
 			]),
 		);
 		const increase = resolved.rows[1]?.created[1];
@@ -81,11 +81,11 @@ describe("resolve", () => {
 		const resolved = resolveOnly(
 			swatch([
 				{
-					stitches: [k, { pm: { slug: "a", label: "" } }, across(k)],
+					operations: [k, { pm: { slug: "a", label: "" } }, across(k)],
 					short: false,
 				},
 				{
-					stitches: [
+					operations: [
 						{ repeat: [p], times: { untilMarker: "a", before: 0 } },
 						{ rm: "a" },
 						p,
@@ -103,10 +103,10 @@ describe("resolve", () => {
 	it("leaves a short row's loops waiting, and starts the next row inside", () => {
 		const resolved = resolveOnly(
 			swatch([
-				{ stitches: [k, k], short: true },
-				{ stitches: [p, p], short: false },
-				{ stitches: [across(k)], short: false },
-				{ stitches: [across(p)], short: false },
+				{ operations: [k, k], short: true },
+				{ operations: [p, p], short: false },
+				{ operations: [across(k)], short: false },
+				{ operations: [across(p)], short: false },
 			]),
 		);
 		const [piece] = resolved.pieces;
@@ -124,7 +124,7 @@ describe("resolve", () => {
 		const held = resolveOnly(
 			swatch([
 				{
-					stitches: [
+					operations: [
 						k,
 						k,
 						{
@@ -134,7 +134,7 @@ describe("resolve", () => {
 					],
 					short: false,
 				},
-				{ stitches: [{ resume: "rest" }, across(p)], short: false },
+				{ operations: [{ resume: "rest" }, across(p)], short: false },
 			]),
 		);
 		const [, first, second] = held.rows;

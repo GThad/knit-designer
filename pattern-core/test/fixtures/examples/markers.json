@@ -30,15 +30,15 @@
               "join": "mc"
             },
             {
-              "stitches": [
+              "operations": [
                 {
-                  "operation": "slip-knot",
+                  "stitch": "slip-knot",
                   "yarn": "mc"
                 },
                 {
                   "repeat": [
                     {
-                      "operation": "long-tail-cast-on",
+                      "stitch": "long-tail-cast-on",
                       "yarn": "mc"
                     }
                   ],
@@ -56,11 +56,11 @@
           "label": "Center shaping",
           "rows": [
             {
-              "stitches": [
+              "operations": [
                 {
                   "repeat": [
                     {
-                      "operation": "k",
+                      "stitch": "k",
                       "yarn": "mc"
                     }
                   ],
@@ -73,7 +73,7 @@
                   }
                 },
                 {
-                  "operation": "k",
+                  "stitch": "k",
                   "yarn": "mc"
                 },
                 {
@@ -85,7 +85,7 @@
                 {
                   "repeat": [
                     {
-                      "operation": "k",
+                      "stitch": "k",
                       "yarn": "mc"
                     }
                   ],
@@ -97,11 +97,11 @@
               "short": false
             },
             {
-              "stitches": [
+              "operations": [
                 {
                   "repeat": [
                     {
-                      "operation": "p",
+                      "stitch": "p",
                       "yarn": "mc"
                     }
                   ],
@@ -114,7 +114,7 @@
                   "sm": "b"
                 },
                 {
-                  "operation": "p",
+                  "stitch": "p",
                   "yarn": "mc"
                 },
                 {
@@ -123,7 +123,7 @@
                 {
                   "repeat": [
                     {
-                      "operation": "p",
+                      "stitch": "p",
                       "yarn": "mc"
                     }
                   ],
@@ -137,11 +137,11 @@
             {
               "repeat": [
                 {
-                  "stitches": [
+                  "operations": [
                     {
                       "repeat": [
                         {
-                          "operation": "k",
+                          "stitch": "k",
                           "yarn": "mc"
                         }
                       ],
@@ -151,27 +151,27 @@
                       }
                     },
                     {
-                      "operation": "m1r",
+                      "stitch": "m1r",
                       "yarn": "mc"
                     },
                     {
                       "sm": "a"
                     },
                     {
-                      "operation": "k",
+                      "stitch": "k",
                       "yarn": "mc"
                     },
                     {
                       "sm": "b"
                     },
                     {
-                      "operation": "m1l",
+                      "stitch": "m1l",
                       "yarn": "mc"
                     },
                     {
                       "repeat": [
                         {
-                          "operation": "k",
+                          "stitch": "k",
                           "yarn": "mc"
                         }
                       ],
@@ -183,11 +183,11 @@
                   "short": false
                 },
                 {
-                  "stitches": [
+                  "operations": [
                     {
                       "repeat": [
                         {
-                          "operation": "p",
+                          "stitch": "p",
                           "yarn": "mc"
                         }
                       ],
@@ -200,7 +200,7 @@
                       "sm": "b"
                     },
                     {
-                      "operation": "p",
+                      "stitch": "p",
                       "yarn": "mc"
                     },
                     {
@@ -209,7 +209,7 @@
                     {
                       "repeat": [
                         {
-                          "operation": "p",
+                          "stitch": "p",
                           "yarn": "mc"
                         }
                       ],
@@ -228,11 +228,11 @@
             {
               "repeat": [
                 {
-                  "stitches": [
+                  "operations": [
                     {
                       "repeat": [
                         {
-                          "operation": "k",
+                          "stitch": "k",
                           "yarn": "mc"
                         }
                       ],
@@ -242,27 +242,27 @@
                       }
                     },
                     {
-                      "operation": "k2tog",
+                      "stitch": "k2tog",
                       "yarn": "mc"
                     },
                     {
                       "sm": "a"
                     },
                     {
-                      "operation": "k",
+                      "stitch": "k",
                       "yarn": "mc"
                     },
                     {
                       "sm": "b"
                     },
                     {
-                      "operation": "ssk",
+                      "stitch": "ssk",
                       "yarn": "mc"
                     },
                     {
                       "repeat": [
                         {
-                          "operation": "k",
+                          "stitch": "k",
                           "yarn": "mc"
                         }
                       ],
@@ -274,11 +274,11 @@
                   "short": false
                 },
                 {
-                  "stitches": [
+                  "operations": [
                     {
                       "repeat": [
                         {
-                          "operation": "p",
+                          "stitch": "p",
                           "yarn": "mc"
                         }
                       ],
@@ -291,7 +291,7 @@
                       "sm": "b"
                     },
                     {
-                      "operation": "p",
+                      "stitch": "p",
                       "yarn": "mc"
                     },
                     {
@@ -300,7 +300,7 @@
                     {
                       "repeat": [
                         {
-                          "operation": "p",
+                          "stitch": "p",
                           "yarn": "mc"
                         }
                       ],
@@ -317,11 +317,11 @@
               }
             },
             {
-              "stitches": [
+              "operations": [
                 {
                   "repeat": [
                     {
-                      "operation": "k",
+                      "stitch": "k",
                       "yarn": "mc"
                     }
                   ],
@@ -334,7 +334,7 @@
                   "rm": "a"
                 },
                 {
-                  "operation": "k",
+                  "stitch": "k",
                   "yarn": "mc"
                 },
                 {
@@ -343,7 +343,7 @@
                 {
                   "repeat": [
                     {
-                      "operation": "k",
+                      "stitch": "k",
                       "yarn": "mc"
                     }
                   ],
@@ -363,15 +363,15 @@
           "label": "Standard bind off",
           "rows": [
             {
-              "stitches": [
+              "operations": [
                 {
-                  "operation": "p",
+                  "stitch": "p",
                   "yarn": "mc"
                 },
                 {
                   "repeat": [
                     {
-                      "operation": "bo-pwise",
+                      "stitch": "bo-pwise",
                       "yarn": "mc"
                     }
                   ],
@@ -380,7 +380,7 @@
                   }
                 },
                 {
-                  "operation": "fasten-off",
+                  "stitch": "fasten-off",
                   "yarn": "mc"
                 }
               ],

@@ -1,4 +1,4 @@
-import type { OperationEntry } from "../model/schema/types.ts";
+import type { WorkStitch } from "../model/schema/types.ts";
 import type { Motion } from "./model/motions.ts";
 import type { LoopKind } from "./model/resolved.ts";
 import type {
@@ -9,8 +9,8 @@ import type {
 	Strand,
 	Work,
 } from "./model/state.ts";
-import { MOTIONS } from "./operations.ts";
 import { isLoop, isWorkable } from "./state.ts";
+import { MOTIONS } from "./stitches.ts";
 
 /** The way each motion pulls its new loop through: knit toward the knitter. */
 const PULL = { knit: "front", purl: "back" } as const;
@@ -40,7 +40,7 @@ const makeLoop = (
 		kind,
 		pull,
 		yarn: step.entry.yarn,
-		operation: step.entry.operation,
+		stitch: step.entry.stitch,
 		piece: piece.index,
 		row: row.index,
 		parents,
@@ -113,7 +113,7 @@ const slip = (step: Step, motion: Extract<Motion, { do: "slip" }>): void => {
 		const held = {
 			yarn: step.entry.yarn,
 			held: motion.yarnHeld,
-			operation: step.entry.operation,
+			stitch: step.entry.stitch,
 		};
 		row.slips.set(loop, held);
 		row.events.push({ kind: "slip", loop, slip: held });
@@ -130,7 +130,7 @@ const passOver = (step: Step): void => {
 			loop.closedInRow = row.index;
 		}
 	}
-	// A loop this same operation made or moved, passed over, is part of the new stitch.
+	// A loop this same stitch made or moved, passed over, is part of the new stitch.
 	const inner = passed.filter((loop) => step.touched.has(loop));
 	if (isLoop(top)) {
 		top.parents.unshift(
@@ -207,12 +207,12 @@ const runMotion = (step: Step, motion: Motion): void => {
 };
 
 /**
- * Works one operation: runs its motions on the needles, in order.
+ * Works one stitch: runs its motions on the needles, in order.
  *
  * @param work - The row being worked.
- * @param entry - The entry naming the operation, and its yarn.
+ * @param entry - The operation naming the stitch, and its yarn.
  */
-export const workOperation = (work: Work, entry: OperationEntry): void => {
+export const workStitch = (work: Work, entry: WorkStitch): void => {
 	const step: Step = {
 		work,
 		entry,
@@ -220,7 +220,7 @@ export const workOperation = (work: Work, entry: OperationEntry): void => {
 		held: [],
 		created: [],
 	};
-	for (const motion of MOTIONS[entry.operation]) {
+	for (const motion of MOTIONS[entry.stitch]) {
 		runMotion(step, motion);
 	}
 	for (const loop of step.created) {
@@ -231,8 +231,8 @@ export const workOperation = (work: Work, entry: OperationEntry): void => {
 		}
 	}
 	work.row.events.push({
-		kind: "operation",
-		operation: entry.operation,
+		kind: "stitch",
+		stitch: entry.stitch,
 		yarn: entry.yarn,
 		created: step.created,
 	});

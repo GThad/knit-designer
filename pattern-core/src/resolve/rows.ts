@@ -1,7 +1,7 @@
 import type { Row, RowEntry } from "../model/schema/types.ts";
 import type { PieceWork, RowState, Simulation } from "./model/state.ts";
+import { workOperation } from "./operations.ts";
 import { countLoops, isLoop, opposite } from "./state.ts";
-import { workStitchEntry } from "./stitches.ts";
 
 /** Works one row, then turns. */
 const workRow = (work: PieceWork, entry: Row): void => {
@@ -33,8 +33,8 @@ const workRow = (work: PieceWork, entry: Row): void => {
 		events: [],
 		lastConsumed: undefined,
 	};
-	for (const item of entry.stitches) {
-		workStitchEntry({ simulation, piece, row }, item);
+	for (const item of entry.operations) {
+		workOperation({ simulation, piece, row }, item);
 	}
 	// The right needle in right-side order: a wrong-side row is seen reversed.
 	let onRight = simulation.right;
@@ -73,7 +73,7 @@ export const liveLoops = (simulation: Simulation): number =>
  * @param entry - The entry.
  */
 export const workRowEntry = (work: PieceWork, entry: RowEntry): void => {
-	if ("stitches" in entry) {
+	if ("operations" in entry) {
 		workRow(work, entry);
 		return;
 	}

@@ -10,9 +10,12 @@ import {
 
 type Segment = Pattern["pieces"][number]["segments"][number];
 type RowEntry = Segment["rows"][number];
-type StitchEntry = Extract<RowEntry, { stitches: unknown }>["stitches"][number];
+type Operation = Extract<
+	RowEntry,
+	{ operations: unknown }
+>["operations"][number];
 
-const knit: StitchEntry = { operation: "k", yarn: "mc" };
+const knit: Operation = { stitch: "k", yarn: "mc" };
 
 const castOn = (stitches: number): Segment => ({
 	type: "castOn",
@@ -22,10 +25,10 @@ const castOn = (stitches: number): Segment => ({
 	rows: [
 		{ join: "mc" },
 		{
-			stitches: [
-				{ operation: "slip-knot", yarn: "mc" },
+			operations: [
+				{ stitch: "slip-knot", yarn: "mc" },
 				{
-					repeat: [{ operation: "long-tail-cast-on", yarn: "mc" }],
+					repeat: [{ stitch: "long-tail-cast-on", yarn: "mc" }],
 					times: stitches - 1,
 				},
 			],
@@ -42,13 +45,13 @@ const bindOff = (): Segment => ({
 	gauge: null,
 	rows: [
 		{
-			stitches: [
+			operations: [
 				knit,
 				{
-					repeat: [{ operation: "bo-kwise", yarn: "mc" }],
+					repeat: [{ stitch: "bo-kwise", yarn: "mc" }],
 					times: { untilRemaining: 0 },
 				},
-				{ operation: "fasten-off", yarn: "mc" },
+				{ stitch: "fasten-off", yarn: "mc" },
 			],
 			short: false,
 		},
@@ -56,10 +59,10 @@ const bindOff = (): Segment => ({
 });
 
 export const k = knit;
-export const p: StitchEntry = { operation: "p", yarn: "mc" };
+export const p: Operation = { stitch: "p", yarn: "mc" };
 
 /** Repeats a stitch until the left needle holds `remaining` loops. */
-export const across = (stitch: StitchEntry, remaining = 0): StitchEntry => ({
+export const across = (stitch: Operation, remaining = 0): Operation => ({
 	repeat: [stitch],
 	times: { untilRemaining: remaining },
 });

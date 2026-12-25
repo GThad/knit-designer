@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { OPERATIONS, type Pattern, read } from "../../src/index.ts";
+import { type Pattern, read, STITCHES } from "../../src/index.ts";
 import { bytesOf } from "./bytes.ts";
 import { EMPTY } from "./patterns.ts";
 
@@ -28,7 +28,7 @@ describe("the pattern schema", () => {
 			{
 				repeat: [
 					{
-						stitches: [{ repeat: [{ operation: "k", yarn: "mc" }], times: 2 }],
+						operations: [{ repeat: [{ stitch: "k", yarn: "mc" }], times: 2 }],
 						short: false,
 					},
 				],
@@ -38,7 +38,7 @@ describe("the pattern schema", () => {
 		expect(read(withRows(nested)).ok).toBe(true);
 		const misspelt = [
 			{
-				stitches: [{ repeat: [{ operation: "k", yarnn: "mc" }], times: 2 }],
+				operations: [{ repeat: [{ stitch: "k", yarnn: "mc" }], times: 2 }],
 				short: false,
 			},
 		];
@@ -50,7 +50,7 @@ describe("the pattern schema", () => {
 			{
 				repeat: [
 					{
-						stitches: [{ repeat: [], times: { untilRemaining: 0 } }],
+						operations: [{ repeat: [], times: { untilRemaining: 0 } }],
 						short: false,
 					},
 				],
@@ -71,7 +71,7 @@ describe("the pattern schema", () => {
 		];
 		const wrongStitch: Rows = [
 			{
-				stitches: [
+				operations: [
 					{
 						repeat: [
 							// @ts-expect-error Stitch entries deep inside repeats are checked too.
@@ -125,9 +125,11 @@ describe("a gauge's needle", () => {
 
 describe("an operation", () => {
 	const withStitch = (operation: string): Uint8Array =>
-		withRows([{ stitches: [{ operation, yarn: "mc" }], short: false }]);
+		withRows([
+			{ operations: [{ stitch: operation, yarn: "mc" }], short: false },
+		]);
 
-	it.each(OPERATIONS)("can be %s", (operation) => {
+	it.each(STITCHES)("can be %s", (operation) => {
 		expect(read(withStitch(operation)).ok).toBe(true);
 	});
 
@@ -141,7 +143,7 @@ describe("an operation", () => {
 
 	it("is always worked in a yarn", () => {
 		const withoutYarn = withRows([
-			{ stitches: [{ operation: "k", yarn: null }], short: false },
+			{ operations: [{ stitch: "k", yarn: null }], short: false },
 		]);
 		expect(read(withoutYarn).ok).toBe(false);
 	});

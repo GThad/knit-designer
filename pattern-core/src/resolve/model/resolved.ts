@@ -1,10 +1,10 @@
-import type { Operation } from "../../model/operations.ts";
 import type {
 	EdgeName,
 	EdgeStretch,
 	SegmentType,
 	Side,
 } from "../../model/schema/types.ts";
+import type { Stitch } from "../../model/stitches.ts";
 
 // The resolved model: what a pattern makes, in one size, as the needles were
 // run. It is the shared input of every view (chart, 3D, instructions).
@@ -90,8 +90,8 @@ export interface Loop {
 	readonly pull: "front" | "back" | undefined;
 	/** The slug of the loop's yarn. */
 	readonly yarn: string;
-	/** The slug of the operation that made it. */
-	readonly operation: Operation;
+	/** The stitch that made it. */
+	readonly stitch: Stitch;
 	/** The index of its piece in {@link ResolvedPattern.pieces}. */
 	readonly piece: number;
 	/** The row that made it, as an index in {@link ResolvedPattern.rows}. */
@@ -118,17 +118,17 @@ export interface Slip {
 	readonly yarn: string;
 	/** The face the strand lies on, as the knitter saw it. */
 	readonly held: "front" | "back";
-	/** The slug of the operation that slipped the loop. */
-	readonly operation: Operation;
+	/** The stitch that slipped the loop. */
+	readonly stitch: Stitch;
 }
 
 /** Something that happened in a row, in the order it was worked. */
 export type RowEvent =
 	| {
-			/** An operation was worked. */
-			readonly kind: "operation";
-			/** The operation's slug. */
-			readonly operation: Operation;
+			/** A stitch was worked. */
+			readonly kind: "stitch";
+			/** The stitch. */
+			readonly stitch: Stitch;
 			/** The slug of the yarn it was worked in. */
 			readonly yarn: string;
 			/** The loops it made. */

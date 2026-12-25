@@ -58,10 +58,10 @@ describe("write", () => {
 								rows: [
 									{
 										short: true,
-										stitches: [
+										operations: [
 											{
 												times: { untilRemaining: 0 },
-												repeat: [{ yarn: "mc", operation: "k" }],
+												repeat: [{ yarn: "mc", stitch: "k" }],
 											},
 										],
 									},
@@ -88,9 +88,9 @@ describe("write", () => {
 			"slug",
 			"label",
 			"rows",
-			"stitches",
+			"operations",
 			"repeat",
-			"operation",
+			"stitch",
 			"yarn",
 			"times",
 			"untilRemaining",

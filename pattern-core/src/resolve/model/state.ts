@@ -1,11 +1,11 @@
-import type { Operation } from "../../model/operations.ts";
 import type {
 	EdgeName,
-	OperationEntry,
 	Pattern,
 	Segment,
 	Side,
+	WorkStitch,
 } from "../../model/schema/types.ts";
+import type { Stitch } from "../../model/stitches.ts";
 import type { Evaluator } from "./evaluate.ts";
 import type {
 	EdgePoint,
@@ -43,8 +43,8 @@ interface RingMarker {
 type RowEventState =
 	| Extract<RowEvent, { kind: "catch" }>
 	| {
-			readonly kind: "operation";
-			readonly operation: Operation;
+			readonly kind: "stitch";
+			readonly stitch: Stitch;
 			readonly yarn: string;
 			readonly created: readonly LoopState[];
 	  }
@@ -173,16 +173,16 @@ export interface Work {
 	readonly row: RowState;
 }
 
-/** What one operation has done so far, while its motions run. */
+/** What one stitch has done so far, while its motions run. */
 export interface Step {
-	/** The row the operation is worked in. */
+	/** The row the stitch is worked in. */
 	readonly work: Work;
-	/** The entry that works the operation, with its yarn. */
-	readonly entry: OperationEntry;
-	/** Loops this operation made or moved. */
+	/** The operation that works the stitch, with its yarn. */
+	readonly entry: WorkStitch;
+	/** Loops this stitch made or moved. */
 	readonly touched: Set<LoopState>;
 	/** Loops formed off the needles, waiting for knitHeld. */
 	readonly held: ParentState[];
-	/** Loops this operation made, in the order made. */
+	/** Loops this stitch made, in the order made. */
 	readonly created: LoopState[];
 }
