@@ -63,6 +63,24 @@
 			}
 		},
 		{
+			// Code is written out rather than split into small helpers that only
+			// save keystrokes, so a function with several flat cases, such as
+			// read(), runs past the default 50 lines without being complex.
+			// noExcessiveCognitiveComplexity still guards against complex
+			// functions; this only keeps very long ones in check.
+			"includes": ["**"],
+			"linter": {
+				"rules": {
+					"complexity": {
+						"noExcessiveLinesPerFunction": {
+							"level": "error",
+							"options": { "maxLines": 150 }
+						}
+					}
+				}
+			}
+		},
+		{
 			// Test data and expected results are literal numbers on purpose:
 			// naming each one would hide what a test checks. A describe
 			// callback is a list of test cases, not logic, so its length

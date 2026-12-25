@@ -1,0 +1,56 @@
+---
+title: File format
+description: How a pattern is stored in a file, and the decisions behind it.
+sidebar:
+  order: 1
+---
+
+## The storage format is opaque
+
+A pattern file is JSON underneath, encoded as UTF-8, but nothing outside pattern-core should rely
+on that. Pattern files get their own file extension (such as `.pattern`; not settled yet) rather
+than `.json`, and pattern-core's API deals only in bytes:
+
+- `read(bytes)` takes a file's contents as a `Uint8Array` and returns the pattern, or diagnostics
+  saying why the file can't be read.
+- `write(pattern, options?)` returns a file's contents as a `Uint8Array`.
+
+Keeping the encoding private means it can change later, for example to a more compact or a
+streaming encoding, without changing any caller.
+
+Callers do all input and output themselves: reading from disk or the network, and storing the
+result. That keeps pattern-core free of Node and browser APIs, and lets callers use whatever their
+platform offers (`readFile`, `fetch`, `File`), since all of these deal in `Uint8Array`.
+
+### Bytes, not streams
+
+`read` and `write` take and return whole byte arrays, not web streams. Parsing JSON needs the
+whole text anyway, so a stream would only be collected into bytes inside `read`. Streams would
+also make reading and writing asynchronous, where today every pattern-core function is
+synchronous. A caller with a stream converts it in one line (`new Response(stream).bytes()`). If
+the storage format ever becomes one that can be read incrementally, a stream API can be added
+next to these.
+
+## Names are camelCase
+
+The format follows common JSON conventions: property names and the values the format defines,
+such as segment types and motion names, are camelCase (`firstRow`, `untilRemaining`, `castOn`,
+`returnToLeft`). Slugs, the identifiers a pattern's author gives to pieces, operations, yarns and
+other parts, are data rather than names the format defines, and use their own syntax: lowercase
+letters and digits in groups separated by `-` (`long-tail-cast-on`).
+
+## Versions
+
+Every pattern file has a `version`. The current format is version 1. pattern-core reads only
+files of the current version and refuses others with a diagnostic. Reading files of earlier
+versions by migrating them to the current one is planned
+([#61](https://github.com/GThad/knit-designer/issues/61)).
+
+## Writing is deterministic
+
+`write` always gives the same bytes for the same pattern and options: every object's keys come in
+the order the format's schema defines, values that are data (such as a per-size table's sizes)
+keep their order, and the file ends with a newline. Indentation is an option of `write`
+(two spaces by default). A file written with the default options reads and writes back byte for
+byte, so saving an unchanged pattern doesn't change its file, and diffs between versions of a file
+show only what changed.

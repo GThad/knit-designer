@@ -1,52 +1,8 @@
 import Value from "typebox/value";
 import { FORMAT_VERSION, PATTERN_SCHEMA } from "../model/schema/pattern.ts";
-import type { ReadResult, Step } from "./model/file.ts";
-
-// A pattern file is UTF-8 JSON underneath, but callers only ever see bytes, so
-// the storage format can change without changing them.
+import type { ReadResult } from "./model/file.ts";
 
 const DECODER = new TextDecoder("utf-8", { fatal: true });
-
-const decode = (bytes: Uint8Array): Step<string> => {
-	try {
-		return { ok: true, value: DECODER.decode(bytes) };
-	} catch (thrown) {
-		// A fatal decoder throws a TypeError on bytes that aren't UTF-8; anything
-		// else is a bug here, not a problem with the file.
-		if (thrown instanceof TypeError) {
-			return {
-				ok: false,
-				diagnostic: {
-					severity: "error",
-					rule: "syntax/encoding",
-					message: "The file isn't UTF-8 text.",
-					path: "",
-				},
-			};
-		}
-		throw thrown;
-	}
-};
-
-const parseJson = (text: string): Step<unknown> => {
-	try {
-		return { ok: true, value: JSON.parse(text) };
-	} catch (thrown) {
-		// JSON.parse throws only SyntaxError, for text that isn't JSON.
-		if (thrown instanceof SyntaxError) {
-			return {
-				ok: false,
-				diagnostic: {
-					severity: "error",
-					rule: "syntax/json",
-					message: thrown.message,
-					path: "",
-				},
-			};
-		}
-		throw thrown;
-	}
-};
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
 	typeof value === "object" && value !== null && !Array.isArray(value);
@@ -62,15 +18,42 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
  * library can read.
  */
 export const read = (bytes: Uint8Array): ReadResult => {
-	const text = decode(bytes);
-	if (!text.ok) {
-		return { ok: false, diagnostics: [text.diagnostic] };
+	let value: unknown;
+	try {
+		value = JSON.parse(DECODER.decode(bytes));
+	} catch (thrown) {
+		// The fatal decoder throws only TypeError, for bytes that aren't UTF-8,
+		// and JSON.parse only SyntaxError, for text that isn't JSON. Anything
+		// else is a bug here, not a problem with the file.
+		if (thrown instanceof TypeError) {
+			return {
+				ok: false,
+				diagnostics: [
+					{
+						severity: "error",
+						rule: "syntax/encoding",
+						message: "The file isn't UTF-8 text.",
+						path: "",
+					},
+				],
+			};
+		}
+		if (thrown instanceof SyntaxError) {
+			return {
+				ok: false,
+				diagnostics: [
+					{
+						severity: "error",
+						rule: "syntax/json",
+						message: thrown.message,
+						path: "",
+					},
+				],
+			};
+		}
+		throw thrown;
 	}
-	const json = parseJson(text.value);
-	if (!json.ok) {
-		return { ok: false, diagnostics: [json.diagnostic] };
-	}
-	if (!isObject(json.value)) {
+	if (!isObject(value)) {
 		return {
 			ok: false,
 			diagnostics: [
@@ -83,7 +66,7 @@ export const read = (bytes: Uint8Array): ReadResult => {
 			],
 		};
 	}
-	const { version } = json.value;
+	const { version } = value;
 	if (version !== FORMAT_VERSION) {
 		return {
 			ok: false,
@@ -97,18 +80,16 @@ export const read = (bytes: Uint8Array): ReadResult => {
 			],
 		};
 	}
-	if (!Value.Check(PATTERN_SCHEMA, json.value)) {
+	if (!Value.Check(PATTERN_SCHEMA, value)) {
 		return {
 			ok: false,
-			diagnostics: Value.Errors(PATTERN_SCHEMA, json.value).map(
-				(schemaError) => ({
-					severity: "error",
-					rule: "format/shape",
-					message: schemaError.message,
-					path: schemaError.instancePath,
-				}),
-			),
+			diagnostics: Value.Errors(PATTERN_SCHEMA, value).map((schemaError) => ({
+				severity: "error",
+				rule: "format/shape",
+				message: schemaError.message,
+				path: schemaError.instancePath,
+			})),
 		};
 	}
-	return { ok: true, pattern: json.value };
+	return { ok: true, pattern: value };
 };

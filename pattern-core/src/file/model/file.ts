@@ -22,16 +22,6 @@ export interface WriteOptions {
 }
 
 /**
- * The outcome of one stage of reading a file: its value, or the diagnostic
- * that stops reading there.
- *
- * @typeParam Value - What the stage produces.
- */
-export type Step<Value> =
-	| { readonly ok: true; readonly value: Value }
-	| { readonly ok: false; readonly diagnostic: Diagnostic };
-
-/**
  * The parts of a JSON Schema that decide how {@link write} lays out a value.
  * Each is the JSON Schema keyword of the same name.
  */
