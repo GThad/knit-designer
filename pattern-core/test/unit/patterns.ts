@@ -21,7 +21,6 @@ const castOn = (stitches: number): Segment => ({
 	type: "castOn",
 	slug: "cast-on",
 	label: "",
-	gauge: null,
 	rows: [
 		{ join: "mc" },
 		{
@@ -42,7 +41,6 @@ const bindOff = (): Segment => ({
 	type: "bindOff",
 	slug: "bind-off",
 	label: "",
-	gauge: null,
 	rows: [
 		{
 			operations: [
@@ -98,7 +96,7 @@ export const swatch = (
 			firstRow: options.firstRow ?? "rs",
 			segments: [
 				castOn(options.stitches ?? 4),
-				{ type: "pattern", slug: "pattern", label: "", rows, gauge: null },
+				{ type: "pattern", slug: "pattern", label: "", rows },
 				bindOff(),
 			],
 		},

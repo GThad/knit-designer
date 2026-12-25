@@ -69,8 +69,7 @@
               ],
               "short": false
             }
-          ],
-          "gauge": null
+          ]
         },
         {
           "type": "pattern",
@@ -154,8 +153,7 @@
               ],
               "times": 2
             }
-          ],
-          "gauge": null
+          ]
         },
         {
           "type": "pattern",
@@ -205,8 +203,7 @@
                 }
               }
             }
-          ],
-          "gauge": null
+          ]
         },
         {
           "type": "pattern",
@@ -315,8 +312,7 @@
                 }
               }
             }
-          ],
-          "gauge": null
+          ]
         },
         {
           "type": "bindOff",
@@ -347,8 +343,7 @@
               ],
               "short": false
             }
-          ],
-          "gauge": null
+          ]
         }
       ]
     }

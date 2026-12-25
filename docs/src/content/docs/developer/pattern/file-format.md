@@ -99,9 +99,9 @@ missing property meant some default, that default would live in the code that re
 could drift from what the format says. Files are written by programs and are small, so the extra
 length costs little.
 
-Where "there isn't one" has no plain value, the property is `null`: a segment with no gauge
-(`"gauge": null`), a seam method that doesn't sew one kind of edge, and an edge stretch that runs
-from the edge's start or to its end. `null` is the exception, kept for these cases.
+Where "there isn't one" has no plain value, the property is `null`: a seam method that doesn't
+sew one kind of edge (`"rowEnds": null`), and an edge stretch that runs from the edge's start or
+to its end (`"from": null`). `null` is the exception, kept for these cases.
 
 Nothing is inherited either. Each piece states the side of its first row (`firstRow`); a pattern
 has none to fall back on, because the first row's side depends on the piece. Rows don't state a

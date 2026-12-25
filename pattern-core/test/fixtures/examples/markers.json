@@ -47,8 +47,7 @@
               ],
               "short": false
             }
-          ],
-          "gauge": null
+          ]
         },
         {
           "type": "pattern",
@@ -354,8 +353,7 @@
               ],
               "short": false
             }
-          ],
-          "gauge": null
+          ]
         },
         {
           "type": "bindOff",
@@ -386,8 +384,7 @@
               ],
               "short": false
             }
-          ],
-          "gauge": null
+          ]
         }
       ]
     }

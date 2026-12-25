@@ -54,7 +54,6 @@ describe("write", () => {
 					{
 						segments: [
 							{
-								gauge: null,
 								rows: [
 									{
 										short: true,
@@ -95,7 +94,6 @@ describe("write", () => {
 			"times",
 			"untilRemaining",
 			"short",
-			"gauge",
 			"seamMethods",
 			"finishing",
 		]);
@@ -114,7 +112,7 @@ describe("write", () => {
 								type: "pattern",
 								slug: "body",
 								label: "",
-								gauge: null,
+
 								rows: [
 									{
 										repeat: [],

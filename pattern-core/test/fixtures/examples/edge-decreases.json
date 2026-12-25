@@ -47,8 +47,7 @@
               ],
               "short": false
             }
-          ],
-          "gauge": null
+          ]
         },
         {
           "type": "pattern",
@@ -110,8 +109,7 @@
                 "untilStitches": 8
               }
             }
-          ],
-          "gauge": null
+          ]
         },
         {
           "type": "bindOff",
@@ -142,8 +140,7 @@
               ],
               "short": false
             }
-          ],
-          "gauge": null
+          ]
         }
       ]
     }

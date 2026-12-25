@@ -52,8 +52,7 @@
               ],
               "short": false
             }
-          ],
-          "gauge": null
+          ]
         },
         {
           "type": "pattern",
@@ -141,8 +140,7 @@
             {
               "cut": "cc"
             }
-          ],
-          "gauge": null
+          ]
         },
         {
           "type": "bindOff",
@@ -173,8 +171,7 @@
               ],
               "short": false
             }
-          ],
-          "gauge": null
+          ]
         }
       ]
     }

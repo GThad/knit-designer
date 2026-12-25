@@ -231,8 +231,7 @@
               ],
               "short": false
             }
-          ],
-          "gauge": null
+          ]
         },
         {
           "type": "pattern",
@@ -323,8 +322,7 @@
                 ]
               }
             }
-          ],
-          "gauge": "rib"
+          ]
         },
         {
           "type": "pattern",
@@ -370,8 +368,7 @@
                 "formula": "body-pairs"
               }
             }
-          ],
-          "gauge": "stockinette"
+          ]
         },
         {
           "type": "bindOff",
@@ -402,8 +399,7 @@
               ],
               "short": false
             }
-          ],
-          "gauge": null
+          ]
         }
       ]
     }

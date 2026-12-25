@@ -14,9 +14,7 @@ const withRows = (rows: unknown): Uint8Array =>
 					slug: "panel",
 					label: "",
 					firstRow: "rs",
-					segments: [
-						{ type: "pattern", slug: "body", label: "", rows, gauge: null },
-					],
+					segments: [{ type: "pattern", slug: "body", label: "", rows }],
 				},
 			],
 		}),

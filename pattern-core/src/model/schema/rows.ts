@@ -34,8 +34,6 @@ export const ROW_DEFINITIONS = {
 			slug: SLUG,
 			label: LABEL,
 			rows: Type.Array(ROW_ENTRY),
-			// The gauge the segment is knit at; null when it doesn't give one.
-			gauge: Type.Union([SLUG, Type.Null()]),
 		},
 		CLOSED,
 	),
