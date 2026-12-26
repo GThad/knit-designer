@@ -10,8 +10,9 @@
 /.githooks/ @GThad
 /scripts/ @GThad
 
-# Agent instructions and project docs that mirror them.
+# Agent instructions, and the project docs they link to.
 /AGENTS.md @GThad
+/TESTING.md @GThad
 /README.md @GThad
 /LICENSE @GThad
 
