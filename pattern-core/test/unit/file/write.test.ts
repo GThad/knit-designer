@@ -1,228 +1,86 @@
-import { describe, expect, it } from "vitest";
-import {
-	FORMAT_VERSION,
-	type Pattern,
-	read,
-	write,
-} from "../../../src/index.ts";
+import { fc, it } from "@fast-check/vitest";
+import { describe, expect } from "vitest";
+import { type Pattern, read, write } from "../../../src/index.ts";
+import { PATTERNS } from "../data/arbitraries.ts";
+import { withKeysScrambled } from "../data/arbitrary-modifiers.ts";
 import { EXAMPLE_FILES, exampleFileBytes } from "../data/example-files.ts";
-import { EMPTY } from "../data/patterns.ts";
+import { WRITTEN_FILES } from "../data/files.ts";
 import { textOf } from "./bytes.ts";
 
+/** The example files' bytes, as inputs to try first. */
+const EXAMPLE_FILE_INPUTS: [Uint8Array][] = EXAMPLE_FILES.map((name) => [
+	new Uint8Array(exampleFileBytes(name)),
+]);
+
 describe("write", () => {
-	describe("a pattern whose keys are out of order", () => {
-		it("writes the top-level keys in schema order, with a final newline", () => {
-			const pattern: Pattern = {
-				finishing: [],
-				pieces: [],
-				yarns: [],
-				construction: "flat",
-				formulas: [],
-				measurements: [],
-				gauges: [],
-				sizes: [],
-				description: "",
-				label: "Swatch",
-				slug: "test",
-				version: FORMAT_VERSION,
-			};
+	describe("a pattern whose keys are in schema order", () => {
+		it.prop([PATTERNS])(
+			"writes its JSON, indented by 2 spaces, with a final newline",
+			(pattern) => {
+				const text = textOf(write(pattern));
 
-			const text = textOf(write(pattern));
-
-			expect(text).toBe(
-				`${JSON.stringify(
-					{
-						version: FORMAT_VERSION,
-						slug: "test",
-						label: "Swatch",
-						description: "",
-						sizes: [],
-						gauges: [],
-						measurements: [],
-						formulas: [],
-						construction: "flat",
-						yarns: [],
-						pieces: [],
-						finishing: [],
-					},
-					null,
-					2,
-				)}\n`,
-			);
-		});
-
-		it("orders keys at every depth, telling union variants apart by their keys", () => {
-			const pattern: Pattern = {
-				...EMPTY,
-				pieces: [
-					{
-						segments: [
-							{
-								rows: [
-									{
-										short: true,
-										operations: [
-											{
-												times: { untilRemaining: 0 },
-												repeat: [{ yarn: "mc", stitch: "k" }],
-											},
-										],
-									},
-								],
-								label: "",
-								slug: "body",
-								type: "pattern",
-							},
-						],
-						firstRow: "rs",
-						label: "",
-						slug: "panel",
-					},
-				],
-			};
-
-			const text = textOf(write(pattern));
-
-			expect(text).toBe(
-				`${JSON.stringify(
-					{
-						...EMPTY,
-						pieces: [
-							{
-								slug: "panel",
-								label: "",
-								firstRow: "rs",
-								segments: [
-									{
-										type: "pattern",
-										slug: "body",
-										label: "",
-										rows: [
-											{
-												operations: [
-													{
-														repeat: [{ stitch: "k", yarn: "mc" }],
-														times: { untilRemaining: 0 },
-													},
-												],
-												short: true,
-											},
-										],
-									},
-								],
-							},
-						],
-					},
-					null,
-					2,
-				)}\n`,
-			);
-		});
+				expect(text).toBe(`${JSON.stringify(pattern, null, 2)}\n`);
+			},
+		);
 	});
 
-	describe("a union inside a union, as an expression in a repeat's times", () => {
-		it("orders the inner variant's keys", () => {
-			const pattern: Pattern = {
-				...EMPTY,
-				pieces: [
-					{
-						slug: "panel",
-						label: "",
-						firstRow: "rs",
-						segments: [
-							{
-								type: "pattern",
-								slug: "body",
-								label: "",
-								rows: [{ repeat: [], times: { of: "rows", gauge: "main" } }],
-							},
-						],
-					},
-				],
+	describe("a pattern whose keys are out of order", () => {
+		it.prop([PATTERNS.chain(withKeysScrambled)])(
+			"writes every object's keys in schema order, and a record's in its own order",
+			({ original, document }) => {
+				const text = textOf(write(document));
+
+				expect(text).toBe(`${JSON.stringify(original, null, 2)}\n`);
+			},
+		);
+	});
+
+	describe("a pattern with a negative zero", () => {
+		it.prop([PATTERNS])("writes it as 0", (pattern) => {
+			const formula = { slug: "zero", label: "" };
+			const negative: Pattern = {
+				...pattern,
+				formulas: [{ ...formula, expression: -0 }],
 			};
 
-			const text = textOf(write(pattern));
+			const text = textOf(write(negative));
 
 			expect(text).toBe(
-				`${JSON.stringify(
-					{
-						...EMPTY,
-						pieces: [
-							{
-								slug: "panel",
-								label: "",
-								firstRow: "rs",
-								segments: [
-									{
-										type: "pattern",
-										slug: "body",
-										label: "",
-										rows: [
-											{ repeat: [], times: { gauge: "main", of: "rows" } },
-										],
-									},
-								],
-							},
-						],
-					},
-					null,
-					2,
-				)}\n`,
+				`${JSON.stringify({ ...pattern, formulas: [{ ...formula, expression: 0 }] }, null, 2)}\n`,
 			);
 		});
 	});
 
 	describe("an indent", () => {
-		it("indents each level by that many spaces", () => {
-			const pattern = EMPTY;
+		it.prop([PATTERNS, fc.integer({ min: 0, max: 10 })])(
+			"indents each level by that many spaces",
+			(pattern, indent) => {
+				const text = textOf(write(pattern, { indent }));
 
-			const text = textOf(write(pattern, { indent: 4 }));
-
-			expect(text).toBe(`${JSON.stringify(EMPTY, null, 4)}\n`);
-		});
-	});
-
-	describe("a record whose keys are data", () => {
-		it("keeps the keys in their order, as perSize's sizes", () => {
-			const pattern: Pattern = {
-				...EMPTY,
-				pieces: [
-					{
-						slug: "panel",
-						label: "",
-						firstRow: "rs",
-						segments: [
-							{
-								type: "pattern",
-								slug: "body",
-								label: "",
-								rows: [
-									{ repeat: [], times: { perSize: { m: 2, s: 1, l: 3 } } },
-								],
-							},
-						],
-					},
-				],
-			};
-
-			const text = textOf(write(pattern));
-
-			// The pattern is already in schema order, so only perSize's order is at stake.
-			expect(text).toBe(`${JSON.stringify(pattern, null, 2)}\n`);
-		});
+				expect(text).toBe(`${JSON.stringify(pattern, null, indent)}\n`);
+			},
+		);
 	});
 
 	describe("a pattern read from a file", () => {
-		it.each(EXAMPLE_FILES)("writes the file back byte for byte: %s", (name) => {
-			const file = exampleFileBytes(name);
-			const result = read(file);
-			if (!result.ok) {
-				throw new Error(`${name}.json can't be read`);
-			}
+		it.prop([WRITTEN_FILES], {
+			examples: EXAMPLE_FILE_INPUTS,
+			// Examples take the place of generated inputs, so they come on top of
+			// the usual count (fast-check's default is 100).
+			numRuns:
+				(fc.readConfigureGlobal().numRuns ?? 100) + EXAMPLE_FILE_INPUTS.length,
+		})(
+			"writes back any file it wrote byte for byte, the example files first",
+			(file) => {
+				const result = read(file);
+				if (!result.ok) {
+					throw new Error("The file can't be read");
+				}
 
-			const written = write(result.pattern);
+				const written = write(result.pattern);
 
-			expect(Buffer.from(written)).toEqual(file);
-		});
+				expect(written).toEqual(file);
+			},
+		);
 	});
 });

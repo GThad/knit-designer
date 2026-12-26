@@ -124,8 +124,8 @@ const closestObjects = (
 	for (const variant of variants) {
 		const { properties } = variant;
 		if (properties !== undefined) {
-			const named = Object.keys(value).filter(
-				(key) => key in properties,
+			const named = Object.keys(value).filter((key) =>
+				Object.hasOwn(properties, key),
 			).length;
 			if (named > most) {
 				most = named;
@@ -184,12 +184,12 @@ const checkObject = (
 	}
 	return [
 		...required
-			.filter((key) => !(key in value))
+			.filter((key) => !Object.hasOwn(value, key))
 			.map((key) =>
 				issue(path, `Missing the property ${JSON.stringify(key)}.`),
 			),
 		...Object.keys(value)
-			.filter((key) => !(key in properties))
+			.filter((key) => !Object.hasOwn(properties, key))
 			.map((key) =>
 				issue(
 					pointer(path, key),
@@ -197,7 +197,7 @@ const checkObject = (
 				),
 			),
 		...Object.entries(properties).flatMap(([key, property]) => {
-			if (!(key in value)) {
+			if (!Object.hasOwn(value, key)) {
 				return [];
 			}
 			return check(value[key], property, pointer(path, key));

@@ -17,7 +17,10 @@ import Type from "typebox";
 export const CLOSED = { additionalProperties: false } as const;
 
 /** The regular expression every slug matches. */
-export const SLUG_PATTERN = "^[a-z0-9]+(-[a-z0-9]+)*$";
+export const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
+
+/** {@link SLUG_REGEX}'s source, as a JSON Schema `pattern`. */
+export const SLUG_PATTERN = SLUG_REGEX.source;
 
 /**
  * A slug: an identifier of lowercase ASCII letters and digits, in groups
@@ -25,8 +28,14 @@ export const SLUG_PATTERN = "^[a-z0-9]+(-[a-z0-9]+)*$";
  */
 export const SLUG = Type.String({ pattern: SLUG_PATTERN });
 
-/** A side of the fabric: the right side (`rs`) or the wrong side (`ws`). */
-export const SIDE = Type.Enum(["rs", "ws"]);
+/** The sides of the fabric: the right side (`rs`) and the wrong side (`ws`). */
+export const SIDES = ["rs", "ws"] as const;
+
+/** A side of the fabric: one of the {@link SIDES}. */
+export const SIDE = Type.Enum(SIDES);
+
+/** The units a length can be in. */
+export const LENGTH_UNITS = ["mm", "cm", "in"] as const;
 
 /** A label: any text, for people; empty when there is none. */
 export const LABEL = Type.String();
@@ -37,7 +46,7 @@ export const COMMON_DEFINITIONS = {
 	length: Type.Object(
 		{
 			value: Type.Number({ exclusiveMinimum: 0 }),
-			unit: Type.Enum(["mm", "cm", "in"]),
+			unit: Type.Enum(LENGTH_UNITS),
 		},
 		CLOSED,
 	),

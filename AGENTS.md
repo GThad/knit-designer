@@ -82,13 +82,24 @@ covering only its own files: `pnpm --filter <project> run <script>`.
   (prefer one `toEqual`, on complete values: no `expect.objectContaining`/`stringContaining`/
   `any`/`arrayContaining`, no length-only checks), blank lines between. What the then depends on is
   written in the test (test data hardcoded: constants, literals, spreads; no data-building functions
-  until property tests, #64; a given shared by a whole `describe` may sit at its top). `it` for one
-  case, `it.each` for a fixed set (case in the name), no loops in a test, no snapshots; only file
-  inputs (example files) live as files, all else (expected results too) is TypeScript. Accept/reject
-  units: one positive `it.each` over valid inputs; one `it` per way input can be wrong, each
-  asserting its own issue (duplication between them is fine). Test our logic, not a library's: which
-  documents break the format's rules, and the issues `read` reports for them, wait for property
-  tests (#64). No tests of types; the typecheck does that.
+  except property tests' arbitraries; a given shared by a whole `describe` may sit at its top). `it`
+  for one case, `it.each` for a fixed set (case in the name), no loops in a test, no snapshots; only
+  file inputs (example files) live as files, all else (expected results too) is TypeScript.
+  Accept/reject units: one positive `it` (a property over valid inputs, realistic ones like the
+  example files as its `examples`; `it.each` where no arbitrary generates the inputs); one `it` per
+  way input can be wrong, each asserting its own issue (duplication between them is fine). Test our
+  logic, not a library's. No tests of types; the typecheck does that.
+- Property-based tests: where a then holds for every input of a kind, use fast-check's `it.prop`
+  (`@fast-check/vitest`), beside example tests in the same files and `describe`s, same conventions.
+  Given = an arbitrary, in `test/unit/data/`, named for what it generates, capitals and plural
+  (`PATTERNS`, `SLUGS`; functions making arbitraries camelCase, `withUnknownProperty`); expected
+  results written in the test from the generated input. Which documents break the format's rules,
+  and `read`'s issue for each: properties that change a valid pattern in one place and assert the
+  one issue. 50 runs per property (`fc.configureGlobal` in each project's Vitest setup file); a
+  failure prints seed and shrunk counterexample, replay with `{ seed, path }` as parameters.
+  Realistic inputs (example files) and past failures go in a property's `examples` (tried first,
+  shrunk on failure), not their own test; examples replace generated runs, so raise `numRuns` by
+  their number. Example tests stay where the then is about one input.
 - Smoke suite = e2e tests tagged `{ tag: "@smoke" }`; runs on every PR in `Knit Designer
   Desktop`, so it gates merging. Tag only fast tests of
   core paths (starts, a pattern opens, saving works); keep it within a few minutes.

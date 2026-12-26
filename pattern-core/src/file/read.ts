@@ -1,4 +1,10 @@
-import { FORMAT_VERSION, PATTERN_VALIDATOR } from "../model/schema/pattern.ts";
+import { DecodeUnsafe } from "typebox/value";
+import {
+	FORMAT_VERSION,
+	PATTERN_SCHEMA,
+	PATTERN_VALIDATOR,
+} from "../model/schema/pattern.ts";
+import type { Pattern } from "../model/schema/types.ts";
 import type { ReadResult } from "./model/file.ts";
 import { shapeIssues } from "./shape.ts";
 import { isObject } from "./utils.ts";
@@ -9,7 +15,8 @@ const DECODER = new TextDecoder("utf-8", { fatal: true });
  * Reads a pattern file into a pattern, checking that it is one.
  *
  * @remarks
- * Never throws: anything wrong with the file comes back as issues.
+ * Never throws: anything wrong with the file comes back as issues. A
+ * negative zero in the file is read as 0.
  *
  * @param bytes - The file's contents.
  * @returns The pattern, or issues saying why the file isn't one this
@@ -80,5 +87,17 @@ export const read = (bytes: Uint8Array): ReadResult => {
 			issues: shapeIssues(value),
 		};
 	}
-	return { ok: true, pattern: value };
+	// Decoding applies the schema's normalizations, such as a negative zero in
+	// an expression read as 0. DecodeUnsafe skips Decode's own check of the
+	// value, which repeats the one above and on some values that don't match
+	// throws a TypeError instead of saying so. It returns a value of the same
+	// shape, so still a pattern.
+	return {
+		ok: true,
+		pattern: DecodeUnsafe(
+			PATTERN_SCHEMA.$defs,
+			PATTERN_SCHEMA,
+			value,
+		) as Pattern,
+	};
 };

@@ -9,6 +9,14 @@ const ROW_ENTRY = Type.Union([
 	Type.Ref("cut"),
 ]);
 
+/** The kinds of segment, each worked its own way. */
+export const SEGMENT_TYPES = [
+	"castOn",
+	"pickUp",
+	"pattern",
+	"bindOff",
+] as const;
+
 /**
  * The definitions of pieces, their segments and the entries in a segment's
  * rows: rows, row repeats and cuts.
@@ -31,7 +39,7 @@ export const ROW_DEFINITIONS = {
 	cut: Type.Object({ cut: SLUG }, CLOSED),
 	segment: Type.Object(
 		{
-			type: Type.Enum(["castOn", "pickUp", "pattern", "bindOff"]),
+			type: Type.Enum(SEGMENT_TYPES),
 			slug: SLUG,
 			label: LABEL,
 			rows: Type.Array(ROW_ENTRY),
