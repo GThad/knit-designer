@@ -64,7 +64,8 @@ pnpm clean                              # remove node_modules/ and build and tes
 
 ## Code conventions
 
-Each is explained, with examples, in [CODING.md](CODING.md); read it before writing code.
+Each is explained, with examples, in [CODING_CONVENTIONS.md](CODING_CONVENTIONS.md); read it
+before writing code.
 
 1. Organize by responsibility: directories say what code is for, and code lives in the narrowest
    directory that uses it.

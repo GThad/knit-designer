@@ -157,7 +157,7 @@ TypeScript version in `docs/README.md`, and pnpm overrides in `pnpm-workspace.ya
 AGENTS.md holds only what a coding agent needs to work in it: the repository's structure, setup,
 commands, and the contribution and code conventions it can't learn from the code or the tools. It
 doesn't repeat the rest of this README, so a change here touches AGENTS.md only when it changes one
-of those. The code conventions are explained in [CODING.md](CODING.md), for people and agents
-alike. Leave out of AGENTS.md what a tool or check already enforces,
-and put details that only matter for one task (such as writing tests) in their own file, linked
-from AGENTS.md.
+of those. The code conventions are explained, with examples, in
+[CODING_CONVENTIONS.md](CODING_CONVENTIONS.md), for people and agents alike. Leave out of AGENTS.md
+what a tool or check already enforces, and put details that only matter for one task (such as
+writing tests) in their own file, linked from AGENTS.md.

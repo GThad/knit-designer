@@ -1,0 +1,515 @@
+# Coding Conventions
+
+How code is written in this repository, in every project. AGENTS.md lists the design principles in
+brief; this file explains each one, with examples. How tests are written is in
+[TESTING.md](TESTING.md).
+
+The examples are set in the app's domain but aren't taken from its files. Each shows a bad version
+and a good one, with comments saying which rule each part follows or breaks.
+
+## Design Principles
+
+### 1. Organize by Responsibility, at the Narrowest Scope
+
+Directories name what the code in them is for, not what kind of file it is, and none is a flat
+folder of everything. Code used by one area lives in that area; code shared by several lives in the
+narrowest directory they have in common, in its `utils`. Tests mirror the source's areas, with
+shared test data beside them.
+
+Bad:
+
+```text
+src/
+  types/          # a kind of file: every area's types in one folder
+  helpers/        # a kind of file, and a flat folder of unrelated code
+  utils.ts        # only reading files uses it, but it sits at the top
+  read.ts
+  write.ts
+  resolve.ts
+```
+
+Good:
+
+```text
+src/
+  file/           # reading and writing pattern files
+    model/        # the types reading and writing work with
+    read.ts
+    write.ts
+    utils.ts      # shared by read.ts and write.ts only, so it lives in file/
+  resolve/        # working a pattern out on a model of the needles
+test/unit/
+  file/           # mirrors src/file/
+  resolve/        # mirrors src/resolve/
+  data/           # test data the areas share
+```
+
+### 2. Keep What Things Are Apart From What's Done With Them
+
+Types and models go in their own files, in an area's `model/`, not beside the functions that use
+them. A vocabulary, the list of which names exist, is kept apart from its interpretations, what
+each name means to some part of the program.
+
+Bad:
+
+```ts
+// read.ts
+// The type of an issue sits beside the function that reports it, so a
+// caller that only shows issues has to import from the reader.
+export interface ReadIssue {
+	readonly rule: ReadRule;
+	readonly message: string;
+}
+
+// The vocabulary and one interpretation of it in one object: a stitch can't
+// be named without saying how many stitches it works, and the next
+// interpretation (how to draw it) has to be added here too.
+export const STITCHES = {
+	k: { worked: 1, made: 1 },
+	k2tog: { worked: 2, made: 1 },
+} as const;
+```
+
+Good:
+
+```ts
+// model/stitches.ts: the vocabulary, only which stitches exist.
+export const STITCHES = ["k", "p", "k2tog", "ssk"] as const;
+export type Stitch = (typeof STITCHES)[number];
+
+// resolve/counts.ts: one interpretation, beside the code that needs it.
+const STITCHES_WORKED: { readonly [S in Stitch]: number } = {
+	k: 1,
+	p: 1,
+	k2tog: 2,
+	ssk: 2,
+};
+```
+
+### 3. Design Interfaces From the Caller's Side
+
+Name a function by what it does for its caller, not by how it does it. Take and return neutral
+forms, such as bytes rather than text in a given encoding, and leave IO to the caller. Settings are
+arguments, an options object with defaults, not module constants. Export every type the interface
+mentions, so callers can name them (#82 will check this), but keep private the values those types
+derive from.
+
+Bad:
+
+```ts
+// Named for the mechanism, not for what the caller gets.
+// Takes a path and reads the file itself, so a caller with bytes from
+// elsewhere (a drop, a test) can't use it.
+export const parsePatternJson = async (path: string): Promise<Pattern> =>
+	JSON.parse(await readFile(path, "utf8"));
+
+// A setting as a module constant: no caller can change it.
+const ROWS_PER_PAGE = 40;
+export const chart = (piece: Piece): Chart => …;
+
+// Exported so callers can get at the type, but now every caller can
+// depend on the schema itself too.
+export const PATTERN_SCHEMA = Type.Cyclic(DEFINITIONS, "pattern");
+```
+
+Good:
+
+```ts
+// Named for what it does for the caller; takes bytes and does no IO.
+export const read = (bytes: Uint8Array): ReadResult => …;
+
+// The caller does the IO.
+const result = read(await readFile(path));
+
+// A setting as an argument, with a default.
+export interface ChartOptions {
+	readonly rowsPerPage: number;
+}
+const DEFAULT_CHART_OPTIONS: ChartOptions = { rowsPerPage: 40 };
+export const chart = (piece: Piece, options: Partial<ChartOptions> = {}): Chart => …;
+
+// The type is exported; the schema it comes from stays private.
+const PATTERN_SCHEMA = Type.Cyclic(DEFINITIONS, "pattern");
+export type Pattern = Static<typeof PATTERN_SCHEMA>;
+```
+
+### 4. State Every Fact Explicitly, Exactly Once
+
+Domain objects have no optional properties: data states its defaults (`""`, `[]`, `false`), with
+`null` only where no plain value fits, and nothing is inherited from a parent. Remove properties
+that nothing reads or that can be inferred from others. A record that is a set records each thing
+once, even if the process that builds it comes back to it. A fragment that repeats is defined once,
+as a named constant.
+
+Bad:
+
+```ts
+interface Segment {
+	// Optional: a missing label means "no label", which every reader has to know.
+	readonly label?: string;
+	// Inherited: when missing, the segment uses its piece's yarn, so reading a
+	// segment means reading its piece too.
+	readonly yarn?: string;
+	readonly rows: readonly Row[];
+	// Inferable from rows, and free to disagree with them.
+	readonly rowCount: number;
+}
+
+// One entry each time the resolver works a yarn: a yarn in a row repeat
+// is listed once per repeat.
+yarnsUsed.push(row.yarn);
+
+// The same fragment written out in every schema.
+const ROW = Type.Object({ … }, { additionalProperties: false });
+const SEGMENT = Type.Object({ … }, { additionalProperties: false });
+```
+
+Good:
+
+```ts
+interface Segment {
+	// "" when the segment has no label.
+	readonly label: string;
+	// Stated on every segment, even when it's the same as its piece's.
+	readonly yarn: string;
+	// The row count is rows.length.
+	readonly rows: readonly Row[];
+	// null only because no number means "never": the yarn is carried to the end.
+	readonly cutAfterRow: number | null;
+}
+
+// A set: each yarn once, however often it's worked.
+yarnsUsed.add(row.yarn);
+
+// Defined once, used by every schema.
+const CLOSED = { additionalProperties: false } as const;
+const ROW = Type.Object({ … }, CLOSED);
+const SEGMENT = Type.Object({ … }, CLOSED);
+```
+
+### 5. Let Types and Schemas Enforce the Rules
+
+A closed vocabulary is listed once, its type derived from the list, and any table over it typed by
+it, so a missing entry is a compile error. A fixed number of values is a tuple, not an array. Each
+kind of problem is its own type, with a closed list of the rules it can break. Runtime schemas are
+for trust boundaries only (files, IPC, the network, caches), with one definition giving both the
+schema and the type; what the program builds itself has plain types.
+
+Bad:
+
+```ts
+// The type is written out separately from the list, and the table is keyed
+// by string: a new stitch added to the list but not the table compiles fine.
+const STITCHES = ["k", "p", "k2tog"];
+type Stitch = "k" | "p" | "k2tog";
+const SYMBOLS: Record<string, string> = { k: " ", p: "•" };
+
+// A position is any number of numbers.
+readonly position: number[];
+
+// A problem is any string: the caller can't tell one kind from another.
+readonly issues: readonly string[];
+
+// Validates what the program just built itself, against a schema.
+const piece = buildPiece(segments);
+if (!Value.Check(PIECE_SCHEMA, piece)) throw new Error("bad piece");
+```
+
+Good:
+
+```ts
+// Listed once, the type derived, the table typed by it: leaving out "k2tog"
+// is a compile error.
+const STITCHES = ["k", "p", "k2tog"] as const;
+type Stitch = (typeof STITCHES)[number];
+const SYMBOLS: { readonly [S in Stitch]: string } = { k: " ", p: "•", k2tog: "/" };
+
+// Exactly a row and a column.
+readonly position: readonly [row: number, column: number];
+
+// Each kind of problem its own type, with a closed list of rules.
+const READ_RULES = ["syntax/encoding", "syntax/json", "format/shape"] as const;
+interface ReadIssue {
+	readonly rule: (typeof READ_RULES)[number];
+	readonly message: string;
+	readonly path: string;
+}
+
+// A schema only where data comes from outside: the file being read.
+// The program's own values have plain types and aren't checked again.
+const piece: Piece = buildPiece(segments);
+```
+
+### 6. Surface the Unexpected; Report the Expected Precisely
+
+Catch only the errors a function is documented to throw, and rethrow anything else, so a bug isn't
+reported as bad input. Don't write branches for cases that can't happen. Report the mistake the
+author actually made, once, where they made it, saying how to fix it, rather than every way the
+input fails. For a union, work out which variant was meant and report only that variant's issues.
+Where a known limitation would give valid input a wrong result, report it rather than guess
+silently.
+
+Bad:
+
+```ts
+// Catches everything, so a bug in the code below becomes a "JSON issue".
+try {
+	value = JSON.parse(text);
+	pattern = normalize(value);
+} catch {
+	return { ok: false, issues: [{ rule: "syntax/json", message: "Invalid JSON", path: "" }] };
+}
+
+// An impossible case: the type already says stitch is one of STITCHES.
+if (!STITCHES.includes(stitch)) throw new Error("unknown stitch");
+
+// An operation meant as { stitch, times } with times: 0 gets an issue for
+// every variant of the union it doesn't match, none of them pointing at times:
+//   "/rows/3/operations/0: must have property repeat"
+//   "/rows/3/operations/0: must have property cut"
+//   "/rows/3/operations/0/times: must be >= 1"
+
+// A short row that turns mid-row can't be charted yet; drawing it as a full
+// row gives a chart that looks right and is wrong.
+```
+
+Good:
+
+```ts
+// Only JSON.parse's documented SyntaxError is a JSON issue; anything else is
+// rethrown.
+try {
+	value = JSON.parse(text);
+} catch (error) {
+	if (!(error instanceof SyntaxError)) throw error;
+	return { ok: false, issues: [{ rule: "syntax/json", message: error.message, path: "" }] };
+}
+
+// The operation has "stitch", so it's meant as a stitch operation, and only
+// that variant's issue is reported, where the mistake is:
+//   "/rows/3/operations/0/times: a stitch is worked at least once; got 0"
+
+// The limitation is reported, not hidden:
+//   { rule: "chart/short-row", message: "Short rows that turn mid-row can't be charted yet", … }
+```
+
+### 7. Abstract Only Real Logic
+
+A helper has to hold a calculation, a decision, a loop or a rule that several places share; one
+that only builds an object is written out where it's used. A function with no arguments that always
+returns the same value is a constant. Don't wrap a library call just to name a type the library
+already exports. Don't split work into helpers that wrap a result only for their caller to unwrap
+it at once; inline them. Limit complexity, not length: a long, flat function beats layers of small
+ones.
+
+Bad:
+
+```ts
+// Only builds an object.
+const readIssue = (rule: ReadRule, message: string, path: string): ReadIssue => ({
+	rule,
+	message,
+	path,
+});
+
+// No arguments, same value every time.
+const emptyPiece = (): Piece => ({ slug: "", label: "", segments: [] });
+
+// Names a type TypeBox already exports.
+type PatternSchema = ReturnType<typeof Type.Cyclic<typeof DEFINITIONS, "pattern">>;
+
+// Wraps its result for read() to unwrap on the next line.
+const decode = (bytes: Uint8Array): { ok: true; text: string } | { ok: false; issue: ReadIssue } => …;
+const decoded = decode(bytes);
+if (!decoded.ok) return { ok: false, issues: [decoded.issue] };
+```
+
+Good:
+
+```ts
+// The object, written out where it's used.
+return { ok: false, issues: [{ rule: "syntax/encoding", message, path: "" }] };
+
+// A constant.
+const EMPTY_PIECE: Piece = { slug: "", label: "", segments: [] };
+
+// The library's own type.
+const PATTERN_SCHEMA: TCyclic<typeof DEFINITIONS, "pattern"> = Type.Cyclic(DEFINITIONS, "pattern");
+
+// A helper that holds real logic, shared by the resolver and the chart.
+const stitchesWorked = (row: Row): number =>
+	row.operations.reduce((total, { stitch, times }) => total + STITCHES_WORKED[stitch] * times, 0);
+```
+
+### 8. Name in the Domain's Plain Words, One Meaning per Word
+
+Use the word a knitter would reach for first, and where the ecosystem has a settled term, use it
+over jargon ("issue", not "diagnostic"). Each word has one meaning across the code: rename until the
+code reads the way the domain is described. A name fits every case it covers. Follow the domain's
+standard abbreviations.
+
+Bad:
+
+```ts
+// Compiler jargon for what users and GitHub call issues.
+readonly diagnostics: readonly Diagnostic[];
+
+// "row" means a knitted row here and a line of the chart elsewhere.
+const rows = chart.lines.map(drawLine);
+
+// Named for one case it covers: picked-up stitches are counted too.
+const castOnCount = segment.type === "pickUp" ? pickedUp : castOn;
+
+// Spelled out where knitters abbreviate.
+type Stitch = "knit" | "purl" | "knitTwoTogether";
+```
+
+Good:
+
+```ts
+readonly issues: readonly ReadIssue[];
+
+// A row is always a knitted row; the chart has lines.
+const lines = chart.lines.map(drawLine);
+
+// Fits both cases.
+const startingStitches = segment.type === "pickUp" ? pickedUp : castOn;
+
+// The Craft Yarn Council's abbreviations.
+type Stitch = "k" | "p" | "k2tog";
+```
+
+### 9. Document Behavior at the Code, Decisions in the Docs
+
+Every export has a short doc comment (#82 will check that it has one) on its behavior and
+assumptions, which doesn't restate its types. Add remarks only for what the signature doesn't show, and link to references. Code comments
+explain the code below them; design decisions and the reasons for them go in the project's docs.
+
+Bad:
+
+```ts
+/**
+ * Reads.
+ *
+ * @param bytes - A Uint8Array.
+ * @returns A ReadResult.
+ */
+export const read = (bytes: Uint8Array): ReadResult => …;
+
+// We compile the validator at import rather than lazily: we measured both,
+// and decided that CSP isn't a concern because the app ships its own page.
+const PATTERN_VALIDATOR = Compile(PATTERN_SCHEMA);
+```
+
+Good:
+
+```ts
+/**
+ * Reads a pattern file's bytes into a pattern, or says why it can't.
+ *
+ * @remarks
+ * Never throws for bad input: every problem with the file is an issue in the
+ * result. See the {@link https://www.rfc-editor.org/rfc/rfc6901 | JSON Pointer}
+ * spec for issues' paths.
+ */
+export const read = (bytes: Uint8Array): ReadResult => …;
+
+// Compiled once, when this module loads. (Why, and what was measured, is in
+// the developer docs.)
+const PATTERN_VALIDATOR = Compile(PATTERN_SCHEMA);
+```
+
+### 10. Back Changes With Evidence
+
+Measure before optimizing, and optimize only for a requirement. Before updating reference data,
+such as the example files, prove what the change leaves unchanged with a before-and-after check.
+Know how a tool behaves before tuning it: keep its defaults, and explain each exception where it's
+made.
+
+Bad:
+
+```text
+PR: "Compile the validator, since compiled code should be faster."
+    No measurement, and no requirement it's for.
+
+PR: "Regenerate the example files for the new seam property."
+    Every file is rewritten; nothing shows only the seams changed.
+
+Config: "maxLines": 150
+    No comment: nobody can tell later whether it's still needed.
+```
+
+Good:
+
+```text
+PR: "Opening a pattern must take under a second. The interpreted check takes
+    about 800 ms on a 26 KB pattern; the compiled validator takes 0.1 ms, after
+    0.5 s to compile once."
+
+PR: "Wrote every example file before and after: only the seam objects differ."
+
+Config: // Flat functions with several cases run past the default of 50 lines
+        // without being complex; the complexity rule still guards them.
+        "maxLines": 150
+```
+
+## TypeScript Conventions
+
+Module-level constants are CONSTANT_CASE, and functions are camelCase `const` arrow functions (#81
+will check both). JSON formats use camelCase for keys and for the values they define;
+author-written slugs are kebab-case. A vocabulary is an `as const` array, its type
+`(typeof NAMES)[number]`, and tables over it `{ readonly [N in Name]: … }`. Models are `readonly`
+everywhere. Doc comments use TSDoc tags: `@param name -`, `@returns`, `@remarks`, `@typeParam`,
+`@defaultValue`, `{@link}` and `@packageDocumentation`. A module's overview is a `//` comment.
+
+Bad:
+
+```ts
+/** Segment types. */
+export enum SegmentType {         // an enum, not a vocabulary array
+	CastOn = "cast_on",           // snake_case in the format
+	BindOff = "bind_off",
+}
+
+export const defaultRowsPerPage = 40;   // a module constant in camelCase
+
+export function rowCount(segment: Segment) { … }   // a function declaration
+
+interface Segment {
+	type: SegmentType;            // not readonly
+	span: [number, number];       // a mutable tuple
+	slug: string;                 // "Left_Sleeve": an author's slug not in kebab-case
+}
+
+/**
+ * @param segment the segment   (no hyphen after the name)
+ * @return its row count        (@return, not @returns)
+ */
+```
+
+Good:
+
+```ts
+// The segments a piece is knitted in, and how many rows each has.
+
+/** The kinds of segment, each worked its own way. */
+export const SEGMENT_TYPES = ["castOn", "pickUp", "pattern", "bindOff"] as const;
+export type SegmentType = (typeof SEGMENT_TYPES)[number];
+
+const DEFAULT_ROWS_PER_PAGE = 40;
+
+interface Segment {
+	readonly type: SegmentType;
+	readonly span: readonly [first: number, last: number];
+	/** The author's name for the segment, in kebab-case, such as `left-sleeve-cuff`. */
+	readonly slug: string;
+}
+
+/**
+ * How many rows a segment has once its repeats are worked out.
+ *
+ * @param segment - The segment to count.
+ * @returns The number of rows, counting each repeat of a row repeat.
+ */
+export const rowCount = (segment: Segment): number => …;
+```
