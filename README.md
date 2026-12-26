@@ -76,6 +76,10 @@ pushes and deleting the branch.
 characters or fewer, with no trailing period ("Add pattern parser"). Then a blank line and a body
 that explains why, wrapped at 72 characters.
 
+**Issues.** New issues start from `.github/ISSUE_TEMPLATE/issue.md`: a Summary, a Proposal, Open
+questions and what is Out of scope. Delete the sections that don't apply. (`gh issue
+create` doesn't apply the template on its own.)
+
 **Pull requests.** One topic per PR, and every PR addresses a GitHub issue: open one first if
 there isn't one, and link it from the description's Issue section. An issue can take several
 PRs: the PR that finishes it uses a closing keyword ("Closes #12") so merging closes it, and the
@@ -147,10 +151,12 @@ fails a check.
 **Writing tests.** See [CODING_CONVENTIONS.md](CODING_CONVENTIONS.md)'s Testing Conventions, and
 the `test/AGENTS.md` of pattern-core and the desktop app.
 
-**Dependencies.** Versions are pinned exactly, and the lockfile is committed. pnpm refuses
-versions published less than a day ago and runs no install scripts; keep it that way. Update
-dependencies in their own PR. Exceptions are explained where they're made: the docs site's
-TypeScript version in `docs/README.md`, and pnpm overrides in `pnpm-workspace.yaml`.
+**Dependencies.** Versions are caret ranges (`^1.2.3`), except Electron, which is pinned exactly:
+a minor Electron release can change Chromium or Node behavior. The committed lockfile fixes what
+gets installed. pnpm refuses versions published less than 7 days ago and runs no install scripts;
+keep it that way. Upgrades are manual and go in their own PR: `pnpm update` for minor and patch
+versions, a deliberate bump for majors. Exceptions are explained where they're made: the docs
+site's TypeScript version in `docs/README.md`, and pnpm overrides in `pnpm-workspace.yaml`.
 
 **Documentation for people and for agents.** This README explains the project to people.
 AGENTS.md holds only what a coding agent needs and can't learn from the code or the tools: the

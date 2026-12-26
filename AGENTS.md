@@ -54,8 +54,9 @@ pnpm clean                              # remove node_modules/ and build and tes
   `test`.
 - Commits: no type prefix. A capitalized, imperative subject of 72 characters or fewer with no
   period, a blank line, then a body that says why.
-- Issues: every pull request addresses a GitHub issue; open one first if there isn't one.
-  Findings you won't act on yet go in an issue too, with their measurements.
+- Issues: every pull request addresses a GitHub issue; open one first if there isn't one, from
+  `.github/ISSUE_TEMPLATE/issue.md` (`gh issue create` doesn't apply it), deleting sections that
+  don't apply. Findings you won't act on yet go in an issue too, with their measurements.
 - Pull requests: one topic each, titled like a commit subject. The description's Issue section
   says "Closes #12" in the one that finishes the issue, and "Part of #12" in the ones before it.
   The title and description become the squash commit on `main`.
