@@ -200,10 +200,6 @@ first, and shrinks one that fails. Examples take the place of generated inputs, 
 examples raises its `numRuns` by their number. Example tests stay where a then is about one input
 in particular, such as an example file writing back byte for byte.
 
-- Inputs that are files, such as example pattern files, are kept as files, in the project's
-  `test/unit/data/`. Everything else, including expected results, is TypeScript, so the compiler
-  checks it against the types: no expected output in JSON files, and no snapshots.
-
 **Dependencies.** Versions are pinned exactly, and the lockfile is committed. pnpm refuses
 versions published less than a day ago and runs no install scripts; keep it that way. Update
 dependencies in their own PR. Exceptions are explained where they're made: the docs site's
