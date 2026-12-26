@@ -100,7 +100,10 @@ describe("read", () => {
 
 			expect(result).toEqual({
 				ok: true,
-				pattern: { ...pattern, formulas: [{ ...formula, expression: 0 }] },
+				pattern: {
+					...normalized(pattern),
+					formulas: [{ ...formula, expression: 0 }],
+				},
 			});
 		});
 	});
