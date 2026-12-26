@@ -1,5 +1,9 @@
-import Value, { DecodeUnsafe } from "typebox/value";
-import { FORMAT_VERSION, PATTERN_SCHEMA } from "../model/schema/pattern.ts";
+import { DecodeUnsafe } from "typebox/value";
+import {
+	FORMAT_VERSION,
+	PATTERN_SCHEMA,
+	PATTERN_VALIDATOR,
+} from "../model/schema/pattern.ts";
 import type { Pattern } from "../model/schema/types.ts";
 import type { ReadResult } from "./model/file.ts";
 import { shapeIssues } from "./shape.ts";
@@ -77,7 +81,7 @@ export const read = (bytes: Uint8Array): ReadResult => {
 			],
 		};
 	}
-	if (!Value.Check(PATTERN_SCHEMA, value)) {
+	if (!PATTERN_VALIDATOR.Check(value)) {
 		return {
 			ok: false,
 			issues: shapeIssues(value),
