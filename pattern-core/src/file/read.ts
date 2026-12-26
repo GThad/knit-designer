@@ -1,8 +1,14 @@
-import Value from "typebox/value";
+import { Compile } from "typebox/compile";
 import { FORMAT_VERSION, PATTERN_SCHEMA } from "../model/schema/pattern.ts";
 import type { ReadResult } from "./model/file.ts";
 import { shapeIssues } from "./shape.ts";
 import { isObject } from "./utils.ts";
+
+/**
+ * Checks a value against the pattern schema. Compiled once, when this module
+ * loads: interpreting the recursive schema on every read is far slower.
+ */
+const PATTERN_VALIDATOR = Compile(PATTERN_SCHEMA);
 
 const DECODER = new TextDecoder("utf-8", { fatal: true });
 
@@ -75,7 +81,7 @@ export const read = (bytes: Uint8Array): ReadResult => {
 			],
 		};
 	}
-	if (!Value.Check(PATTERN_SCHEMA, value)) {
+	if (!PATTERN_VALIDATOR.Check(value)) {
 		return {
 			ok: false,
 			issues: shapeIssues(value),
