@@ -154,9 +154,8 @@ dependencies in their own PR. Exceptions are explained where they're made: the d
 TypeScript version in `docs/README.md`, and pnpm overrides in `pnpm-workspace.yaml`.
 
 **Documentation for people and for agents.** This README explains the project to people.
-AGENTS.md holds only what a coding agent needs to work in it: the commands, what a finished change
-needs, and the conventions it can't learn from the code or the tools, with links to this README
-and TESTING.md for the rest. It doesn't repeat this README, so a change here touches AGENTS.md
-only when it changes one of those. Leave out of AGENTS.md what a tool or check already enforces,
+AGENTS.md holds only what a coding agent needs to work in it: the repository's structure, setup,
+commands, and the conventions it can't learn from the code or the tools. It doesn't repeat the rest
+of this README, so a change here touches AGENTS.md only when it changes one of those. Leave out of AGENTS.md what a tool or check already enforces,
 and put details that only matter for one task (such as writing tests) in their own file, linked
 from AGENTS.md.
