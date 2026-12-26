@@ -17,7 +17,11 @@ scripts/                 repository tooling: pr-template-check, determine-risk, 
 
 Each project keeps its tests in `test/unit/`, organized as its `src/` is, and the desktop app
 also has `test/e2e/`. pattern-core's test data, including its example pattern files, is in
-`pattern-core/test/unit/data/`. Each project's README covers that project.
+`pattern-core/test/unit/data/`. [TESTING.md](TESTING.md) says how tests are written: read it before
+writing or changing one.
+
+User and developer docs are pages of the docs site. Docs about the code itself are READMEs next to
+the code: each project's README covers that project.
 
 ## Setup
 
@@ -51,9 +55,8 @@ pnpm clean                              # remove node_modules/ and build and tes
   `test`.
 - Commits: no type prefix. A capitalized, imperative subject of 72 characters or fewer with no
   period, a blank line, then a body that says why.
-- Pull requests: one topic each, titled like a commit subject. The title and description become
-  the squash commit on `main`.
-- Tests: read [TESTING.md](TESTING.md) before writing or changing a test.
-- Docs: user and developer docs are pages of the docs site. Docs about the code itself are READMEs
-  next to the code. README.md explains the project to people; change this file only when the
-  structure, setup, commands or conventions above change.
+- Issues: every pull request addresses a GitHub issue; open one first if there isn't one. An issue
+  can take several pull requests.
+- Pull requests: one topic each, titled like a commit subject. The description's Issue section
+  says "Closes #12" in the one that finishes the issue, and "Part of #12" in the ones before it.
+  The title and description become the squash commit on `main`.
