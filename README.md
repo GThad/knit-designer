@@ -144,10 +144,8 @@ statements, branches, functions and lines of its `src/` that the unit tests run.
 steps print it to their logs, which GitHub Actions keeps with each run. It reports only and never
 fails a check.
 
-**Writing tests.** How tests are written in every project is in
-[CODING_CONVENTIONS.md](CODING_CONVENTIONS.md), beside the code conventions. pattern-core and the
-desktop app add conventions of their own for their tests, in the `AGENTS.md` in their `test/`
-directory.
+**Writing tests.** See [CODING_CONVENTIONS.md](CODING_CONVENTIONS.md)'s Testing Conventions, and
+the `test/AGENTS.md` of pattern-core and the desktop app.
 
 **Dependencies.** Versions are pinned exactly, and the lockfile is committed. pnpm refuses
 versions published less than a day ago and runs no install scripts; keep it that way. Update
@@ -155,11 +153,8 @@ dependencies in their own PR. Exceptions are explained where they're made: the d
 TypeScript version in `docs/README.md`, and pnpm overrides in `pnpm-workspace.yaml`.
 
 **Documentation for people and for agents.** This README explains the project to people.
-AGENTS.md holds only what a coding agent needs to work in it: the repository's structure, setup,
-commands, and the contribution and code conventions it can't learn from the code or the tools. It
-doesn't repeat the rest of this README, so a change here touches AGENTS.md only when it changes one
-of those. The code conventions are explained, with examples, in
-[CODING_CONVENTIONS.md](CODING_CONVENTIONS.md), for people and agents alike. Leave out of AGENTS.md
-what a tool or check already enforces. Conventions that apply to one directory, such as a
-project's test conventions, go in an AGENTS.md in that directory, which agents read when they work
-there.
+AGENTS.md holds only what a coding agent needs and can't learn from the code or the tools: the
+repository's structure, setup, commands and contribution conventions. It doesn't repeat this README
+or what a tool already enforces. [CODING_CONVENTIONS.md](CODING_CONVENTIONS.md) explains the coding
+conventions, with examples, for people and agents alike. Conventions for one directory go in an
+AGENTS.md in that directory.

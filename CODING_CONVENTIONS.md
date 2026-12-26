@@ -1,6 +1,6 @@
 # Coding Conventions
 
-How code is written in this repository, in every project.
+How code is written in every project of this repository.
 
 ## Contents
 
@@ -22,8 +22,7 @@ How code is written in this repository, in every project.
 
 ## Design Principles
 
-The examples are set in the app's domain but aren't taken from its files. Each shows a bad version
-and a good one, with comments saying which rule each part follows or breaks.
+Each principle has bad and good examples, set in the app's domain but not taken from its files.
 
 ### 1. Organize by Responsibility, at the Narrowest Scope
 
@@ -77,9 +76,8 @@ export interface ReadIssue {
 	readonly message: string;
 }
 
-// The vocabulary and one interpretation of it in one object: a stitch can't
-// be named without saying how many stitches it works, and the next
-// interpretation (how to draw it) has to be added here too.
+// The vocabulary and one interpretation in one object: the next
+// interpretation (how to draw a stitch) has to be added here too.
 export const STITCHES = {
 	k: { worked: 1, made: 1 },
 	k2tog: { worked: 2, made: 1 },
@@ -112,8 +110,7 @@ mentions, so callers can name them, but keep private the values those types deri
 Bad:
 
 ```ts
-// Named for the mechanism, not for what the caller gets.
-// Takes a path and reads the file itself, so a caller with bytes from
+// Named for the mechanism, and does its own IO: a caller with bytes from
 // elsewhere (a drop, a test) can't use it.
 export const parsePatternJson = async (path: string): Promise<Pattern> =>
 	JSON.parse(await readFile(path, "utf8"));
@@ -122,8 +119,7 @@ export const parsePatternJson = async (path: string): Promise<Pattern> =>
 const ROWS_PER_PAGE = 40;
 export const chart = (piece: Piece): Chart => …;
 
-// Exported so callers can get at the type, but now every caller can
-// depend on the schema itself too.
+// Exported for its type, so callers can depend on the schema itself too.
 export const PATTERN_SCHEMA = Type.Cyclic(DEFINITIONS, "pattern");
 ```
 
@@ -162,16 +158,15 @@ Bad:
 interface Segment {
 	// Optional: a missing label means "no label", which every reader has to know.
 	readonly label?: string;
-	// Inherited: when missing, the segment uses its piece's yarn, so reading a
-	// segment means reading its piece too.
+	// Inherited: when missing, it's the piece's yarn.
 	readonly yarn?: string;
 	readonly rows: readonly Row[];
 	// Inferable from rows, and free to disagree with them.
 	readonly rowCount: number;
 }
 
-// One entry each time the resolver works a yarn: a yarn in a row repeat
-// is listed once per repeat.
+// One entry per time a yarn is worked: a yarn in a repeat is listed again
+// on every repeat.
 yarnsUsed.push(row.yarn);
 
 // The same fragment written out in every schema.
@@ -257,12 +252,11 @@ const piece: Piece = buildPiece(segments);
 
 ### 6. Surface the Unexpected; Report the Expected Precisely
 
-Catch only the errors a function is documented to throw, and rethrow anything else, so a bug isn't
-reported as bad input. Don't write branches for cases that can't happen. Report the mistake the
-author actually made, once, where they made it, saying how to fix it, rather than every way the
-input fails. For a union, work out which variant was meant and report only that variant's issues.
-Where a known limitation would give valid input a wrong result, report it rather than guess
-silently.
+Catch only the errors a function is documented to throw, and rethrow the rest, so a bug isn't
+reported as bad input. Don't write branches for cases that can't happen. Report the mistake actually
+made, once, where it was made, saying how to fix it, not every way the input fails; for a union,
+work out which variant was meant and report only its issues. Where a known limitation would give
+valid input a wrong result, report it rather than guess.
 
 Bad:
 
@@ -300,8 +294,8 @@ try {
 	return { ok: false, issues: [{ rule: "syntax/json", message: error.message, path: "" }] };
 }
 
-// The operation has "stitch", so it's meant as a stitch operation, and only
-// that variant's issue is reported, where the mistake is:
+// It has "stitch", so it's meant as a stitch operation; only that
+// variant's issue is reported, where the mistake is:
 //   "/rows/3/operations/0/times: a stitch is worked at least once; got 0"
 
 // The limitation is reported, not hidden:
@@ -310,12 +304,11 @@ try {
 
 ### 7. Abstract Only Real Logic
 
-A helper has to hold a calculation, a decision, a loop or a rule that several places share; one
-that only builds an object is written out where it's used. A function with no arguments that always
-returns the same value is a constant. Don't wrap a library call just to name a type the library
-already exports. Don't split work into helpers that wrap a result only for their caller to unwrap
-it at once; inline them. Limit complexity, not length: a long, flat function beats layers of small
-ones.
+A helper holds a calculation, a decision, a loop or a rule several places share; one that only
+builds an object is written out where it's used. A function with no arguments that always returns
+the same value is a constant. Don't wrap a library call to name a type the library already exports,
+or wrap a result for the caller to unwrap at once; inline it. Limit complexity, not length: a long,
+flat function beats layers of small ones.
 
 Bad:
 
@@ -358,10 +351,9 @@ const stitchesWorked = (row: Row): number =>
 
 ### 8. Name in the Domain's Plain Words, One Meaning per Word
 
-Use the word a knitter would reach for first, and where the ecosystem has a settled term, use it
-over jargon ("issue", not "diagnostic"). Each word has one meaning across the code: rename until the
-code reads the way the domain is described. A name fits every case it covers. Follow the domain's
-standard abbreviations.
+Use the word a knitter would reach for first, and the ecosystem's settled term over jargon
+("issue", not "diagnostic"). Each word has one meaning across the code, and a name fits every case
+it covers. Follow the domain's standard abbreviations.
 
 Bad:
 
@@ -429,17 +421,16 @@ Good:
  */
 export const read = (bytes: Uint8Array): ReadResult => …;
 
-// Compiled once, when this module loads. (Why, and what was measured, is in
-// the developer docs.)
+// Compiled once, when this module loads.
 const PATTERN_VALIDATOR = Compile(PATTERN_SCHEMA);
 ```
 
 ### 10. Write Tests a Reader Can Verify at a Glance
 
-A test is an example in three parts: a given (the situation), a when (the one action under test)
-and a then (what comes of it). Everything the then depends on is written in the test, so a reader
-can check it without running it or opening another file: the data is hardcoded, there's one call,
-and the assertion compares the whole expected value.
+A test has three parts: a given (the situation), a when (the one action under test) and a then
+(what comes of it). Everything the then depends on is in the test, so a reader can check it without
+running it or opening another file: hardcoded data, one call, and an assertion on the whole
+expected value.
 
 Bad:
 
@@ -485,9 +476,9 @@ describe("read", () => {
 
 ### 11. Test Your Own Logic, With the Right Kind of Test
 
-Use an example test for a fact about one input in particular, and a property-based test where the
-expected answer follows from the input, for every input of a kind. Test the code around a library,
-not the library itself. Don't test types; the typecheck does that.
+Use an example test for a fact about one input, and a property-based test for what holds for
+every input of a kind. Test the code around a library, not the library. Don't test types; the
+typecheck does.
 
 Bad:
 
@@ -536,8 +527,8 @@ it("works two stitches for a k2tog", () => {
 ### 12. Back Changes With Evidence
 
 Measure before optimizing, and optimize only for a requirement. Before updating reference data,
-such as the example files, prove what the change leaves unchanged with a before-and-after check.
-Know how a tool behaves before tuning it: keep its defaults, and explain each exception where it's
+such as the example files, show with a before-and-after check what the change leaves unchanged.
+Know a tool's behavior before tuning it: keep its defaults, and explain each exception where it's
 made.
 
 Bad:
@@ -569,12 +560,14 @@ Config: // Flat functions with several cases run past the default of 50 lines
 
 ## TypeScript Conventions
 
-Module-level constants are CONSTANT_CASE, and functions are camelCase `const` arrow functions.
-JSON formats use camelCase for keys and for the values they define;
-author-written slugs are kebab-case. A vocabulary is an `as const` array, its type
-`(typeof NAMES)[number]`, and tables over it `{ readonly [N in Name]: … }`. Models are `readonly`
-everywhere. Doc comments use TSDoc tags: `@param name -`, `@returns`, `@remarks`, `@typeParam`,
-`@defaultValue`, `{@link}` and `@packageDocumentation`. A module's overview is a `//` comment.
+- Module-level constants are CONSTANT_CASE; functions are camelCase `const` arrow functions.
+- JSON formats use camelCase for keys and the values they define; author-written slugs are
+  kebab-case.
+- A vocabulary is an `as const` array, its type `(typeof NAMES)[number]`, and tables over it
+  `{ readonly [N in Name]: … }`.
+- Models are `readonly` everywhere.
+- Doc comments use TSDoc tags: `@param name -`, `@returns`, `@remarks`, `@typeParam`,
+  `@defaultValue`, `{@link}` and `@packageDocumentation`. A module's overview is a `//` comment.
 
 Bad:
 

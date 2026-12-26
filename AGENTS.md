@@ -18,12 +18,10 @@ scripts/                 repository tooling: pr-template-check, determine-risk, 
 Each project keeps its tests in `test/unit/`, and the desktop app also has `test/e2e/`.
 pattern-core's test data, including its example pattern files, is in `pattern-core/test/unit/data/`.
 
-Some directories have an AGENTS.md with conventions for the files under them: read it before
-changing files there. They're in `.github/`, `pattern-core/src/model/schema/`, and the `test/` of
-pattern-core and the desktop app.
+`.github/`, `pattern-core/src/model/schema/` and the `test/` of pattern-core and the desktop app
+have their own AGENTS.md: read it before changing files there.
 
-User and developer docs are pages of the docs site. Docs about the code itself are READMEs next to
-the code: each project's README covers that project.
+User and developer docs are pages of the docs site; docs about the code are READMEs next to it.
 
 ## Setup
 
@@ -38,12 +36,11 @@ pnpm --filter @knit-designer/docs dev            # serve the docs site at http:/
 ## Commands
 
 ```sh
-pnpm check                              # every check on every project: lint, format and assist
-                                        # checks, typecheck, Knip, unit tests, build
+pnpm check                              # every check on every project
 pnpm --filter <project> run <script>    # one check on one project: lint, format:check,
                                         # assist:check, typecheck, knip, test, build
-pnpm format                             # apply Biome formatting to the whole workspace
-pnpm assist                             # apply Biome assists (import order) to the whole workspace
+pnpm format                             # apply Biome formatting everywhere
+pnpm assist                             # apply Biome assists (import order) everywhere
 pnpm -r run build                       # build every project
 pnpm test:e2e                           # the whole e2e suite, on the last build
 pnpm test:smoke                         # only the e2e tests tagged @smoke, on the last build
@@ -57,14 +54,13 @@ pnpm clean                              # remove node_modules/ and build and tes
   `test`.
 - Commits: no type prefix. A capitalized, imperative subject of 72 characters or fewer with no
   period, a blank line, then a body that says why.
-- Issues: every pull request addresses a GitHub issue; open one first if there isn't one. An issue
-  can take several pull requests. Findings you won't act on yet go in an issue too, with their
-  measurements.
+- Issues: every pull request addresses a GitHub issue; open one first if there isn't one.
+  Findings you won't act on yet go in an issue too, with their measurements.
 - Pull requests: one topic each, titled like a commit subject. The description's Issue section
   says "Closes #12" in the one that finishes the issue, and "Part of #12" in the ones before it.
   The title and description become the squash commit on `main`.
 
 ## Code Conventions
 
-Read [CODING_CONVENTIONS.md](CODING_CONVENTIONS.md) before writing or changing code or tests. It
-starts with a table of contents.
+Read [CODING_CONVENTIONS.md](CODING_CONVENTIONS.md), from its table of contents, before writing or
+changing code or tests.
