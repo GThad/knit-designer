@@ -91,7 +91,8 @@ covering only its own files: `pnpm --filter <project> run <script>`.
   logic, not a library's. No tests of types; the typecheck does that.
 - Property-based tests: where a then holds for every input of a kind, use fast-check's `it.prop`
   (`@fast-check/vitest`), beside example tests in the same files and `describe`s, same conventions.
-  Given = an arbitrary, in `test/unit/data/`, named for what it generates (`PATTERNS`); expected
+  Given = an arbitrary, in `test/unit/data/`, named for what it generates, capitals and plural
+  (`PATTERNS`, `SLUGS`; functions making arbitraries camelCase, `withUnknownProperty`); expected
   results written in the test from the generated input. Which documents break the format's rules,
   and `read`'s issue for each: properties that change a valid pattern in one place and assert the
   one issue. 50 runs per property (`fc.configureGlobal` in each project's Vitest setup file); a

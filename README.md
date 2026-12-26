@@ -182,8 +182,9 @@ inputs, through `it.prop` from `@fast-check/vitest`. Properties sit beside examp
 same files and `describe`s, and follow the same conventions, with two differences:
 
 - The given is an arbitrary, a generator of inputs, instead of hardcoded data. Arbitraries are
-  test data, so they live in `test/unit/data/` and are named for what they generate
-  (`PATTERNS`). Expected results are written in the test, from the generated input.
+  test data, so they live in `test/unit/data/` and are named for what they generate, in capitals
+  and plural (`PATTERNS`, `SLUGS`). Functions that make arbitraries are camelCase
+  (`withUnknownProperty`). Expected results are written in the test, from the generated input.
 - Which documents break the pattern format's rules, and the issues `read` reports for each, are
   tested by properties: a valid pattern changed in one place, such as given a property no object
   of its shape has, and the one issue that change gets.

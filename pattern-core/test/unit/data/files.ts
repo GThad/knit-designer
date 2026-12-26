@@ -9,7 +9,7 @@ import { STRINGS } from "./strings.ts";
 const UTF8 = new TextDecoder("utf-8", { fatal: true });
 
 /** Strings to save in another encoding: any string, or a pattern file's. */
-const CONTENT = fc.oneof(
+const CONTENTS = fc.oneof(
 	STRINGS,
 	PATTERNS.map((pattern) => new TextDecoder().decode(write(pattern))),
 );
@@ -35,7 +35,7 @@ const utf16 = (string: string, littleEndian: boolean): Uint8Array => {
 };
 
 /** Any of the 256 characters Latin-1 has, U+0000 to U+00FF. */
-const LATIN1_CHARACTER = fc
+const LATIN1_CHARACTERS = fc
 	.integer({ min: 0, max: 0xff })
 	.map((code) => String.fromCharCode(code));
 
@@ -50,10 +50,10 @@ const latin1 = (string: string): Uint8Array =>
  */
 const NON_UTF8_FILES: fc.Arbitrary<Uint8Array> = fc.oneof(
 	fc
-		.tuple(CONTENT, fc.boolean())
+		.tuple(CONTENTS, fc.boolean())
 		.map(([string, littleEndian]) => utf16(string, littleEndian)),
 	fc
-		.string({ unit: LATIN1_CHARACTER, minLength: 1 })
+		.string({ unit: LATIN1_CHARACTERS, minLength: 1 })
 		.map(latin1)
 		.filter((bytes) => !isUtf8(bytes)),
 );

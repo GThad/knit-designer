@@ -25,6 +25,7 @@ import {
 	US_NEEDLE_SIZES,
 } from "../../../src/model/schema/pattern.ts";
 import { SEGMENT_TYPES } from "../../../src/model/schema/rows.ts";
+import { STRINGS } from "./strings.ts";
 
 // Arbitraries: generators of test data for property-based tests. PATTERNS
 // generates any pattern the format allows, with every object's keys in schema
@@ -77,164 +78,161 @@ const DICTIONARY_CONSTRAINTS = {
 	noNullPrototype: true,
 } as const satisfies fc.DictionaryConstraints;
 
-const slug = fc.stringMatching(SLUG_REGEX);
-
-/** Any string, of any Unicode code points. */
-const anyString = fc.string({ unit: "binary" });
+const SLUGS = fc.stringMatching(SLUG_REGEX);
 
 /** Any finite number, negative zero included, which write writes as 0. */
-const number = fc.double({ noNaN: true, noDefaultInfinity: true });
+const NUMBERS = fc.double({ noNaN: true, noDefaultInfinity: true });
 
-const positive = fc.double({
+const POSITIVE_NUMBERS = fc.double({
 	min: 0,
 	minExcluded: true,
 	noNaN: true,
 	noDefaultInfinity: true,
 });
 
-const definition = fc.record({ slug, label: anyString });
+const DEFINITIONS = fc.record({ slug: SLUGS, label: STRINGS });
 
-const length = fc.record({
-	value: positive,
+const LENGTHS = fc.record({
+	value: POSITIVE_NUMBERS,
 	unit: fc.constantFrom(...LENGTH_UNITS),
 });
 
-const needle: fc.Arbitrary<Gauge["needle"]> = fc.oneof(
+const NEEDLES: fc.Arbitrary<Gauge["needle"]> = fc.oneof(
 	fc.record({ us: fc.constantFrom(...US_NEEDLE_SIZES) }),
 	fc.record({ metric: fc.constantFrom(...METRIC_NEEDLE_SIZES) }),
 );
 
-const edgeStretch = fc.record({
-	piece: slug,
+const EDGE_STRETCHES = fc.record({
+	piece: SLUGS,
 	edge: fc.constantFrom(...EDGES),
-	from: fc.option(slug),
-	to: fc.option(slug),
+	from: fc.option(SLUGS),
+	to: fc.option(SLUGS),
 	reversed: fc.boolean(),
 });
 
-const workStitch = fc.record({
+const WORK_STITCHES = fc.record({
 	stitch: fc.constantFrom(...STITCHES),
-	yarn: slug,
+	yarn: SLUGS,
 });
 
 // letrec types its arbitraries only for a type with an index signature.
-const { expression, rowEntry } = fc.letrec<Recursive & Record<string, unknown>>(
-	(tie) => ({
-		expression: fc.oneof(
-			RECURSIVE_ONEOF_CONSTRAINTS,
-			number,
-			fc.record({
-				perSize: fc.dictionary(slug, tie("expression"), DICTIONARY_CONSTRAINTS),
-			}),
-			fc.record({ formula: slug }),
-			fc.record({ measurement: slug }),
-			fc.record({
-				gauge: slug,
-				of: fc.constantFrom(...GAUGE_QUANTITIES),
-			}),
-			fc.record({ add: fc.tuple(tie("expression"), tie("expression")) }),
-			fc.record({ subtract: fc.tuple(tie("expression"), tie("expression")) }),
-			fc.record({ multiply: fc.tuple(tie("expression"), tie("expression")) }),
-			fc.record({ divide: fc.tuple(tie("expression"), tie("expression")) }),
-			fc.record({
-				round: tie("expression"),
-				to: positive,
-				direction: fc.constantFrom(...ROUNDING_DIRECTIONS),
-			}),
-		),
-		operationTimes: fc.oneof(
-			RECURSIVE_ONEOF_CONSTRAINTS,
-			tie("expression"),
-			fc.record({ untilRemaining: tie("expression") }),
-			fc.record({ untilMarker: slug, before: tie("expression") }),
-		),
-		operation: fc.oneof(
-			RECURSIVE_ONEOF_CONSTRAINTS,
-			workStitch,
-			fc.record({
-				repeat: fc.array(tie("operation"), ARRAY_CONSTRAINTS),
-				times: tie("operationTimes"),
-			}),
-			fc.record({ pm: definition }),
-			fc.record({ sm: slug }),
-			fc.record({ rm: slug }),
-			fc.record({ clip: definition }),
-			fc.record({ hold: definition, stitches: tie("operationTimes") }),
-			fc.record({ resume: slug }),
-			fc.record({
-				pickUp: edgeStretch,
-				with: workStitch,
-				stitches: tie("expression"),
-			}),
-			fc.record({ catch: slug }),
-		),
-		rowEntry: fc.oneof(
-			RECURSIVE_ONEOF_CONSTRAINTS,
-			fc.record({
-				operations: fc.array(tie("operation"), ARRAY_CONSTRAINTS),
-				short: fc.boolean(),
-			}),
-			fc.record({
-				repeat: fc.array(tie("rowEntry"), ARRAY_CONSTRAINTS),
-				times: tie("rowTimes"),
-			}),
-			fc.record({ cut: slug }),
-		),
-		rowTimes: fc.oneof(
-			RECURSIVE_ONEOF_CONSTRAINTS,
-			tie("expression"),
-			fc.record({ untilStitches: tie("expression") }),
-		),
-	}),
-);
+const { expression: EXPRESSIONS, rowEntry: ROW_ENTRIES } = fc.letrec<
+	Recursive & Record<string, unknown>
+>((tie) => ({
+	expression: fc.oneof(
+		RECURSIVE_ONEOF_CONSTRAINTS,
+		NUMBERS,
+		fc.record({
+			perSize: fc.dictionary(SLUGS, tie("expression"), DICTIONARY_CONSTRAINTS),
+		}),
+		fc.record({ formula: SLUGS }),
+		fc.record({ measurement: SLUGS }),
+		fc.record({
+			gauge: SLUGS,
+			of: fc.constantFrom(...GAUGE_QUANTITIES),
+		}),
+		fc.record({ add: fc.tuple(tie("expression"), tie("expression")) }),
+		fc.record({ subtract: fc.tuple(tie("expression"), tie("expression")) }),
+		fc.record({ multiply: fc.tuple(tie("expression"), tie("expression")) }),
+		fc.record({ divide: fc.tuple(tie("expression"), tie("expression")) }),
+		fc.record({
+			round: tie("expression"),
+			to: POSITIVE_NUMBERS,
+			direction: fc.constantFrom(...ROUNDING_DIRECTIONS),
+		}),
+	),
+	operationTimes: fc.oneof(
+		RECURSIVE_ONEOF_CONSTRAINTS,
+		tie("expression"),
+		fc.record({ untilRemaining: tie("expression") }),
+		fc.record({ untilMarker: SLUGS, before: tie("expression") }),
+	),
+	operation: fc.oneof(
+		RECURSIVE_ONEOF_CONSTRAINTS,
+		WORK_STITCHES,
+		fc.record({
+			repeat: fc.array(tie("operation"), ARRAY_CONSTRAINTS),
+			times: tie("operationTimes"),
+		}),
+		fc.record({ pm: DEFINITIONS }),
+		fc.record({ sm: SLUGS }),
+		fc.record({ rm: SLUGS }),
+		fc.record({ clip: DEFINITIONS }),
+		fc.record({ hold: DEFINITIONS, stitches: tie("operationTimes") }),
+		fc.record({ resume: SLUGS }),
+		fc.record({
+			pickUp: EDGE_STRETCHES,
+			with: WORK_STITCHES,
+			stitches: tie("expression"),
+		}),
+		fc.record({ catch: SLUGS }),
+	),
+	rowEntry: fc.oneof(
+		RECURSIVE_ONEOF_CONSTRAINTS,
+		fc.record({
+			operations: fc.array(tie("operation"), ARRAY_CONSTRAINTS),
+			short: fc.boolean(),
+		}),
+		fc.record({
+			repeat: fc.array(tie("rowEntry"), ARRAY_CONSTRAINTS),
+			times: tie("rowTimes"),
+		}),
+		fc.record({ cut: SLUGS }),
+	),
+	rowTimes: fc.oneof(
+		RECURSIVE_ONEOF_CONSTRAINTS,
+		tie("expression"),
+		fc.record({ untilStitches: tie("expression") }),
+	),
+}));
 
 /** Any pattern the format allows, with every object's keys in schema order. */
 export const PATTERNS: fc.Arbitrary<Pattern> = fc.record({
 	version: fc.constant(FORMAT_VERSION),
-	slug,
-	label: anyString,
-	description: anyString,
+	slug: SLUGS,
+	label: STRINGS,
+	description: STRINGS,
 	sizes: fc.array(
 		fc.record({
-			slug,
-			label: anyString,
-			measurements: fc.dictionary(slug, length, DICTIONARY_CONSTRAINTS),
+			slug: SLUGS,
+			label: STRINGS,
+			measurements: fc.dictionary(SLUGS, LENGTHS, DICTIONARY_CONSTRAINTS),
 		}),
 		ARRAY_CONSTRAINTS,
 	),
 	gauges: fc.array(
 		fc.record({
-			slug,
-			label: anyString,
-			needle,
-			stitches: positive,
-			width: length,
-			rows: positive,
-			height: length,
+			slug: SLUGS,
+			label: STRINGS,
+			needle: NEEDLES,
+			stitches: POSITIVE_NUMBERS,
+			width: LENGTHS,
+			rows: POSITIVE_NUMBERS,
+			height: LENGTHS,
 		}),
 		ARRAY_CONSTRAINTS,
 	),
-	measurements: fc.array(definition, ARRAY_CONSTRAINTS),
+	measurements: fc.array(DEFINITIONS, ARRAY_CONSTRAINTS),
 	formulas: fc.array(
-		fc.record({ slug, label: anyString, expression }),
+		fc.record({ slug: SLUGS, label: STRINGS, expression: EXPRESSIONS }),
 		ARRAY_CONSTRAINTS,
 	),
 	construction: fc.constant("flat"),
 	yarns: fc.array(
-		fc.record({ slug, label: anyString, color: anyString }),
+		fc.record({ slug: SLUGS, label: STRINGS, color: STRINGS }),
 		ARRAY_CONSTRAINTS,
 	),
 	pieces: fc.array(
 		fc.record({
-			slug,
-			label: anyString,
+			slug: SLUGS,
+			label: STRINGS,
 			firstRow: fc.constantFrom(...SIDES),
 			segments: fc.array(
 				fc.record({
 					type: fc.constantFrom(...SEGMENT_TYPES),
-					slug,
-					label: anyString,
-					rows: fc.array(rowEntry, ARRAY_CONSTRAINTS),
+					slug: SLUGS,
+					label: STRINGS,
+					rows: fc.array(ROW_ENTRIES, ARRAY_CONSTRAINTS),
 				}),
 				ARRAY_CONSTRAINTS,
 			),
@@ -243,8 +241,8 @@ export const PATTERNS: fc.Arbitrary<Pattern> = fc.record({
 	),
 	finishing: fc.array(
 		fc.record({
-			seam: fc.tuple(edgeStretch, edgeStretch),
-			yarn: slug,
+			seam: fc.tuple(EDGE_STRETCHES, EDGE_STRETCHES),
+			yarn: SLUGS,
 			method: fc.constantFrom(...SEAM_METHODS),
 			inset: fc.integer({ min: 1 }),
 		}),
