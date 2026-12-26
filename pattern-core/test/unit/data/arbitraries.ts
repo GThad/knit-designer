@@ -41,25 +41,41 @@ interface Recursive {
 	readonly rowTimes: RowTimes;
 }
 
-/** Recursive values share one depth, so a pattern's nesting stays shallow. */
-const DEPTH = "pattern";
+/**
+ * The depth identifier every recursive value's `fc.oneof` and `fc.array`
+ * share, so they count one depth between them and a pattern's nesting stays
+ * shallow.
+ */
+const DEPTH_IDENTIFIER = "pattern";
 
 /**
  * The constraints of `fc.oneof` for recursive values: the deeper a value is,
  * the more often it is the union's first variant, which doesn't recurse, and
  * from depth 4 always is, so generating a value always ends.
  */
-const RECURSIVE_UNION = {
-	depthIdentifier: DEPTH,
+const RECURSIVE_ONEOF_CONSTRAINTS = {
+	depthIdentifier: DEPTH_IDENTIFIER,
 	depthSize: "small",
 	maxDepth: 4,
-} as const;
+} as const satisfies fc.OneOfConstraints;
 
-/** Arrays stay short, so a pattern stays small enough to read in a failure report. */
-const LIST = { maxLength: 3, depthIdentifier: DEPTH } as const;
+/**
+ * The constraints of `fc.array` for a pattern's lists: short, so a pattern
+ * stays small enough to read in a failure report.
+ */
+const ARRAY_CONSTRAINTS = {
+	maxLength: 3,
+	depthIdentifier: DEPTH_IDENTIFIER,
+} as const satisfies fc.ArrayConstraints;
 
-/** Records are plain objects, as JSON.parse makes them. */
-const RECORD = { maxKeys: 3, noNullPrototype: true } as const;
+/**
+ * The constraints of `fc.dictionary` for a pattern's records: few keys, and
+ * plain objects, as JSON.parse makes them.
+ */
+const DICTIONARY_CONSTRAINTS = {
+	maxKeys: 3,
+	noNullPrototype: true,
+} as const satisfies fc.DictionaryConstraints;
 
 const slug = fc.stringMatching(SLUG_REGEX);
 
@@ -110,9 +126,11 @@ const workStitch = fc.record({
 const { expression, rowEntry } = fc.letrec<Recursive & Record<string, unknown>>(
 	(tie) => ({
 		expression: fc.oneof(
-			RECURSIVE_UNION,
+			RECURSIVE_ONEOF_CONSTRAINTS,
 			number,
-			fc.record({ perSize: fc.dictionary(slug, tie("expression"), RECORD) }),
+			fc.record({
+				perSize: fc.dictionary(slug, tie("expression"), DICTIONARY_CONSTRAINTS),
+			}),
 			fc.record({ formula: slug }),
 			fc.record({ measurement: slug }),
 			fc.record({
@@ -130,16 +148,16 @@ const { expression, rowEntry } = fc.letrec<Recursive & Record<string, unknown>>(
 			}),
 		),
 		operationTimes: fc.oneof(
-			RECURSIVE_UNION,
+			RECURSIVE_ONEOF_CONSTRAINTS,
 			tie("expression"),
 			fc.record({ untilRemaining: tie("expression") }),
 			fc.record({ untilMarker: slug, before: tie("expression") }),
 		),
 		operation: fc.oneof(
-			RECURSIVE_UNION,
+			RECURSIVE_ONEOF_CONSTRAINTS,
 			workStitch,
 			fc.record({
-				repeat: fc.array(tie("operation"), LIST),
+				repeat: fc.array(tie("operation"), ARRAY_CONSTRAINTS),
 				times: tie("operationTimes"),
 			}),
 			fc.record({ pm: definition }),
@@ -156,19 +174,19 @@ const { expression, rowEntry } = fc.letrec<Recursive & Record<string, unknown>>(
 			fc.record({ catch: slug }),
 		),
 		rowEntry: fc.oneof(
-			RECURSIVE_UNION,
+			RECURSIVE_ONEOF_CONSTRAINTS,
 			fc.record({
-				operations: fc.array(tie("operation"), LIST),
+				operations: fc.array(tie("operation"), ARRAY_CONSTRAINTS),
 				short: fc.boolean(),
 			}),
 			fc.record({
-				repeat: fc.array(tie("rowEntry"), LIST),
+				repeat: fc.array(tie("rowEntry"), ARRAY_CONSTRAINTS),
 				times: tie("rowTimes"),
 			}),
 			fc.record({ cut: slug }),
 		),
 		rowTimes: fc.oneof(
-			RECURSIVE_UNION,
+			RECURSIVE_ONEOF_CONSTRAINTS,
 			tie("expression"),
 			fc.record({ untilStitches: tie("expression") }),
 		),
@@ -185,9 +203,9 @@ export const PATTERNS: fc.Arbitrary<Pattern> = fc.record({
 		fc.record({
 			slug,
 			label: text,
-			measurements: fc.dictionary(slug, length, RECORD),
+			measurements: fc.dictionary(slug, length, DICTIONARY_CONSTRAINTS),
 		}),
-		LIST,
+		ARRAY_CONSTRAINTS,
 	),
 	gauges: fc.array(
 		fc.record({
@@ -199,12 +217,18 @@ export const PATTERNS: fc.Arbitrary<Pattern> = fc.record({
 			rows: positive,
 			height: length,
 		}),
-		LIST,
+		ARRAY_CONSTRAINTS,
 	),
-	measurements: fc.array(definition, LIST),
-	formulas: fc.array(fc.record({ slug, label: text, expression }), LIST),
+	measurements: fc.array(definition, ARRAY_CONSTRAINTS),
+	formulas: fc.array(
+		fc.record({ slug, label: text, expression }),
+		ARRAY_CONSTRAINTS,
+	),
 	construction: fc.constant("flat"),
-	yarns: fc.array(fc.record({ slug, label: text, color: text }), LIST),
+	yarns: fc.array(
+		fc.record({ slug, label: text, color: text }),
+		ARRAY_CONSTRAINTS,
+	),
 	pieces: fc.array(
 		fc.record({
 			slug,
@@ -215,12 +239,12 @@ export const PATTERNS: fc.Arbitrary<Pattern> = fc.record({
 					type: fc.constantFrom(...SEGMENT_TYPES),
 					slug,
 					label: text,
-					rows: fc.array(rowEntry, LIST),
+					rows: fc.array(rowEntry, ARRAY_CONSTRAINTS),
 				}),
-				LIST,
+				ARRAY_CONSTRAINTS,
 			),
 		}),
-		LIST,
+		ARRAY_CONSTRAINTS,
 	),
 	finishing: fc.array(
 		fc.record({
@@ -229,6 +253,6 @@ export const PATTERNS: fc.Arbitrary<Pattern> = fc.record({
 			method: fc.constantFrom(...SEAM_METHODS),
 			inset: fc.integer({ min: 1 }),
 		}),
-		LIST,
+		ARRAY_CONSTRAINTS,
 	),
 });
