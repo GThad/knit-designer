@@ -38,8 +38,7 @@ display: WSLg provides one; elsewhere, run them under `xvfb-run` (`sudo apt inst
 - `.github/workflows/`: the CI workflows, and `.github/actions/setup` the setup steps they share.
 - `tsconfig.base.json`: the one shared TypeScript config; each project's tsconfig extends it.
 - Each project keeps its tests in its own `test/` folder: `test/unit/`, and `test/e2e/` for the desktop app.
-  Unit tests are organized by area, as the project's `src/` is, and written as the `AGENTS.md` in
-  the project's `test/` says. pattern-core's test data is in
+  Unit tests are organized by area, as the project's `src/` is. pattern-core's test data is in
   `pattern-core/test/unit/data/`: its example files (pattern files, in `example-files/`) and
   patterns as domain objects.
 
@@ -145,10 +144,10 @@ statements, branches, functions and lines of its `src/` that the unit tests run.
 steps print it to their logs, which GitHub Actions keeps with each run. It reports only and never
 fails a check.
 
-**Writing tests.** The principles behind the tests are in
-[CODING_CONVENTIONS.md](CODING_CONVENTIONS.md), and each project's concrete test conventions are in
-the `AGENTS.md` in its `test/` directory. The conventions can differ between projects, so each
-project keeps its own.
+**Writing tests.** How tests are written in every project is in
+[CODING_CONVENTIONS.md](CODING_CONVENTIONS.md), beside the code conventions. pattern-core and the
+desktop app add conventions of their own for their tests, in the `AGENTS.md` in their `test/`
+directory.
 
 **Dependencies.** Versions are pinned exactly, and the lockfile is committed. pnpm refuses
 versions published less than a day ago and runs no install scripts; keep it that way. Update

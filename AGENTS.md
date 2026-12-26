@@ -15,10 +15,10 @@ scripts/                 repository tooling: pr-template-check, determine-risk, 
 .github/                 CI workflows, their shared setup action, agent prompts, CODEOWNERS
 ```
 
-Each project keeps its tests in `test/unit/`, organized as its `src/` is, and the desktop app
-also has `test/e2e/`. pattern-core's test data, including its example pattern files, is in
-`pattern-core/test/unit/data/`. Each project's `test/AGENTS.md` has its test conventions: read it
-before writing or changing a test there.
+Each project keeps its tests in `test/unit/`, and the desktop app also has `test/e2e/`.
+pattern-core's test data, including its example pattern files, is in `pattern-core/test/unit/data/`.
+pattern-core and the desktop app add conventions of their own for their tests, in
+`test/AGENTS.md`: read it before writing or changing a test there.
 
 User and developer docs are pages of the docs site. Docs about the code itself are READMEs next to
 the code: each project's README covers that project.
@@ -64,22 +64,5 @@ pnpm clean                              # remove node_modules/ and build and tes
 
 ## Code Conventions
 
-Each is explained, with examples, in [CODING_CONVENTIONS.md](CODING_CONVENTIONS.md); read it
-before writing code.
-
-1. Organize by responsibility: directories say what code is for, and code lives in the narrowest
-   directory that uses it.
-2. Keep what things are (types and models, in an area's `model/`) apart from what's done with
-   them.
-3. Design interfaces from the caller's side: name them by what they do for the caller, take and
-   return neutral forms, and take settings as arguments.
-4. State every fact explicitly, exactly once: no optional properties on domain objects, and
-   nothing stored that can be inferred.
-5. Let types and schemas enforce the rules; runtime schemas only at trust boundaries.
-6. Surface the unexpected (rethrow it); report each expected mistake once, where it's made.
-7. Abstract only real logic: no helpers that only build or wrap a value.
-8. Name in the domain's plain words, one meaning per word.
-9. Document behavior at the code, in doc comments; design decisions go in the docs.
-10. Write tests a reader can verify at a glance: everything the then depends on is in the test.
-11. Test your own logic, not a library's, with an example or a property-based test as fits.
-12. Back changes with evidence: measure before optimizing.
+Read [CODING_CONVENTIONS.md](CODING_CONVENTIONS.md) before writing or changing code or tests. It
+starts with a table of contents.

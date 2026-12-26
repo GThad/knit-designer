@@ -2,10 +2,28 @@
 
 How code is written in this repository, in every project.
 
-The examples are set in the app's domain but aren't taken from its files. Each shows a bad version
-and a good one, with comments saying which rule each part follows or breaks.
+## Contents
+
+- [Design Principles](#design-principles)
+  - [1. Organize by Responsibility, at the Narrowest Scope](#1-organize-by-responsibility-at-the-narrowest-scope)
+  - [2. Keep What Things Are Apart From What's Done With Them](#2-keep-what-things-are-apart-from-whats-done-with-them)
+  - [3. Design Interfaces From the Caller's Side](#3-design-interfaces-from-the-callers-side)
+  - [4. State Every Fact Explicitly, Exactly Once](#4-state-every-fact-explicitly-exactly-once)
+  - [5. Let Types and Schemas Enforce the Rules](#5-let-types-and-schemas-enforce-the-rules)
+  - [6. Surface the Unexpected; Report the Expected Precisely](#6-surface-the-unexpected-report-the-expected-precisely)
+  - [7. Abstract Only Real Logic](#7-abstract-only-real-logic)
+  - [8. Name in the Domain's Plain Words, One Meaning per Word](#8-name-in-the-domains-plain-words-one-meaning-per-word)
+  - [9. Document Behavior at the Code, Decisions in the Docs](#9-document-behavior-at-the-code-decisions-in-the-docs)
+  - [10. Write Tests a Reader Can Verify at a Glance](#10-write-tests-a-reader-can-verify-at-a-glance)
+  - [11. Test Your Own Logic, With the Right Kind of Test](#11-test-your-own-logic-with-the-right-kind-of-test)
+  - [12. Back Changes With Evidence](#12-back-changes-with-evidence)
+- [TypeScript Conventions](#typescript-conventions)
+- [Testing Conventions](#testing-conventions)
 
 ## Design Principles
+
+The examples are set in the app's domain but aren't taken from its files. Each shows a bad version
+and a good one, with comments saying which rule each part follows or breaks.
 
 ### 1. Organize by Responsibility, at the Narrowest Scope
 
@@ -609,3 +627,15 @@ interface Segment {
  */
 export const rowCount = (segment: Segment): number => …;
 ```
+
+## Testing Conventions
+
+- Unit tests are in each project's `test/unit/`, organized by area as its `src/` is.
+- The top-level `describe` names the unit under test, a nested `describe` names the given, and
+  `it` names the then, in the present tense without "should". Read together they make a sentence:
+  "read, given text that isn't JSON, reports a JSON issue".
+- A unit that accepts or rejects input has one `it` for valid input (an `it.each` over valid
+  inputs) and one `it` for each way the input can be wrong, each asserting the issue it expects.
+- Avoid asymmetric matchers (`expect.objectContaining`, `expect.any` and the like) unless
+  necessary.
+- Prefer hardcoded examples. Use property-based testing for generated data.
