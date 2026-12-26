@@ -1,7 +1,7 @@
 # AGENTS.md
 
 A local Electron + TypeScript desktop app for designing hand-knit garments, built around a JSON
-pattern format (version 1).
+pattern format.
 
 ## Repository Structure
 

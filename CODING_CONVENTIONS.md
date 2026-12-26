@@ -1,8 +1,6 @@
 # Coding Conventions
 
-How code is written in this repository, in every project. AGENTS.md lists the design principles in
-brief; this file explains each one, with examples. Each project's concrete test conventions are in
-its `test/AGENTS.md`.
+How code is written in this repository, in every project.
 
 The examples are set in the app's domain but aren't taken from its files. Each shows a bad version
 and a good one, with comments saying which rule each part follows or breaks.
@@ -91,8 +89,7 @@ const STITCHES_WORKED: { readonly [S in Stitch]: number } = {
 Name a function by what it does for its caller, not by how it does it. Take and return neutral
 forms, such as bytes rather than text in a given encoding, and leave IO to the caller. Settings are
 arguments, an options object with defaults, not module constants. Export every type the interface
-mentions, so callers can name them (#82 will check this), but keep private the values those types
-derive from.
+mentions, so callers can name them, but keep private the values those types derive from.
 
 Bad:
 
@@ -351,7 +348,7 @@ standard abbreviations.
 Bad:
 
 ```ts
-// Compiler jargon for what users and GitHub call issues.
+// Compiler jargon for what users call issues.
 readonly diagnostics: readonly Diagnostic[];
 
 // "row" means a knitted row here and a line of the chart elsewhere.
@@ -381,8 +378,8 @@ type Stitch = "k" | "p" | "k2tog";
 
 ### 9. Document Behavior at the Code, Decisions in the Docs
 
-Every export has a short doc comment (#82 will check that it has one) on its behavior and
-assumptions, which doesn't restate its types. Add remarks only for what the signature doesn't show, and link to references. Code comments
+Every export has a short doc comment on its behavior and assumptions, which doesn't restate its
+types. Add remarks only for what the signature doesn't show, and link to references. Code comments
 explain the code below them; design decisions and the reasons for them go in the project's docs.
 
 Bad:
@@ -424,8 +421,7 @@ const PATTERN_VALIDATOR = Compile(PATTERN_SCHEMA);
 A test is an example in three parts: a given (the situation), a when (the one action under test)
 and a then (what comes of it). Everything the then depends on is written in the test, so a reader
 can check it without running it or opening another file: the data is hardcoded, there's one call,
-and the assertion compares the whole expected value. Each project's `test/AGENTS.md` turns this
-into concrete rules.
+and the assertion compares the whole expected value.
 
 Bad:
 
@@ -529,24 +525,24 @@ made.
 Bad:
 
 ```text
-PR: "Compile the validator, since compiled code should be faster."
-    No measurement, and no requirement it's for.
+Change: "Compile the validator, since compiled code should be faster."
+        No measurement, and no requirement it's for.
 
-PR: "Regenerate the example files for the new seam property."
-    Every file is rewritten; nothing shows only the seams changed.
+Change: "Regenerate the example files for the new seam property."
+        Every file is rewritten; nothing shows only the seams changed.
 
 Config: "maxLines": 150
-    No comment: nobody can tell later whether it's still needed.
+        No comment: nobody can tell later whether it's still needed.
 ```
 
 Good:
 
 ```text
-PR: "Opening a pattern must take under a second. The interpreted check takes
-    about 800 ms on a 26 KB pattern; the compiled validator takes 0.1 ms, after
-    0.5 s to compile once."
+Change: "Opening a pattern must take under a second. The interpreted check takes
+        about 800 ms on a 26 KB pattern; the compiled validator takes 0.1 ms, after
+        0.5 s to compile once."
 
-PR: "Wrote every example file before and after: only the seam objects differ."
+Change: "Wrote every example file before and after: only the seam objects differ."
 
 Config: // Flat functions with several cases run past the default of 50 lines
         // without being complex; the complexity rule still guards them.
@@ -555,8 +551,8 @@ Config: // Flat functions with several cases run past the default of 50 lines
 
 ## TypeScript Conventions
 
-Module-level constants are CONSTANT_CASE, and functions are camelCase `const` arrow functions (#81
-will check both). JSON formats use camelCase for keys and for the values they define;
+Module-level constants are CONSTANT_CASE, and functions are camelCase `const` arrow functions.
+JSON formats use camelCase for keys and for the values they define;
 author-written slugs are kebab-case. A vocabulary is an `as const` array, its type
 `(typeof NAMES)[number]`, and tables over it `{ readonly [N in Name]: … }`. Models are `readonly`
 everywhere. Doc comments use TSDoc tags: `@param name -`, `@returns`, `@remarks`, `@typeParam`,
