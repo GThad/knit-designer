@@ -48,6 +48,8 @@ covering only its own files: `pnpm --filter <project> run <script>`.
   squash-merge. Commits are signed. Never use `--no-verify`.
 - Commits: plain, imperative, capitalized subject ≤72 chars with no period; blank line; body
   saying why.
+- Issues: start from `.github/ISSUE_TEMPLATE/issue.md` (Summary, Proposal, Open questions, Out of
+  scope; delete sections that don't apply). `gh issue create` doesn't apply it on its own.
 - PRs: one topic; each addresses a GitHub issue (open one first if needed), linked in the
   description's Issue section; an issue may take several PRs: the last one closes it ("Closes
   #12"), earlier ones say "Part of #12"; title follows the commit subject rules; description fills every section of `.github/pull_request_template.md`
