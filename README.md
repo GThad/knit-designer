@@ -198,7 +198,7 @@ Realistic inputs a property should always try, such as the example files, or inp
 broke it, go in its `examples` parameter rather than in a test of their own: fast-check tries them
 first, and shrinks one that fails. Examples take the place of generated inputs, so a property with
 examples raises its `numRuns` by their number. Example tests stay where a then is about one input
-in particular, such as an example file writing back byte for byte.
+in particular.
 
 **Dependencies.** Versions are pinned exactly, and the lockfile is committed. pnpm refuses
 versions published less than a day ago and runs no install scripts; keep it that way. Update

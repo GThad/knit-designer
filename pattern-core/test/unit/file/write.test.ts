@@ -4,7 +4,16 @@ import { type Pattern, read, write } from "../../../src/index.ts";
 import { PATTERNS } from "../data/arbitraries.ts";
 import { withKeysScrambled } from "../data/arbitrary-modifiers.ts";
 import { EXAMPLE_FILES, exampleFileBytes } from "../data/example-files.ts";
+import { WRITTEN_FILES } from "../data/files.ts";
 import { textOf } from "./bytes.ts";
+
+/** The example files' bytes, as inputs to try first. */
+const EXAMPLE_FILE_INPUTS: [Uint8Array][] = EXAMPLE_FILES.map((name) => [
+	new Uint8Array(exampleFileBytes(name)),
+]);
+
+/** How long a test that reads every example file may take, in milliseconds. */
+const EXAMPLE_FILES_TIMEOUT = 60_000;
 
 describe("write", () => {
 	describe("a pattern whose keys are in schema order", () => {
@@ -57,16 +66,27 @@ describe("write", () => {
 	});
 
 	describe("a pattern read from a file", () => {
-		it.each(EXAMPLE_FILES)("writes the file back byte for byte: %s", (name) => {
-			const file = exampleFileBytes(name);
-			const result = read(file);
-			if (!result.ok) {
-				throw new Error(`${name}.json can't be read`);
-			}
+		it.prop([WRITTEN_FILES], {
+			examples: EXAMPLE_FILE_INPUTS,
+			// Examples take the place of generated inputs, so they come on top of
+			// the usual count (fast-check's default is 100).
+			numRuns:
+				(fc.readConfigureGlobal().numRuns ?? 100) + EXAMPLE_FILE_INPUTS.length,
+		})(
+			"writes back any file it wrote byte for byte, the example files first",
+			(file) => {
+				const result = read(file);
+				if (!result.ok) {
+					throw new Error("The file can't be read");
+				}
 
-			const written = write(result.pattern);
+				const written = write(result.pattern);
 
-			expect(Buffer.from(written)).toEqual(file);
-		});
+				expect(written).toEqual(file);
+			},
+			// The example files are large, and reading them all takes longer than
+			// Vitest's default of 5 seconds per test under coverage.
+			EXAMPLE_FILES_TIMEOUT,
+		);
 	});
 });

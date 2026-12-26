@@ -99,8 +99,7 @@ covering only its own files: `pnpm --filter <project> run <script>`.
   failure prints seed and shrunk counterexample, replay with `{ seed, path }` as parameters.
   Realistic inputs (example files) and past failures go in a property's `examples` (tried first,
   shrunk on failure), not their own test; examples replace generated runs, so raise `numRuns` by
-  their number. Example tests stay where the then is about one input (an example file writes back
-  byte for byte).
+  their number. Example tests stay where the then is about one input.
 - Smoke suite = e2e tests tagged `{ tag: "@smoke" }`; runs on every PR in `Knit Designer
   Desktop`, so it gates merging. Tag only fast tests of
   core paths (starts, a pattern opens, saving works); keep it within a few minutes.

@@ -3,8 +3,8 @@ import { write } from "../../../src/index.ts";
 import { PATTERNS } from "./arbitraries.ts";
 import { STRINGS } from "./strings.ts";
 
-// Arbitraries of files as bytes: strings saved in another encoding than UTF-8,
-// which read can't decode.
+// Arbitraries of files as bytes: files write writes, and strings saved in
+// another encoding than UTF-8, which read can't decode.
 
 const UTF8 = new TextDecoder("utf-8", { fatal: true });
 
@@ -59,3 +59,6 @@ const NON_UTF8_FILES: fc.Arbitrary<Uint8Array> = fc.oneof(
 );
 
 export { NON_UTF8_FILES };
+
+/** Any pattern's file as write writes it, with the default indent. */
+export const WRITTEN_FILES = PATTERNS.map((pattern) => write(pattern));
