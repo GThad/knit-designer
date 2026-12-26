@@ -2,6 +2,7 @@ import { fc, it } from "@fast-check/vitest";
 import { describe, expect } from "vitest";
 import {
 	FORMAT_VERSION,
+	type Pattern,
 	type ReadIssue,
 	type ReadResult,
 	read,
@@ -21,6 +22,15 @@ import { EXAMPLE_FILES, exampleFilePattern } from "../data/example-files.ts";
 import { NON_JSON_TEXTS, NON_UTF8_FILES } from "../data/files.ts";
 import { bytesOf } from "./bytes.ts";
 
+/** The example files' patterns, written with the default indent, as inputs to try first. */
+const EXAMPLE_FILE_INPUTS: [Pattern, number][] = EXAMPLE_FILES.map((name) => [
+	exampleFilePattern(name),
+	2,
+]);
+
+/** How long a test that reads every example file may take, in milliseconds. */
+const EXAMPLE_FILES_TIMEOUT = 60_000;
+
 /** The issues read reports: none for a pattern it reads. */
 const issuesOf = (result: ReadResult): readonly ReadIssue[] => {
 	if (result.ok) {
@@ -31,8 +41,14 @@ const issuesOf = (result: ReadResult): readonly ReadIssue[] => {
 
 describe("read", () => {
 	describe("a pattern of the right shape", () => {
-		it.prop([PATTERNS, fc.integer({ min: 0, max: 10 })])(
-			"reads back any pattern as written",
+		it.prop([PATTERNS, fc.integer({ min: 0, max: 10 })], {
+			examples: EXAMPLE_FILE_INPUTS,
+			// Examples take the place of generated inputs, so they come on top of
+			// the usual count (fast-check's default is 100).
+			numRuns:
+				(fc.readConfigureGlobal().numRuns ?? 100) + EXAMPLE_FILE_INPUTS.length,
+		})(
+			"reads back any pattern as written, the example files first",
 			(pattern, indent) => {
 				const bytes = write(pattern, { indent });
 
@@ -40,16 +56,10 @@ describe("read", () => {
 
 				expect(result).toEqual({ ok: true, pattern });
 			},
+			// The example files are large, and reading them all takes longer than
+			// Vitest's default of 5 seconds per test under coverage.
+			EXAMPLE_FILES_TIMEOUT,
 		);
-
-		it.each(EXAMPLE_FILES)("reads back the %s example as written", (name) => {
-			const pattern = exampleFilePattern(name);
-			const bytes = write(pattern);
-
-			const result = read(bytes);
-
-			expect(result).toEqual({ ok: true, pattern });
-		});
 	});
 
 	describe("bytes that aren't UTF-8 text", () => {

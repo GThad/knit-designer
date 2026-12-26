@@ -85,10 +85,10 @@ covering only its own files: `pnpm --filter <project> run <script>`.
   except property tests' arbitraries; a given shared by a whole `describe` may sit at its top). `it`
   for one case, `it.each` for a fixed set (case in the name), no loops in a test, no snapshots; only
   file inputs (example files) live as files, all else (expected results too) is TypeScript.
-  Accept/reject units: one positive `it` (a property over valid inputs, an `it.each` over realistic
-  ones like the example files, or both); one `it` per way input can be wrong, each asserting its own
-  issue (duplication between them is fine). Test our logic, not a library's. No tests of types; the
-  typecheck does that.
+  Accept/reject units: one positive `it` (a property over valid inputs, realistic ones like the
+  example files as its `examples`; `it.each` where no arbitrary generates the inputs); one `it` per
+  way input can be wrong, each asserting its own issue (duplication between them is fine). Test our
+  logic, not a library's. No tests of types; the typecheck does that.
 - Property-based tests: where a then holds for every input of a kind, use fast-check's `it.prop`
   (`@fast-check/vitest`), beside example tests in the same files and `describe`s, same conventions.
   Given = an arbitrary, in `test/unit/data/`, named for what it generates (`PATTERNS`); expected
@@ -96,7 +96,10 @@ covering only its own files: `pnpm --filter <project> run <script>`.
   and `read`'s issue for each: properties that change a valid pattern in one place and assert the
   one issue. 50 runs per property (`fc.configureGlobal` in each project's Vitest setup file); a
   failure prints seed and shrunk counterexample, replay with `{ seed, path }` as parameters.
-  Example tests stay for realistic cases (example files) and specific bugs.
+  Realistic inputs (example files) and past failures go in a property's `examples` (tried first,
+  shrunk on failure), not their own test; examples replace generated runs, so raise `numRuns` by
+  their number. Example tests stay where the then is about one input (an example file writes back
+  byte for byte).
 - Smoke suite = e2e tests tagged `{ tag: "@smoke" }`; runs on every PR in `Knit Designer
   Desktop`, so it gates merging. Tag only fast tests of
   core paths (starts, a pattern opens, saving works); keep it within a few minutes.

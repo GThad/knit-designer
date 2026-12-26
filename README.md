@@ -166,8 +166,9 @@ action under test) and a then (what comes of it).
 - Use `it` for one case and `it.each` for a fixed set of cases that must all pass, with the case
   in the test's name (`"can be sewn by %s"`), never a loop inside one test.
 - Where a unit accepts or rejects input, write one `it` for the positive case and one `it` for each
-  way the input can be wrong. The positive case is a property over valid inputs, an `it.each` over
-  realistic ones such as the example files, or both. Each negative test asserts on the issue it
+  way the input can be wrong. The positive case is a property over valid inputs, with realistic ones
+  such as the example files as its examples (below), or an `it.each` where no arbitrary generates
+  the inputs. Each negative test asserts on the issue it
   expects, so their assertions differ; repeating the setup between them is fine.
 - Test the code's own logic, not a library's. Types aren't tested either: the typecheck checks
   them.
@@ -190,8 +191,13 @@ same files and `describe`s, and follow the same conventions, with two difference
 Each property tries 50 inputs per run, set with `fc.configureGlobal` in each project's Vitest setup
 file, so the unit tests stay fast. A failing property prints its seed and the smallest input it
 found that fails (the counterexample). Passing `{ seed, path }` as the property's parameters
-replays it. Example tests stay for realistic cases, such as the example files, and for specific
-bugs.
+replays it.
+
+Realistic inputs a property should always try, such as the example files, or inputs that once
+broke it, go in its `examples` parameter rather than in a test of their own: fast-check tries them
+first, and shrinks one that fails. Examples take the place of generated inputs, so a property with
+examples raises its `numRuns` by their number. Example tests stay where a then is about one input
+in particular, such as an example file writing back byte for byte.
 
 - Inputs that are files, such as example pattern files, are kept as files, in the project's
   `test/unit/data/`. Everything else, including expected results, is TypeScript, so the compiler
