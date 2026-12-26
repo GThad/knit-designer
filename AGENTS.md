@@ -3,7 +3,7 @@
 A local Electron + TypeScript desktop app for designing hand-knit garments, built around a JSON
 pattern format (version 1).
 
-## Repository structure
+## Repository Structure
 
 A pnpm workspace of these projects:
 
@@ -49,7 +49,7 @@ pnpm pr-template:check                  # check the branch's PR description agai
 pnpm clean                              # remove node_modules/ and build and test output
 ```
 
-## Contribution conventions
+## Contribution Conventions
 
 - Branches: `<type>/<short-name>`, where type is `feat`, `fix`, `chore`, `docs`, `refactor` or
   `test`.
@@ -62,7 +62,7 @@ pnpm clean                              # remove node_modules/ and build and tes
   says "Closes #12" in the one that finishes the issue, and "Part of #12" in the ones before it.
   The title and description become the squash commit on `main`.
 
-## Code conventions
+## Code Conventions
 
 Each is explained, with examples, in [CODING_CONVENTIONS.md](CODING_CONVENTIONS.md); read it
 before writing code.

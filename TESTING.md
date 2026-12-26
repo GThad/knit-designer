@@ -3,7 +3,7 @@
 How tests are written in this repository, in every project. The commands that run them, and how CI
 runs them, are in [README.md](README.md).
 
-## Which kind of test
+## Which Kind of Test
 
 Test the code's own logic, with the kind of test that fits what's being checked:
 
@@ -14,7 +14,7 @@ Test the code's own logic, with the kind of test that fits what's being checked:
 - An invariant over a corpus of real inputs, such as the example files, where inputs are hard to
   generate.
 
-## Unit tests
+## Unit Tests
 
 Each test is an example in three parts: a given (the situation), a when (the one
 action under test) and a then (what comes of it).
@@ -47,7 +47,7 @@ action under test) and a then (what comes of it).
   `test/unit/data/`. Everything else, including expected results, is TypeScript, so the compiler
   checks it against the types: no expected output in JSON files, and no snapshots.
 
-## Property-based tests
+## Property-Based Tests
 
 Where a then holds for every input of a kind, such as "any pattern reads
 back as written", the test is a property: [fast-check](https://fast-check.dev/) generates the
@@ -73,7 +73,7 @@ first, and shrinks one that fails. Examples take the place of generated inputs, 
 examples raises its `numRuns` by their number. Example tests stay where a then is about one input
 in particular.
 
-## Smoke tests
+## Smoke Tests
 
 The smoke suite is the e2e tests tagged `@smoke` (Playwright's `{ tag: "@smoke" }`). It runs on
 every pull request and gates merging, so tag only fast tests of the app's core paths (it starts, a
