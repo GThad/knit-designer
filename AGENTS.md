@@ -17,8 +17,10 @@ scripts/                 repository tooling: pr-template-check, determine-risk, 
 
 Each project keeps its tests in `test/unit/`, and the desktop app also has `test/e2e/`.
 pattern-core's test data, including its example pattern files, is in `pattern-core/test/unit/data/`.
-pattern-core and the desktop app add conventions of their own for their tests, in
-`test/AGENTS.md`: read it before writing or changing a test there.
+
+Some directories have an AGENTS.md with conventions for the files under them: read it before
+changing files there. They're in `.github/`, `pattern-core/src/model/schema/`, and the `test/` of
+pattern-core and the desktop app.
 
 User and developer docs are pages of the docs site. Docs about the code itself are READMEs next to
 the code: each project's README covers that project.
