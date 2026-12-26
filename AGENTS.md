@@ -17,8 +17,8 @@ scripts/                 repository tooling: pr-template-check, determine-risk, 
 
 Each project keeps its tests in `test/unit/`, organized as its `src/` is, and the desktop app
 also has `test/e2e/`. pattern-core's test data, including its example pattern files, is in
-`pattern-core/test/unit/data/`. [TESTING.md](TESTING.md) says how tests are written: read it before
-writing or changing one.
+`pattern-core/test/unit/data/`. Each project's `test/AGENTS.md` has its test conventions: read it
+before writing or changing a test there.
 
 User and developer docs are pages of the docs site. Docs about the code itself are READMEs next to
 the code: each project's README covers that project.
@@ -80,4 +80,6 @@ before writing code.
 7. Abstract only real logic: no helpers that only build or wrap a value.
 8. Name in the domain's plain words, one meaning per word.
 9. Document behavior at the code, in doc comments; design decisions go in the docs.
-10. Back changes with evidence: measure before optimizing.
+10. Write tests a reader can verify at a glance: everything the then depends on is in the test.
+11. Test your own logic, not a library's, with an example or a property-based test as fits.
+12. Back changes with evidence: measure before optimizing.

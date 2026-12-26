@@ -1,8 +1,8 @@
 # Coding Conventions
 
 How code is written in this repository, in every project. AGENTS.md lists the design principles in
-brief; this file explains each one, with examples. How tests are written is in
-[TESTING.md](TESTING.md).
+brief; this file explains each one, with examples. Each project's concrete test conventions are in
+its `test/AGENTS.md`.
 
 The examples are set in the app's domain but aren't taken from its files. Each shows a bad version
 and a good one, with comments saying which rule each part follows or breaks.
@@ -419,7 +419,107 @@ export const read = (bytes: Uint8Array): ReadResult => …;
 const PATTERN_VALIDATOR = Compile(PATTERN_SCHEMA);
 ```
 
-### 10. Back Changes With Evidence
+### 10. Write Tests a Reader Can Verify at a Glance
+
+A test is an example in three parts: a given (the situation), a when (the one action under test)
+and a then (what comes of it). Everything the then depends on is written in the test, so a reader
+can check it without running it or opening another file: the data is hardcoded, there's one call,
+and the assertion compares the whole expected value. Each project's `test/AGENTS.md` turns this
+into concrete rules.
+
+Bad:
+
+```ts
+describe("read", () => {
+	// Doesn't say what the input is, or what should come of it.
+	it("should work", () => {
+		// Built by a function: the reader has to go and read it to know the input.
+		const bytes = encode(makePattern({ withSeam: true }));
+		const result = read(bytes);
+		// Partial: passes whatever the rest of the issue says.
+		expect(result).toEqual(expect.objectContaining({ ok: false }));
+		// A second call, testing something else.
+		expect(read(encode(EMPTY)).ok).toBe(true);
+	});
+});
+```
+
+Good:
+
+```ts
+describe("read", () => {
+	describe("text that isn't JSON", () => {
+		it("reports a JSON issue", () => {
+			const bytes = new TextEncoder().encode("{ rows: [ }");
+
+			const result = read(bytes);
+
+			expect(result).toEqual({
+				ok: false,
+				issues: [
+					{
+						rule: "syntax/json",
+						message: "Expected property name at 2",
+						path: "",
+					},
+				],
+			});
+		});
+	});
+});
+```
+
+### 11. Test Your Own Logic, With the Right Kind of Test
+
+Use an example test for a fact about one input in particular, and a property-based test where the
+expected answer follows from the input, for every input of a kind. Test the code around a library,
+not the library itself. Don't test types; the typecheck does that.
+
+Bad:
+
+```ts
+// Tests the JSON library: JSON.parse rejects a trailing comma whatever our code does.
+it("rejects a trailing comma", () => {
+	expect(() => JSON.parse("[1,]")).toThrow();
+});
+
+// Tests a type: if this compiles, the typecheck has already said so.
+it("has a readonly stitch", () => {
+	expectTypeOf<Operation>().toHaveProperty("stitch");
+});
+
+// One hand-picked pattern for a claim about every pattern.
+it("reads a pattern back as written", () => {
+	expect(read(write(SCARF))).toEqual({ ok: true, pattern: SCARF });
+});
+```
+
+Good:
+
+```ts
+// Our logic around the library: the issue read reports for what JSON.parse rejects.
+it("reports a JSON issue", () => { … });
+
+// A claim about every pattern, as a property over generated patterns.
+it.prop([PATTERNS])("reads a pattern back as written", (pattern) => {
+	const bytes = write(pattern);
+
+	const result = read(bytes);
+
+	expect(result).toEqual({ ok: true, pattern });
+});
+
+// A fact about one input in particular, as an example.
+it("works two stitches for a k2tog", () => {
+	const row = { operations: [{ stitch: "k2tog", times: 1 }] };
+
+	const worked = stitchesWorked(row);
+
+	expect(worked).toEqual(2);
+});
+```
+
+### 12. Back Changes With Evidence
 
 Measure before optimizing, and optimize only for a requirement. Before updating reference data,
 such as the example files, prove what the change leaves unchanged with a before-and-after check.

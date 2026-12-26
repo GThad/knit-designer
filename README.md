@@ -38,8 +38,8 @@ display: WSLg provides one; elsewhere, run them under `xvfb-run` (`sudo apt inst
 - `.github/workflows/`: the CI workflows, and `.github/actions/setup` the setup steps they share.
 - `tsconfig.base.json`: the one shared TypeScript config; each project's tsconfig extends it.
 - Each project keeps its tests in its own `test/` folder: `test/unit/`, and `test/e2e/` for the desktop app.
-  Unit tests are organized by area, as the project's `src/` is, and written as
-  [TESTING.md](TESTING.md) says. pattern-core's test data is in
+  Unit tests are organized by area, as the project's `src/` is, and written as the `AGENTS.md` in
+  the project's `test/` says. pattern-core's test data is in
   `pattern-core/test/unit/data/`: its example files (pattern files, in `example-files/`) and
   patterns as domain objects.
 
@@ -123,7 +123,7 @@ test fails.
 suite, which runs on every pull request: the `Code Checks` workflow's `Knit Designer Desktop` job
 runs them after its build, with `pnpm test:smoke` under `xvfb-run`, as a parallel step beside the
 job's other checks, reporting like the `E2E Tests` workflow. As part of that job, they gate merging.
-[TESTING.md](TESTING.md) says which tests to tag.
+`knit-designer-desktop/test/AGENTS.md` says which tests to tag.
 
 **Merging.** The `Determine Automerge Status` workflow
 (`.github/workflows/determine-automerge-status.yml`) decides how each PR merges, by determining its
@@ -145,8 +145,10 @@ statements, branches, functions and lines of its `src/` that the unit tests run.
 steps print it to their logs, which GitHub Actions keeps with each run. It reports only and never
 fails a check.
 
-**Writing tests.** How unit, property-based and smoke tests are written is in
-[TESTING.md](TESTING.md).
+**Writing tests.** The principles behind the tests are in
+[CODING_CONVENTIONS.md](CODING_CONVENTIONS.md), and each project's concrete test conventions are in
+the `AGENTS.md` in its `test/` directory. The conventions can differ between projects, so each
+project keeps its own.
 
 **Dependencies.** Versions are pinned exactly, and the lockfile is committed. pnpm refuses
 versions published less than a day ago and runs no install scripts; keep it that way. Update
@@ -159,5 +161,6 @@ commands, and the contribution and code conventions it can't learn from the code
 doesn't repeat the rest of this README, so a change here touches AGENTS.md only when it changes one
 of those. The code conventions are explained, with examples, in
 [CODING_CONVENTIONS.md](CODING_CONVENTIONS.md), for people and agents alike. Leave out of AGENTS.md
-what a tool or check already enforces, and put details that only matter for one task (such as
-writing tests) in their own file, linked from AGENTS.md.
+what a tool or check already enforces. Conventions that apply to one directory, such as a
+project's test conventions, go in an AGENTS.md in that directory, which agents read when they work
+there.
