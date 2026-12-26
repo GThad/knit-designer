@@ -2,8 +2,6 @@
 
 ## Unit Tests
 
-The principles behind these are in [CODING_CONVENTIONS.md](../../CODING_CONVENTIONS.md) (principles 10 and 11).
-
 - Unit tests are in `unit/`, organized by area as `src/` is.
 - The top-level `describe` names the unit under test, a nested `describe` names the given, and
   `it` names the then, in the present tense without "should". Read together they make a sentence.
