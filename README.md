@@ -200,10 +200,12 @@ first, and shrinks one that fails. Examples take the place of generated inputs, 
 examples raises its `numRuns` by their number. Example tests stay where a then is about one input
 in particular.
 
-**Dependencies.** Versions are pinned exactly, and the lockfile is committed. pnpm refuses
-versions published less than a day ago and runs no install scripts; keep it that way. Update
-dependencies in their own PR. Exceptions are explained where they're made: the docs site's
-TypeScript version in `docs/README.md`, and pnpm overrides in `pnpm-workspace.yaml`.
+**Dependencies.** Versions are caret ranges (`^1.2.3`), except Electron, which is pinned exactly:
+a minor Electron release can change Chromium or Node behavior. The committed lockfile fixes what
+gets installed. pnpm refuses versions published less than 7 days ago and runs no install scripts;
+keep it that way. Upgrades are manual and go in their own PR: `pnpm update` for minor and patch
+versions, a deliberate bump for majors. Exceptions are explained where they're made: the docs
+site's TypeScript version in `docs/README.md`, and pnpm overrides in `pnpm-workspace.yaml`.
 
 **README and AGENTS.md.** AGENTS.md is a concise copy of this README for coding agents. Change both
 in the same PR.
