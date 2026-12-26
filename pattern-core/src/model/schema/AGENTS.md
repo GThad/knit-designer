@@ -1,0 +1,10 @@
+# Pattern Schema Conventions
+
+- An object schema's key order is the order `write` writes keys in, so reordering keys changes
+  every file written.
+- A change to an object schema's keys or their order needs the same change in pattern-core's
+  `test/unit/data/arbitraries.ts`, which lists keys in schema order.
+- The arbitraries import the format's fixed values (`SLUG_REGEX`, vocabularies like
+  `SEGMENT_TYPES`) from here. Export a new one rather than copying it into the tests.
+- The example files in pattern-core's `test/unit/data/example-files/` must still read and write
+  back byte for byte; a schema change that changes them updates them in the same pull request.

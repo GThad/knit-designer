@@ -1,5 +1,4 @@
 ---
-
 name: Issue
 about: A problem to fix or a change to make
 title: ""
