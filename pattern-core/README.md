@@ -79,14 +79,14 @@ The test data is in `test/unit/data/`:
   which `example-files.ts` loads.
 - `arbitraries.ts`: `PATTERNS`, which generates any pattern the format allows, with its keys in
   schema order. Each object's arbitrary lists its keys in the order the schema does, so a change
-  to the schema's order or shape needs the same change here. It takes the format's fixed values, such as
-  `SLUG_REGEX` and the needle sizes, from `src/model/`, so it generates every value the schema
-  allows; the rest of the tests import only through `src/index.ts`.
+  to the schema's order or shape needs the same change here. It takes the format's fixed values,
+  such as `SLUG_REGEX` and the needle sizes, from `src/model/`, so it generates every value the
+  schema allows; the rest of the tests import only through `src/index.ts`.
+- `arbitrary-modifiers.ts`: changes to any JSON document, each a function from a document to an
+  arbitrary of it changed in one way, for `chain`, as in `PATTERNS.chain(withUnknownProperty)`:
+  keys out of order, a property no object of its shape has, a record key that isn't a slug, a
+  missing property, any value replaced. Also helpers for JSON Pointers into documents.
 - `files.ts`: arbitraries of files as bytes: text in another encoding than UTF-8 (UTF-16 with a
   byte order mark, or Latin-1 that isn't also UTF-8), which `read` can't decode.
 - `texts.ts`: arbitraries of text: any text, and any text that isn't JSON, some of it starting
   with a byte order mark.
-- `changes.ts`: changes to any JSON document, each a function from a document to an arbitrary
-  of it changed in one way, for `chain`, as in `PATTERNS.chain(withUnknownProperty)`: keys out of
-  order, a property no object of its shape has, a record key that isn't a slug, a missing
-  property, any value replaced. Also helpers for JSON Pointers into documents.

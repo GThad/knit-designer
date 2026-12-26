@@ -17,7 +17,7 @@ import {
 	withNonSlugKey,
 	withoutProperty,
 	withUnknownProperty,
-} from "../data/changes.ts";
+} from "../data/arbitrary-modifiers.ts";
 import { EXAMPLE_FILES, exampleFilePattern } from "../data/example-files.ts";
 import { NON_UTF8_FILES } from "../data/files.ts";
 import { NON_JSON_TEXTS } from "../data/texts.ts";

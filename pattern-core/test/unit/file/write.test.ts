@@ -2,7 +2,7 @@ import { fc, it } from "@fast-check/vitest";
 import { describe, expect } from "vitest";
 import { read, write } from "../../../src/index.ts";
 import { PATTERNS } from "../data/arbitraries.ts";
-import { withKeysScrambled } from "../data/changes.ts";
+import { withKeysScrambled } from "../data/arbitrary-modifiers.ts";
 import { EXAMPLE_FILES, exampleFileBytes } from "../data/example-files.ts";
 import { textOf } from "./bytes.ts";
 
