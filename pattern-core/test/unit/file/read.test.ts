@@ -32,6 +32,27 @@ const EXAMPLE_FILE_INPUTS: [Pattern, number][] = EXAMPLE_FILES.map((name) => [
 /** How long a test that reads every example file may take, in milliseconds. */
 const EXAMPLE_FILES_TIMEOUT = 60_000;
 
+const zeroed = (value: unknown): unknown => {
+	if (Object.is(value, -0)) {
+		return 0;
+	}
+	if (Array.isArray(value)) {
+		return value.map(zeroed);
+	}
+	if (typeof value === "object" && value !== null) {
+		return Object.fromEntries(
+			Object.entries(value).map(([key, item]) => [key, zeroed(item)]),
+		);
+	}
+	return value;
+};
+
+/**
+ * A pattern as write writes it and read reads it: with every negative zero
+ * as 0, and otherwise the same, so still a pattern.
+ */
+const normalized = (pattern: Pattern): Pattern => zeroed(pattern) as Pattern;
+
 /** The issues read reports: none for a pattern it reads. */
 const issuesOf = (result: ReadResult): readonly ReadIssue[] => {
 	if (result.ok) {
@@ -55,12 +76,33 @@ describe("read", () => {
 
 				const result = read(bytes);
 
-				expect(result).toEqual({ ok: true, pattern });
+				expect(result).toEqual({ ok: true, pattern: normalized(pattern) });
 			},
 			// The example files are large, and reading them all takes longer than
 			// Vitest's default of 5 seconds per test under coverage.
 			EXAMPLE_FILES_TIMEOUT,
 		);
+	});
+
+	describe("a pattern file with a negative zero", () => {
+		it.prop([PATTERNS])("reads it as 0", (pattern) => {
+			const formula = { slug: "zero", label: "" };
+			// JSON.stringify writes -0 as 0, so the file's -0 is written in by hand;
+			// "expression" is a key only formulas have, and this is the one formula.
+			const bytes = bytesOf(
+				JSON.stringify({
+					...pattern,
+					formulas: [{ ...formula, expression: 0 }],
+				}).replace('"expression":0', '"expression":-0'),
+			);
+
+			const result = read(bytes);
+
+			expect(result).toEqual({
+				ok: true,
+				pattern: { ...pattern, formulas: [{ ...formula, expression: 0 }] },
+			});
+		});
 	});
 
 	describe("bytes that aren't UTF-8 text", () => {

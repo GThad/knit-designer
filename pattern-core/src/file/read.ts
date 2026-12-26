@@ -7,10 +7,22 @@ import { isObject } from "./utils.ts";
 const DECODER = new TextDecoder("utf-8", { fatal: true });
 
 /**
+ * A JSON.parse reviver that reads a negative zero as 0: no count or length
+ * in a pattern tells them apart, and {@link write} writes 0.
+ */
+const zeroed = (_key: string, value: unknown): unknown => {
+	if (Object.is(value, -0)) {
+		return 0;
+	}
+	return value;
+};
+
+/**
  * Reads a pattern file into a pattern, checking that it is one.
  *
  * @remarks
- * Never throws: anything wrong with the file comes back as issues.
+ * Never throws: anything wrong with the file comes back as issues. A
+ * negative zero in the file is read as 0.
  *
  * @param bytes - The file's contents.
  * @returns The pattern, or issues saying why the file isn't one this
@@ -19,7 +31,7 @@ const DECODER = new TextDecoder("utf-8", { fatal: true });
 export const read = (bytes: Uint8Array): ReadResult => {
 	let value: unknown;
 	try {
-		value = JSON.parse(DECODER.decode(bytes));
+		value = JSON.parse(DECODER.decode(bytes), zeroed);
 	} catch (thrown) {
 		// The fatal decoder throws only TypeError, for bytes that aren't UTF-8,
 		// and JSON.parse only SyntaxError, for text that isn't JSON. Anything

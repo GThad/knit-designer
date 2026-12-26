@@ -83,7 +83,8 @@ const layOut = (value: unknown, schema: SchemaNode): unknown => {
  * @remarks
  * Every object's keys come in schema order, so the same pattern with the same
  * options always gives the same bytes, and a file {@link read} returns writes
- * back unchanged.
+ * back unchanged. A negative zero is written as 0, as `JSON.stringify` writes
+ * it: no count or length in a pattern tells them apart.
  *
  * @param pattern - The pattern to write.
  * @param options - How to lay out the file.

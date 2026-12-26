@@ -1,6 +1,6 @@
 import { fc, it } from "@fast-check/vitest";
 import { describe, expect } from "vitest";
-import { read, write } from "../../../src/index.ts";
+import { type Pattern, read, write } from "../../../src/index.ts";
 import { PATTERNS } from "../data/arbitraries.ts";
 import { withKeysScrambled } from "../data/arbitrary-modifiers.ts";
 import { EXAMPLE_FILES, exampleFileBytes } from "../data/example-files.ts";
@@ -27,6 +27,22 @@ describe("write", () => {
 				expect(text).toBe(`${JSON.stringify(original, null, 2)}\n`);
 			},
 		);
+	});
+
+	describe("a pattern with a negative zero", () => {
+		it.prop([PATTERNS])("writes it as 0", (pattern) => {
+			const formula = { slug: "zero", label: "" };
+			const negative: Pattern = {
+				...pattern,
+				formulas: [{ ...formula, expression: -0 }],
+			};
+
+			const text = textOf(write(negative));
+
+			expect(text).toBe(
+				`${JSON.stringify({ ...pattern, formulas: [{ ...formula, expression: 0 }] }, null, 2)}\n`,
+			);
+		});
 	});
 
 	describe("an indent", () => {

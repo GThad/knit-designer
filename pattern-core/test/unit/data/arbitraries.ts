@@ -82,13 +82,8 @@ const slug = fc.stringMatching(SLUG_REGEX);
 /** Any string, of any Unicode code points. */
 const anyString = fc.string({ unit: "binary" });
 
-/**
- * Any finite number. JSON has no negative zero (`JSON.stringify(-0)` is
- * `"0"`), so it is written and read back as zero, and isn't generated.
- */
-const number = fc
-	.double({ noNaN: true, noDefaultInfinity: true })
-	.filter((value) => !Object.is(value, -0));
+/** Any finite number, negative zero included, which write writes as 0. */
+const number = fc.double({ noNaN: true, noDefaultInfinity: true });
 
 const positive = fc.double({
 	min: 0,

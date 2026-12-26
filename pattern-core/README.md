@@ -18,11 +18,13 @@ Import it only through its entry point, `src/index.ts`.
   schema come back as read issues (`ReadIssue`), each with a rule from `READ_RULES` and a JSON
   Pointer to where in the file it is. Any read issue means the file can't be read. Where a value
   can take one of several shapes, such as an operation or an expression, the shape it was meant
-  to be is told by its keys, and only that shape's issues are reported.
+  to be is told by its keys, and only that shape's issues are reported. A negative zero in the
+  file is read as 0.
 - `write(pattern, options?)`: writes a `Pattern` as a file's bytes, with every object's keys in
   schema order, so the same pattern with the same options always gives the same bytes. `indent`
-  (default 2) sets the spaces per level. Every example file in `test/unit/data/example-files/`
-  round-trips byte for byte.
+  (default 2) sets the spaces per level. A negative zero is written as 0: no count or length in a
+  pattern tells them apart. Every example file in `test/unit/data/example-files/` round-trips byte
+  for byte.
 - `FORMAT_VERSION`, the version of the format this library reads and writes.
 - `STITCHES`, the stitches a pattern can work, by slug. A row is a list of operations, the actions
   a knitter takes in order; working a stitch in a yarn is one kind, and placing a marker or
