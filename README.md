@@ -71,6 +71,10 @@ pushes and deleting the branch.
 characters or fewer, with no trailing period ("Add pattern parser"). Then a blank line and a body
 that explains why, wrapped at 72 characters.
 
+**Issues.** New issues start from `.github/ISSUE_TEMPLATE/issue.md`: a Summary, a Proposal, Open
+questions, what is Out of scope and a Done when. Delete the sections that don't apply. (`gh issue
+create` doesn't apply the template on its own.)
+
 **Pull requests.** One topic per PR, and every PR addresses a GitHub issue: open one first if
 there isn't one, and link it from the description's Issue section with a closing keyword
 ("Closes #12") so merging closes it. The title follows the commit subject rules and the
