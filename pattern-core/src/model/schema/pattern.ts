@@ -1,4 +1,5 @@
 import Type, { type Static, type TCyclic } from "typebox";
+import { Compile, type Validator } from "typebox/compile";
 import { CLOSED, COMMON_DEFINITIONS, LABEL, SLUG } from "./common.ts";
 import { EXPRESSION, EXPRESSION_DEFINITIONS } from "./expressions.ts";
 import { FINISHING_DEFINITIONS } from "./finishing.ts";
@@ -135,6 +136,15 @@ const DEFINITIONS = {
  */
 const PATTERN_SCHEMA = Type.Cyclic(DEFINITIONS, "pattern");
 
+/**
+ * Checks a value against the pattern schema. Compiled once, when this module
+ * loads: interpreting the recursive schema on every check is far slower.
+ */
+const PATTERN_VALIDATOR: Validator<
+	Record<never, never>,
+	typeof PATTERN_SCHEMA
+> = Compile(PATTERN_SCHEMA);
+
 /** Makes every property and array of a type read-only, at every depth. */
 type DeepReadonly<Value> = Value extends object
 	? { readonly [Key in keyof Value]: DeepReadonly<Value[Key]> }
@@ -151,4 +161,4 @@ export type Infer<Name extends keyof typeof DEFINITIONS> = DeepReadonly<
 >;
 
 export type { DeepReadonly };
-export { FORMAT_VERSION, PATTERN_SCHEMA };
+export { FORMAT_VERSION, PATTERN_SCHEMA, PATTERN_VALIDATOR };
