@@ -79,8 +79,8 @@ const DICTIONARY_CONSTRAINTS = {
 
 const slug = fc.stringMatching(SLUG_REGEX);
 
-/** Any text, of any Unicode code points. */
-const text = fc.string({ unit: "binary" });
+/** Any string, of any Unicode code points. */
+const anyString = fc.string({ unit: "binary" });
 
 /**
  * Any finite number. JSON has no negative zero (`JSON.stringify(-0)` is
@@ -97,7 +97,7 @@ const positive = fc.double({
 	noDefaultInfinity: true,
 });
 
-const definition = fc.record({ slug, label: text });
+const definition = fc.record({ slug, label: anyString });
 
 const length = fc.record({
 	value: positive,
@@ -197,12 +197,12 @@ const { expression, rowEntry } = fc.letrec<Recursive & Record<string, unknown>>(
 export const PATTERNS: fc.Arbitrary<Pattern> = fc.record({
 	version: fc.constant(FORMAT_VERSION),
 	slug,
-	label: text,
-	description: text,
+	label: anyString,
+	description: anyString,
 	sizes: fc.array(
 		fc.record({
 			slug,
-			label: text,
+			label: anyString,
 			measurements: fc.dictionary(slug, length, DICTIONARY_CONSTRAINTS),
 		}),
 		ARRAY_CONSTRAINTS,
@@ -210,7 +210,7 @@ export const PATTERNS: fc.Arbitrary<Pattern> = fc.record({
 	gauges: fc.array(
 		fc.record({
 			slug,
-			label: text,
+			label: anyString,
 			needle,
 			stitches: positive,
 			width: length,
@@ -221,24 +221,24 @@ export const PATTERNS: fc.Arbitrary<Pattern> = fc.record({
 	),
 	measurements: fc.array(definition, ARRAY_CONSTRAINTS),
 	formulas: fc.array(
-		fc.record({ slug, label: text, expression }),
+		fc.record({ slug, label: anyString, expression }),
 		ARRAY_CONSTRAINTS,
 	),
 	construction: fc.constant("flat"),
 	yarns: fc.array(
-		fc.record({ slug, label: text, color: text }),
+		fc.record({ slug, label: anyString, color: anyString }),
 		ARRAY_CONSTRAINTS,
 	),
 	pieces: fc.array(
 		fc.record({
 			slug,
-			label: text,
+			label: anyString,
 			firstRow: fc.constantFrom(...SIDES),
 			segments: fc.array(
 				fc.record({
 					type: fc.constantFrom(...SEGMENT_TYPES),
 					slug,
-					label: text,
+					label: anyString,
 					rows: fc.array(rowEntry, ARRAY_CONSTRAINTS),
 				}),
 				ARRAY_CONSTRAINTS,

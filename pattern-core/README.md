@@ -86,7 +86,7 @@ The test data is in `test/unit/data/`:
   arbitrary of it changed in one way, for `chain`, as in `PATTERNS.chain(withUnknownProperty)`:
   keys out of order, a property no object of its shape has, a record key that isn't a slug, a
   missing property, any value replaced. Also helpers for JSON Pointers into documents.
-- `files.ts`: arbitraries of files as bytes: text in another encoding than UTF-8 (UTF-16 with a
+- `files.ts`: arbitraries of files as bytes: strings in another encoding than UTF-8 (UTF-16 with a
   byte order mark, or Latin-1 that isn't also UTF-8), which `read` can't decode.
-- `texts.ts`: arbitraries of text: any text, and any text that isn't JSON, some of it starting
+- `strings.ts`: arbitraries of strings: any string, and any string that isn't JSON, some starting
   with a byte order mark.

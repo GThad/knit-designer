@@ -20,7 +20,7 @@ import {
 } from "../data/arbitrary-modifiers.ts";
 import { EXAMPLE_FILES, exampleFilePattern } from "../data/example-files.ts";
 import { NON_UTF8_FILES } from "../data/files.ts";
-import { NON_JSON_TEXTS } from "../data/texts.ts";
+import { NON_JSON_STRINGS } from "../data/strings.ts";
 import { bytesOf } from "./bytes.ts";
 
 /** The example files' patterns, written with the default indent, as inputs to try first. */
@@ -84,10 +84,10 @@ describe("read", () => {
 	});
 
 	describe("text that isn't JSON", () => {
-		it.prop([NON_JSON_TEXTS])(
+		it.prop([NON_JSON_STRINGS])(
 			"reports a JSON issue for the whole file, in JSON.parse's words, without throwing",
-			({ text, message }) => {
-				const bytes = bytesOf(text);
+			({ string, message }) => {
+				const bytes = bytesOf(string);
 
 				const result = read(bytes);
 
