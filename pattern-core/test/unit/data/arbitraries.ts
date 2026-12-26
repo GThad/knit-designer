@@ -10,11 +10,21 @@ import {
 	SEAM_METHODS,
 	STITCHES,
 } from "../../../src/index.ts";
-import { SLUG_REGEX } from "../../../src/model/schema/common.ts";
+import {
+	LENGTH_UNITS,
+	SIDES,
+	SLUG_REGEX,
+} from "../../../src/model/schema/common.ts";
+import {
+	GAUGE_QUANTITIES,
+	ROUNDING_DIRECTIONS,
+} from "../../../src/model/schema/expressions.ts";
+import { EDGES } from "../../../src/model/schema/finishing.ts";
 import {
 	METRIC_NEEDLE_SIZES,
 	US_NEEDLE_SIZES,
 } from "../../../src/model/schema/pattern.ts";
+import { SEGMENT_TYPES } from "../../../src/model/schema/rows.ts";
 
 // Arbitraries: generators of test data for property-based tests. PATTERNS
 // generates any pattern the format allows, with every object's keys in schema
@@ -75,7 +85,7 @@ const definition = fc.record({ slug, label: text });
 
 const length = fc.record({
 	value: positive,
-	unit: fc.constantFrom("mm", "cm", "in"),
+	unit: fc.constantFrom(...LENGTH_UNITS),
 });
 
 const needle: fc.Arbitrary<Gauge["needle"]> = fc.oneof(
@@ -85,7 +95,7 @@ const needle: fc.Arbitrary<Gauge["needle"]> = fc.oneof(
 
 const edgeStretch = fc.record({
 	piece: slug,
-	edge: fc.constantFrom("left", "right", "top", "bottom"),
+	edge: fc.constantFrom(...EDGES),
 	from: fc.option(slug),
 	to: fc.option(slug),
 	reversed: fc.boolean(),
@@ -107,7 +117,7 @@ const { expression, rowEntry } = fc.letrec<Recursive & Record<string, unknown>>(
 			fc.record({ measurement: slug }),
 			fc.record({
 				gauge: slug,
-				of: fc.constantFrom("stitches", "rows", "width", "height"),
+				of: fc.constantFrom(...GAUGE_QUANTITIES),
 			}),
 			fc.record({ add: fc.tuple(tie("expression"), tie("expression")) }),
 			fc.record({ subtract: fc.tuple(tie("expression"), tie("expression")) }),
@@ -116,7 +126,7 @@ const { expression, rowEntry } = fc.letrec<Recursive & Record<string, unknown>>(
 			fc.record({
 				round: tie("expression"),
 				to: positive,
-				direction: fc.constantFrom("nearest", "up", "down"),
+				direction: fc.constantFrom(...ROUNDING_DIRECTIONS),
 			}),
 		),
 		operationTimes: fc.oneof(
@@ -199,10 +209,10 @@ export const PATTERNS: fc.Arbitrary<Pattern> = fc.record({
 		fc.record({
 			slug,
 			label: text,
-			firstRow: fc.constantFrom("rs", "ws"),
+			firstRow: fc.constantFrom(...SIDES),
 			segments: fc.array(
 				fc.record({
-					type: fc.constantFrom("castOn", "pickUp", "pattern", "bindOff"),
+					type: fc.constantFrom(...SEGMENT_TYPES),
 					slug,
 					label: text,
 					rows: fc.array(rowEntry, LIST),

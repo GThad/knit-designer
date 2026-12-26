@@ -1,6 +1,17 @@
 import Type from "typebox";
 import { CLOSED, SLUG } from "./common.ts";
 
+/** What a gauge reference takes from its gauge. */
+export const GAUGE_QUANTITIES = [
+	"stitches",
+	"rows",
+	"width",
+	"height",
+] as const;
+
+/** The ways `round` rounds; `nearest` rounds halves up. */
+export const ROUNDING_DIRECTIONS = ["nearest", "up", "down"] as const;
+
 /**
  * A count or a length: a number, or an expression that evaluates to one.
  */
@@ -42,7 +53,7 @@ export const EXPRESSION_DEFINITIONS = {
 	formulaReference: Type.Object({ formula: SLUG }, CLOSED),
 	measurementReference: Type.Object({ measurement: SLUG }, CLOSED),
 	gaugeReference: Type.Object(
-		{ gauge: SLUG, of: Type.Enum(["stitches", "rows", "width", "height"]) },
+		{ gauge: SLUG, of: Type.Enum(GAUGE_QUANTITIES) },
 		CLOSED,
 	),
 	// Arithmetic is binary: each takes exactly two operands, so a
@@ -61,7 +72,7 @@ export const EXPRESSION_DEFINITIONS = {
 		{
 			round: EXPRESSION,
 			to: Type.Number({ exclusiveMinimum: 0 }),
-			direction: Type.Enum(["nearest", "up", "down"]),
+			direction: Type.Enum(ROUNDING_DIRECTIONS),
 		},
 		CLOSED,
 	),

@@ -2,6 +2,9 @@ import Type from "typebox";
 import { SEAM_METHODS } from "../seams.ts";
 import { CLOSED, SLUG } from "./common.ts";
 
+/** A piece's four edges. */
+export const EDGES = ["left", "right", "top", "bottom"] as const;
+
 /**
  * The definitions of finishing: stretches of a piece's edge, and seams.
  */
@@ -9,7 +12,7 @@ export const FINISHING_DEFINITIONS = {
 	edgeStretch: Type.Object(
 		{
 			piece: SLUG,
-			edge: Type.Enum(["left", "right", "top", "bottom"]),
+			edge: Type.Enum(EDGES),
 			// The removable markers the stretch runs between; null runs from the
 			// edge's start or to its end.
 			from: Type.Union([SLUG, Type.Null()]),
