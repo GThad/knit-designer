@@ -3,6 +3,17 @@
 How tests are written in this repository, in every project. The commands that run them, and how CI
 runs them, are in [README.md](README.md).
 
+## Which kind of test
+
+Test the code's own logic, with the kind of test that fits what's being checked:
+
+- An example test for a fact of the domain, true of one input in particular.
+- A property-based test where the answer follows from the input, for every input of a kind.
+- A metamorphic test where the claim is that two inputs give the same result (for example, a
+  pattern and the same pattern written and read back).
+- An invariant over a corpus of real inputs, such as the example files, where inputs are hard to
+  generate.
+
 ## Unit tests
 
 Each test is an example in three parts: a given (the situation), a when (the one

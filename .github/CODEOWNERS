@@ -13,6 +13,7 @@
 # Agent instructions, and the project docs they link to.
 /AGENTS.md @GThad
 /TESTING.md @GThad
+/CODING.md @GThad
 /README.md @GThad
 /LICENSE @GThad
 

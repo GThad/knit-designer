@@ -49,14 +49,34 @@ pnpm pr-template:check                  # check the branch's PR description agai
 pnpm clean                              # remove node_modules/ and build and test output
 ```
 
-## Conventions
+## Contribution conventions
 
 - Branches: `<type>/<short-name>`, where type is `feat`, `fix`, `chore`, `docs`, `refactor` or
   `test`.
 - Commits: no type prefix. A capitalized, imperative subject of 72 characters or fewer with no
   period, a blank line, then a body that says why.
 - Issues: every pull request addresses a GitHub issue; open one first if there isn't one. An issue
-  can take several pull requests.
+  can take several pull requests. Findings you won't act on yet go in an issue too, with their
+  measurements.
 - Pull requests: one topic each, titled like a commit subject. The description's Issue section
   says "Closes #12" in the one that finishes the issue, and "Part of #12" in the ones before it.
   The title and description become the squash commit on `main`.
+
+## Code conventions
+
+Each is explained, with examples, in [CODING.md](CODING.md); read it before writing code.
+
+1. Organize by responsibility: directories say what code is for, and code lives in the narrowest
+   directory that uses it.
+2. Keep what things are (types and models, in an area's `model/`) apart from what's done with
+   them.
+3. Design interfaces from the caller's side: name them by what they do for the caller, take and
+   return neutral forms, and take settings as arguments.
+4. State every fact explicitly, exactly once: no optional properties on domain objects, and
+   nothing stored that can be inferred.
+5. Let types and schemas enforce the rules; runtime schemas only at trust boundaries.
+6. Surface the unexpected (rethrow it); report each expected mistake once, where it's made.
+7. Abstract only real logic: no helpers that only build or wrap a value.
+8. Name in the domain's plain words, one meaning per word.
+9. Document behavior at the code, in doc comments; design decisions go in the docs.
+10. Back changes with evidence: measure before optimizing.
