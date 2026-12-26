@@ -21,7 +21,3 @@ labels: ""
 ## Out of scope
 
 <!-- Related work this issue does not cover, with issue numbers where they exist. Delete if none. -->
-
-## Done when
-
-<!-- Checkable conditions for closing the issue, as a list. -->
