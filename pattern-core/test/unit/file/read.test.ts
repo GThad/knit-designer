@@ -29,9 +29,6 @@ const EXAMPLE_FILE_INPUTS: [Pattern, number][] = EXAMPLE_FILES.map((name) => [
 	2,
 ]);
 
-/** How long a test that reads every example file may take, in milliseconds. */
-const EXAMPLE_FILES_TIMEOUT = 60_000;
-
 const zeroed = (value: unknown): unknown => {
 	if (Object.is(value, -0)) {
 		return 0;
@@ -78,9 +75,6 @@ describe("read", () => {
 
 				expect(result).toEqual({ ok: true, pattern: normalized(pattern) });
 			},
-			// The example files are large, and reading them all takes longer than
-			// Vitest's default of 5 seconds per test under coverage.
-			EXAMPLE_FILES_TIMEOUT,
 		);
 	});
 

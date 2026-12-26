@@ -12,9 +12,6 @@ const EXAMPLE_FILE_INPUTS: [Uint8Array][] = EXAMPLE_FILES.map((name) => [
 	new Uint8Array(exampleFileBytes(name)),
 ]);
 
-/** How long a test that reads every example file may take, in milliseconds. */
-const EXAMPLE_FILES_TIMEOUT = 60_000;
-
 describe("write", () => {
 	describe("a pattern whose keys are in schema order", () => {
 		it.prop([PATTERNS])(
@@ -84,9 +81,6 @@ describe("write", () => {
 
 				expect(written).toEqual(file);
 			},
-			// The example files are large, and reading them all takes longer than
-			// Vitest's default of 5 seconds per test under coverage.
-			EXAMPLE_FILES_TIMEOUT,
 		);
 	});
 });
