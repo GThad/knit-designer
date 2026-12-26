@@ -105,7 +105,8 @@ covering only its own files: `pnpm --filter <project> run <script>`.
   core paths (starts, a pattern opens, saving works); keep it within a few minutes.
 - Before asking to merge: `pnpm build && pnpm test:e2e` must pass (CI runs the full e2e suite only
   after merge). Locally Playwright writes an HTML report to `playwright-report/`.
-- Pin dependency versions exactly; keep pnpm's one-day release age and no install scripts;
-  update dependencies in their own PR. Exceptions are explained where made (docs' TypeScript 6 in
-  `docs/README.md`; overrides in `pnpm-workspace.yaml`).
+- Dependencies are caret ranges, except Electron (pinned exactly); the lockfile is committed. Keep
+  pnpm's 7-day release age and no install scripts. Upgrades are manual, in their own PR
+  (`pnpm update` for minor/patch, a deliberate bump for majors). Exceptions are explained where
+  made (docs' TypeScript 6 in `docs/README.md`; overrides in `pnpm-workspace.yaml`).
 - Changing README.md or AGENTS.md: update both.

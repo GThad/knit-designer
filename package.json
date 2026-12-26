@@ -23,10 +23,10 @@
 		"clean": "pnpm purge --yes && pnpm --config.verify-deps-before-run=false --dir scripts/clean run clean"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "2.6.11",
-		"@types/node": "26.6.12",
-		"knip": "6.56.0",
-		"typescript": "7.0.2",
-		"vitest": "5.1.2"
+		"@biomejs/biome": "^2.6.11",
+		"@types/node": "^26.6.12",
+		"knip": "^6.56.0",
+		"typescript": "^7.0.2",
+		"vitest": "^5.1.2"
 	}
 }
