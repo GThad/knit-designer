@@ -1,6 +1,22 @@
 import Type from "typebox";
 import { CLOSED, SLUG } from "./common.ts";
 
+/** A number, with a negative zero as 0. */
+const withoutNegativeZero = (value: number): number => {
+	if (Object.is(value, -0)) {
+		return 0;
+	}
+	return value;
+};
+
+/**
+ * A number in an expression. No count or length tells -0 from 0, so reading
+ * decodes a negative zero as 0; writing needs nothing, as JSON.stringify
+ * writes -0 as 0. Other numbers in the format are positive, so their schema
+ * already refuses -0.
+ */
+const NUMBER = Type.Decode(Type.Number(), withoutNegativeZero);
+
 /** What a gauge reference takes from its gauge. */
 export const GAUGE_QUANTITIES = [
 	"stitches",
@@ -16,7 +32,7 @@ export const ROUNDING_DIRECTIONS = ["nearest", "up", "down"] as const;
  * A count or a length: a number, or an expression that evaluates to one.
  */
 export const EXPRESSION = Type.Union([
-	Type.Number(),
+	NUMBER,
 	Type.Ref("perSize"),
 	Type.Ref("formulaReference"),
 	Type.Ref("measurementReference"),

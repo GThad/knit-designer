@@ -1,21 +1,11 @@
-import Value from "typebox/value";
+import Value, { DecodeUnsafe } from "typebox/value";
 import { FORMAT_VERSION, PATTERN_SCHEMA } from "../model/schema/pattern.ts";
+import type { Pattern } from "../model/schema/types.ts";
 import type { ReadResult } from "./model/file.ts";
 import { shapeIssues } from "./shape.ts";
 import { isObject } from "./utils.ts";
 
 const DECODER = new TextDecoder("utf-8", { fatal: true });
-
-/**
- * A JSON.parse reviver that reads a negative zero as 0: no count or length
- * in a pattern tells them apart, and {@link write} writes 0.
- */
-const zeroed = (_key: string, value: unknown): unknown => {
-	if (Object.is(value, -0)) {
-		return 0;
-	}
-	return value;
-};
 
 /**
  * Reads a pattern file into a pattern, checking that it is one.
@@ -31,7 +21,7 @@ const zeroed = (_key: string, value: unknown): unknown => {
 export const read = (bytes: Uint8Array): ReadResult => {
 	let value: unknown;
 	try {
-		value = JSON.parse(DECODER.decode(bytes), zeroed);
+		value = JSON.parse(DECODER.decode(bytes));
 	} catch (thrown) {
 		// The fatal decoder throws only TypeError, for bytes that aren't UTF-8,
 		// and JSON.parse only SyntaxError, for text that isn't JSON. Anything
@@ -93,5 +83,17 @@ export const read = (bytes: Uint8Array): ReadResult => {
 			issues: shapeIssues(value),
 		};
 	}
-	return { ok: true, pattern: value };
+	// Decoding applies the schema's normalizations, such as a negative zero in
+	// an expression read as 0. DecodeUnsafe skips Decode's own check of the
+	// value, which repeats the one above and on some values that don't match
+	// throws a TypeError instead of saying so. It returns a value of the same
+	// shape, so still a pattern.
+	return {
+		ok: true,
+		pattern: DecodeUnsafe(
+			PATTERN_SCHEMA.$defs,
+			PATTERN_SCHEMA,
+			value,
+		) as Pattern,
+	};
 };
