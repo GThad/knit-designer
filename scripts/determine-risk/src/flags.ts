@@ -8,8 +8,8 @@ import type {
 	Signals,
 	SoftFlag,
 } from "./model/signals.ts";
+import { TEST_FILE } from "./utils.ts";
 
-const TEST_FILE = /(?:^|\/)test\//u;
 const CODE_FILE = /\.(?:[cm]?[jt]sx?)$/u;
 const FILE_FORMAT_FILE = /^pattern-core\/src\/(?:model\/schema|file)\//u;
 const PUBLIC_ENTRY = "pattern-core/src/index.ts";
@@ -136,13 +136,16 @@ const areasOf = (files: readonly ChangedFile[]): Facts["areas"] => {
 
 const isImage = (file: ChangedFile): boolean => IMAGE_FILE.test(file.filename);
 
-/** A file whose contents GitHub can't show as text: no patch, and no lines. */
+/**
+ * A file whose contents GitHub can't show as text: no patch, and no lines. A
+ * renamed one counts, as the files API lists a binary renamed with new
+ * contents just as one renamed without change.
+ */
 const isBinary = (file: ChangedFile): boolean =>
 	file.patch === null &&
 	file.additions === 0 &&
 	file.deletions === 0 &&
-	file.status !== "removed" &&
-	file.status !== "renamed";
+	file.status !== "removed";
 
 /** A file too large for GitHub to list its patch, which the full diff still has. */
 const lacksPatch = (file: ChangedFile): boolean =>

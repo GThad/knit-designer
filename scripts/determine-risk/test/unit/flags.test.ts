@@ -35,21 +35,38 @@ describe("hardFlags", () => {
 		});
 	});
 
-	describe("given an image, a deleted binary and a binary renamed without change", () => {
-		it("gives no reason, as the judge can look at an image and the others change no contents", () => {
+	describe("given an image, a renamed image and a deleted binary", () => {
+		it("gives no reason, as the judge can look at an image and a deletion changes no contents", () => {
 			const binary = { additions: 0, deletions: 0, patch: null };
 			const files = [
 				{ ...changed("assets/logo.png"), ...binary, status: "added" },
-				{ ...changed("assets/old.wasm"), ...binary, status: "removed" },
 				{
-					...changed("assets/new.wasm"),
+					...changed("assets/icon.png"),
 					...binary,
-					previousFilename: "assets/moved.wasm",
+					previousFilename: "assets/old-icon.png",
 					status: "renamed",
 				},
+				{ ...changed("assets/old.wasm"), ...binary, status: "removed" },
 			];
 
 			expect(hardFlags(files)).toEqual([]);
+		});
+	});
+
+	describe("given a renamed binary that isn't an image", () => {
+		it("gives the reason, as its contents may have changed with the rename", () => {
+			const file = {
+				...changed("assets/new.wasm"),
+				additions: 0,
+				deletions: 0,
+				patch: null,
+				previousFilename: "assets/moved.wasm",
+				status: "renamed",
+			};
+
+			expect(hardFlags([file])).toEqual([
+				"It changes assets/new.wasm, a binary file that isn't an image, so its contents can't be inspected.",
+			]);
 		});
 	});
 
@@ -405,11 +422,20 @@ describe("factsOf", () => {
 			const binary = { additions: 0, deletions: 0, patch: null };
 			const files = [
 				{ ...changed("assets/logo.png"), ...binary, status: "added" },
+				{
+					...changed("assets/icon.png"),
+					...binary,
+					previousFilename: "assets/old-icon.png",
+					status: "renamed",
+				},
 				{ ...changed("assets/old.png"), ...binary, status: "removed" },
 				{ ...changed("assets/decoder.wasm"), ...binary, status: "added" },
 			];
 
-			expect(factsOf(files, []).images).toEqual(["assets/logo.png"]);
+			expect(factsOf(files, []).images).toEqual([
+				"assets/logo.png",
+				"assets/icon.png",
+			]);
 		});
 	});
 });

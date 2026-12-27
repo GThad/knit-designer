@@ -24,7 +24,8 @@ Reads the pull request's changed files from standard input, as the files API lis
 object per line, and prints one line of JSON with:
 
 - `hard`: reasons that make the pull request high risk by themselves: a binary file that isn't an
-  image, a file with more than 20,000 changed lines, and an example pattern file
+  image, renamed or not (the files API can't tell whether a rename changed its bytes), a file with
+  more than 20,000 changed lines, and an example pattern file
   (`pattern-core/test/unit/data/example-files/`) added, removed or renamed.
 - `soft`: patterns the judge should look at, each with its files: a deleted test file, a file too
   large for GitHub to list its patch, a suppression of lint or type checks, a skipped test, dynamic
@@ -32,9 +33,9 @@ object per line, and prints one line of JSON with:
   `pattern-core/src/index.ts` exports, a change to the pattern format's schema or reading and
   writing files, a rename. They never decide the verdict.
 - `facts`: the areas touched, lines added to sources and to tests, assertions added and removed,
-  the images added or changed (the workflow saves them for the judge to look at), and for each
-  changed file how many source and test files depend on it, directly or through others, by their
-  imports on the base branch.
+  the images added, changed or renamed (the workflow saves them for the judge to look at), and for
+  each changed file how many source and test files depend on it, directly or through others, by
+  their imports on the base branch.
 
 ```sh
 gh api --paginate repos/OWNER/REPO/pulls/N/files --jq '.[]' | pnpm --silent --filter @knit-designer/determine-risk run signals --repo "$PWD"
