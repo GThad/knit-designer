@@ -1,0 +1,117 @@
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import process from "node:process";
+import { parseArgs } from "node:util";
+import { dependentsOf } from "./dependents.ts";
+import { type ChangedFile, publicNamesOf, signalsOf } from "./flags.ts";
+
+const TYPESCRIPT_FILE = /\.tsx?$/u;
+const MAX_LISTING_BYTES = 67_108_864;
+
+const isRecord = (value: unknown): value is object =>
+	typeof value === "object" && value !== null;
+
+const field = (record: object, key: string): unknown =>
+	Reflect.get(record, key);
+
+/** A changed file from one line of the files API's JSON, or an error. */
+const changedFile = (line: string): ChangedFile => {
+	const json: unknown = JSON.parse(line);
+	if (!isRecord(json)) {
+		throw new Error(`Not a changed file of the files API: ${line}`);
+	}
+	const filename = field(json, "filename");
+	const status = field(json, "status");
+	const additions = field(json, "additions");
+	const deletions = field(json, "deletions");
+	const previousFilename = field(json, "previous_filename");
+	const patch = field(json, "patch");
+	if (
+		typeof filename !== "string" ||
+		typeof status !== "string" ||
+		typeof additions !== "number" ||
+		typeof deletions !== "number"
+	) {
+		throw new Error(`Not a changed file of the files API: ${line}`);
+	}
+	return {
+		filename,
+		status,
+		additions,
+		deletions,
+		...(typeof previousFilename === "string" && { previousFilename }),
+		...(typeof patch === "string" && { patch }),
+	};
+};
+
+const trackedFiles = (repo: string): string[] =>
+	execFileSync("git", ["-C", repo, "ls-files", "-z"], {
+		encoding: "utf8",
+		maxBuffer: MAX_LISTING_BYTES,
+	})
+		.split("\0")
+		.filter((file) => file !== "");
+
+/** The entry file a package.json exposes as its "." export, with the package's name. */
+const packageEntry = (
+	repo: string,
+	file: string,
+): [name: string, entry: string] | undefined => {
+	const manifest: unknown = JSON.parse(readFileSync(join(repo, file), "utf8"));
+	if (!isRecord(manifest)) {
+		return undefined;
+	}
+	const name = field(manifest, "name");
+	const exported = field(manifest, "exports");
+	const entry = isRecord(exported) && field(exported, ".");
+	if (typeof name === "string" && typeof entry === "string") {
+		return [name, join(dirname(file), entry)];
+	}
+	return undefined;
+};
+
+const {
+	values: { repo: repoRoot },
+} = parseArgs({ options: { repo: { type: "string" } } });
+
+if (repoRoot === undefined) {
+	process.stderr.write(
+		"determine-risk: give the base branch's checkout with --repo.\n",
+	);
+	process.exitCode = 1;
+} else {
+	// One JSON object per line, as `gh api --paginate --jq '.[]'` prints them.
+	const files = readFileSync(process.stdin.fd, "utf8")
+		.split("\n")
+		.filter((line) => line !== "")
+		.map(changedFile);
+	const tracked = trackedFiles(repoRoot);
+	const sources = new Map<string, string>(
+		tracked
+			.filter((file) => TYPESCRIPT_FILE.test(file))
+			.map((file): [string, string] => [
+				file,
+				readFileSync(join(repoRoot, file), "utf8"),
+			]),
+	);
+	const entries = new Map<string, string>(
+		tracked
+			.filter((file) => file.endsWith("package.json"))
+			.flatMap((file) => {
+				const entry = packageEntry(repoRoot, file);
+				if (entry === undefined) {
+					return [];
+				}
+				return [entry];
+			}),
+	);
+	const dependents = dependentsOf(
+		sources,
+		entries,
+		files.map((file) => file.previousFilename ?? file.filename),
+	);
+	process.stdout.write(
+		`${JSON.stringify(signalsOf(files, publicNamesOf(sources), dependents))}\n`,
+	);
+}
