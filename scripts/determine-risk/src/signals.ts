@@ -29,8 +29,14 @@ function stringOr<Fallback extends string | null>(
 	return fallback;
 }
 
-/** A changed file from one line of the files API's JSON, or an error. */
-function changedFile(line: string): ChangedFile {
+/**
+ * A changed file from one line of the files API's JSON, or an error, with the
+ * blob its previous name has on the base branch.
+ */
+function changedFile(
+	line: string,
+	baseBlobs: ReadonlyMap<string, string>,
+): ChangedFile {
 	const json: unknown = JSON.parse(line);
 	if (!isRecord(json)) {
 		throw new Error(`Not a changed file of the files API: ${line}`);
@@ -47,23 +53,34 @@ function changedFile(line: string): ChangedFile {
 	) {
 		throw new Error(`Not a changed file of the files API: ${line}`);
 	}
+	const previousFilename = stringOr(field(json, "previous_filename"), filename);
 	return {
 		filename,
 		status,
 		additions,
 		deletions,
-		previousFilename: stringOr(field(json, "previous_filename"), filename),
+		previousFilename,
 		patch: stringOr(field(json, "patch"), null),
+		sha: stringOr(field(json, "sha"), null),
+		baseSha: baseBlobs.get(previousFilename) ?? null,
 	};
 }
 
-function trackedFiles(repo: string): string[] {
-	return execFileSync("git", ["-C", repo, "ls-files", "-z"], {
+/** The checkout's tracked files, each with the blob of its contents. */
+function trackedBlobs(repo: string): Map<string, string> {
+	const entries = execFileSync("git", ["-C", repo, "ls-files", "-s", "-z"], {
 		encoding: "utf8",
 		maxBuffer: MAX_LISTING_BYTES,
 	})
 		.split("\0")
-		.filter((file) => file !== "");
+		.filter((entry) => entry !== "");
+	// Each entry is "<mode> <blob> <stage>\t<path>".
+	return new Map(
+		entries.map((entry): [string, string] => {
+			const tab = entry.indexOf("\t");
+			return [entry.slice(tab + 1), entry.split(" ")[1] ?? ""];
+		}),
+	);
 }
 
 /** The entry file a package.json exposes as its "." export, with the package's name. */
@@ -96,12 +113,13 @@ function main(): void {
 		);
 		process.exitCode = 1;
 	} else {
+		const blobs = trackedBlobs(repoRoot);
 		// One JSON object per line, as `gh api --paginate --jq '.[]'` prints them.
 		const files = readFileSync(process.stdin.fd, "utf8")
 			.split("\n")
 			.filter((line) => line !== "")
-			.map(changedFile);
-		const tracked = trackedFiles(repoRoot);
+			.map((line) => changedFile(line, blobs));
+		const tracked = [...blobs.keys()];
 		const sources = new Map<string, string>(
 			tracked
 				.filter((file) => TYPESCRIPT_FILE.test(file))

@@ -1,6 +1,7 @@
 // The deterministic signals of a pull request's diff: hard flags that make it
 // high risk by themselves, and soft flags and facts that go to the judge.
 
+import { createHash } from "node:crypto";
 import type {
 	ChangedFile,
 	Dependents,
@@ -17,6 +18,8 @@ const PUBLIC_SOURCE = /^pattern-core\/src\//u;
 const IMAGE_FILE = /\.(?:png|jpe?g|gif|webp|avif|ico)$/iu;
 const EXAMPLE_FILE = /^pattern-core\/test\/unit\/data\/example-files\/[^/]+$/u;
 const MAX_READABLE_LINES = 20_000;
+/** Git's blob of an empty file: the SHA-1 of its header with no content. */
+const EMPTY_BLOB = createHash("sha1").update("blob 0\0").digest("hex");
 const MAX_MATCHES = 8;
 const AREA_DEPTH = 3;
 
@@ -151,16 +154,19 @@ function isImage(file: ChangedFile): boolean {
 }
 
 /**
- * A file whose contents GitHub can't show as text: no patch, and no lines. A
- * renamed one counts, as the files API lists a binary renamed with new
- * contents just as one renamed without change.
+ * A file whose new contents GitHub can't show as text: no patch and no lines,
+ * though its contents changed. The files API lists a pure rename and an empty
+ * file the same way, text or not, so the blobs tell them apart: a rename
+ * whose blob is the base's is unchanged, and an empty file is the empty blob.
  */
 function isBinary(file: ChangedFile): boolean {
 	return (
 		file.patch === null &&
 		file.additions === 0 &&
 		file.deletions === 0 &&
-		file.status !== "removed"
+		file.status !== "removed" &&
+		file.sha !== EMPTY_BLOB &&
+		(file.sha === null || file.sha !== file.baseSha)
 	);
 }
 

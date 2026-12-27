@@ -24,8 +24,8 @@ Reads the pull request's changed files from standard input, as the files API lis
 object per line, and prints one line of JSON with:
 
 - `hard`: reasons that make the pull request high risk by themselves: a binary file that isn't an
-  image, renamed or not (the files API can't tell whether a rename changed its bytes), a file with
-  more than 20,000 changed lines, and an example pattern file
+  image whose contents changed (a rename or an empty file whose blob shows no new contents isn't
+  one), a file with more than 20,000 changed lines, and an example pattern file
   (`pattern-core/test/unit/data/example-files/`) added, removed or renamed.
 - `soft`: patterns the judge should look at, each with its files: a deleted test file, a file too
   large for GitHub to list its patch, a suppression of lint or type checks, a skipped test, dynamic

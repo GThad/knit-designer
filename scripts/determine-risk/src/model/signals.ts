@@ -11,6 +11,10 @@ interface ChangedFile {
 	readonly deletions: number;
 	/** `null` for a binary file, and for a diff too large to list. */
 	readonly patch: string | null;
+	/** The blob of the file's contents after the change, `null` if not listed. */
+	readonly sha: string | null;
+	/** The blob of `previousFilename` on the base branch, `null` if it has none. */
+	readonly baseSha: string | null;
 }
 
 /** A pattern in the diff that the judge should look at, and the files it is in. */

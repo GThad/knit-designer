@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import {
 	exportedNames,
@@ -17,6 +18,8 @@ function changed(filename: string): ChangedFile {
 		additions: 1,
 		deletions: 1,
 		patch: "@@ -1 +1 @@\n-old\n+new",
+		sha: "1111111111111111111111111111111111111111",
+		baseSha: "2222222222222222222222222222222222222222",
 	};
 }
 
@@ -55,8 +58,8 @@ describe("hardFlags", () => {
 		});
 	});
 
-	describe("given a renamed binary that isn't an image", () => {
-		it("gives the reason, as its contents may have changed with the rename", () => {
+	describe("given a binary that isn't an image, renamed with new contents", () => {
+		it("gives the reason", () => {
 			const file = {
 				...changed("assets/new.wasm"),
 				additions: 0,
@@ -69,6 +72,48 @@ describe("hardFlags", () => {
 			expect(hardFlags([file])).toEqual([
 				"It changes assets/new.wasm, a binary file that isn't an image, so its contents can't be inspected.",
 			]);
+		});
+	});
+
+	describe("given files renamed without change, a text file and a binary", () => {
+		it("gives no reason, as their contents are the base's", () => {
+			const pureRename = {
+				additions: 0,
+				deletions: 0,
+				patch: null,
+				status: "renamed",
+				baseSha: "1111111111111111111111111111111111111111",
+			};
+			const files = [
+				{
+					...changed("pattern-core/src/b.ts"),
+					...pureRename,
+					previousFilename: "pattern-core/src/a.ts",
+				},
+				{
+					...changed("assets/new.wasm"),
+					...pureRename,
+					previousFilename: "assets/moved.wasm",
+				},
+			];
+
+			expect(hardFlags(files)).toEqual([]);
+		});
+	});
+
+	describe("given an empty file added", () => {
+		it("gives no reason, as it has no contents to inspect", () => {
+			const file = {
+				...changed("pattern-core/test/unit/data/empty.json"),
+				status: "added",
+				additions: 0,
+				deletions: 0,
+				patch: null,
+				sha: createHash("sha1").update("blob 0\0").digest("hex"),
+				baseSha: null,
+			};
+
+			expect(hardFlags([file])).toEqual([]);
 		});
 	});
 
@@ -304,14 +349,16 @@ describe("softFlags", () => {
 	describe("given a renamed file", () => {
 		it("flags it", () => {
 			const file = {
-				filename: "pattern-core/src/b.ts",
+				...changed("pattern-core/src/b.ts"),
 				previousFilename: "pattern-core/src/a.ts",
 				status: "renamed",
 				additions: 0,
 				deletions: 0,
 				patch: null,
+				baseSha: "1111111111111111111111111111111111111111",
 			};
 
+			expect(hardFlags([file])).toEqual([]);
 			expect(softFlags([file], [])).toEqual([
 				{
 					flag: "A file is renamed",
