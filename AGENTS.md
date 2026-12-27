@@ -66,3 +66,7 @@ pnpm clean                              # remove node_modules/ and build and tes
 
 Read [CODING_CONVENTIONS.md](CODING_CONVENTIONS.md), from its table of contents, before writing or
 changing code or tests.
+
+CODING_CONVENTIONS.md holds only the design principles and conventions that apply to every
+project. A convention for one project or directory, including how to use its own tools and
+scripts, goes in an AGENTS.md in that directory.
