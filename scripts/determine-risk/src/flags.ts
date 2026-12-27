@@ -14,6 +14,9 @@ const CODE_FILE = /\.(?:[cm]?[jt]sx?)$/u;
 const FILE_FORMAT_FILE = /^pattern-core\/src\/(?:model\/schema|file)\//u;
 const PUBLIC_ENTRY = "pattern-core/src/index.ts";
 const PUBLIC_SOURCE = /^pattern-core\/src\//u;
+const IMAGE_FILE = /\.(?:png|jpe?g|gif|webp|avif|ico)$/iu;
+const EXAMPLE_FILE = /^pattern-core\/test\/unit\/data\/example-files\/[^/]+$/u;
+const MAX_READABLE_LINES = 20_000;
 const MAX_MATCHES = 8;
 const AREA_DEPTH = 3;
 
@@ -131,6 +134,20 @@ const areasOf = (files: readonly ChangedFile[]): Facts["areas"] => {
 	}));
 };
 
+const isImage = (file: ChangedFile): boolean => IMAGE_FILE.test(file.filename);
+
+/** A file whose contents GitHub can't show as text: no patch, and no lines. */
+const isBinary = (file: ChangedFile): boolean =>
+	file.patch === null &&
+	file.additions === 0 &&
+	file.deletions === 0 &&
+	file.status !== "removed" &&
+	file.status !== "renamed";
+
+/** A file too large for GitHub to list its patch, which the full diff still has. */
+const lacksPatch = (file: ChangedFile): boolean =>
+	file.patch === null && file.additions + file.deletions > 0;
+
 const sum = (numbers: readonly number[]): number =>
 	numbers.reduce((total, number) => total + number, 0);
 
@@ -168,30 +185,37 @@ export const publicNamesOf = (sources: ReadonlyMap<string, string>): string[] =>
 
 /**
  * What makes a pull request high risk by itself, one sentence per reason: a
- * deleted test file, and a file whose changes the gate can't inspect.
+ * binary file that isn't an image, a file with more changed lines than can be
+ * read, and a change to which example pattern files exist.
  *
  * @param files - The pull request's changed files.
  * @returns The reasons, none if there is no hard flag.
  */
 export const hardFlags = (files: readonly ChangedFile[]): string[] => {
-	const deletedTests = files
-		.filter((file) => file.status === "removed" && isTestFile(file.filename))
-		.map((file) => `It deletes the test file ${file.filename}.`);
-	const uninspectable = files
+	const binaries = files
+		.filter((file) => isBinary(file) && !isImage(file))
+		.map(
+			(file) =>
+				`It changes ${file.filename}, a binary file that isn't an image, so its contents can't be inspected.`,
+		);
+	const tooLarge = files
+		.filter((file) => file.additions + file.deletions > MAX_READABLE_LINES)
+		.map(
+			(file) =>
+				`It changes more than ${MAX_READABLE_LINES} lines of ${file.filename}, too many to read.`,
+		);
+	const examples = files
 		.filter(
 			(file) =>
-				file.patch === null &&
-				!(
-					file.status === "renamed" &&
-					file.additions === 0 &&
-					file.deletions === 0
-				),
+				file.status !== "modified" &&
+				(EXAMPLE_FILE.test(file.filename) ||
+					EXAMPLE_FILE.test(file.previousFilename)),
 		)
 		.map(
 			(file) =>
-				`It changes ${file.filename}, whose changes can't be inspected (binary, generated or too large).`,
+				`It adds, removes or renames the example pattern file ${file.filename}.`,
 		);
-	return [...deletedTests, ...uninspectable];
+	return [...binaries, ...tooLarge, ...examples];
 };
 
 /**
@@ -206,6 +230,16 @@ export const softFlags = (
 	files: readonly ChangedFile[],
 	publicNames: readonly string[],
 ): SoftFlag[] => [
+	...flagWhere(
+		"A test file is deleted: check whether what it tested is still tested",
+		files,
+		(file) => file.status === "removed" && isTestFile(file.filename),
+	),
+	...flagWhere(
+		"GitHub lists no patch for a file, as it is large: read it in the full diff",
+		files,
+		lacksPatch,
+	),
 	...flagWhere(
 		"A suppression of lint or type checks is added",
 		files,
@@ -261,6 +295,9 @@ export const factsOf = (
 		removedAssertions: sum(
 			tests.map((file) => countMatching(removedLines(file), ASSERTION)),
 		),
+		images: files
+			.filter((file) => isBinary(file) && isImage(file))
+			.map((file) => file.filename),
 		dependents,
 	};
 };

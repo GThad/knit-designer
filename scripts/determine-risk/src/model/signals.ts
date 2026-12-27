@@ -39,6 +39,8 @@ interface Facts {
 	readonly addedTestLines: number;
 	readonly addedAssertions: number;
 	readonly removedAssertions: number;
+	/** The images added or changed, which the judge is given to look at. */
+	readonly images: readonly string[];
 	readonly dependents: readonly Dependents[];
 }
 

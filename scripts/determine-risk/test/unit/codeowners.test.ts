@@ -118,12 +118,12 @@ describe("the repository's CODEOWNERS", () => {
 			".pnpmfile.cjs",
 			"deploy.sh",
 			".github/ISSUE_TEMPLATE/config.yml",
+			".github/ISSUE_TEMPLATE/issue.md",
+			".editorconfig",
+			".nvmrc",
 			"pnpm-lock.yaml",
 			"knit-designer-desktop/package.json",
 			"knit-designer-desktop/index.html",
-			"knit-designer-desktop/src/main/main.ts",
-			"knit-designer-desktop/src/preload/preload.ts",
-			"knit-designer-desktop/src/shared/ipc.ts",
 			"knit-designer-desktop/vite.forge.config.ts",
 			"knit-designer-desktop/test/tsconfig.json",
 			"pattern-core/vitest.config.ts",
@@ -142,16 +142,19 @@ describe("the repository's CODEOWNERS", () => {
 		expect(owned(codeowners, files)).toEqual(files);
 	});
 
-	it("leaves source files, tests and the issue template to the judge", () => {
+	it("leaves source files, tests and test data to the judge", () => {
 		expect(
 			owned(codeowners, [
 				"knit-designer-desktop/src/renderer/app.tsx",
+				"knit-designer-desktop/src/main/main.ts",
+				"knit-designer-desktop/src/preload/preload.ts",
+				"knit-designer-desktop/src/shared/ipc.ts",
 				"knit-designer-desktop/test/unit/ipc.test.ts",
 				"pattern-core/src/file/read.ts",
 				"pattern-core/src/model/schema/pattern.ts",
 				"pattern-core/test/unit/file/read.test.ts",
-				".github/ISSUE_TEMPLATE/issue.md",
-				".editorconfig",
+				"pattern-core/test/unit/data/example-files/stockinette.json",
+				"pattern-core/src/.hidden-helper.ts",
 			]),
 		).toEqual([]);
 	});

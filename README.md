@@ -132,28 +132,35 @@ job's other checks, reporting like the `E2E Tests` workflow. As part of that job
 **Merging.** The `Determine Automerge Status` workflow
 (`.github/workflows/determine-automerge-status.yml`) decides how each PR merges, by determining its
 risk; neither the implementing agent nor the issue's author does. A PR is high risk if it changes
-repository tooling (CI, the gate, hooks, scripts, repository settings, agent instructions and
-prompts, dependencies and tool configuration), if it changes something public (an exported API, the
-file format, the IPC surface, a README or the docs), or if its consequences are uncertain or severe
-and the existing checks wouldn't catch a mistake. Otherwise it is low risk. It is decided in three
+repository tooling (CI, the gate, hooks, scripts, repository settings and configuration, the
+templates, agent instructions and prompts, dependencies and tool configuration), if it changes
+something public (an exported API, the file format, a README, the docs or the doc comment of an
+export) other than by a bug fix with a test, or if its consequences are uncertain or severe and the
+existing checks wouldn't catch a mistake. Otherwise it is low risk: tests, test data and the app's
+source are judged by what a change to them does, not by where they are. It is decided in three
 layers, and a high risk from one is final:
 
 1. **Path rules.** A PR from a fork, or one that changes a file owned in `.github/CODEOWNERS`, is
    high risk. CODEOWNERS owns repository tooling and public-facing files wholesale (`.github/`,
-   scripts, agent instructions, configuration, dependencies, READMEs, the docs, Electron's main
-   process, preload and IPC types, and `pattern-core/src/index.ts`, the package's entry point), and
-   no source file on its own. A directory is owned as a whole and files are released by name. A test
-   in `scripts/determine-risk` fails if a configuration file, manifest, workflow, agent instruction
-   file or README isn't owned.
-2. **Hard flags.** A script (`scripts/determine-risk`) reads the diff, and a deleted test file, or
-   a file whose changes it can't inspect, is high risk.
+   scripts, agent instructions, configuration and every dotfile at the root, dependencies, READMEs,
+   the docs, and `pattern-core/src/index.ts`, the package's entry point), and no source file on its
+   own. A directory is owned as a whole and files are released by name. A test in
+   `scripts/determine-risk` fails if a configuration file, manifest, workflow, agent instruction
+   file, README or root dotfile isn't owned.
+2. **Hard flags.** A script (`scripts/determine-risk`) reads the diff, and a binary file that isn't
+   an image, a file with more than 20,000 changed lines, or an example pattern file added, removed
+   or renamed (every round-trip test reads them, so which exist is the maintainer's call) is high
+   risk.
 3. **The judge.** Claude judges the PR alone (title, description and diff, not the issue) by
-   `.github/agent-prompts/determine-risk.md`. It is given the script's soft flags (a suppression,
+   `.github/agent-prompts/determine-risk.md`. It can read the base branch's checkout, to see the
+   tests and callers a diff doesn't show or check a claim such as that a deleted test was
+   redundant, and look at the images the PR adds; it can read nothing else on the runner. It is
+   given the script's soft flags (a deleted test file, a file too large for a patch, a suppression,
    a skipped test, dynamic code, an API reaching outside the code, an exported name mentioned, the
-   file format touched) and facts (areas touched, tests against source lines, which files depend on
-   each changed one), and starts a sub-agent for each of six questions: public, blast radius,
-   detectability, reversibility, comprehensibility and steering. The PR is low risk only if all six
-   are clear. The judge only returns `low` or `high` and a reason.
+   file format touched) and facts (areas touched, tests against source lines, the images, which
+   files depend on each changed one), and starts a sub-agent for each of six questions: public,
+   blast radius, detectability, reversibility, comprehensibility and steering. The PR is low risk
+   only if all six are clear. The judge only returns `low` or `high` and a reason.
 
 A low-risk PR gets auto-merge, so GitHub merges it once every required check passes; a high-risk
 one waits for the maintainer to merge it by hand. The workflow runs on `pull_request_target`, so it,

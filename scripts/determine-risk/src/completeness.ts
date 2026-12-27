@@ -15,6 +15,7 @@ package.json @policy
 AGENTS.md @policy
 CLAUDE.md @policy
 README.md @policy
+/.* @policy
 /.npmrc @policy
 /.pnpmfile.cjs @policy
 /.vscode/ @policy

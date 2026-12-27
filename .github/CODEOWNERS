@@ -12,17 +12,13 @@
 # release goes after the rule it releases from.
 #
 # scripts/determine-risk's tests check that every configuration file, manifest,
-# workflow, agent instruction file and README in the repository is owned here.
+# workflow, agent instruction file, README and root dotfile in the repository is
+# owned here.
 
 # Repository tooling: CI, the gate, hooks, scripts and repository settings.
 /.github/ @GThad
 /.githooks/ @GThad
 /scripts/ @GThad
-
-# Released: the issue template is form text, not a workflow or an agent prompt.
-# Its config.yml stays owned, as it can link to anywhere.
-/.github/ISSUE_TEMPLATE/
-/.github/ISSUE_TEMPLATE/config.yml @GThad
 
 # Agent instructions and prompts, in every directory, and what a Claude Code
 # job loads from a checkout.
@@ -42,14 +38,14 @@ CLAUDE.md @GThad
 Dockerfile* @GThad
 Makefile @GThad
 
-# Tool, runtime and dependency configuration.
+# Tool, runtime and dependency configuration, and every file at the root whose
+# name starts with a dot: configuration of the repository rarely changes, so a
+# change to it is reviewed by hand however small.
+/.* @GThad
 /biome.jsonc @GThad
 /knip.jsonc @GThad
 tsconfig*.json @GThad
 vitest.config.ts @GThad
-/.nvmrc @GThad
-/.gitattributes @GThad
-/.gitignore @GThad
 /LICENSE @GThad
 package.json @GThad
 /pnpm-lock.yaml @GThad
@@ -57,12 +53,9 @@ package.json @GThad
 /knit-designer-desktop/*.config.ts @GThad
 /knit-designer-desktop/index.html @GThad
 
-# Public: what readers and other code depend on. The docs, READMEs, the one
-# entry point of pattern-core's API, and Electron's main process, preload and
-# the IPC types they share.
+# Public: what readers and other code depend on. The docs, READMEs and the one
+# entry point of pattern-core's API. The app's own source, including Electron's
+# main process and preload, is left to the judge.
 README.md @GThad
 /docs/ @GThad
 /pattern-core/src/index.ts @GThad
-/knit-designer-desktop/src/main/ @GThad
-/knit-designer-desktop/src/preload/ @GThad
-/knit-designer-desktop/src/shared/ @GThad

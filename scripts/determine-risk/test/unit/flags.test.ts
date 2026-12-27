@@ -19,70 +19,137 @@ const changed = (filename: string): ChangedFile => ({
 });
 
 describe("hardFlags", () => {
-	describe("given a deleted test file", () => {
+	describe("given a binary file that isn't an image", () => {
 		it("gives the reason", () => {
 			const file = {
-				...changed("pattern-core/test/unit/read.test.ts"),
-				status: "removed",
-			};
-
-			expect(hardFlags([file])).toEqual([
-				"It deletes the test file pattern-core/test/unit/read.test.ts.",
-			]);
-		});
-	});
-
-	describe("given a deleted file outside the tests", () => {
-		it("gives no reason", () => {
-			const file = {
-				...changed("pattern-core/src/old.ts"),
-				status: "removed",
-			};
-
-			expect(hardFlags([file])).toEqual([]);
-		});
-	});
-
-	describe("given a modified file without a patch", () => {
-		it("gives the reason", () => {
-			const file = {
-				...changed("assets/logo.png"),
+				...changed("knit-designer-desktop/src/renderer/decoder.wasm"),
+				status: "added",
 				additions: 0,
 				deletions: 0,
 				patch: null,
 			};
 
 			expect(hardFlags([file])).toEqual([
-				"It changes assets/logo.png, whose changes can't be inspected (binary, generated or too large).",
+				"It changes knit-designer-desktop/src/renderer/decoder.wasm, a binary file that isn't an image, so its contents can't be inspected.",
 			]);
 		});
 	});
 
-	describe("given a file renamed without any change", () => {
-		it("gives no reason, as there is nothing to inspect", () => {
+	describe("given an image, a deleted binary and a binary renamed without change", () => {
+		it("gives no reason, as the judge can look at an image and the others change no contents", () => {
+			const binary = { additions: 0, deletions: 0, patch: null };
+			const files = [
+				{ ...changed("assets/logo.png"), ...binary, status: "added" },
+				{ ...changed("assets/old.wasm"), ...binary, status: "removed" },
+				{
+					...changed("assets/new.wasm"),
+					...binary,
+					previousFilename: "assets/moved.wasm",
+					status: "renamed",
+				},
+			];
+
+			expect(hardFlags(files)).toEqual([]);
+		});
+	});
+
+	describe("given a file with more than 20,000 changed lines", () => {
+		it("gives the reason", () => {
 			const file = {
-				filename: "pattern-core/src/b.ts",
-				previousFilename: "pattern-core/src/a.ts",
-				status: "renamed",
-				additions: 0,
+				...changed("pattern-core/test/unit/data/big.json"),
+				status: "added",
+				additions: 20_001,
 				deletions: 0,
 				patch: null,
 			};
 
-			expect(hardFlags([file])).toEqual([]);
+			expect(hardFlags([file])).toEqual([
+				"It changes more than 20000 lines of pattern-core/test/unit/data/big.json, too many to read.",
+			]);
 		});
 	});
 
-	describe("given files with patches that change code", () => {
-		it("gives no reason", () => {
-			const file = changed("pattern-core/src/read.ts");
+	describe("given an example pattern file added, removed or renamed", () => {
+		it("gives a reason for each", () => {
+			const dir = "pattern-core/test/unit/data/example-files";
+			const files = [
+				{ ...changed(`${dir}/rib.json`), status: "added" },
+				{ ...changed(`${dir}/seed.json`), status: "removed" },
+				{
+					...changed("pattern-core/test/unit/data/moss.json"),
+					previousFilename: `${dir}/moss.json`,
+					status: "renamed",
+				},
+			];
 
-			expect(hardFlags([file])).toEqual([]);
+			expect(hardFlags(files)).toEqual([
+				`It adds, removes or renames the example pattern file ${dir}/rib.json.`,
+				`It adds, removes or renames the example pattern file ${dir}/seed.json.`,
+				"It adds, removes or renames the example pattern file pattern-core/test/unit/data/moss.json.",
+			]);
+		});
+	});
+
+	describe("given an example pattern file that is edited, and a deleted test file", () => {
+		it("gives no reason: the judge decides", () => {
+			const files = [
+				changed("pattern-core/test/unit/data/example-files/rib.json"),
+				{
+					...changed("pattern-core/test/unit/read.test.ts"),
+					status: "removed",
+				},
+			];
+
+			expect(hardFlags(files)).toEqual([]);
 		});
 	});
 });
 
 describe("softFlags", () => {
+	describe("given a deleted test file", () => {
+		it("flags it, for the judge to check what it tested", () => {
+			const file = {
+				...changed("pattern-core/test/unit/read.test.ts"),
+				status: "removed",
+			};
+
+			expect(softFlags([file], [])).toEqual([
+				{
+					flag: "A test file is deleted: check whether what it tested is still tested",
+					files: ["pattern-core/test/unit/read.test.ts"],
+					matches: [],
+				},
+			]);
+		});
+	});
+
+	describe("given an added image and a text file too large for a patch", () => {
+		it("flags the text file, for the judge to read in the full diff", () => {
+			const image = {
+				...changed("assets/logo.png"),
+				status: "added",
+				additions: 0,
+				deletions: 0,
+				patch: null,
+			};
+			const large = {
+				...changed("pattern-core/test/unit/data/big.json"),
+				status: "added",
+				additions: 4000,
+				deletions: 0,
+				patch: null,
+			};
+
+			expect(softFlags([image, large], [])).toEqual([
+				{
+					flag: "GitHub lists no patch for a file, as it is large: read it in the full diff",
+					files: ["pattern-core/test/unit/data/big.json"],
+					matches: [],
+				},
+			]);
+		});
+	});
+
 	describe("given an added suppression", () => {
 		it("flags the file", () => {
 			const file = {
@@ -321,6 +388,7 @@ describe("factsOf", () => {
 				addedTestLines: 5,
 				addedAssertions: 2,
 				removedAssertions: 2,
+				images: [],
 				dependents: [
 					{
 						file: "pattern-core/src/read.ts",
@@ -330,6 +398,19 @@ describe("factsOf", () => {
 				],
 			});
 		});
+	});
+});
+
+describe("factsOf, given an image and other binary files", () => {
+	it("lists the image, for the judge to look at", () => {
+		const binary = { additions: 0, deletions: 0, patch: null };
+		const files = [
+			{ ...changed("assets/logo.png"), ...binary, status: "added" },
+			{ ...changed("assets/old.png"), ...binary, status: "removed" },
+			{ ...changed("assets/decoder.wasm"), ...binary, status: "added" },
+		];
+
+		expect(factsOf(files, []).images).toEqual(["assets/logo.png"]);
 	});
 });
 

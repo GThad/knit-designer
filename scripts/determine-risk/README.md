@@ -23,15 +23,18 @@ git diff --name-only main | pnpm --silent --filter @knit-designer/determine-risk
 Reads the pull request's changed files from standard input, as the files API lists them, one JSON
 object per line, and prints one line of JSON with:
 
-- `hard`: reasons that make the pull request high risk by themselves. A test file is deleted, or a
-  changed file has no patch to inspect (binary, generated or too large).
-- `soft`: patterns the judge should look at, each with its files: a suppression of lint or type
-  checks, a skipped test, dynamic code or markup, an API that reaches outside the code, a changed
-  line that mentions a name `pattern-core/src/index.ts` exports, a change to the pattern format's
-  schema or reading and writing files, a rename. They never decide the verdict.
+- `hard`: reasons that make the pull request high risk by themselves: a binary file that isn't an
+  image, a file with more than 20,000 changed lines, and an example pattern file
+  (`pattern-core/test/unit/data/example-files/`) added, removed or renamed.
+- `soft`: patterns the judge should look at, each with its files: a deleted test file, a file too
+  large for GitHub to list its patch, a suppression of lint or type checks, a skipped test, dynamic
+  code or markup, an API that reaches outside the code, a changed line that mentions a name
+  `pattern-core/src/index.ts` exports, a change to the pattern format's schema or reading and
+  writing files, a rename. They never decide the verdict.
 - `facts`: the areas touched, lines added to sources and to tests, assertions added and removed,
-  and for each changed file how many source and test files depend on it, directly or through
-  others, by their imports on the base branch.
+  the images added or changed (the workflow saves them for the judge to look at), and for each
+  changed file how many source and test files depend on it, directly or through others, by their
+  imports on the base branch.
 
 ```sh
 gh api --paginate repos/OWNER/REPO/pulls/N/files --jq '.[]' | pnpm --silent --filter @knit-designer/determine-risk run signals --repo "$PWD"
@@ -41,5 +44,5 @@ gh api --paginate repos/OWNER/REPO/pulls/N/files --jq '.[]' | pnpm --silent --fi
 
 The gate trusts CODEOWNERS, so a file of a kind that must be owned but isn't would reach the judge.
 The unit tests read the repository's CODEOWNERS and its tracked files, and fail if a configuration
-file, manifest, workflow, agent instruction file or README isn't owned, or if a file that the gate
+file, manifest, workflow, agent instruction file, README or root dotfile isn't owned, or if a file that the gate
 guards or a file that should stay with the judge is on the wrong side.
