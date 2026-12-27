@@ -156,7 +156,8 @@ a minor Electron release can change Chromium or Node behavior. The committed loc
 gets installed. pnpm refuses versions published less than 7 days ago and runs no install scripts;
 keep it that way. Upgrades are manual and go in their own PR: `pnpm update` for minor and patch
 versions, a deliberate bump for majors. Exceptions are explained where they're made: the docs
-site's TypeScript version in `docs/README.md`, and pnpm overrides in `pnpm-workspace.yaml`.
+site's TypeScript version in `docs/README.md`, TypeDoc's in `.pnpmfile.mjs`, and pnpm overrides in
+`pnpm-workspace.yaml`.
 
 **Documentation for people and for agents.** This README explains the project to people.
 AGENTS.md holds only what a coding agent needs and can't learn from the code or the tools: the

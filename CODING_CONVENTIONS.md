@@ -105,8 +105,7 @@ const STITCHES_WORKED: { readonly [S in Stitch]: number } = {
 Name a function by what it does for its caller, not by how it does it. Take and return neutral
 forms, such as bytes rather than text in a given encoding, and leave IO to the caller. Settings are
 arguments, an options object with defaults, not module constants. Export every type the interface
-mentions, so callers can name them, but keep private the values those types derive from. In
-pattern-core, `api:check` fails on a type the interface mentions that isn't exported.
+mentions, so callers can name them, but keep private the values those types derive from.
 
 Bad:
 
@@ -392,10 +391,8 @@ type Stitch = "k" | "p" | "k2tog";
 ### 9. Document Behavior at the Code, Decisions in the Docs
 
 Every export has a short doc comment on its behavior and assumptions, which doesn't restate its
-types; in pattern-core, `api:check` fails on an export without one or a `{@link}` that doesn't
-resolve. Add remarks only for what the signature doesn't show, and link to references. Code
-comments explain the code below them; design decisions and the reasons for them go in the
-project's docs.
+types. Add remarks only for what the signature doesn't show, and link to references. Code comments
+explain the code below them; design decisions and the reasons for them go in the project's docs.
 
 Bad:
 
