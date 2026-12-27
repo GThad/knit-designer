@@ -1,6 +1,14 @@
 // The deterministic signals of a pull request's diff: hard flags that make it
 // high risk by themselves, and soft flags and facts that go to the judge.
 
+import type {
+	ChangedFile,
+	Dependents,
+	Facts,
+	Signals,
+	SoftFlag,
+} from "./model/signals.ts";
+
 const TEST_FILE = /(?:^|\/)test\//u;
 const CODE_FILE = /\.(?:[cm]?[jt]sx?)$/u;
 const FILE_FORMAT_FILE = /^pattern-core\/src\/(?:model\/schema|file)\//u;
@@ -22,53 +30,6 @@ const EXPORT_DECLARATION =
 	/export\s+(?:declare\s+)?(?:const|let|function|class|interface|type|enum)\s+(?<name>\w+)/gu;
 const SPECIFIER_TYPE_PREFIX = /^type\s+/u;
 const SPECIFIER_ALIAS = /\s+as\s+/u;
-
-/** One changed file of a pull request, as GitHub's files API lists it. */
-interface ChangedFile {
-	readonly filename: string;
-	readonly previousFilename?: string;
-	readonly status: string;
-	readonly additions: number;
-	readonly deletions: number;
-	/** Missing for a binary file, and for a diff too large to list. */
-	readonly patch?: string;
-}
-
-/** A pattern in the diff that the judge should look at, and the files it is in. */
-interface SoftFlag {
-	readonly flag: string;
-	readonly files: readonly string[];
-	/** What matched, where the flag has something to say beyond the files. */
-	readonly matches?: readonly string[];
-}
-
-/** How many source and test files import a changed file, directly or not. */
-interface Dependents {
-	readonly file: string;
-	readonly sourceDependents: number;
-	readonly testDependents: number;
-}
-
-/** The numbers about a pull request that the judge would otherwise have to find. */
-interface Facts {
-	readonly areas: readonly {
-		readonly area: string;
-		readonly files: number;
-		readonly lines: number;
-	}[];
-	readonly addedSourceLines: number;
-	readonly addedTestLines: number;
-	readonly addedAssertions: number;
-	readonly removedAssertions: number;
-	readonly dependents: readonly Dependents[];
-}
-
-/** What the gate finds out about a pull request without asking the judge. */
-interface Signals {
-	readonly hard: readonly string[];
-	readonly soft: readonly SoftFlag[];
-	readonly facts: Facts;
-}
 
 const isTestFile = (file: string): boolean => TEST_FILE.test(file);
 const isCodeFile = (file: string): boolean => CODE_FILE.test(file);
@@ -95,7 +56,7 @@ const flagWhere = (
 	if (matching.length === 0) {
 		return [];
 	}
-	return [{ flag, files: matching }];
+	return [{ flag, files: matching, matches: [] }];
 };
 
 const addsPattern =
@@ -219,7 +180,7 @@ export const hardFlags = (files: readonly ChangedFile[]): string[] => {
 	const uninspectable = files
 		.filter(
 			(file) =>
-				file.patch === undefined &&
+				file.patch === null &&
 				!(
 					file.status === "renamed" &&
 					file.additions === 0 &&
@@ -323,5 +284,4 @@ export const signalsOf = (
 	facts: factsOf(files, dependents),
 });
 
-export type { ChangedFile, Dependents, Facts, Signals, SoftFlag };
 export { exportedNames };

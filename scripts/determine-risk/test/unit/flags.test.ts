@@ -6,20 +6,23 @@ import {
 	signalsOf,
 	softFlags,
 } from "../../src/flags.ts";
+import type { ChangedFile } from "../../src/model/signals.ts";
 
-const MODIFIED = {
+/** A modified file with a patch, which the tests change as they need. */
+const changed = (filename: string): ChangedFile => ({
+	filename,
+	previousFilename: filename,
 	status: "modified",
 	additions: 1,
 	deletions: 1,
 	patch: "@@ -1 +1 @@\n-old\n+new",
-} as const;
+});
 
 describe("hardFlags", () => {
 	describe("given a deleted test file", () => {
 		it("gives the reason", () => {
 			const file = {
-				...MODIFIED,
-				filename: "pattern-core/test/unit/read.test.ts",
+				...changed("pattern-core/test/unit/read.test.ts"),
 				status: "removed",
 			};
 
@@ -32,8 +35,7 @@ describe("hardFlags", () => {
 	describe("given a deleted file outside the tests", () => {
 		it("gives no reason", () => {
 			const file = {
-				...MODIFIED,
-				filename: "pattern-core/src/old.ts",
+				...changed("pattern-core/src/old.ts"),
 				status: "removed",
 			};
 
@@ -44,10 +46,10 @@ describe("hardFlags", () => {
 	describe("given a modified file without a patch", () => {
 		it("gives the reason", () => {
 			const file = {
-				filename: "assets/logo.png",
-				status: "modified",
+				...changed("assets/logo.png"),
 				additions: 0,
 				deletions: 0,
+				patch: null,
 			};
 
 			expect(hardFlags([file])).toEqual([
@@ -64,6 +66,7 @@ describe("hardFlags", () => {
 				status: "renamed",
 				additions: 0,
 				deletions: 0,
+				patch: null,
 			};
 
 			expect(hardFlags([file])).toEqual([]);
@@ -72,7 +75,7 @@ describe("hardFlags", () => {
 
 	describe("given files with patches that change code", () => {
 		it("gives no reason", () => {
-			const file = { ...MODIFIED, filename: "pattern-core/src/read.ts" };
+			const file = changed("pattern-core/src/read.ts");
 
 			expect(hardFlags([file])).toEqual([]);
 		});
@@ -83,8 +86,7 @@ describe("softFlags", () => {
 	describe("given an added suppression", () => {
 		it("flags the file", () => {
 			const file = {
-				...MODIFIED,
-				filename: "knit-designer-desktop/src/renderer/app.tsx",
+				...changed("knit-designer-desktop/src/renderer/app.tsx"),
 				patch:
 					"@@ -1 +1 @@\n-const a = 1;\n+// biome-ignore lint/style/useConst: x\n+let a = 1;",
 			};
@@ -93,6 +95,7 @@ describe("softFlags", () => {
 				{
 					flag: "A suppression of lint or type checks is added",
 					files: ["knit-designer-desktop/src/renderer/app.tsx"],
+					matches: [],
 				},
 			]);
 		});
@@ -101,8 +104,7 @@ describe("softFlags", () => {
 	describe("given a removed suppression", () => {
 		it("flags nothing", () => {
 			const file = {
-				...MODIFIED,
-				filename: "knit-designer-desktop/src/renderer/app.tsx",
+				...changed("knit-designer-desktop/src/renderer/app.tsx"),
 				patch: "@@ -1 +1 @@\n-// @ts-ignore\n-let a = 1;\n+const a = 1;",
 			};
 
@@ -113,8 +115,7 @@ describe("softFlags", () => {
 	describe("given an added skipped test", () => {
 		it("flags the file", () => {
 			const file = {
-				...MODIFIED,
-				filename: "pattern-core/test/unit/read.test.ts",
+				...changed("pattern-core/test/unit/read.test.ts"),
 				patch:
 					'@@ -1 +1 @@\n-  it("reads", () => {})\n+  it.skip("reads", () => {})',
 			};
@@ -123,6 +124,7 @@ describe("softFlags", () => {
 				{
 					flag: "A test is skipped, focused or marked as todo",
 					files: ["pattern-core/test/unit/read.test.ts"],
+					matches: [],
 				},
 			]);
 		});
@@ -131,8 +133,7 @@ describe("softFlags", () => {
 	describe("given added dynamic markup", () => {
 		it("flags the file", () => {
 			const file = {
-				...MODIFIED,
-				filename: "knit-designer-desktop/src/renderer/app.tsx",
+				...changed("knit-designer-desktop/src/renderer/app.tsx"),
 				patch: "@@ -1 +1 @@\n+element.innerHTML = html;",
 			};
 
@@ -140,6 +141,7 @@ describe("softFlags", () => {
 				{
 					flag: "Dynamic code or markup is added",
 					files: ["knit-designer-desktop/src/renderer/app.tsx"],
+					matches: [],
 				},
 			]);
 		});
@@ -150,13 +152,11 @@ describe("softFlags", () => {
 			const patch =
 				'@@ -1 +1 @@\n+const r = await fetch("https://example.com");';
 			const source = {
-				...MODIFIED,
-				filename: "knit-designer-desktop/src/renderer/api.ts",
+				...changed("knit-designer-desktop/src/renderer/api.ts"),
 				patch,
 			};
 			const test = {
-				...MODIFIED,
-				filename: "knit-designer-desktop/test/unit/api.test.ts",
+				...changed("knit-designer-desktop/test/unit/api.test.ts"),
 				patch,
 			};
 
@@ -164,6 +164,7 @@ describe("softFlags", () => {
 				{
 					flag: "An API that reaches outside the code is added (network, file system, process, storage, Electron, dynamic import)",
 					files: ["knit-designer-desktop/src/renderer/api.ts"],
+					matches: [],
 				},
 			]);
 		});
@@ -172,8 +173,7 @@ describe("softFlags", () => {
 	describe("given prose that mentions fetch in a Markdown file", () => {
 		it("flags nothing, as it isn't code", () => {
 			const file = {
-				...MODIFIED,
-				filename: "pattern-core/README.md",
+				...changed("pattern-core/README.md"),
 				patch: "@@ -1 +1 @@\n+Call fetch( ) to get it.",
 			};
 
@@ -184,8 +184,7 @@ describe("softFlags", () => {
 	describe("given a changed line that mentions an exported name", () => {
 		it("flags the file, with the names", () => {
 			const file = {
-				...MODIFIED,
-				filename: "pattern-core/src/file/read.ts",
+				...changed("pattern-core/src/file/read.ts"),
 				patch:
 					"@@ -1 +1 @@\n-export const read = (text: string) => parse(text);\n+export const read = (text: string, strict: boolean) => parse(text);",
 			};
@@ -199,6 +198,7 @@ describe("softFlags", () => {
 				{
 					flag: "A file of the pattern file format's schema or reading and writing changes",
 					files: ["pattern-core/src/file/read.ts"],
+					matches: [],
 				},
 			]);
 		});
@@ -207,8 +207,7 @@ describe("softFlags", () => {
 	describe("given an exported name mentioned in a file outside pattern-core", () => {
 		it("flags nothing", () => {
 			const file = {
-				...MODIFIED,
-				filename: "knit-designer-desktop/src/renderer/app.tsx",
+				...changed("knit-designer-desktop/src/renderer/app.tsx"),
 				patch: "@@ -1 +1 @@\n+read();",
 			};
 
@@ -224,10 +223,15 @@ describe("softFlags", () => {
 				status: "renamed",
 				additions: 0,
 				deletions: 0,
+				patch: null,
 			};
 
 			expect(softFlags([file], [])).toEqual([
-				{ flag: "A file is renamed", files: ["pattern-core/src/b.ts"] },
+				{
+					flag: "A file is renamed",
+					files: ["pattern-core/src/b.ts"],
+					matches: [],
+				},
 			]);
 		});
 	});
@@ -235,8 +239,7 @@ describe("softFlags", () => {
 	describe("given a plain change", () => {
 		it("flags nothing", () => {
 			const file = {
-				...MODIFIED,
-				filename: "knit-designer-desktop/src/renderer/app.tsx",
+				...changed("knit-designer-desktop/src/renderer/app.tsx"),
 			};
 
 			expect(softFlags([file], ["read"])).toEqual([]);
@@ -280,22 +283,19 @@ describe("factsOf", () => {
 	describe("given source and test changes", () => {
 		it("counts lines by kind, and assertions added and removed", () => {
 			const source = {
-				...MODIFIED,
-				filename: "pattern-core/src/read.ts",
+				...changed("pattern-core/src/read.ts"),
 				additions: 10,
 				deletions: 2,
 			};
 			const test = {
-				...MODIFIED,
-				filename: "pattern-core/test/unit/read.test.ts",
+				...changed("pattern-core/test/unit/read.test.ts"),
 				additions: 5,
 				deletions: 3,
 				patch:
 					'@@ -1 +1 @@\n-  expect(a).toBe(1);\n-  expect(b).toBe(2);\n+  it("reads", () => {\n+    expect(a).toBe(1);\n+  });',
 			};
 			const doc = {
-				...MODIFIED,
-				filename: "pattern-core/README.md",
+				...changed("pattern-core/README.md"),
 				additions: 4,
 				deletions: 0,
 			};
@@ -337,8 +337,7 @@ describe("signalsOf", () => {
 	describe("given a plain change", () => {
 		it("has no flags", () => {
 			const file = {
-				...MODIFIED,
-				filename: "knit-designer-desktop/src/renderer/app.tsx",
+				...changed("knit-designer-desktop/src/renderer/app.tsx"),
 			};
 
 			const { hard, soft } = signalsOf([file], [], []);

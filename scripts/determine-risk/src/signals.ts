@@ -4,7 +4,8 @@ import { dirname, join } from "node:path";
 import process from "node:process";
 import { parseArgs } from "node:util";
 import { dependentsOf } from "./dependents.ts";
-import { type ChangedFile, publicNamesOf, signalsOf } from "./flags.ts";
+import { publicNamesOf, signalsOf } from "./flags.ts";
+import type { ChangedFile } from "./model/signals.ts";
 
 const TYPESCRIPT_FILE = /\.tsx?$/u;
 const MAX_LISTING_BYTES = 67_108_864;
@@ -14,6 +15,17 @@ const isRecord = (value: unknown): value is object =>
 
 const field = (record: object, key: string): unknown =>
 	Reflect.get(record, key);
+
+/** The value if it is a string, otherwise the fallback. */
+const stringOr = <Fallback extends string | null>(
+	value: unknown,
+	fallback: Fallback,
+): string | Fallback => {
+	if (typeof value === "string") {
+		return value;
+	}
+	return fallback;
+};
 
 /** A changed file from one line of the files API's JSON, or an error. */
 const changedFile = (line: string): ChangedFile => {
@@ -25,8 +37,6 @@ const changedFile = (line: string): ChangedFile => {
 	const status = field(json, "status");
 	const additions = field(json, "additions");
 	const deletions = field(json, "deletions");
-	const previousFilename = field(json, "previous_filename");
-	const patch = field(json, "patch");
 	if (
 		typeof filename !== "string" ||
 		typeof status !== "string" ||
@@ -40,8 +50,8 @@ const changedFile = (line: string): ChangedFile => {
 		status,
 		additions,
 		deletions,
-		...(typeof previousFilename === "string" && { previousFilename }),
-		...(typeof patch === "string" && { patch }),
+		previousFilename: stringOr(field(json, "previous_filename"), filename),
+		patch: stringOr(field(json, "patch"), null),
 	};
 };
 
@@ -109,7 +119,7 @@ if (repoRoot === undefined) {
 	const dependents = dependentsOf(
 		sources,
 		entries,
-		files.map((file) => file.previousFilename ?? file.filename),
+		files.map((file) => file.previousFilename),
 	);
 	process.stdout.write(
 		`${JSON.stringify(signalsOf(files, publicNamesOf(sources), dependents))}\n`,

@@ -2,7 +2,7 @@
 // reaches. A file depends on the ones it imports, and on theirs in turn.
 
 import { posix } from "node:path";
-import type { Dependents } from "./flags.ts";
+import type { Dependents } from "./model/signals.ts";
 
 const IMPORT_SPECIFIER =
 	/(?:\bfrom\s*|\bimport\s*\(?\s*)["'](?<specifier>[^"']+)["']/gu;
