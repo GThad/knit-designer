@@ -45,7 +45,7 @@ To do this, follow these steps precisely:
 3. Launch a sonnet agent to view the pull request and return a summary of the
    changes.
 
-4. Launch 5 agents in parallel to independently review the changes. Each agent
+4. Launch 6 agents in parallel to independently review the changes. Each agent
    should return the list of issues, where each issue includes a description
    and the reason it was flagged (e.g. "AGENTS.md adherence", "bug"). The
    agents should do the following:
@@ -60,21 +60,24 @@ To do this, follow these steps precisely:
    a change that clearly breaks a principle, as one of its bad examples does,
    not one that could merely follow it better.
 
-   Agent 3: TypeScript and Testing Conventions compliance sonnet agent
-   Audit changes for compliance with the TypeScript Conventions and Testing
-   Conventions of CODING_CONVENTIONS.md, each applied only to the files it
-   covers.
+   Agent 3: TypeScript Conventions compliance sonnet agent
+   Audit the changed TypeScript files for compliance with the TypeScript
+   Conventions of CODING_CONVENTIONS.md.
 
-   Agents 1 to 3 may read files outside the diff to check a rule that
+   Agent 4: Testing Conventions compliance sonnet agent
+   Audit the changed test files for compliance with the Testing Conventions
+   of CODING_CONVENTIONS.md.
+
+   Agents 1 to 4 may read files outside the diff to check a rule that
    reaches beyond the file it covers.
 
-   Agent 4: Opus bug agent (parallel subagent with agent 5)
+   Agent 5: Opus bug agent (parallel subagent with agent 6)
    Scan for obvious bugs. Focus only on the diff itself without reading extra
    context. Flag only significant bugs; ignore nitpicks and likely false
    positives. Do not flag issues that you cannot validate without looking at
    context outside of the git diff.
 
-   Agent 5: Opus bug agent (parallel subagent with agent 4)
+   Agent 6: Opus bug agent (parallel subagent with agent 5)
    Look for problems that exist in the introduced code. This could be security
    issues, incorrect logic, etc. Only look for issues that fall within the
    changed code.
