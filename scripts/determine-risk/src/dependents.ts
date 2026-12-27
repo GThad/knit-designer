@@ -9,21 +9,21 @@ const IMPORT_SPECIFIER =
 	/(?:\bfrom\s*|\bimport\s*\(?\s*)["'](?<specifier>[^"']+)["']/gu;
 
 /** A package's name for the import that reaches its entry file. */
-const packageName = (specifier: string): string => {
+function packageName(specifier: string): string {
 	const [first = "", second = ""] = specifier.split("/");
 	if (first.startsWith("@")) {
 		return `${first}/${second}`;
 	}
 	return first;
-};
+}
 
 /** The file a specifier of `file` imports, if it is one of the sources. */
-const importedFile = (
+function importedFile(
 	file: string,
 	specifier: string,
 	sources: ReadonlyMap<string, string>,
 	entries: ReadonlyMap<string, string>,
-): string | undefined => {
+): string | undefined {
 	if (specifier.startsWith(".")) {
 		const path = posix.normalize(posix.join(posix.dirname(file), specifier));
 		if (sources.has(path)) {
@@ -32,13 +32,13 @@ const importedFile = (
 		return undefined;
 	}
 	return entries.get(packageName(specifier));
-};
+}
 
 /** For each file, the files that import it directly. */
-const importersOf = (
+function importersOf(
 	sources: ReadonlyMap<string, string>,
 	entries: ReadonlyMap<string, string>,
-): Map<string, string[]> => {
+): Map<string, string[]> {
 	const importers = new Map<string, string[]>();
 	for (const [file, text] of sources) {
 		for (const match of text.matchAll(IMPORT_SPECIFIER)) {
@@ -50,13 +50,13 @@ const importersOf = (
 		}
 	}
 	return importers;
-};
+}
 
 /** Every file that reaches `start` through imports, without `start` itself. */
-const reaching = (
+function reaching(
 	start: string,
 	importers: ReadonlyMap<string, readonly string[]>,
-): Set<string> => {
+): Set<string> {
 	const seen = new Set<string>();
 	const queue = [start];
 	for (const next of queue) {
@@ -68,7 +68,7 @@ const reaching = (
 		}
 	}
 	return seen;
-};
+}
 
 /**
  * How many source files and how many test files depend on each changed file,
@@ -79,11 +79,11 @@ const reaching = (
  * @param changed - The paths of the changed files, as they are on the base branch.
  * @returns One entry per changed file that exists on the base branch.
  */
-export const dependentsOf = (
+export function dependentsOf(
 	sources: ReadonlyMap<string, string>,
 	entries: ReadonlyMap<string, string>,
 	changed: readonly string[],
-): Dependents[] => {
+): Dependents[] {
 	const importers = importersOf(sources, entries);
 	return changed
 		.filter((file) => sources.has(file))
@@ -97,4 +97,4 @@ export const dependentsOf = (
 					.length,
 			};
 		});
-};
+}

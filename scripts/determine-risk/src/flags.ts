@@ -34,58 +34,69 @@ const EXPORT_DECLARATION =
 const SPECIFIER_TYPE_PREFIX = /^type\s+/u;
 const SPECIFIER_ALIAS = /\s+as\s+/u;
 
-const isTestFile = (file: string): boolean => TEST_FILE.test(file);
-const isCodeFile = (file: string): boolean => CODE_FILE.test(file);
+function isTestFile(file: string): boolean {
+	return TEST_FILE.test(file);
+}
+function isCodeFile(file: string): boolean {
+	return CODE_FILE.test(file);
+}
 
 /** The patch's lines that start with the given sign, without it. */
-const patchLines = (file: ChangedFile, sign: "+" | "-"): string[] =>
-	(file.patch ?? "")
+function patchLines(file: ChangedFile, sign: "+" | "-"): string[] {
+	return (file.patch ?? "")
 		.split("\n")
 		.filter((line) => line.startsWith(sign))
 		.map((line) => line.slice(1));
+}
 
-const addedLines = (file: ChangedFile): string[] => patchLines(file, "+");
-const removedLines = (file: ChangedFile): string[] => patchLines(file, "-");
+function addedLines(file: ChangedFile): string[] {
+	return patchLines(file, "+");
+}
+function removedLines(file: ChangedFile): string[] {
+	return patchLines(file, "-");
+}
 
-const countMatching = (lines: readonly string[], pattern: RegExp): number =>
-	lines.filter((line) => pattern.test(line)).length;
+function countMatching(lines: readonly string[], pattern: RegExp): number {
+	return lines.filter((line) => pattern.test(line)).length;
+}
 
-const flagWhere = (
+function flagWhere(
 	flag: string,
 	files: readonly ChangedFile[],
 	matchesFile: (file: ChangedFile) => boolean,
-): SoftFlag[] => {
+): SoftFlag[] {
 	const matching = files.filter(matchesFile).map((file) => file.filename);
 	if (matching.length === 0) {
 		return [];
 	}
 	return [{ flag, files: matching, matches: [] }];
-};
+}
 
-const addsPattern =
-	(pattern: RegExp, includeTests: boolean) =>
-	(file: ChangedFile): boolean =>
+/** Whether a code file's added lines match the pattern, tests included or not. */
+function addsPattern(
+	pattern: RegExp,
+	includeTests: boolean,
+): (file: ChangedFile) => boolean {
+	return (file) =>
 		isCodeFile(file.filename) &&
 		(includeTests || !isTestFile(file.filename)) &&
 		countMatching(addedLines(file), pattern) > 0;
+}
 
 /** The exported names that a file's added or removed lines mention. */
-const namesMentioned = (
-	file: ChangedFile,
-	names: readonly string[],
-): string[] => {
+function namesMentioned(file: ChangedFile, names: readonly string[]): string[] {
 	if (names.length === 0) {
 		return [];
 	}
 	const mention = new RegExp(`\\b(?:${names.join("|")})\\b`, "gu");
 	const text = [...addedLines(file), ...removedLines(file)].join("\n");
 	return [...new Set(text.match(mention) ?? [])];
-};
+}
 
-const publicNamesTouched = (
+function publicNamesTouched(
 	files: readonly ChangedFile[],
 	publicNames: readonly string[],
-): SoftFlag[] => {
+): SoftFlag[] {
 	const touched = files
 		.filter(
 			(file) =>
@@ -111,13 +122,14 @@ const publicNamesTouched = (
 			),
 		},
 	];
-};
+}
 
 /** The directory of a file, to three levels, as the area it belongs to. */
-const areaOf = (file: string): string =>
-	file.split("/").slice(0, -1).slice(0, AREA_DEPTH).join("/") || ".";
+function areaOf(file: string): string {
+	return file.split("/").slice(0, -1).slice(0, AREA_DEPTH).join("/") || ".";
+}
 
-const areasOf = (files: readonly ChangedFile[]): Facts["areas"] => {
+function areasOf(files: readonly ChangedFile[]): Facts["areas"] {
 	const byArea = new Map<string, { files: number; lines: number }>();
 	for (const file of files) {
 		const area = areaOf(file.filename);
@@ -132,27 +144,34 @@ const areasOf = (files: readonly ChangedFile[]): Facts["areas"] => {
 		files: count,
 		lines,
 	}));
-};
+}
 
-const isImage = (file: ChangedFile): boolean => IMAGE_FILE.test(file.filename);
+function isImage(file: ChangedFile): boolean {
+	return IMAGE_FILE.test(file.filename);
+}
 
 /**
  * A file whose contents GitHub can't show as text: no patch, and no lines. A
  * renamed one counts, as the files API lists a binary renamed with new
  * contents just as one renamed without change.
  */
-const isBinary = (file: ChangedFile): boolean =>
-	file.patch === null &&
-	file.additions === 0 &&
-	file.deletions === 0 &&
-	file.status !== "removed";
+function isBinary(file: ChangedFile): boolean {
+	return (
+		file.patch === null &&
+		file.additions === 0 &&
+		file.deletions === 0 &&
+		file.status !== "removed"
+	);
+}
 
 /** A file too large for GitHub to list its patch, which the full diff still has. */
-const lacksPatch = (file: ChangedFile): boolean =>
-	file.patch === null && file.additions + file.deletions > 0;
+function lacksPatch(file: ChangedFile): boolean {
+	return file.patch === null && file.additions + file.deletions > 0;
+}
 
-const sum = (numbers: readonly number[]): number =>
-	numbers.reduce((total, number) => total + number, 0);
+function sum(numbers: readonly number[]): number {
+	return numbers.reduce((total, number) => total + number, 0);
+}
 
 /**
  * The names a module exports, from its source: the `export { a, b as c }`
@@ -161,7 +180,7 @@ const sum = (numbers: readonly number[]): number =>
  * @param source - The module's source text.
  * @returns The exported names, once each.
  */
-const exportedNames = (source: string): string[] => {
+function exportedNames(source: string): string[] {
 	const listed = [...source.matchAll(EXPORT_BLOCK)].flatMap((match) => {
 		const { names = "" } = match.groups ?? {};
 		return names
@@ -175,7 +194,7 @@ const exportedNames = (source: string): string[] => {
 		.map(({ name = "" }) => name)
 		.filter((name) => name !== "");
 	return [...new Set([...listed, ...declared])];
-};
+}
 
 /**
  * The names that pattern-core exports, from the sources of the base branch.
@@ -183,8 +202,9 @@ const exportedNames = (source: string): string[] => {
  * @param sources - The TypeScript sources of the base branch, by path.
  * @returns The exported names, none if the entry point isn't among the sources.
  */
-export const publicNamesOf = (sources: ReadonlyMap<string, string>): string[] =>
-	exportedNames(sources.get(PUBLIC_ENTRY) ?? "");
+export function publicNamesOf(sources: ReadonlyMap<string, string>): string[] {
+	return exportedNames(sources.get(PUBLIC_ENTRY) ?? "");
+}
 
 /**
  * What makes a pull request high risk by itself, one sentence per reason: a
@@ -194,7 +214,7 @@ export const publicNamesOf = (sources: ReadonlyMap<string, string>): string[] =>
  * @param files - The pull request's changed files.
  * @returns The reasons, none if there is no hard flag.
  */
-export const hardFlags = (files: readonly ChangedFile[]): string[] => {
+export function hardFlags(files: readonly ChangedFile[]): string[] {
 	const binaries = files
 		.filter((file) => isBinary(file) && !isImage(file))
 		.map(
@@ -219,7 +239,7 @@ export const hardFlags = (files: readonly ChangedFile[]): string[] => {
 				`It adds, removes or renames the example pattern file ${file.filename}.`,
 		);
 	return [...binaries, ...tooLarge, ...examples];
-};
+}
 
 /**
  * The patterns in the diff that the judge should look at, each with the files
@@ -229,48 +249,54 @@ export const hardFlags = (files: readonly ChangedFile[]): string[] => {
  * @param publicNames - The names that pattern-core's entry point exports.
  * @returns The flags that apply, in a fixed order.
  */
-export const softFlags = (
+export function softFlags(
 	files: readonly ChangedFile[],
 	publicNames: readonly string[],
-): SoftFlag[] => [
-	...flagWhere(
-		"A test file is deleted: check whether what it tested is still tested",
-		files,
-		(file) => file.status === "removed" && isTestFile(file.filename),
-	),
-	...flagWhere(
-		"GitHub lists no patch for a file, as it is large: read it in the full diff",
-		files,
-		lacksPatch,
-	),
-	...flagWhere(
-		"A suppression of lint or type checks is added",
-		files,
-		addsPattern(SUPPRESSION, true),
-	),
-	...flagWhere(
-		"A test is skipped, focused or marked as todo",
-		files,
-		addsPattern(SKIPPED_TEST, true),
-	),
-	...flagWhere(
-		"Dynamic code or markup is added",
-		files,
-		addsPattern(DYNAMIC_CODE, true),
-	),
-	...flagWhere(
-		"An API that reaches outside the code is added (network, file system, process, storage, Electron, dynamic import)",
-		files,
-		addsPattern(SENSITIVE_API, false),
-	),
-	...publicNamesTouched(files, publicNames),
-	...flagWhere(
-		"A file of the pattern file format's schema or reading and writing changes",
-		files,
-		(file) => FILE_FORMAT_FILE.test(file.filename),
-	),
-	...flagWhere("A file is renamed", files, (file) => file.status === "renamed"),
-];
+): SoftFlag[] {
+	return [
+		...flagWhere(
+			"A test file is deleted: check whether what it tested is still tested",
+			files,
+			(file) => file.status === "removed" && isTestFile(file.filename),
+		),
+		...flagWhere(
+			"GitHub lists no patch for a file, as it is large: read it in the full diff",
+			files,
+			lacksPatch,
+		),
+		...flagWhere(
+			"A suppression of lint or type checks is added",
+			files,
+			addsPattern(SUPPRESSION, true),
+		),
+		...flagWhere(
+			"A test is skipped, focused or marked as todo",
+			files,
+			addsPattern(SKIPPED_TEST, true),
+		),
+		...flagWhere(
+			"Dynamic code or markup is added",
+			files,
+			addsPattern(DYNAMIC_CODE, true),
+		),
+		...flagWhere(
+			"An API that reaches outside the code is added (network, file system, process, storage, Electron, dynamic import)",
+			files,
+			addsPattern(SENSITIVE_API, false),
+		),
+		...publicNamesTouched(files, publicNames),
+		...flagWhere(
+			"A file of the pattern file format's schema or reading and writing changes",
+			files,
+			(file) => FILE_FORMAT_FILE.test(file.filename),
+		),
+		...flagWhere(
+			"A file is renamed",
+			files,
+			(file) => file.status === "renamed",
+		),
+	];
+}
 
 /**
  * The numbers about a pull request that the judge would otherwise have to
@@ -280,10 +306,10 @@ export const softFlags = (
  * @param dependents - How many files import each changed file.
  * @returns The facts.
  */
-export const factsOf = (
+export function factsOf(
 	files: readonly ChangedFile[],
 	dependents: readonly Dependents[],
-): Facts => {
+): Facts {
 	const tests = files.filter((file) => isTestFile(file.filename));
 	const sources = files.filter(
 		(file) => isCodeFile(file.filename) && !isTestFile(file.filename),
@@ -303,7 +329,7 @@ export const factsOf = (
 			.map((file) => file.filename),
 		dependents,
 	};
-};
+}
 
 /**
  * Everything the gate can tell about a pull request from its diff, without a
@@ -314,14 +340,16 @@ export const factsOf = (
  * @param dependents - How many files import each changed file.
  * @returns The hard flags, soft flags and facts.
  */
-export const signalsOf = (
+export function signalsOf(
 	files: readonly ChangedFile[],
 	publicNames: readonly string[],
 	dependents: readonly Dependents[],
-): Signals => ({
-	hard: hardFlags(files),
-	soft: softFlags(files, publicNames),
-	facts: factsOf(files, dependents),
-});
+): Signals {
+	return {
+		hard: hardFlags(files),
+		soft: softFlags(files, publicNames),
+		facts: factsOf(files, dependents),
+	};
+}
 
 export { exportedNames };

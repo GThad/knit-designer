@@ -34,11 +34,11 @@ Makefile @policy
  * @param files - The repository's tracked files.
  * @returns The files that match a shape and aren't owned.
  */
-export const unownedPolicyFiles = (
+export function unownedPolicyFiles(
 	codeowners: string,
 	files: readonly string[],
-): string[] => {
+): string[] {
 	const shaped = ownedFiles(POLICY_SHAPES, files);
 	const owned = new Set(ownedFiles(parseCodeowners(codeowners), shaped));
 	return shaped.filter((file) => !owned.has(file));
-};
+}

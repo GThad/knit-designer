@@ -10,25 +10,27 @@ import type { ChangedFile } from "./model/signals.ts";
 const TYPESCRIPT_FILE = /\.tsx?$/u;
 const MAX_LISTING_BYTES = 67_108_864;
 
-const isRecord = (value: unknown): value is object =>
-	typeof value === "object" && value !== null;
+function isRecord(value: unknown): value is object {
+	return typeof value === "object" && value !== null;
+}
 
-const field = (record: object, key: string): unknown =>
-	Reflect.get(record, key);
+function field(record: object, key: string): unknown {
+	return Reflect.get(record, key);
+}
 
 /** The value if it is a string, otherwise the fallback. */
-const stringOr = <Fallback extends string | null>(
+function stringOr<Fallback extends string | null>(
 	value: unknown,
 	fallback: Fallback,
-): string | Fallback => {
+): string | Fallback {
 	if (typeof value === "string") {
 		return value;
 	}
 	return fallback;
-};
+}
 
 /** A changed file from one line of the files API's JSON, or an error. */
-const changedFile = (line: string): ChangedFile => {
+function changedFile(line: string): ChangedFile {
 	const json: unknown = JSON.parse(line);
 	if (!isRecord(json)) {
 		throw new Error(`Not a changed file of the files API: ${line}`);
@@ -53,21 +55,22 @@ const changedFile = (line: string): ChangedFile => {
 		previousFilename: stringOr(field(json, "previous_filename"), filename),
 		patch: stringOr(field(json, "patch"), null),
 	};
-};
+}
 
-const trackedFiles = (repo: string): string[] =>
-	execFileSync("git", ["-C", repo, "ls-files", "-z"], {
+function trackedFiles(repo: string): string[] {
+	return execFileSync("git", ["-C", repo, "ls-files", "-z"], {
 		encoding: "utf8",
 		maxBuffer: MAX_LISTING_BYTES,
 	})
 		.split("\0")
 		.filter((file) => file !== "");
+}
 
 /** The entry file a package.json exposes as its "." export, with the package's name. */
-const packageEntry = (
+function packageEntry(
 	repo: string,
 	file: string,
-): [name: string, entry: string] | undefined => {
+): [name: string, entry: string] | undefined {
 	const manifest: unknown = JSON.parse(readFileSync(join(repo, file), "utf8"));
 	if (!isRecord(manifest)) {
 		return undefined;
@@ -79,49 +82,54 @@ const packageEntry = (
 		return [name, join(dirname(file), entry)];
 	}
 	return undefined;
-};
-
-const {
-	values: { repo: repoRoot },
-} = parseArgs({ options: { repo: { type: "string" } } });
-
-if (repoRoot === undefined) {
-	process.stderr.write(
-		"determine-risk: give the base branch's checkout with --repo.\n",
-	);
-	process.exitCode = 1;
-} else {
-	// One JSON object per line, as `gh api --paginate --jq '.[]'` prints them.
-	const files = readFileSync(process.stdin.fd, "utf8")
-		.split("\n")
-		.filter((line) => line !== "")
-		.map(changedFile);
-	const tracked = trackedFiles(repoRoot);
-	const sources = new Map<string, string>(
-		tracked
-			.filter((file) => TYPESCRIPT_FILE.test(file))
-			.map((file): [string, string] => [
-				file,
-				readFileSync(join(repoRoot, file), "utf8"),
-			]),
-	);
-	const entries = new Map<string, string>(
-		tracked
-			.filter((file) => file.endsWith("package.json"))
-			.flatMap((file) => {
-				const entry = packageEntry(repoRoot, file);
-				if (entry === undefined) {
-					return [];
-				}
-				return [entry];
-			}),
-	);
-	const dependents = dependentsOf(
-		sources,
-		entries,
-		files.map((file) => file.previousFilename),
-	);
-	process.stdout.write(
-		`${JSON.stringify(signalsOf(files, publicNamesOf(sources), dependents))}\n`,
-	);
 }
+
+/** Prints the signals of the pull request whose files are on standard input. */
+function main(): void {
+	const {
+		values: { repo: repoRoot },
+	} = parseArgs({ options: { repo: { type: "string" } } });
+
+	if (repoRoot === undefined) {
+		process.stderr.write(
+			"determine-risk: give the base branch's checkout with --repo.\n",
+		);
+		process.exitCode = 1;
+	} else {
+		// One JSON object per line, as `gh api --paginate --jq '.[]'` prints them.
+		const files = readFileSync(process.stdin.fd, "utf8")
+			.split("\n")
+			.filter((line) => line !== "")
+			.map(changedFile);
+		const tracked = trackedFiles(repoRoot);
+		const sources = new Map<string, string>(
+			tracked
+				.filter((file) => TYPESCRIPT_FILE.test(file))
+				.map((file): [string, string] => [
+					file,
+					readFileSync(join(repoRoot, file), "utf8"),
+				]),
+		);
+		const entries = new Map<string, string>(
+			tracked
+				.filter((file) => file.endsWith("package.json"))
+				.flatMap((file) => {
+					const entry = packageEntry(repoRoot, file);
+					if (entry === undefined) {
+						return [];
+					}
+					return [entry];
+				}),
+		);
+		const dependents = dependentsOf(
+			sources,
+			entries,
+			files.map((file) => file.previousFilename),
+		);
+		process.stdout.write(
+			`${JSON.stringify(signalsOf(files, publicNamesOf(sources), dependents))}\n`,
+		);
+	}
+}
+
+main();

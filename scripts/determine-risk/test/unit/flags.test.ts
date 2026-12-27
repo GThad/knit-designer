@@ -9,14 +9,16 @@ import {
 import type { ChangedFile } from "../../src/model/signals.ts";
 
 /** A modified file with a patch, which the tests change as they need. */
-const changed = (filename: string): ChangedFile => ({
-	filename,
-	previousFilename: filename,
-	status: "modified",
-	additions: 1,
-	deletions: 1,
-	patch: "@@ -1 +1 @@\n-old\n+new",
-});
+function changed(filename: string): ChangedFile {
+	return {
+		filename,
+		previousFilename: filename,
+		status: "modified",
+		additions: 1,
+		deletions: 1,
+		patch: "@@ -1 +1 @@\n-old\n+new",
+	};
+}
 
 describe("hardFlags", () => {
 	describe("given a binary file that isn't an image", () => {
