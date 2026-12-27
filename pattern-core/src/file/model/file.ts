@@ -37,8 +37,18 @@ export interface ReadIssue {
  * say why it can't be read.
  */
 export type ReadResult =
-	| { readonly ok: true; readonly pattern: Pattern }
-	| { readonly ok: false; readonly issues: readonly ReadIssue[] };
+	| {
+			/** True: the file was read. */
+			readonly ok: true;
+			/** The pattern the file holds. */
+			readonly pattern: Pattern;
+	  }
+	| {
+			/** False: the file can't be read. */
+			readonly ok: false;
+			/** Why not: every problem found. */
+			readonly issues: readonly ReadIssue[];
+	  };
 
 /** How {@link write} lays out a pattern file. */
 export interface WriteOptions {
