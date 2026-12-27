@@ -168,9 +168,10 @@ one waits for the maintainer to merge it by hand. The workflow only determines t
 commit that has passed `Code Checks`, `AI Review` and `PR Checks`, so the judge isn't run on a
 commit that can't merge anyway: it starts on `workflow_run` when one of them completes, and until
 all have passed the status is pending. A PR from a fork, which `AI Review` always fails, is decided
-at once as high risk. Editing the description runs `PR Checks` again, and with it
-the gate. As a `workflow_run` workflow, it, CODEOWNERS, the script and the prompt come from `main`
-and a PR can't change how its own risk is decided. It reports the result as the `automerge-status`
+at once as high risk. Editing the description withdraws the verdict at once (auto-merge goes off
+and the status goes back to pending, cancelling a judge still reading the old description), and
+`PR Checks`, which runs again, starts the gate on the new one. The workflow, CODEOWNERS, the script
+and the prompt come from `main`, so a PR can't change how its own risk is decided. It reports the result as the `automerge-status`
 commit status, posted by the gate's GitHub App, whose token also turns auto-merge on or off; the
 app's Client ID and private key are the `GATE_APP_CLIENT_ID` and `GATE_APP_PRIVATE_KEY` secrets.
 Don't turn auto-merge on or off yourself.

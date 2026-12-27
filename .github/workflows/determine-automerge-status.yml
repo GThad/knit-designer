@@ -13,17 +13,56 @@ on:
     # succeeded.
     workflows: [Code Checks, AI Review, PR Checks]
     types: [completed]
+  # An edit keeps the head commit, and with it the verdict on the old
+  # description, so it withdraws that verdict at once: see Withdraw the
+  # Verdict.
+  pull_request_target:
+    types: [edited]
 
 permissions:
   contents: read
 
-# A newer completion for the same branch cancels the previous run: it sees at
-# least as many checks finished, and the latest description.
+# A newer run for the same branch cancels the previous one: a completion sees
+# at least as many checks finished, and an edit cancels a judge reading the
+# old description.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}
+  group: ${{ github.workflow }}-${{ github.event.workflow_run.head_repository.full_name || github.event.pull_request.head.repo.full_name }}-${{ github.event.workflow_run.head_branch || github.event.pull_request.head.ref }}
   cancel-in-progress: true
 
 jobs:
+  # Withdraws the head commit's verdict when the description is edited, before
+  # PR Checks passes again and auto-merge could act on it: auto-merge goes off
+  # and the status goes back to pending. PR Checks' completion then starts the
+  # verdict on the new description. It checks out and runs nothing.
+  withdraw-the-verdict:
+    name: Withdraw the Verdict
+    if: github.event_name == 'pull_request_target'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Get the Gate App's Token
+        id: gate-app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.GATE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.GATE_APP_PRIVATE_KEY }}
+          permission-pull-requests: write
+          permission-statuses: write
+      - name: Withdraw the Verdict
+        env:
+          GH_TOKEN: ${{ steps.gate-app.outputs.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ "$(gh pr view "$PR" --json autoMergeRequest --jq '.autoMergeRequest != null')" = true ]; then
+            gh pr merge "$PR" --disable-auto
+          fi
+          gh api "repos/$GH_REPO/statuses/$HEAD_SHA" --silent \
+            -f state=pending -f context=automerge-status \
+            -f description="Waiting for the checks on the edited description" -f target_url="$RUN_URL"
+
   # Finds the open pull request whose head is the commit the completed run
   # checked, and whether every workflow that gates it has passed on that
   # commit. workflow_run lists no pull request for a fork's commit, so the pull
