@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { eventBody, templateProblems } from "../../src/pr-template.ts";
 
-const template = [
+const TEMPLATE = [
 	"## Summary",
 	"",
 	"<!-- What and why. -->",
@@ -15,12 +15,12 @@ const template = [
 describe("templateProblems", () => {
 	it("accepts a description that fills every section", () => {
 		const body = "## Summary\n\nAdds a parser.\n\n## Testing\n\nUnit tests.\n";
-		expect(templateProblems(template, body)).toEqual([]);
+		expect(templateProblems(TEMPLATE, body)).toEqual([]);
 	});
 
 	it("reports missing sections", () => {
 		const body = "## Summary\n\nAdds a parser.\n";
-		expect(templateProblems(template, body)).toEqual([
+		expect(templateProblems(TEMPLATE, body)).toEqual([
 			'Missing section "## Testing".',
 		]);
 	});
@@ -28,13 +28,13 @@ describe("templateProblems", () => {
 	it("treats a section holding only the placeholder comment as empty", () => {
 		const body =
 			"## Summary\n\n<!-- What and why. -->\n\n## Testing\n\nUnit tests.\n";
-		expect(templateProblems(template, body)).toEqual([
+		expect(templateProblems(TEMPLATE, body)).toEqual([
 			'Section "## Summary" is empty.',
 		]);
 	});
 
 	it("reports a description that ignores the template", () => {
-		expect(templateProblems(template, "Small fix.")).toHaveLength(2);
+		expect(templateProblems(TEMPLATE, "Small fix.")).toHaveLength(2);
 	});
 });
 

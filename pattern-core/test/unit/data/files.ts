@@ -14,17 +14,17 @@ const CONTENTS = fc.oneof(
 	PATTERNS.map((pattern) => new TextDecoder().decode(write(pattern))),
 );
 
-const isUtf8 = (bytes: Uint8Array): boolean => {
+function isUtf8(bytes: Uint8Array): boolean {
 	try {
 		UTF8.decode(bytes);
 		return true;
 	} catch {
 		return false;
 	}
-};
+}
 
 /** A string as UTF-16, with the byte order mark Windows tools start such a file with. */
-const utf16 = (string: string, littleEndian: boolean): Uint8Array => {
+function utf16(string: string, littleEndian: boolean): Uint8Array {
 	const bytes = new Uint8Array(2 * (string.length + 1));
 	const view = new DataView(bytes.buffer);
 	view.setUint16(0, 0xfe_ff, littleEndian);
@@ -32,7 +32,7 @@ const utf16 = (string: string, littleEndian: boolean): Uint8Array => {
 		view.setUint16(2 * (index + 1), string.charCodeAt(index), littleEndian);
 	}
 	return bytes;
-};
+}
 
 /** Any of the 256 characters Latin-1 has, U+0000 to U+00FF. */
 const LATIN1_CHARACTERS = fc
@@ -40,8 +40,9 @@ const LATIN1_CHARACTERS = fc
 	.map((code) => String.fromCharCode(code));
 
 /** A string of code points up to U+00FF as Latin-1 (ISO 8859-1): one byte each. */
-const latin1 = (string: string): Uint8Array =>
-	Uint8Array.from(string, (character) => character.charCodeAt(0));
+function latin1(string: string): Uint8Array {
+	return Uint8Array.from(string, (character) => character.charCodeAt(0));
+}
 
 /**
  * Files of strings in another encoding than UTF-8: UTF-16, either byte order,

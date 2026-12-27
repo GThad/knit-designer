@@ -29,7 +29,7 @@ const EXAMPLE_FILE_INPUTS: [Pattern, number][] = EXAMPLE_FILES.map((name) => [
 	2,
 ]);
 
-const zeroed = (value: unknown): unknown => {
+function zeroed(value: unknown): unknown {
 	if (Object.is(value, -0)) {
 		return 0;
 	}
@@ -42,21 +42,23 @@ const zeroed = (value: unknown): unknown => {
 		);
 	}
 	return value;
-};
+}
 
 /**
  * A pattern as write writes it and read reads it: with every negative zero
  * as 0, and otherwise the same, so still a pattern.
  */
-const normalized = (pattern: Pattern): Pattern => zeroed(pattern) as Pattern;
+function normalized(pattern: Pattern): Pattern {
+	return zeroed(pattern) as Pattern;
+}
 
 /** The issues read reports: none for a pattern it reads. */
-const issuesOf = (result: ReadResult): readonly ReadIssue[] => {
+function issuesOf(result: ReadResult): readonly ReadIssue[] {
 	if (result.ok) {
 		return [];
 	}
 	return result.issues;
-};
+}
 
 describe("read", () => {
 	describe("a pattern of the right shape", () => {

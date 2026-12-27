@@ -3,8 +3,9 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ownedFiles, parseCodeowners } from "../../src/codeowners.ts";
 
-const owned = (codeowners: string, files: readonly string[]): string[] =>
-	ownedFiles(parseCodeowners(codeowners), files);
+function owned(codeowners: string, files: readonly string[]): string[] {
+	return ownedFiles(parseCodeowners(codeowners), files);
+}
 
 describe("ownedFiles patterns", () => {
 	it("owns everything under an anchored directory, and nothing outside it", () => {

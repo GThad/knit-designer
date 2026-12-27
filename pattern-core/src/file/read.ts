@@ -22,7 +22,7 @@ const DECODER = new TextDecoder("utf-8", { fatal: true });
  * @returns The pattern, or issues saying why the file isn't one this
  * library can read.
  */
-export const read = (bytes: Uint8Array): ReadResult => {
+export function read(bytes: Uint8Array): ReadResult {
 	let value: unknown;
 	try {
 		value = JSON.parse(DECODER.decode(bytes));
@@ -100,4 +100,4 @@ export const read = (bytes: Uint8Array): ReadResult => {
 			value,
 		) as Pattern,
 	};
-};
+}

@@ -2,12 +2,12 @@ import Type from "typebox";
 import { CLOSED, SLUG } from "./common.ts";
 
 /** A number, with a negative zero as 0. */
-const withoutNegativeZero = (value: number): number => {
+function withoutNegativeZero(value: number): number {
 	if (Object.is(value, -0)) {
 		return 0;
 	}
 	return value;
-};
+}
 
 /**
  * A number in an expression. No count or length tells -0 from 0, so reading

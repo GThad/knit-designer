@@ -11,15 +11,16 @@ A pnpm workspace of these projects:
 pattern-core/            the pattern format and what's derived from it, in pure TypeScript
 knit-designer-desktop/   the Electron app: src/main, src/preload, src/renderer, src/shared
 docs/                    the Starlight docs site: src/content/docs/user/ and .../developer/
-scripts/                 repository tooling: pr-template-check, determine-risk, clean
+scripts/                 repository tooling: pr-template-check, determine-risk, clean,
+                         biome-plugins
 .github/                 CI workflows, their shared setup action, agent prompts, CODEOWNERS
 ```
 
 Each project keeps its tests in `test/unit/`, and the desktop app also has `test/e2e/`.
 pattern-core's test data, including its example pattern files, is in `pattern-core/test/unit/data/`.
 
-`.github/`, `pattern-core/src/model/schema/` and the `test/` of pattern-core and the desktop app
-have their own AGENTS.md: read it before changing files there.
+`.github/`, `pattern-core/`, `pattern-core/src/model/schema/` and the `test/` of pattern-core and
+the desktop app have their own AGENTS.md: read it before changing files there.
 
 User and developer docs are pages of the docs site; docs about the code are READMEs next to it.
 
@@ -38,7 +39,8 @@ pnpm --filter @knit-designer/docs dev            # serve the docs site at http:/
 ```sh
 pnpm check                              # every check on every project
 pnpm --filter <project> run <script>    # one check on one project: lint, format:check,
-                                        # assist:check, typecheck, knip, test, build
+                                        # assist:check, typecheck, knip, typedoc:check, test,
+                                        # build
 pnpm format                             # apply Biome formatting everywhere
 pnpm assist                             # apply Biome assists (import order) everywhere
 pnpm -r run build                       # build every project
@@ -65,3 +67,7 @@ pnpm clean                              # remove node_modules/ and build and tes
 
 Read [CODING_CONVENTIONS.md](CODING_CONVENTIONS.md), from its table of contents, before writing or
 changing code or tests.
+
+CODING_CONVENTIONS.md holds only the design principles and conventions that apply to every
+project. A convention for one project or directory, including how to use its own tools and
+scripts, goes in an AGENTS.md in that directory.
