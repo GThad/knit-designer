@@ -1,46 +1,16 @@
-# Determines each pull request's automerge status: whether GitHub merges it by
-# itself or it waits for the maintainer. It does so by determining the pull
-# request's risk. A low-risk pull request gets auto-merge, so GitHub merges it
-# once every required check passes, the AI review included; a high-risk one
-# has auto-merge turned off and waits for the maintainer to merge it by hand.
-#
-# Risk is decided here, never by the implementing agent or the issue's
-# author, in three layers. A high risk from one layer is final:
-# - Path rules: a pull request from a fork, or one that changes a file owned
-#   in .github/CODEOWNERS, is high risk.
-# - Hard flags: patterns in the diff that are high risk by themselves, found
-#   by scripts/determine-risk (a binary that isn't an image, a file too large
-#   to read, a change to which example pattern files exist).
-# - The judge: Claude reads the diff, the title and the description, with the
-#   diff's soft flags and facts from the same script, and judges them by
-#   .github/agent-prompts/determine-risk.md. It asks sub-agents one question
-#   each, has another sub-agent validate each answer, and only a pull request
-#   with a clear validated answer to every one is low risk.
-#
-# It runs only once the pull request's head commit has passed its checks, its
-# AI review and its description check, so the judge never judges a commit that
-# can't merge anyway. It starts when one of those workflows completes, and the
-# last of them to complete finds them all passed. Until then the status is
-# pending. A description edit runs PR Checks again, and with it this workflow.
-#
-# It runs on workflow_run, so the workflow, the CODEOWNERS file, the script
-# and the prompt all come from the default branch: a pull request can't change
-# how its own risk is determined. It never checks out or runs the pull
-# request's code.
-#
-# The result is the `automerge-status` commit status on the pull request's
-# head commit, posted with the gate app's token: success with the risk as its
-# description (both risks pass, as a high-risk pull request must still be
-# mergeable by hand), or error if the gate failed. The ruleset requires that
-# status from the gate app, so nothing else can post it. The app's token also
-# turns auto-merge on or off; a merge made with GITHUB_TOKEN wouldn't start
-# the workflows that run on main.
+# Decides whether each pull request merges by itself or waits for the
+# maintainer, by determining its risk (README.md's Merging section says how).
+# It runs from the default branch once the pull request's checks have passed,
+# so the judge only judges a commit that can merge and a pull request can't
+# change its own gate.
 name: Determine Automerge Status
 
 on:
   workflow_run:
     # Their names, which must match theirs. PR Checks runs again when the
-    # description is edited, which the verdict depends on.
+    # description is edited, which the verdict depends on. completed is any
+    # conclusion, a failure too: Find the Pull Request checks that all three
+    # succeeded.
     workflows: [Code Checks, AI Review, PR Checks]
     types: [completed]
 
@@ -93,12 +63,19 @@ jobs:
       # The latest run of each gating workflow on the commit, by the
       # pull_request event. One that hasn't started or finished means waiting
       # for it; one that didn't succeed means waiting for a fix or a rerun. A
-      # skipped one passes: the AI review skips a fork's pull request, which
-      # the path rules make high risk anyway.
+      # fork's pull request doesn't wait: the AI review always fails it, and the
+      # path rules make it high risk without a judge.
       - name: Check the Gating Workflows
         id: checks
         if: steps.find.outputs.pr != ''
+        env:
+          HEAD_REPO: ${{ steps.find.outputs.head-repo }}
         run: |
+          if [ "$HEAD_REPO" != "$GH_REPO" ]; then
+            echo "From a fork: high risk without waiting for the checks." >>"$GITHUB_STEP_SUMMARY"
+            echo "ready=true" >>"$GITHUB_OUTPUT"
+            exit 0
+          fi
           runs="$(gh api --paginate "repos/$GH_REPO/actions/runs?head_sha=$HEAD_SHA&event=pull_request&per_page=100" \
             --jq '.workflow_runs[] | {name, status, conclusion, created_at}' | jq -s .)"
           ready=true
@@ -108,7 +85,7 @@ jobs:
               | if . == null then "not started" elif .status != "completed" then .status else .conclusion end
             ' <<<"$runs")"
             echo "- $name: $result" >>"$GITHUB_STEP_SUMMARY"
-            if [ "$result" != success ] && [ "$result" != skipped ]; then
+            if [ "$result" != success ]; then
               ready=false
             fi
           done
@@ -140,6 +117,13 @@ jobs:
           -f state=pending -f context=automerge-status
           -f description="Waiting for the checks and the AI review to pass" -f target_url="$RUN_URL"
 
+  # Decides the risk in three layers, a high risk from one being final: the
+  # path rules (a fork, a file owned in CODEOWNERS), the hard flags of
+  # scripts/determine-risk, and the judge. The result is the automerge-status
+  # commit status on the head commit: success with the risk as its description
+  # (both risks pass, as a high-risk pull request must still be mergeable by
+  # hand), or error if the gate failed. The ruleset requires that status from
+  # the gate app, so nothing else can post it.
   determine-automerge-status:
     name: Determine Automerge Status
     needs: find-pull-request
@@ -156,6 +140,9 @@ jobs:
       HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
+      # The app's token posts the status and turns auto-merge on or off: a
+      # merge made with GITHUB_TOKEN wouldn't start the workflows that run on
+      # main.
       - name: Get the Gate App's Token
         id: gate-app
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
@@ -172,7 +159,8 @@ jobs:
           gh api "repos/$GH_REPO/statuses/$HEAD_SHA" --silent
           -f state=pending -f context=automerge-status
           -f description="Determining risk" -f target_url="$RUN_URL"
-      # The default branch: the default for workflow_run.
+      # The default branch, the default for workflow_run: never the pull
+      # request's code.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
