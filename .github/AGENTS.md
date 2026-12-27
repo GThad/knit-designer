@@ -12,4 +12,5 @@
   `ubuntu-latest`.
 - Set up Node, pnpm and the dependencies with `./.github/actions/setup`.
 - A check step runs the project's pnpm script, so it's the same command locally and in CI.
-- A workflow that runs on `pull_request_target` never checks out or runs the pull request's code.
+- A workflow that runs on `pull_request_target` or `workflow_run` never checks out or runs the pull
+  request's code.

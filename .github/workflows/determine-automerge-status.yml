@@ -17,9 +17,15 @@
 #   each, has another sub-agent validate each answer, and only a pull request
 #   with a clear validated answer to every one is low risk.
 #
-# It runs on pull_request_target, so the workflow, the CODEOWNERS file, the
-# script and the prompt all come from the base branch: a pull request can't
-# change how its own risk is determined. It never checks out or runs the pull
+# It runs only once the pull request's head commit has passed its checks, its
+# AI review and its description check, so the judge never judges a commit that
+# can't merge anyway. It starts when one of those workflows completes, and the
+# last of them to complete finds them all passed. Until then the status is
+# pending. A description edit runs PR Checks again, and with it this workflow.
+#
+# It runs on workflow_run, so the workflow, the CODEOWNERS file, the script
+# and the prompt all come from the default branch: a pull request can't change
+# how its own risk is determined. It never checks out or runs the pull
 # request's code.
 #
 # The result is the `automerge-status` commit status on the pull request's
@@ -32,21 +38,112 @@
 name: Determine Automerge Status
 
 on:
-  pull_request_target:
-    # edited: the description names the issue that the verdict depends on.
-    types: [opened, synchronize, reopened, ready_for_review, edited]
+  workflow_run:
+    # Their names, which must match theirs. PR Checks runs again when the
+    # description is edited, which the verdict depends on.
+    workflows: [Code Checks, AI Review, PR Checks]
+    types: [completed]
 
 permissions:
   contents: read
 
-# A new event cancels the previous run's verdict for the pull request.
+# A newer completion for the same branch cancels the previous run: it sees at
+# least as many checks finished, and the latest description.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  group: ${{ github.workflow }}-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}
   cancel-in-progress: true
 
 jobs:
+  # Finds the open pull request whose head is the commit the completed run
+  # checked, and whether every workflow that gates it has passed on that
+  # commit. workflow_run lists no pull request for a fork's commit, so the pull
+  # request is looked up by its head. A commit that is no longer a pull
+  # request's head is left alone: its pull request's newer commit has runs of
+  # its own.
+  find-pull-request:
+    name: Find the Pull Request
+    if: github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      pull-requests: read
+    outputs:
+      pr: ${{ steps.find.outputs.pr }}
+      head-repo: ${{ steps.find.outputs.head-repo }}
+      changed-files: ${{ steps.find.outputs.changed-files }}
+      ready: ${{ steps.checks.outputs.ready }}
+    env:
+      GH_REPO: ${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
+      HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - name: Find the Pull Request
+        id: find
+        run: |
+          pr="$(gh api --paginate "repos/$GH_REPO/pulls?state=open&per_page=100" \
+            --jq '.[] | select(.head.sha == env.HEAD_SHA) | .number' | head -n 1)"
+          if [ -z "$pr" ]; then
+            echo "No open pull request has $HEAD_SHA as its head." >>"$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          gh api "repos/$GH_REPO/pulls/$pr" --jq '
+            "pr=\(.number)", "head-repo=\(.head.repo.full_name)", "changed-files=\(.changed_files)"
+          ' >>"$GITHUB_OUTPUT"
+      # The latest run of each gating workflow on the commit, by the
+      # pull_request event. One that hasn't started or finished means waiting
+      # for it; one that didn't succeed means waiting for a fix or a rerun. A
+      # skipped one passes: the AI review skips a fork's pull request, which
+      # the path rules make high risk anyway.
+      - name: Check the Gating Workflows
+        id: checks
+        if: steps.find.outputs.pr != ''
+        run: |
+          runs="$(gh api --paginate "repos/$GH_REPO/actions/runs?head_sha=$HEAD_SHA&event=pull_request&per_page=100" \
+            --jq '.workflow_runs[] | {name, status, conclusion, created_at}' | jq -s .)"
+          ready=true
+          for name in "Code Checks" "AI Review" "PR Checks"; do
+            result="$(jq -r --arg name "$name" '
+              [.[] | select(.name == $name)] | max_by(.created_at)
+              | if . == null then "not started" elif .status != "completed" then .status else .conclusion end
+            ' <<<"$runs")"
+            echo "- $name: $result" >>"$GITHUB_STEP_SUMMARY"
+            if [ "$result" != success ] && [ "$result" != skipped ]; then
+              ready=false
+            fi
+          done
+          echo "ready=$ready" >>"$GITHUB_OUTPUT"
+
+  # Keeps the verdict pending while a gating workflow hasn't passed.
+  wait-for-the-checks:
+    name: Wait for the Checks
+    needs: find-pull-request
+    if: needs.find-pull-request.outputs.pr != '' && needs.find-pull-request.outputs.ready != 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Get the Gate App's Token
+        id: gate-app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.GATE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.GATE_APP_PRIVATE_KEY }}
+          permission-statuses: write
+      - name: Mark the Verdict Waiting
+        env:
+          GH_TOKEN: ${{ steps.gate-app.outputs.token }}
+          GH_REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: >-
+          gh api "repos/$GH_REPO/statuses/$HEAD_SHA" --silent
+          -f state=pending -f context=automerge-status
+          -f description="Waiting for the checks and the AI review to pass" -f target_url="$RUN_URL"
+
   determine-automerge-status:
     name: Determine Automerge Status
+    needs: find-pull-request
+    if: needs.find-pull-request.outputs.ready == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -55,8 +152,8 @@ jobs:
       issues: read
     env:
       GH_REPO: ${{ github.repository }}
-      PR: ${{ github.event.pull_request.number }}
-      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      PR: ${{ needs.find-pull-request.outputs.pr }}
+      HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
       - name: Get the Gate App's Token
@@ -75,7 +172,7 @@ jobs:
           gh api "repos/$GH_REPO/statuses/$HEAD_SHA" --silent
           -f state=pending -f context=automerge-status
           -f description="Determining risk" -f target_url="$RUN_URL"
-      # The base branch: the default for pull_request_target.
+      # The default branch: the default for workflow_run.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -84,8 +181,8 @@ jobs:
         id: rules
         env:
           GH_TOKEN: ${{ github.token }}
-          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
-          CHANGED_FILES: ${{ github.event.pull_request.changed_files }}
+          HEAD_REPO: ${{ needs.find-pull-request.outputs.head-repo }}
+          CHANGED_FILES: ${{ needs.find-pull-request.outputs.changed-files }}
         run: |
           if [ "$HEAD_REPO" != "$GH_REPO" ]; then
             echo "reason=It comes from a fork." >>"$GITHUB_OUTPUT"
@@ -158,10 +255,11 @@ jobs:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           # The job's read-only token, enough to read the pull request and its
           # issue. Without it the action exchanges an OIDC token for the
-          # Claude app's, which is refused on pull_request_target.
+          # Claude app's, which needs the id-token permission this job doesn't
+          # grant.
           github_token: ${{ github.token }}
           prompt: |
-            Follow the instructions in .github/agent-prompts/determine-risk.md for pull request ${{ github.event.pull_request.number }} in ${{ github.repository }}, at commit ${{ github.event.pull_request.head.sha }}.
+            Follow the instructions in .github/agent-prompts/determine-risk.md for pull request ${{ needs.find-pull-request.outputs.pr }} in ${{ github.repository }}, at commit ${{ github.event.workflow_run.head_sha }}.
 
             The base branch is checked out in the working directory. The images the pull request adds or changes are saved under ${{ runner.temp }}/pr-images, at their paths.
 
