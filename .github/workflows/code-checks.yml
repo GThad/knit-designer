@@ -65,8 +65,8 @@ jobs:
             run: pnpm --filter "./pattern-core" run typecheck
           - name: Find Dead Code
             run: pnpm --filter "./pattern-core" run knip
-          - name: Check the Public API
-            run: pnpm --filter "./pattern-core" run api:check
+          - name: Validate TypeDoc Comments
+            run: pnpm --filter "./pattern-core" run typedoc:check
           - name: Unit Tests
             run: pnpm --filter "./pattern-core" run test
 

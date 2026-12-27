@@ -39,7 +39,7 @@ pnpm --filter @knit-designer/docs dev            # serve the docs site at http:/
 ```sh
 pnpm check                              # every check on every project
 pnpm --filter <project> run <script>    # one check on one project: lint, format:check,
-                                        # assist:check, typecheck, knip, api:check, test,
+                                        # assist:check, typecheck, knip, typedoc:check, test,
                                         # build
 pnpm format                             # apply Biome formatting everywhere
 pnpm assist                             # apply Biome assists (import order) everywhere

@@ -4,6 +4,7 @@
 // dependency here.
 const TYPEDOC_TYPESCRIPT = "6.0.3";
 
+// biome-ignore lint/style/useNamingConvention: pnpm reads the hooks from an export with this name.
 export const hooks = {
 	readPackage: (manifest) => {
 		if (manifest.name !== "typedoc") {

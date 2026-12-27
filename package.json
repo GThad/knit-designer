@@ -14,7 +14,7 @@
 		"assist:check": "biome check --linter-enabled=false --formatter-enabled=false *.json *.jsonc *.ts .pnpmfile.mjs",
 		"typecheck": "tsc -p tsconfig.json",
 		"knip": "knip --workspace .",
-		"check": "pnpm -r --include-workspace-root --workspace-concurrency=1 run \"/^(lint|format:check|assist:check|typecheck|knip|api:check|test|build)$/\"",
+		"check": "pnpm -r --include-workspace-root --workspace-concurrency=1 run \"/^(lint|format:check|assist:check|typecheck|knip|typedoc:check|test|build)$/\"",
 		"format": "biome check --linter-enabled=false --assist-enabled=false --write",
 		"assist": "biome check --linter-enabled=false --formatter-enabled=false --write",
 		"test:e2e": "pnpm -r --if-present run test:e2e",

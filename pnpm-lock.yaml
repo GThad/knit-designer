@@ -184,7 +184,7 @@ settings:
 overrides:
   '@astrojs/starlight>@astrojs/mdx': 8.1.6
 
-pnpmfileChecksum: sha256-SRAipysenRgSzXzDlcSlh1vP0n4dgI9asby/uoDUqcg=
+pnpmfileChecksum: sha256-vufAniqUdSU3nXhjJGX5SFe1vBXaI53C0ZgRgDKt36k=
 
 importers:
 

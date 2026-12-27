@@ -8,7 +8,7 @@
 		"assist:check": "biome check --linter-enabled=false --formatter-enabled=false",
 		"typecheck": "tsc -b tsconfig.json test",
 		"knip": "knip",
-		"api:check": "typedoc",
+		"typedoc:check": "typedoc",
 		"test": "vitest run --coverage"
 	},
 	"exports": {
