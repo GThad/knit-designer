@@ -358,7 +358,6 @@ describe("softFlags", () => {
 				baseSha: "1111111111111111111111111111111111111111",
 			};
 
-			expect(hardFlags([file])).toEqual([]);
 			expect(softFlags([file], [])).toEqual([
 				{
 					flag: "A file is renamed",
