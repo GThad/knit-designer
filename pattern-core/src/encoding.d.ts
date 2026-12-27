@@ -7,6 +7,7 @@ interface TextDecoder {
 	readonly decode: (input: Uint8Array) => string;
 }
 
+// biome-ignore lint/style/useNamingConvention: the runtime's global is named TextDecoder.
 declare const TextDecoder: new (
 	label?: string,
 	options?: { readonly fatal?: boolean },
@@ -16,4 +17,5 @@ interface TextEncoder {
 	readonly encode: (input: string) => Uint8Array;
 }
 
+// biome-ignore lint/style/useNamingConvention: the runtime's global is named TextEncoder.
 declare const TextEncoder: new () => TextEncoder;

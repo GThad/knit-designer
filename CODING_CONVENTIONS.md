@@ -112,12 +112,13 @@ Bad:
 ```ts
 // Named for the mechanism, and does its own IO: a caller with bytes from
 // elsewhere (a drop, a test) can't use it.
-export const parsePatternJson = async (path: string): Promise<Pattern> =>
-	JSON.parse(await readFile(path, "utf8"));
+export async function parsePatternJson(path: string): Promise<Pattern> {
+	return JSON.parse(await readFile(path, "utf8"));
+}
 
 // A setting as a module constant: no caller can change it.
 const ROWS_PER_PAGE = 40;
-export const chart = (piece: Piece): Chart => …;
+export function chart(piece: Piece): Chart { … }
 
 // Exported for its type, so callers can depend on the schema itself too.
 export const PATTERN_SCHEMA = Type.Cyclic(DEFINITIONS, "pattern");
@@ -127,7 +128,7 @@ Good:
 
 ```ts
 // Named for what it does for the caller; takes bytes and does no IO.
-export const read = (bytes: Uint8Array): ReadResult => …;
+export function read(bytes: Uint8Array): ReadResult { … }
 
 // The caller does the IO.
 const result = read(await readFile(path));
@@ -137,7 +138,7 @@ export interface ChartOptions {
 	readonly rowsPerPage: number;
 }
 const DEFAULT_CHART_OPTIONS: ChartOptions = { rowsPerPage: 40 };
-export const chart = (piece: Piece, options: Partial<ChartOptions> = {}): Chart => …;
+export function chart(piece: Piece, options: Partial<ChartOptions> = {}): Chart { … }
 
 // The type is exported; the schema it comes from stays private.
 const PATTERN_SCHEMA = Type.Cyclic(DEFINITIONS, "pattern");
@@ -314,20 +315,20 @@ Bad:
 
 ```ts
 // Only builds an object.
-const readIssue = (rule: ReadRule, message: string, path: string): ReadIssue => ({
-	rule,
-	message,
-	path,
-});
+function readIssue(rule: ReadRule, message: string, path: string): ReadIssue {
+	return { rule, message, path };
+}
 
 // No arguments, same value every time.
-const emptyPiece = (): Piece => ({ slug: "", label: "", segments: [] });
+function emptyPiece(): Piece {
+	return { slug: "", label: "", segments: [] };
+}
 
 // Names a type TypeBox already exports.
 type PatternSchema = ReturnType<typeof Type.Cyclic<typeof DEFINITIONS, "pattern">>;
 
 // Wraps its result for read() to unwrap on the next line.
-const decode = (bytes: Uint8Array): { ok: true; text: string } | { ok: false; issue: ReadIssue } => …;
+function decode(bytes: Uint8Array): { ok: true; text: string } | { ok: false; issue: ReadIssue } { … }
 const decoded = decode(bytes);
 if (!decoded.ok) return { ok: false, issues: [decoded.issue] };
 ```
@@ -345,8 +346,9 @@ const EMPTY_PIECE: Piece = { slug: "", label: "", segments: [] };
 const PATTERN_SCHEMA: TCyclic<typeof DEFINITIONS, "pattern"> = Type.Cyclic(DEFINITIONS, "pattern");
 
 // A helper that holds real logic, shared by the resolver and the chart.
-const stitchesWorked = (row: Row): number =>
-	row.operations.reduce((total, { stitch, times }) => total + STITCHES_WORKED[stitch] * times, 0);
+function stitchesWorked(row: Row): number {
+	return row.operations.reduce((total, { stitch, times }) => total + STITCHES_WORKED[stitch] * times, 0);
+}
 ```
 
 ### 8. Name in the Domain's Plain Words, One Meaning per Word
@@ -401,7 +403,7 @@ Bad:
  * @param bytes - A Uint8Array.
  * @returns A ReadResult.
  */
-export const read = (bytes: Uint8Array): ReadResult => …;
+export function read(bytes: Uint8Array): ReadResult { … }
 
 // We compile the validator at import rather than lazily: we measured both,
 // and decided that CSP isn't a concern because the app ships its own page.
@@ -419,7 +421,7 @@ Good:
  * result. See the {@link https://www.rfc-editor.org/rfc/rfc6901 | JSON Pointer}
  * spec for issues' paths.
  */
-export const read = (bytes: Uint8Array): ReadResult => …;
+export function read(bytes: Uint8Array): ReadResult { … }
 
 // Compiled once, when this module loads.
 const PATTERN_VALIDATOR = Compile(PATTERN_SCHEMA);
@@ -560,7 +562,6 @@ Config: // Flat functions with several cases run past the default of 50 lines
 
 ## TypeScript Conventions
 
-- Module-level constants are CONSTANT_CASE; functions are camelCase `const` arrow functions.
 - JSON formats use camelCase for keys and the values they define; author-written slugs are
   kebab-case.
 - A vocabulary is an `as const` array, its type `(typeof NAMES)[number]`, and tables over it
@@ -573,19 +574,15 @@ Bad:
 
 ```ts
 /** Segment types. */
-export enum SegmentType {         // an enum, not a vocabulary array
-	CastOn = "cast_on",           // snake_case in the format
+export enum SegmentType { // an enum, not a vocabulary array
+	CastOn = "cast_on", // snake_case in the format
 	BindOff = "bind_off",
 }
 
-export const defaultRowsPerPage = 40;   // a module constant in camelCase
-
-export function rowCount(segment: Segment) { … }   // a function declaration
-
 interface Segment {
-	type: SegmentType;            // not readonly
-	span: [number, number];       // a mutable tuple
-	slug: string;                 // "Left_Sleeve": an author's slug not in kebab-case
+	type: SegmentType; // not readonly
+	span: [number, number]; // a mutable tuple
+	slug: string; // "Left_Sleeve": an author's slug not in kebab-case
 }
 
 /**
@@ -618,7 +615,7 @@ interface Segment {
  * @param segment - The segment to count.
  * @returns The number of rows, counting each repeat of a row repeat.
  */
-export const rowCount = (segment: Segment): number => …;
+export function rowCount(segment: Segment): number { … }
 ```
 
 ## Testing Conventions

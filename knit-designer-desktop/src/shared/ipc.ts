@@ -1,5 +1,5 @@
 /** IPC channel names, shared by the main process, preload and renderer. */
-export const ipcChannels = {
+export const IPC_CHANNELS = {
 	getAppVersion: "app:get-version",
 } as const;
 

@@ -1,7 +1,7 @@
 import { FORMAT_VERSION } from "@knit-designer/pattern-core";
 import { useEffect, useState } from "react";
 
-const text = {
+const TEXT = {
 	title: "Knit Designer",
 	formatVersion: "Pattern format version",
 	appVersion: "App version",
@@ -9,20 +9,20 @@ const text = {
 	unknown: "unknown",
 };
 
-export const App = () => {
-	const [appVersion, setAppVersion] = useState(text.loading);
+export function App() {
+	const [appVersion, setAppVersion] = useState(TEXT.loading);
 
 	useEffect(() => {
 		globalThis.knit.getAppVersion().then(setAppVersion, () => {
-			setAppVersion(text.unknown);
+			setAppVersion(TEXT.unknown);
 		});
 	}, []);
 
 	return (
 		<main>
-			<h1>{text.title}</h1>
-			<p>{`${text.formatVersion} ${FORMAT_VERSION}`}</p>
-			<p>{`${text.appVersion} ${appVersion}`}</p>
+			<h1>{TEXT.title}</h1>
+			<p>{`${TEXT.formatVersion} ${FORMAT_VERSION}`}</p>
+			<p>{`${TEXT.appVersion} ${appVersion}`}</p>
 		</main>
 	);
-};
+}

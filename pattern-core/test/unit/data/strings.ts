@@ -14,7 +14,7 @@ interface NonJson {
 const STRINGS = fc.oneof(fc.string(), fc.string({ unit: "binary" }));
 
 /** JSON.parse's message for a string, or nothing for JSON. */
-const parseError = (string: string): string | undefined => {
+function parseError(string: string): string | undefined {
 	try {
 		JSON.parse(string);
 		return undefined;
@@ -24,18 +24,18 @@ const parseError = (string: string): string | undefined => {
 		}
 		throw thrown;
 	}
-};
+}
 
 /** The byte order mark, which some tools start a UTF-8 file with. */
 const BOM = "\ufeff";
 
 /** A string as read decodes it: UTF-8's decoder drops a leading byte order mark. */
-const decoded = (string: string): string => {
+function decoded(string: string): string {
 	if (string.startsWith(BOM)) {
 		return string.slice(BOM.length);
 	}
 	return string;
-};
+}
 
 /**
  * Any string but JSON, the empty string included, and some with a byte order
