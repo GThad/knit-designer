@@ -164,11 +164,17 @@ layers, and a high risk from one is final:
    validated answers are clear. The judge only returns `low` or `high` and a reason.
 
 A low-risk PR gets auto-merge, so GitHub merges it once every required check passes; a high-risk
-one waits for the maintainer to merge it by hand. The workflow runs on `pull_request_target`, so it,
-CODEOWNERS, the script and the prompt come from `main` and a PR can't change how its own risk is
-decided. It reports the result as the `automerge-status` commit status, posted by the gate's GitHub
-App, whose token also turns auto-merge on or off; the app's Client ID and private key are the
-`GATE_APP_CLIENT_ID` and `GATE_APP_PRIVATE_KEY` secrets. Don't turn auto-merge on or off yourself.
+one waits for the maintainer to merge it by hand. The workflow only determines the risk of a head
+commit that has passed `Code Checks`, `AI Review` and `PR Checks`, so the judge isn't run on a
+commit that can't merge anyway: it starts on `workflow_run` when one of them completes, and until
+all have passed the status is pending. A PR from a fork, which `AI Review` always fails, is decided
+at once as high risk. Editing the description withdraws the verdict at once (auto-merge goes off
+and the status goes back to pending, cancelling a judge still reading the old description), and
+`PR Checks`, which runs again, starts the gate on the new one. The workflow, CODEOWNERS, the script
+and the prompt come from `main`, so a PR can't change how its own risk is decided. It reports the result as the `automerge-status`
+commit status, posted by the gate's GitHub App, whose token also turns auto-merge on or off; the
+app's Client ID and private key are the `GATE_APP_CLIENT_ID` and `GATE_APP_PRIVATE_KEY` secrets.
+Don't turn auto-merge on or off yourself.
 
 **Coverage.** Each package's `test` script runs Vitest with V8 coverage and prints a table of the
 statements, branches, functions and lines of its `src/` that the unit tests run. CI's `Unit Tests`

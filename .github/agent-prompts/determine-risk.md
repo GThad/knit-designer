@@ -132,18 +132,20 @@ Wait for every validator to return, and use the validated answers.
    that changes is exercised by tests that would fail if it were wrong: read
    the tests that depend on the module to see whether they do. A refactor that
    keeps behavior, under tests that already cover it, needs no new tests.
-3. **Detectability.** If the change were wrong, would a check fail? Name the
-   test or lint rule that would, from the base branch's files: the tests, and
-   the configuration of Biome, TypeScript and knip. A behavior change that no
-   test exercises, or a change none of the checks can see, is a `concern`. How
-   code fails is behavior too: a change to what happens on bad input, such as
-   recursion made a loop (a stack overflow becomes a hang) or a bound or guard
-   changed, is a `concern` unless a test exercises that input, even if today's
-   data never produces it. A deleted or weakened test is a `concern` unless
-   what it checked is still checked: read the remaining tests to see. A
-   suppression is not a `concern` by itself: judge what it lets through as if
-   the rule it silences didn't exist, such as a debug log (harmless) or a type
-   error (a bug the types no longer catch).
+3. **Detectability.** If the change were wrong, would a check fail? Every check
+   and the AI review have already passed on this commit, so ask whether one
+   would have failed for a wrong version of it. Name the test or lint rule that
+   would, from the base branch's files: the tests, and the configuration of
+   Biome, TypeScript and knip. A behavior change that no test exercises, or a
+   change none of the checks can see, is a `concern`. How code fails is behavior
+   too: a change to what happens on bad input, such as recursion made a loop (a
+   stack overflow becomes a hang) or a bound or guard changed, is a `concern`
+   unless a test exercises that input, even if today's data never produces it. A
+   deleted or weakened test is a `concern` unless what it checked is still
+   checked: read the remaining tests to see. A suppression is not a `concern` by
+   itself: judge what it lets through as if the rule it silences didn't exist,
+   such as a debug log (harmless) or a type error (a bug the types no longer
+   catch).
 4. **Reversibility.** Can a revert undo it completely? Pure code can be. A
    change that has a side effect that a revert doesn't undo is not reversible:
    what gets written to files, a change of format or of stored data, anything
