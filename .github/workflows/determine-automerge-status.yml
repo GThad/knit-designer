@@ -9,7 +9,8 @@
 # - Path rules: a pull request from a fork, or one that changes a file owned
 #   in .github/CODEOWNERS, is high risk.
 # - Hard flags: patterns in the diff that are high risk by themselves, found
-#   by scripts/determine-risk (a deleted test file, a file it can't inspect).
+#   by scripts/determine-risk (a binary that isn't an image, a file too large
+#   to read, a change to which example pattern files exist).
 # - The judge: Claude reads the diff, the title and the description, with the
 #   diff's soft flags and facts from the same script, and judges them by
 #   .github/agent-prompts/determine-risk.md. It asks sub-agents one question
