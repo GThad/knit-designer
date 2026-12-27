@@ -41,12 +41,21 @@ describe("unownedPolicyFiles", () => {
 			]);
 		});
 	});
-});
 
-describe("unownedPolicyFiles, given what runs code on a machine", () => {
-	it("lists editor and container settings, package manager files and shell scripts that nobody owns", () => {
-		expect(
-			unownedPolicyFiles("/docs/ @owner", [
+	describe("given what runs code on a machine", () => {
+		it("lists editor and container settings, package manager files and shell scripts that nobody owns", () => {
+			expect(
+				unownedPolicyFiles("/docs/ @owner", [
+					".vscode/tasks.json",
+					".devcontainer/devcontainer.json",
+					".npmrc",
+					".pnpmfile.cjs",
+					"deploy.sh",
+					"tools/Dockerfile.dev",
+					"Makefile",
+					"tools/notes.txt",
+				]),
+			).toEqual([
 				".vscode/tasks.json",
 				".devcontainer/devcontainer.json",
 				".npmrc",
@@ -54,17 +63,8 @@ describe("unownedPolicyFiles, given what runs code on a machine", () => {
 				"deploy.sh",
 				"tools/Dockerfile.dev",
 				"Makefile",
-				"tools/notes.txt",
-			]),
-		).toEqual([
-			".vscode/tasks.json",
-			".devcontainer/devcontainer.json",
-			".npmrc",
-			".pnpmfile.cjs",
-			"deploy.sh",
-			"tools/Dockerfile.dev",
-			"Makefile",
-		]);
+			]);
+		});
 	});
 });
 

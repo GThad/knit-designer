@@ -399,18 +399,18 @@ describe("factsOf", () => {
 			});
 		});
 	});
-});
 
-describe("factsOf, given an image and other binary files", () => {
-	it("lists the image, for the judge to look at", () => {
-		const binary = { additions: 0, deletions: 0, patch: null };
-		const files = [
-			{ ...changed("assets/logo.png"), ...binary, status: "added" },
-			{ ...changed("assets/old.png"), ...binary, status: "removed" },
-			{ ...changed("assets/decoder.wasm"), ...binary, status: "added" },
-		];
+	describe("given an image and other binary files", () => {
+		it("lists the image, for the judge to look at", () => {
+			const binary = { additions: 0, deletions: 0, patch: null };
+			const files = [
+				{ ...changed("assets/logo.png"), ...binary, status: "added" },
+				{ ...changed("assets/old.png"), ...binary, status: "removed" },
+				{ ...changed("assets/decoder.wasm"), ...binary, status: "added" },
+			];
 
-		expect(factsOf(files, []).images).toEqual(["assets/logo.png"]);
+			expect(factsOf(files, []).images).toEqual(["assets/logo.png"]);
+		});
 	});
 });
 
