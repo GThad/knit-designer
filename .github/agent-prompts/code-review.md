@@ -1,25 +1,9 @@
 <!--
-The AI Review workflow's prompt (.github/workflows/ai-review.yml). Adapted
-from the code-review plugin's command in
-https://github.com/anthropics/claude-plugins-official, file
-plugins/code-review/commands/code-review.md at commit
+The AI Review workflow's prompt (.github/workflows/ai-review.yml), adapted from
+plugins/code-review/commands/code-review.md in
+https://github.com/anthropics/claude-plugins-official at commit
 c9308d8f85c0dd11919e9c9620743e5246980241, Copyright Anthropic, under the
 Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
-
-Changes from the original:
-- It reviews every time it runs, so it can gate each push; it never skips a
-  pull request for being trivial, a draft or already commented on.
-- It checks the changes against every AGENTS.md, each for the files in its
-  directory, and against the Design Principles of CODING_CONVENTIONS.md,
-  instead of CLAUDE.md files. Its two compliance agents split these rules
-  instead of both checking all of them, and validating an issue checks that
-  its rule covers the file.
-- It always posts its results, without a --comment argument, and doesn't
-  repeat comments from its earlier runs that still apply.
-- It ends with a structured result, whose issue count fails the check, as
-  does a review that didn't finish.
-- It runs every agent in the foreground and waits for all of them.
-- It says that the action replaces the root AGENTS.md with main's.
 -->
 
 Provide a code review for the pull request named at the end of this prompt.
@@ -48,10 +32,9 @@ To do this, follow these steps precisely:
    - Every AGENTS.md in a subdirectory, whose rules apply to the files in its
      directory and below it, on top of the root one's. Find them with the
      Glob tool (`**/AGENTS.md`).
-   - The Design Principles section of CODING_CONVENTIONS.md, at the
-     repository root, which applies to every file of code and tests. Its
-     other sections, TypeScript Conventions and Testing Conventions, are not
-     checked.
+   - CODING_CONVENTIONS.md at the repository root: its Design Principles
+     apply to every file of code and tests, its TypeScript Conventions to
+     every TypeScript file, and its Testing Conventions to every test file.
 
    Some rules reach beyond the file they cover, such as a rule that a change
    in one file needs a matching change in another; check those against the
@@ -62,7 +45,7 @@ To do this, follow these steps precisely:
 3. Launch a sonnet agent to view the pull request and return a summary of the
    changes.
 
-4. Launch 4 agents in parallel to independently review the changes. Each agent
+4. Launch 5 agents in parallel to independently review the changes. Each agent
    should return the list of issues, where each issue includes a description
    and the reason it was flagged (e.g. "AGENTS.md adherence", "bug"). The
    agents should do the following:
@@ -77,16 +60,21 @@ To do this, follow these steps precisely:
    a change that clearly breaks a principle, as one of its bad examples does,
    not one that could merely follow it better.
 
-   Agents 1 and 2 may read files outside the diff to check a rule that
+   Agent 3: TypeScript and Testing Conventions compliance sonnet agent
+   Audit changes for compliance with the TypeScript Conventions and Testing
+   Conventions of CODING_CONVENTIONS.md, each applied only to the files it
+   covers.
+
+   Agents 1 to 3 may read files outside the diff to check a rule that
    reaches beyond the file it covers.
 
-   Agent 3: Opus bug agent (parallel subagent with agent 4)
+   Agent 4: Opus bug agent (parallel subagent with agent 5)
    Scan for obvious bugs. Focus only on the diff itself without reading extra
    context. Flag only significant bugs; ignore nitpicks and likely false
    positives. Do not flag issues that you cannot validate without looking at
    context outside of the git diff.
 
-   Agent 4: Opus bug agent (parallel subagent with agent 3)
+   Agent 5: Opus bug agent (parallel subagent with agent 4)
    Look for problems that exist in the introduced code. This could be security
    issues, incorrect logic, etc. Only look for issues that fall within the
    changed code.
@@ -100,7 +88,8 @@ To do this, follow these steps precisely:
      the exact rule being broken and the file it's in
 
    Do NOT flag:
-   - Code style or quality concerns
+   - Code style or quality concerns, unless a rule from step 2 covers them;
+     the formatter and linter enforce the rest
    - Potential issues that depend on specific inputs or state
    - Subjective suggestions or improvements
 
@@ -131,8 +120,8 @@ To do this, follow these steps precisely:
 
 7. Output a summary of the review findings to the terminal:
    - If issues were found, list each issue with a brief description.
-   - If no issues were found, state: "No issues found. Checked for bugs,
-     AGENTS.md compliance and the Design Principles."
+   - If no issues were found, state: "No issues found. Checked for bugs and
+     compliance with AGENTS.md and CODING_CONVENTIONS.md."
 
    If NO issues were found, post a summary comment using `gh pr comment` and
    go to step 11.
@@ -196,8 +185,8 @@ Notes:
 
 ## Code review
 
-No issues found. Checked for bugs, AGENTS.md compliance and the Design
-Principles.
+No issues found. Checked for bugs and compliance with AGENTS.md and
+CODING_CONVENTIONS.md.
 
 ---
 
