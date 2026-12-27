@@ -107,12 +107,13 @@ on, checks staged files with Biome; don't bypass it with `--no-verify`.
 
 **AI review.** The `AI Review` workflow (`.github/workflows/ai-review.yml`) has Claude review every
 push to a PR, posting as `github-actions[bot]`, with the prompt in
-`.github/agent-prompts/code-review.md`: a copy of the code-review plugin's command, adapted to check
-against AGENTS.md and to give a result. Claude posts what it finds on the PR, and its `AI Review`
-check fails while it reports issues, so the PR is iterated on until a review of its latest commit
-passes. A review that doesn't finish fails too; rerun it. It reviews against `main`'s AGENTS.md,
-not the PR's, since the PR's head is untrusted. It doesn't affect the PR's risk. PRs from forks and pushes by bots fail it,
-as they get no review.
+`.github/agent-prompts/code-review.md`, checking for bugs and against every AGENTS.md and
+CODING_CONVENTIONS.md. Claude posts what it finds on the PR, and its `AI Review` check fails while
+it reports issues, so the PR is iterated on until a review of its latest commit passes. A review
+that doesn't finish fails too; rerun it. The prompt and rules come from the PR's branch, except the
+root AGENTS.md, which the action replaces with `main`'s; a PR that changes them is high risk, as
+CODEOWNERS owns them. It doesn't affect the PR's risk otherwise. PRs from forks and pushes by bots
+fail it, as they get no review.
 
 **E2E tests.** The `E2E Tests` workflow (`.github/workflows/e2e-tests.yml`) builds the desktop app
 and runs the whole e2e suite under `xvfb-run` on every push to `main`, and can be run by hand on any

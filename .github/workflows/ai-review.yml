@@ -1,14 +1,6 @@
-# Reviews each pull request with Claude Code on every push. The prompt is
-# .github/agent-prompts/code-review.md, a copy of the code-review plugin's
-# command adapted to this repository. Claude posts its findings on the pull
-# request and gives the number of issues it found; the check fails when that
-# number isn't zero, so the pull request is iterated on until a review of its
-# latest commit passes. The review doesn't affect the pull request's risk,
-# which the Determine Automerge Status workflow decides on its own.
-#
-# The prompt is read from the pull request's checkout, so a pull request can
-# change its own review prompt; CODEOWNERS owns .github/, so such a pull
-# request is always high risk and merged by hand.
+# Has Claude review every push to a pull request, with the prompt in
+# .github/agent-prompts/code-review.md, and fails while it finds issues, so
+# they are fixed before the pull request merges.
 name: AI Review
 
 on:
