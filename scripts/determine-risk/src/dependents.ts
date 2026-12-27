@@ -3,10 +3,10 @@
 
 import { posix } from "node:path";
 import type { Dependents } from "./model/signals.ts";
+import { TEST_FILE } from "./utils.ts";
 
 const IMPORT_SPECIFIER =
 	/(?:\bfrom\s*|\bimport\s*\(?\s*)["'](?<specifier>[^"']+)["']/gu;
-const TEST_FILE = /(?:^|\/)test\//u;
 
 /** A package's name for the import that reaches its entry file. */
 const packageName = (specifier: string): string => {
