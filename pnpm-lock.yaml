@@ -309,6 +309,27 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
 
+  scripts/biome-plugins:
+    devDependencies:
+      '@biomejs/biome':
+        specifier: ^2.6.11
+        version: 2.6.11
+      '@biomejs/runtime':
+        specifier: ^2.6.11
+        version: 2.6.11(@biomejs/biome@2.6.11)
+      '@types/node':
+        specifier: ^26.6.12
+        version: 26.6.12
+      knip:
+        specifier: ^6.56.0
+        version: 6.56.0(@clack/prompts@1.9.0)
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
+
   scripts/clean:
     devDependencies:
       '@biomejs/biome':
@@ -614,6 +635,11 @@ packages:
     engines: {node: '>=14.21.3'}
     cpu: [x64]
     os: [win32]
+
+  '@biomejs/runtime@2.6.11':
+    resolution: {integrity: sha512-SEOb78KvycBSd/IVXe8+tqnTULd7DnhCZCerXQ/PmShK/vSJEpyOLSiwmCNXg7YJXfWlqUppzFq8H++1URIKHQ==}
+    peerDependencies:
+      '@biomejs/biome': ^2.6.11
 
   '@bruits/satteri-android-arm64@0.11.7':
     resolution: {integrity: sha512-ej+1rIKs+yb6/OtcIe1SO22OXjJV0qqUopl5VNZF8Sqc/Pj4m1DXoqBQsPxW5OUYYiDUymIy6hnnn8M78VYk2w==}
@@ -3851,6 +3877,10 @@ snapshots:
 
   '@biomejs/cli-win32-x64@2.6.11':
     optional: true
+
+  '@biomejs/runtime@2.6.11(@biomejs/biome@2.6.11)':
+    dependencies:
+      '@biomejs/biome': 2.6.11
 
   '@bruits/satteri-android-arm64@0.11.7':
     optional: true

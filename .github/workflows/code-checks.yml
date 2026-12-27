@@ -136,8 +136,8 @@ jobs:
 
   scripts:
     name: Scripts
-    # The repository's tooling: scripts/pr-template-check, scripts/determine-risk
-    # and scripts/clean.
+    # The repository's tooling: scripts/pr-template-check, scripts/determine-risk,
+    # scripts/clean and scripts/biome-plugins.
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

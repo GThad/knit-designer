@@ -10,6 +10,9 @@
 		// write() must reproduce byte for byte, not in Biome's.
 		"includes": ["**", "!pattern-core/test/unit/data/example-files"]
 	},
+	// Rules no built-in rule covers. noTodoComments: deferred work goes in a
+	// GitHub issue, not a comment that the next change copies.
+	"plugins": ["./scripts/biome-plugins/src/no-todo-comments.ts"],
 	"markdown": {
 		// Starlight pages start with YAML frontmatter. Without this, Biome
 		// formats it as Markdown and flattens its nested keys.
