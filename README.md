@@ -159,8 +159,9 @@ layers, and a high risk from one is final:
    a skipped test, dynamic code, an API reaching outside the code, an exported name mentioned, the
    file format touched) and facts (areas touched, tests against source lines, the images, which
    files depend on each changed one), and starts a sub-agent for each of six questions: public,
-   blast radius, detectability, reversibility, comprehensibility and steering. The PR is low risk
-   only if all six are clear. The judge only returns `low` or `high` and a reason.
+   blast radius, detectability, reversibility, comprehensibility and steering, and another to
+   validate each answer against the PR and the checkout. The PR is low risk only if all six
+   validated answers are clear. The judge only returns `low` or `high` and a reason.
 
 A low-risk PR gets auto-merge, so GitHub merges it once every required check passes; a high-risk
 one waits for the maintainer to merge it by hand. The workflow runs on `pull_request_target`, so it,
