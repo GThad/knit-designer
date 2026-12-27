@@ -1,44 +1,61 @@
 # Human-owned files: any pull request that changes one of these is high risk.
 # The Determine Automerge Status workflow reads this file from the base branch
 # and turns auto-merge off for such pull requests, so the maintainer merges
-# them by hand. Everything else is decided by the gate's agentic check.
-# Changes to this file, the workflows and the review prompts (all under
+# them by hand. Everything else is judged by the gate's flags and its agentic
+# check. Changes to this file, the workflows and the review prompts (all under
 # .github/) are high risk too, so a pull request can't weaken its own gate.
+#
+# It owns repository tooling and public-facing files, wholesale, and no source
+# file on its own: source is judged by what it exposes and what depends on it.
+# A directory is owned as a whole, and a file or directory in it is released
+# by name with a rule without an owner. The last matching rule wins, so a
+# release goes after the rule it releases from.
+#
+# scripts/determine-risk's tests check that every configuration file, manifest,
+# workflow, agent instruction file, README and root dotfile in the repository is
+# owned here.
 
-# Repository tooling, CI and the review and gate prompts.
+# Repository tooling: CI, the gate, hooks, scripts and repository settings.
 /.github/ @GThad
 /.githooks/ @GThad
 /scripts/ @GThad
 
-# Agent instructions, in every directory, and the project docs they link to.
+# Agent instructions and prompts, in every directory, and what a Claude Code
+# job loads from a checkout.
 AGENTS.md @GThad
+CLAUDE.md @GThad
+/.claude/ @GThad
+/.mcp.json @GThad
 /CODING_CONVENTIONS.md @GThad
-/README.md @GThad
-/LICENSE @GThad
 
-# Lint, format, dead-code, type and test configuration, in every project.
+# What runs code on a machine: editor and container configuration, the package
+# manager's settings and hooks, and shell scripts and their relatives.
+/.vscode/ @GThad
+/.devcontainer/ @GThad
+/.npmrc @GThad
+/.pnpmfile.cjs @GThad
+*.sh @GThad
+Dockerfile* @GThad
+Makefile @GThad
+
+# Tool, runtime and dependency configuration, and every file at the root whose
+# name starts with a dot: configuration of the repository rarely changes, so a
+# change to it is reviewed by hand however small.
+/.* @GThad
 /biome.jsonc @GThad
 /knip.jsonc @GThad
 tsconfig*.json @GThad
 vitest.config.ts @GThad
-/.nvmrc @GThad
-/.editorconfig @GThad
-/.gitattributes @GThad
-/.gitignore @GThad
-
-# Dependencies.
+/LICENSE @GThad
 package.json @GThad
 /pnpm-lock.yaml @GThad
 /pnpm-workspace.yaml @GThad
-
-# Electron main process, preload and IPC, and the app's build configuration.
-/knit-designer-desktop/src/main/ @GThad
-/knit-designer-desktop/src/preload/ @GThad
-/knit-designer-desktop/src/shared/ @GThad
 /knit-designer-desktop/*.config.ts @GThad
+/knit-designer-desktop/index.html @GThad
 
-# The documentation site's build configuration.
-/docs/astro.config.ts @GThad
-
-# The pattern format: the library that reads and writes it.
-/pattern-core/src/ @GThad
+# Public: what readers and other code depend on. The docs, READMEs and the one
+# entry point of pattern-core's API. The app's own source, including Electron's
+# main process and preload, is left to the judge.
+README.md @GThad
+/docs/ @GThad
+/pattern-core/src/index.ts @GThad

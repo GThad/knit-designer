@@ -101,32 +101,60 @@ describe("the repository's CODEOWNERS", () => {
 	it("owns the gate itself and the files the gate guards", () => {
 		const files = [
 			".github/CODEOWNERS",
+			".github/AGENTS.md",
+			".github/pull_request_template.md",
 			".github/workflows/determine-automerge-status.yml",
 			".github/agent-prompts/determine-risk.md",
 			"scripts/determine-risk/src/codeowners.ts",
 			"AGENTS.md",
+			"CLAUDE.md",
+			"pattern-core/test/AGENTS.md",
+			"CODING_CONVENTIONS.md",
+			".claude/settings.json",
+			".mcp.json",
+			".vscode/tasks.json",
+			".devcontainer/devcontainer.json",
+			".npmrc",
+			".pnpmfile.cjs",
+			"deploy.sh",
+			".github/ISSUE_TEMPLATE/config.yml",
+			".github/ISSUE_TEMPLATE/issue.md",
+			".editorconfig",
+			".nvmrc",
 			"pnpm-lock.yaml",
 			"knit-designer-desktop/package.json",
-			"knit-designer-desktop/src/main/main.ts",
-			"knit-designer-desktop/src/preload/preload.ts",
-			"knit-designer-desktop/src/shared/ipc.ts",
+			"knit-designer-desktop/index.html",
 			"knit-designer-desktop/vite.forge.config.ts",
 			"knit-designer-desktop/test/tsconfig.json",
 			"pattern-core/vitest.config.ts",
-			"pattern-core/src/serialize.ts",
-			"docs/astro.config.ts",
 		];
 		expect(owned(codeowners, files)).toEqual(files);
 	});
 
-	it("leaves renderer code, tests and other docs to the agentic check", () => {
+	it("owns what is public: READMEs, the docs and pattern-core's entry point", () => {
+		const files = [
+			"README.md",
+			"pattern-core/README.md",
+			"docs/src/content/docs/user/index.md",
+			"docs/astro.config.ts",
+			"pattern-core/src/index.ts",
+		];
+		expect(owned(codeowners, files)).toEqual(files);
+	});
+
+	it("leaves source files, tests and test data to the judge", () => {
 		expect(
 			owned(codeowners, [
 				"knit-designer-desktop/src/renderer/app.tsx",
+				"knit-designer-desktop/src/main/main.ts",
+				"knit-designer-desktop/src/preload/preload.ts",
+				"knit-designer-desktop/src/shared/ipc.ts",
 				"knit-designer-desktop/test/unit/ipc.test.ts",
-				"pattern-core/test/unit/parse.test.ts",
-				"docs/src/content/docs/user/index.md",
-				"pattern-core/README.md",
+				"pattern-core/src/file/read.ts",
+				"pattern-core/src/model/schema/pattern.ts",
+				"pattern-core/test/unit/file/read.test.ts",
+				"pattern-core/test/unit/data/example-files/stockinette.json",
+				"pattern-core/src/.hidden-helper.ts",
 			]),
 		).toEqual([]);
 	});

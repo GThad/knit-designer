@@ -32,7 +32,7 @@ display: WSLg provides one; elsewhere, run them under `xvfb-run` (`sudo apt inst
 - `docs`: the documentation website (Starlight): `src/content/docs/user/` and
   `src/content/docs/developer/` hold the pages of its two sections.
 - `scripts/pr-template-check`: the PR description check that `pnpm pr-template:check` and CI run.
-- `scripts/determine-risk`: finds a PR's files owned in `.github/CODEOWNERS`, for `Determine Automerge Status`.
+- `scripts/determine-risk`: a PR's owned files, hard and soft flags and facts, for `Determine Automerge Status`.
 
 - `scripts/clean`: removes what the tools generate, for `pnpm clean`.
 - `.github/workflows/`: the CI workflows, and `.github/actions/setup` the setup steps they share.
@@ -131,18 +131,50 @@ job's other checks, reporting like the `E2E Tests` workflow. As part of that job
 
 **Merging.** The `Determine Automerge Status` workflow
 (`.github/workflows/determine-automerge-status.yml`) decides how each PR merges, by determining its
-risk; neither the implementing agent nor the issue's author does. A PR from a fork, or one that
-changes a file owned in `.github/CODEOWNERS` (`.github/` itself, the agent docs, tool configuration,
-dependencies, Electron main, preload and IPC code, and the pattern format), is high risk. Otherwise
-Claude judges the diff and the linked issue by `.github/agent-prompts/determine-risk.md`, which
-allows only docs prose, cosmetic changes, new tests, and small fixes and refactors in the renderer
-to be low risk. A low-risk PR gets auto-merge, so GitHub merges it once every required check passes;
-a high-risk one waits for the maintainer to merge it by hand. The workflow runs on
-`pull_request_target`, so it, CODEOWNERS and the prompt come from `main` and a PR can't change how
-its own risk is decided. It reports the result as the `automerge-status` commit status, posted by
-the gate's GitHub App, whose token also turns auto-merge on or off; the app's Client ID and private
-key are the `GATE_APP_CLIENT_ID` and `GATE_APP_PRIVATE_KEY` secrets. Don't turn auto-merge on or off
-yourself.
+risk; neither the implementing agent nor the issue's author does. A PR is high risk if it changes
+repository tooling (CI, the gate, hooks, scripts, repository settings and configuration, the
+templates, agent instructions and prompts, dependencies and tool configuration), if it changes
+something public (an exported API, the file format, a README, the docs or the doc comment of an
+export) other than by a bug fix with a test, or if its consequences are uncertain or severe and the
+existing checks wouldn't catch a mistake. Otherwise it is low risk: tests, test data and the app's
+source are judged by what a change to them does, not by where they are. It is decided in three
+layers, and a high risk from one is final:
+
+1. **Path rules.** A PR from a fork, or one that changes a file owned in `.github/CODEOWNERS`, is
+   high risk. CODEOWNERS owns repository tooling and public-facing files wholesale (`.github/`,
+   scripts, agent instructions, configuration and every dotfile at the root, dependencies, READMEs,
+   the docs, and `pattern-core/src/index.ts`, the package's entry point), and no source file on its
+   own. A directory is owned as a whole and files are released by name. A test in
+   `scripts/determine-risk` fails if a configuration file, manifest, workflow, agent instruction
+   file, README or root dotfile isn't owned.
+2. **Hard flags.** A script (`scripts/determine-risk`) reads the diff, and a binary file that isn't
+   an image, a file with more than 20,000 changed lines, or an example pattern file added, removed
+   or renamed (every round-trip test reads them, so which exist is the maintainer's call) is high
+   risk.
+3. **The judge.** Claude judges the PR alone (title, description and diff, not the issue) by
+   `.github/agent-prompts/determine-risk.md`. It can read the base branch's checkout, to see the
+   tests and callers a diff doesn't show or check a claim such as that a deleted test was
+   redundant, and look at the images the PR adds; it can read nothing else on the runner. It is
+   given the script's soft flags (a deleted test file, a file too large for a patch, a suppression,
+   a skipped test, dynamic code, an API reaching outside the code, an exported name mentioned, the
+   file format touched) and facts (areas touched, tests against source lines, the images, which
+   files depend on each changed one), and starts a sub-agent for each of six questions: public,
+   blast radius, detectability, reversibility, comprehensibility and steering, and another to
+   validate each answer against the PR and the checkout. The PR is low risk only if all six
+   validated answers are clear. The judge only returns `low` or `high` and a reason.
+
+A low-risk PR gets auto-merge, so GitHub merges it once every required check passes; a high-risk
+one waits for the maintainer to merge it by hand. The workflow only determines the risk of a head
+commit that has passed `Code Checks`, `AI Review` and `PR Checks`, so the judge isn't run on a
+commit that can't merge anyway: it starts on `workflow_run` when one of them completes, and until
+all have passed the status is pending. A PR from a fork, which `AI Review` always fails, is decided
+at once as high risk. Editing the description withdraws the verdict at once (auto-merge goes off
+and the status goes back to pending, cancelling a judge still reading the old description), and
+`PR Checks`, which runs again, starts the gate on the new one. The workflow, CODEOWNERS, the script
+and the prompt come from `main`, so a PR can't change how its own risk is decided. It reports the result as the `automerge-status`
+commit status, posted by the gate's GitHub App, whose token also turns auto-merge on or off; the
+app's Client ID and private key are the `GATE_APP_CLIENT_ID` and `GATE_APP_PRIVATE_KEY` secrets.
+Don't turn auto-merge on or off yourself.
 
 **Coverage.** Each package's `test` script runs Vitest with V8 coverage and prints a table of the
 statements, branches, functions and lines of its `src/` that the unit tests run. CI's `Unit Tests`
