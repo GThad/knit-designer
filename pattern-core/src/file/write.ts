@@ -14,10 +14,10 @@ const ROOT: SchemaNode = PATTERN_SCHEMA;
  * keys alone: it has every required key and no key the schema doesn't name.
  * Enough to tell the variants of the format's unions apart.
  */
-const fits = (
+function fits(
 	value: Readonly<Record<string, unknown>>,
 	schema: SchemaNode,
-): boolean => {
+): boolean {
 	const { properties, required = [] } = schema;
 	if (properties === undefined) {
 		return false;
@@ -26,22 +26,22 @@ const fits = (
 		required.every((key) => Object.hasOwn(value, key)) &&
 		Object.keys(value).every((key) => Object.hasOwn(properties, key))
 	);
-};
+}
 
 /**
  * The object schemas a union can be, with unions inside it flattened: a
  * union written inline in another, as an expression in a repeat's times, is
  * one more level of anyOf.
  */
-const variants = (schema: SchemaNode): SchemaNode[] => {
+function variants(schema: SchemaNode): SchemaNode[] {
 	const node = dereference(schema);
 	if (node.anyOf === undefined) {
 		return [node];
 	}
 	return node.anyOf.flatMap(variants);
-};
+}
 
-const layOut = (value: unknown, schema: SchemaNode): unknown => {
+function layOut(value: unknown, schema: SchemaNode): unknown {
 	const node = dereference(schema);
 	if (Array.isArray(value)) {
 		return value.map((item: unknown, index) =>
@@ -75,7 +75,7 @@ const layOut = (value: unknown, schema: SchemaNode): unknown => {
 		);
 	}
 	return value;
-};
+}
 
 /**
  * Writes a pattern as a pattern file.
@@ -90,8 +90,11 @@ const layOut = (value: unknown, schema: SchemaNode): unknown => {
  * @param options - How to lay out the file.
  * @returns The file's contents.
  */
-export const write = (
+export function write(
 	pattern: Pattern,
 	{ indent = DEFAULT_INDENT }: WriteOptions = {},
-): Uint8Array =>
-	ENCODER.encode(`${JSON.stringify(layOut(pattern, ROOT), null, indent)}\n`);
+): Uint8Array {
+	return ENCODER.encode(
+		`${JSON.stringify(layOut(pattern, ROOT), null, indent)}\n`,
+	);
+}

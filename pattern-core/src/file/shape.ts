@@ -23,38 +23,43 @@ const TYPE_NAMES: Readonly<Record<string, string>> = {
 	null: "null",
 };
 
-const nameOf = (type: string): string => TYPE_NAMES[type] ?? type;
+function nameOf(type: string): string {
+	return TYPE_NAMES[type] ?? type;
+}
 
 /** Words joined as a list: `a`, `a and b`, `a, b and c`. */
-const joined = (words: readonly string[]): string => {
+function joined(words: readonly string[]): string {
 	const last = words.at(-1) ?? "";
 	if (words.length < 2) {
 		return last;
 	}
 	return `${words.slice(0, -1).join(", ")} and ${last}`;
-};
+}
 
 /** The values a value can be, in words. */
-const choiceOf = (values: readonly unknown[]): string => {
+function choiceOf(values: readonly unknown[]): string {
 	const quoted = values.map((value) => JSON.stringify(value));
 	if (quoted.length === 1) {
 		return quoted.join("");
 	}
 	return `one of ${quoted.join(", ")}`;
-};
+}
 
-const issue = (path: string, message: string): ReadIssue => ({
-	rule: "format/shape",
-	message,
-	path,
-});
+function issue(path: string, message: string): ReadIssue {
+	return {
+		rule: "format/shape",
+		message,
+		path,
+	};
+}
 
 /** The JSON Pointer to a key or index inside the value at `path`. */
-const pointer = (path: string, key: string | number): string =>
-	`${path}/${String(key).replaceAll("~", "~0").replaceAll("/", "~1")}`;
+function pointer(path: string, key: string | number): string {
+	return `${path}/${String(key).replaceAll("~", "~0").replaceAll("/", "~1")}`;
+}
 
 /** The JSON type of a parsed value, as JSON Schema names it. */
-const jsonType = (value: unknown): string => {
+function jsonType(value: unknown): string {
 	if (value === null) {
 		return "null";
 	}
@@ -62,10 +67,10 @@ const jsonType = (value: unknown): string => {
 		return "array";
 	}
 	return typeof value;
-};
+}
 
 /** A schema node in words, for a list of what a union allows. */
-const description = (node: SchemaNode): string => {
+function description(node: SchemaNode): string {
 	const { properties, required = [] } = node;
 	if (properties !== undefined) {
 		if (required.length === 0) {
@@ -80,10 +85,10 @@ const description = (node: SchemaNode): string => {
 		return nameOf(node.type);
 	}
 	return "a value";
-};
+}
 
 /** What a validation error from TypeBox means, for people. */
-const messageFor = (error: TLocalizedValidationError): string => {
+function messageFor(error: TLocalizedValidationError): string {
 	switch (error.keyword) {
 		case "type":
 			return `Expected ${[error.params.type].flat().map(nameOf).join(" or ")}.`;
@@ -103,22 +108,22 @@ const messageFor = (error: TLocalizedValidationError): string => {
 		default:
 			return error.message;
 	}
-};
+}
 
 /** A union's variants, with nested unions and references flattened. */
-const variantsOf = (schema: SchemaNode): SchemaNode[] => {
+function variantsOf(schema: SchemaNode): SchemaNode[] {
 	const node = dereference(schema);
 	if (node.anyOf === undefined) {
 		return [node];
 	}
 	return node.anyOf.flatMap(variantsOf);
-};
+}
 
 /** The object variants that name the most of an object's keys. */
-const closestObjects = (
+function closestObjects(
 	value: Readonly<Record<string, unknown>>,
 	variants: readonly SchemaNode[],
-): SchemaNode[] => {
+): SchemaNode[] {
 	let most = 0;
 	let closest: SchemaNode[] = [];
 	for (const variant of variants) {
@@ -136,10 +141,10 @@ const closestObjects = (
 		}
 	}
 	return closest;
-};
+}
 
 /** Whether a variant that isn't an object could be meant for a value. */
-const admits = (variant: SchemaNode, value: unknown): boolean => {
+function admits(variant: SchemaNode, value: unknown): boolean {
 	if (variant.properties !== undefined) {
 		return false;
 	}
@@ -152,13 +157,13 @@ const admits = (variant: SchemaNode, value: unknown): boolean => {
 		return typeof value === "number";
 	}
 	return variant.type === undefined || variant.type === jsonType(value);
-};
+}
 
-const checkUnion = (
+function checkUnion(
 	value: unknown,
 	node: SchemaNode,
 	path: string,
-): ReadIssue[] => {
+): ReadIssue[] {
 	const variants = variantsOf(node);
 	let meant: SchemaNode[] = variants.filter((candidate) =>
 		admits(candidate, value),
@@ -171,13 +176,13 @@ const checkUnion = (
 		return check(value, variant, path);
 	}
 	return [issue(path, `Expected ${variants.map(description).join(", or ")}.`)];
-};
+}
 
-const checkObject = (
+function checkObject(
 	value: unknown,
 	node: SchemaNode,
 	path: string,
-): ReadIssue[] => {
+): ReadIssue[] {
 	const { properties = {}, required = [] } = node;
 	if (!isObject(value)) {
 		return [issue(path, "Expected an object.")];
@@ -203,13 +208,13 @@ const checkObject = (
 			return check(value[key], property, pointer(path, key));
 		}),
 	];
-};
+}
 
-const checkArray = (
+function checkArray(
 	value: unknown,
 	node: SchemaNode,
 	path: string,
-): ReadIssue[] => {
+): ReadIssue[] {
 	if (!Array.isArray(value)) {
 		return [issue(path, "Expected an array.")];
 	}
@@ -225,13 +230,13 @@ const checkArray = (
 	return value.flatMap((item: unknown, index) =>
 		check(item, itemSchema(node, index), pointer(path, index)),
 	);
-};
+}
 
-const checkRecord = (
+function checkRecord(
 	value: unknown,
 	node: SchemaNode,
 	path: string,
-): ReadIssue[] => {
+): ReadIssue[] {
 	if (!isObject(value)) {
 		return [issue(path, "Expected an object.")];
 	}
@@ -251,14 +256,14 @@ const checkRecord = (
 		}
 		return check(item, entry, pointer(path, key));
 	});
-};
+}
 
 /** The issues of a value's structure: its variant, keys and items. */
-const structureIssues = (
+function structureIssues(
 	value: unknown,
 	node: SchemaNode,
 	path: string,
-): ReadIssue[] => {
+): ReadIssue[] {
 	if (node.anyOf !== undefined) {
 		return checkUnion(value, node, path);
 	}
@@ -272,13 +277,9 @@ const structureIssues = (
 		return checkRecord(value, node, path);
 	}
 	return [];
-};
+}
 
-const check = (
-	value: unknown,
-	schema: SchemaNode,
-	path: string,
-): ReadIssue[] => {
+function check(value: unknown, schema: SchemaNode, path: string): ReadIssue[] {
 	const node = dereference(schema);
 	if (Value.Check(DEFINITIONS, node, value)) {
 		return [];
@@ -292,7 +293,7 @@ const check = (
 	return Value.Errors(DEFINITIONS, node, value).map((error) =>
 		issue(`${path}${error.instancePath}`, messageFor(error)),
 	);
-};
+}
 
 /**
  * The issues that say why a value isn't a pattern.
@@ -300,5 +301,6 @@ const check = (
  * @param value - A parsed JSON value that doesn't match the format's schema.
  * @returns One issue for each thing wrong with it, at its JSON Pointer.
  */
-export const shapeIssues = (value: unknown): ReadIssue[] =>
-	check(value, PATTERN_SCHEMA, "");
+export function shapeIssues(value: unknown): ReadIssue[] {
+	return check(value, PATTERN_SCHEMA, "");
+}

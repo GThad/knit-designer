@@ -13,12 +13,14 @@ export const EXAMPLE_FILES = readdirSync(EXAMPLE_FILES_DIR)
 	.map((name) => name.slice(0, -".json".length));
 
 /** The bytes of an example file. */
-export const exampleFileBytes = (name: string): Buffer =>
-	readFileSync(join(EXAMPLE_FILES_DIR, `${name}.json`));
+export function exampleFileBytes(name: string): Buffer {
+	return readFileSync(join(EXAMPLE_FILES_DIR, `${name}.json`));
+}
 
 /**
  * The pattern in an example file, parsed as plain JSON without read, so tests can use it
  * as a given whether or not read works; read's tests check every example file.
  */
-export const exampleFilePattern = (name: string): Pattern =>
-	JSON.parse(exampleFileBytes(name).toString("utf8"));
+export function exampleFilePattern(name: string): Pattern {
+	return JSON.parse(exampleFileBytes(name).toString("utf8"));
+}

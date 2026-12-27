@@ -1,12 +1,12 @@
 import { join } from "node:path";
 import { app, BrowserWindow, dialog, ipcMain } from "electron";
-import { ipcChannels } from "../shared/ipc.ts";
+import { IPC_CHANNELS } from "../shared/ipc.ts";
 
-const windowSize = { width: 1024, height: 768 };
+const WINDOW_SIZE = { width: 1024, height: 768 };
 
-const createWindow = async (): Promise<void> => {
+async function createWindow(): Promise<void> {
 	const window = new BrowserWindow({
-		...windowSize,
+		...WINDOW_SIZE,
 		webPreferences: {
 			preload: join(app.getAppPath(), ".vite/build/preload.cjs"),
 			contextIsolation: true,
@@ -31,9 +31,9 @@ const createWindow = async (): Promise<void> => {
 			`.vite/renderer/${MAIN_WINDOW_VITE_NAME}/index.html`,
 		),
 	);
-};
+}
 
-ipcMain.handle(ipcChannels.getAppVersion, () => app.getVersion());
+ipcMain.handle(IPC_CHANNELS.getAppVersion, () => app.getVersion());
 
 app.on("window-all-closed", () => {
 	app.quit();

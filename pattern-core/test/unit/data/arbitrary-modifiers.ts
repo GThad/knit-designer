@@ -74,24 +74,26 @@ const INDEX = /^(?:0|[1-9][0-9]*)$/u;
  */
 const INHERITED_KEYS = Object.getOwnPropertyNames(Object.prototype);
 
-const isObject = (value: Json | undefined): value is JsonObject =>
-	typeof value === "object" && value !== null && !Array.isArray(value);
+function isObject(value: Json | undefined): value is JsonObject {
+	return typeof value === "object" && value !== null && !Array.isArray(value);
+}
 
 /** The JSON Pointer to a key or index inside the value at `path`. */
-const pointer = (path: string, step: Step): string =>
-	`${path}/${String(step).replaceAll("~", "~0").replaceAll("/", "~1")}`;
+function pointer(path: string, step: Step): string {
+	return `${path}/${String(step).replaceAll("~", "~0").replaceAll("/", "~1")}`;
+}
 
 /**
  * Every value in a document, the document itself first. A pattern's
  * `measurements` is an array, so only a size's is a record; a record's own
  * entries are never records, so a measurement named `measurements` isn't one.
  */
-const placesIn = (
+function placesIn(
 	value: Json,
 	steps: readonly Step[] = [],
 	path = "",
 	record = false,
-): Place[] => {
+): Place[] {
 	const here: Place = { steps, path, value, record };
 	if (Array.isArray(value)) {
 		return [
@@ -115,14 +117,14 @@ const placesIn = (
 		];
 	}
 	return [here];
-};
+}
 
 /** A copy of a document with the value at `steps` changed. */
-const changed = (
+function changed(
 	value: Json,
 	steps: readonly Step[],
 	change: (value: Json) => Json,
-): Json => {
+): Json {
 	const [step, ...rest] = steps;
 	if (step === undefined) {
 		return change(value);
@@ -147,16 +149,16 @@ const changed = (
 		);
 	}
 	return value;
-};
+}
 
-const withEntry =
-	(key: string, entry: Json) =>
-	(value: Json): Json => {
+function withEntry(key: string, entry: Json): (value: Json) => Json {
+	return (value: Json): Json => {
 		if (!isObject(value)) {
 			return value;
 		}
 		return Object.fromEntries([...Object.entries(value), [key, entry]]);
 	};
+}
 
 /**
  * Whether a JSON Pointer points into a document: at a value in it, or at a
@@ -165,7 +167,7 @@ const withEntry =
  * @param document - A parsed JSON document.
  * @param path - A JSON Pointer; the empty string is the whole document.
  */
-const pointsInto = (document: Json, path: string): boolean => {
+function pointsInto(document: Json, path: string): boolean {
 	if (path === "") {
 		return true;
 	}
@@ -189,13 +191,13 @@ const pointsInto = (document: Json, path: string): boolean => {
 		}
 	}
 	return true;
-};
+}
 
 /**
  * A value with its objects' keys in any order, except a record's, whose
  * order is data.
  */
-const scrambled = (value: Json, record = false): fc.Arbitrary<Json> => {
+function scrambled(value: Json, record = false): fc.Arbitrary<Json> {
 	if (Array.isArray(value)) {
 		return fc.tuple(...value.map((item: Json) => scrambled(item)));
 	}
@@ -218,7 +220,7 @@ const scrambled = (value: Json, record = false): fc.Arbitrary<Json> => {
 			fc.shuffledSubarray(ordered, { minLength: ordered.length }),
 		)
 		.map((shuffled) => Object.fromEntries(shuffled));
-};
+}
 
 /**
  * Any JSON value. fast-check types its objects' values as optional, though
@@ -239,71 +241,75 @@ const NON_SLUG_KEYS = fc.oneof(
 );
 
 /** Adds an entry of any value, under a key from `keys`, to one of `places`. */
-const withEntryIn = (
+function withEntryIn(
 	document: Json,
 	places: readonly Place[],
 	keys: fc.Arbitrary<string>,
-): fc.Arbitrary<Added> =>
-	fc
+): fc.Arbitrary<Added> {
+	return fc
 		.tuple(fc.constantFrom(...places), keys, JSON_VALUES)
 		.map(([place, key, entry]) => ({
 			document: changed(document, place.steps, withEntry(key, entry)),
 			key,
 			path: place.path,
 		}));
+}
 
 /**
  * Whether a document has a record, which {@link withNonSlugKey} needs: a
  * pattern has one only with sizes or perSize expressions.
  */
-const hasRecords = (document: Json): boolean =>
-	placesIn(document).some((place) => place.record);
+function hasRecords(document: Json): boolean {
+	return placesIn(document).some((place) => place.record);
+}
 
 /**
  * The document with its objects' keys in any order, except a record's,
  * whose order is data. Moving keys changes no value, so the document keeps
  * its type.
  */
-const withKeysScrambled = <Document extends Json>(
+function withKeysScrambled<Document extends Json>(
 	document: Document,
-): fc.Arbitrary<Scrambled<Document>> =>
-	scrambled(document).map((moved) => ({
+): fc.Arbitrary<Scrambled<Document>> {
+	return scrambled(document).map((moved) => ({
 		original: document,
 		document: moved as Document,
 	}));
+}
 
 /**
  * The document with an entry of any value added to one of its objects that
  * isn't a record, under a key no object in the format has.
  */
-const withUnknownProperty = (document: Json): fc.Arbitrary<Added> =>
-	withEntryIn(
+function withUnknownProperty(document: Json): fc.Arbitrary<Added> {
+	return withEntryIn(
 		document,
 		placesIn(document).filter(
 			(place) => isObject(place.value) && !place.record,
 		),
 		UNKNOWN_KEYS,
 	);
+}
 
 /**
  * The document with an entry of any value added to one of its records,
  * under a key that isn't a slug. The document must have a record
  * ({@link hasRecords}).
  */
-const withNonSlugKey = (document: Json): fc.Arbitrary<Added> =>
-	withEntryIn(
+function withNonSlugKey(document: Json): fc.Arbitrary<Added> {
+	return withEntryIn(
 		document,
 		placesIn(document).filter((place) => place.record),
 		NON_SLUG_KEYS,
 	);
+}
 
 /**
  * The document, an object, without one of its top-level properties, other
  * than those in `except`.
  */
-const withoutProperty =
-	({ except }: { readonly except: readonly string[] }) =>
-	(document: JsonObject): fc.Arbitrary<Removed> => {
+function withoutProperty({ except }: { readonly except: readonly string[] }) {
+	return (document: JsonObject): fc.Arbitrary<Removed> => {
 		const entries = Object.entries(document);
 		return fc
 			.constantFrom(
@@ -316,15 +322,17 @@ const withoutProperty =
 				key,
 			}));
 	};
+}
 
 /** The document with any one of its values, or the whole of it, replaced by any JSON value. */
-const withAnyValue = (document: Json): fc.Arbitrary<Replaced> =>
-	fc
+function withAnyValue(document: Json): fc.Arbitrary<Replaced> {
+	return fc
 		.tuple(fc.constantFrom(...placesIn(document)), JSON_VALUES)
 		.map(([place, replacement]) => ({
 			document: changed(document, place.steps, () => replacement),
 			path: place.path,
 		}));
+}
 
 export {
 	hasRecords,

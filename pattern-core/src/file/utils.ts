@@ -2,7 +2,9 @@ import { PATTERN_SCHEMA } from "../model/schema/pattern.ts";
 import type { SchemaNode } from "./model/file.ts";
 
 // Every keyword SchemaNode names is optional, so any object can be read as one.
-const isSchemaNode = (value: unknown): value is SchemaNode => isObject(value);
+function isSchemaNode(value: unknown): value is SchemaNode {
+	return isObject(value);
+}
 
 const DEFINITIONS: Readonly<Record<string, unknown>> = PATTERN_SCHEMA.$defs;
 
@@ -15,10 +17,11 @@ export const ANYTHING: SchemaNode = {};
  * @param value - The value to check.
  * @returns `true` for an object other than `null` or an array.
  */
-export const isObject = (
+export function isObject(
 	value: unknown,
-): value is Readonly<Record<string, unknown>> =>
-	typeof value === "object" && value !== null && !Array.isArray(value);
+): value is Readonly<Record<string, unknown>> {
+	return typeof value === "object" && value !== null && !Array.isArray(value);
+}
 
 /**
  * The schema a node stands for, following `$ref`s into the format's
@@ -27,7 +30,7 @@ export const isObject = (
  * @param schema - A node of the format's schema.
  * @returns The node it refers to, or the node itself if it refers to none.
  */
-export const dereference = (schema: SchemaNode): SchemaNode => {
+export function dereference(schema: SchemaNode): SchemaNode {
 	if (schema.$ref === undefined) {
 		return schema;
 	}
@@ -36,7 +39,7 @@ export const dereference = (schema: SchemaNode): SchemaNode => {
 		return ANYTHING;
 	}
 	return dereference(target);
-};
+}
 
 /**
  * The schema for one item of an array.
@@ -46,11 +49,11 @@ export const dereference = (schema: SchemaNode): SchemaNode => {
  * @returns The item's schema: the one for its position in a tuple, or the
  * one for every item of an array.
  */
-export const itemSchema = (node: SchemaNode, index: number): SchemaNode => {
+export function itemSchema(node: SchemaNode, index: number): SchemaNode {
 	const { items = ANYTHING } = node;
 	// A tuple lists one schema per position; an array has one for every item.
 	if ("length" in items) {
 		return items[index] ?? ANYTHING;
 	}
 	return items;
-};
+}

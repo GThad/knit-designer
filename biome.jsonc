@@ -48,10 +48,47 @@
 			"performance": "error",
 			"security": "error",
 			"style": "error",
-			"suspicious": "error"
+			"suspicious": "error",
+			// Named functions are function declarations, and arrow functions
+			// are kept for callbacks and other inline functions. That makes
+			// every module-level const a value, not a function, so
+			// useNamingConvention can require CONSTANT_CASE for them all.
+			// This is the one nursery rule turned on, because no stable rule
+			// checks function style. The lockfile holds Biome's version, so
+			// the rule changes only in a Biome update, whose PR runs the lint.
+			"nursery": {
+				"useConsistentFunctionStyle": {
+					"level": "error",
+					"options": { "style": "declaration" }
+				}
+			}
 		}
 	},
 	"overrides": [
+		{
+			// Module-level constants are CONSTANT_CASE. Functions, local
+			// variables and the rest keep the rule's default conventions.
+			// Biome counts a const in a block at the top of a module, such as
+			// an if's, as global too, so a script does its work in a function.
+			"includes": ["**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"useNamingConvention": {
+							"level": "error",
+							"options": {
+								"conventions": [
+									{
+										"selector": { "kind": "const", "scope": "global" },
+										"formats": ["CONSTANT_CASE"]
+									}
+								]
+							}
+						}
+					}
+				}
+			}
+		},
 		{
 			// TypeScript already fails on any import that doesn't resolve, and
 			// this rule misreads `export =` type declarations such as React's.
