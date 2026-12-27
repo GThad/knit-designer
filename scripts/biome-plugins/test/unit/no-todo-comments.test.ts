@@ -34,7 +34,7 @@ interface Reported {
 // Lints one file with only this plugin, through Biome's CLI as `pnpm check`
 // runs it, and returns what each diagnostic highlights. Sources are ASCII, so
 // Biome's columns are string indices.
-const lint = (fileName: string, source: string): Reported[] => {
+function lint(fileName: string, source: string): Reported[] {
 	const directory = mkdtempSync(join(tmpdir(), "no-todo-comments-"));
 	try {
 		writeFileSync(
@@ -56,10 +56,11 @@ const lint = (fileName: string, source: string): Reported[] => {
 		);
 		const report = JSON.parse(result.stdout) as BiomeReport;
 		const lines = source.split("\n");
-		const offset = ({ line, column }: Position): number =>
-			lines
+		function offset({ line, column }: Position): number {
+			return lines
 				.slice(0, line - 1)
 				.reduce((total, previous) => total + previous.length + 1, column - 1);
+		}
 		return report.diagnostics.map(({ message, location: { start, end } }) => ({
 			message,
 			text: source.slice(offset(start), offset(end)),
@@ -67,7 +68,7 @@ const lint = (fileName: string, source: string): Reported[] => {
 	} finally {
 		rmSync(directory, { recursive: true });
 	}
-};
+}
 
 describe("noTodoComments", () => {
 	describe.each([

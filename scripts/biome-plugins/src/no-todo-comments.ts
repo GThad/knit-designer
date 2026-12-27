@@ -13,7 +13,7 @@ const MESSAGE =
 	"Track this work in a GitHub issue instead of a TODO, FIXME or XXX comment.";
 
 // Comments are trivia on tokens, so the walk visits every token in the tree.
-const reportMarkedComments = (element: JsAstElement): void => {
+function reportMarkedComments(element: JsAstElement): void {
 	if ("childrenWithTokens" in element) {
 		for (const child of element.childrenWithTokens()) {
 			reportMarkedComments(child);
@@ -28,7 +28,7 @@ const reportMarkedComments = (element: JsAstElement): void => {
 			registerDiagnostic(comment, "error", MESSAGE);
 		}
 	}
-};
+}
 
 /**
  * Reports every comment that contains one of the markers in `MARKER`, in
@@ -40,6 +40,7 @@ const reportMarkedComments = (element: JsAstElement): void => {
  * them isn't reported. Silence one comment with
  * `// biome-ignore lint/plugin/noTodoComments: <reason>`.
  */
+// biome-ignore lint/style/useNamingConvention: Biome uses the export's name as the rule's name.
 export const noTodoComments = defineRule({
 	// Every kind of JavaScript root, so the rule sees every file and snippet.
 	query: ast(
