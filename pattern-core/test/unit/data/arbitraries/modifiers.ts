@@ -250,29 +250,22 @@ function withNonSlugKey(document: JsonValue): fc.Arbitrary<Modified> {
 
 /**
  * The document without one of the properties of one of its objects that
- * isn't a record, at any depth, other than its own properties in `except`.
- * The document must have one.
- *
- * @param except - The document's own properties to keep.
+ * isn't a record, at any depth. The document must have one.
  */
-function withoutProperty({ except }: { readonly except: readonly string[] }) {
-	return (document: JsonValue): fc.Arbitrary<Modified> => {
-		const removables = objectsIn(document).flatMap(({ path, value }) => {
-			if (!isObject(value)) {
-				return [];
-			}
-			const keys = Object.keys(value).filter(
-				(key) => path.length > 0 || !except.includes(key),
-			);
-			if (keys.length === 0) {
-				return [];
-			}
-			return [{ path, keys }];
-		});
-		return modifiedAt(document, removables, ({ keys }) =>
-			fc.constantFrom(...keys).map(removing),
-		);
-	};
+function withoutProperty(document: JsonValue): fc.Arbitrary<Modified> {
+	const removables = objectsIn(document).flatMap(({ path, value }) => {
+		if (!isObject(value)) {
+			return [];
+		}
+		const keys = Object.keys(value);
+		if (keys.length === 0) {
+			return [];
+		}
+		return [{ path, keys }];
+	});
+	return modifiedAt(document, removables, ({ keys }) =>
+		fc.constantFrom(...keys).map(removing),
+	);
 }
 
 /** The document with any one of its values, or the whole of it, replaced by any JSON value. */

@@ -204,28 +204,8 @@ describe("read", () => {
 		);
 	});
 
-	describe("a pattern without a version", () => {
-		it.prop([PATTERNS])("reports the missing version", (pattern) => {
-			const { version: _, ...unversioned } = pattern;
-			const bytes = bytesOf(JSON.stringify(unversioned));
-
-			const result = read(bytes);
-
-			expect(result).toEqual({
-				ok: false,
-				issues: [
-					{
-						rule: "format/version",
-						message: `Only format version ${FORMAT_VERSION} can be read.`,
-						path: "/version",
-					},
-				],
-			});
-		});
-	});
-
 	describe("a pattern without one of its objects' properties", () => {
-		it.prop([PATTERNS.chain(withoutProperty({ except: ["version"] }))])(
+		it.prop([PATTERNS.chain(withoutProperty)])(
 			"reports the wrong shape for the whole file, at any depth",
 			({ document }) => {
 				const bytes = bytesOf(JSON.stringify(document));
