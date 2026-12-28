@@ -11,8 +11,9 @@ const OPPOSITE: Readonly<Record<Side, Side>> = { rs: "ws", ws: "rs" };
  * @param item - The item, or `undefined` past the needle's end.
  * @returns `true` for a loop, `false` for a marker, a lifted strand or nothing.
  */
-export const isLoop = (item: NeedleItem | undefined): item is LoopState =>
-	item !== undefined && item.kind !== "marker" && item.kind !== "strand";
+export function isLoop(item: NeedleItem | undefined): item is LoopState {
+	return item !== undefined && item.kind !== "marker" && item.kind !== "strand";
+}
 
 /**
  * Whether a needle item counts as a loop to work: a loop, or a lifted strand.
@@ -20,9 +21,11 @@ export const isLoop = (item: NeedleItem | undefined): item is LoopState =>
  * @param item - The item, or `undefined` past the needle's end.
  * @returns `true` for a loop or a lifted strand.
  */
-export const isWorkable = (
+export function isWorkable(
 	item: NeedleItem | undefined,
-): item is LoopState | Strand => item !== undefined && item.kind !== "marker";
+): item is LoopState | Strand {
+	return item !== undefined && item.kind !== "marker";
+}
 
 /**
  * Counts the loops on a needle, lifted strands included.
@@ -30,8 +33,9 @@ export const isWorkable = (
  * @param items - The needle's items.
  * @returns How many of them are loops or lifted strands.
  */
-export const countLoops = (items: readonly NeedleItem[]): number =>
-	items.reduce((total, item) => total + Number(isWorkable(item)), 0);
+export function countLoops(items: readonly NeedleItem[]): number {
+	return items.reduce((total, item) => total + Number(isWorkable(item)), 0);
+}
 
 /**
  * The other side of the fabric.
@@ -39,7 +43,9 @@ export const countLoops = (items: readonly NeedleItem[]): number =>
  * @param side - A side.
  * @returns The opposite side.
  */
-export const opposite = (side: Side): Side => OPPOSITE[side];
+export function opposite(side: Side): Side {
+	return OPPOSITE[side];
+}
 
 /** The edge a row on each side starts at: right-side rows are worked from right to left. */
 export const START_EDGE: Readonly<Record<Side, "left" | "right">> = {

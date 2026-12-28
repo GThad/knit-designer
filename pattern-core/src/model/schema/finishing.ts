@@ -14,12 +14,18 @@ export const EDGES = ["left", "right", "top", "bottom"] as const;
 export const FINISHING_DEFINITIONS = {
 	edgeStretch: Type.Object(
 		{
+			/** The slug of the piece whose edge it is. */
 			piece: SLUG,
+			/** The edge. */
 			edge: Type.Enum(EDGES),
-			// The removable markers the stretch runs between; null runs from the
-			// edge's start or to its end.
+			/** The removable marker it runs from; `null` runs from the edge's start. */
 			from: Type.Union([SLUG, Type.Null()]),
+			/** The removable marker it runs to; `null` runs to the edge's end. */
 			to: Type.Union([SLUG, Type.Null()]),
+			/**
+			 * Runs against the edge's order: right to left along the top or bottom,
+			 * down a side.
+			 */
 			reversed: Type.Boolean(),
 		},
 		CLOSED,

@@ -4,7 +4,7 @@ import { workOperation } from "./operations.ts";
 import { countLoops, isLoop, opposite } from "./state.ts";
 
 /** Works one row, then turns. */
-const workRow = (work: PieceWork, entry: Row): void => {
+function workRow(work: PieceWork, entry: Row): void {
 	const { simulation, piece, segment } = work;
 	// Rows alternate sides; a piece's cast on row is the opposite of its first row.
 	const side = opposite(work.previousSide ?? piece.firstRow);
@@ -54,7 +54,7 @@ const workRow = (work: PieceWork, entry: Row): void => {
 	[simulation.left, simulation.right] = [simulation.right, simulation.left];
 	simulation.rows.push(row);
 	piece.rows.push(row);
-};
+}
 
 /**
  * Counts the live loops on both needles.
@@ -62,8 +62,9 @@ const workRow = (work: PieceWork, entry: Row): void => {
  * @param simulation - The run.
  * @returns How many loops, lifted strands included, are on the needles.
  */
-export const liveLoops = (simulation: Simulation): number =>
-	countLoops(simulation.left) + countLoops(simulation.right);
+export function liveLoops(simulation: Simulation): number {
+	return countLoops(simulation.left) + countLoops(simulation.right);
+}
 
 /**
  * Works one entry of a segment's rows: a row, a repeat of rows or a cut.
@@ -71,7 +72,7 @@ export const liveLoops = (simulation: Simulation): number =>
  * @param work - The piece being worked.
  * @param entry - The entry.
  */
-export const workRowEntry = (work: PieceWork, entry: RowEntry): void => {
+export function workRowEntry(work: PieceWork, entry: RowEntry): void {
 	if ("operations" in entry) {
 		workRow(work, entry);
 		return;
@@ -81,12 +82,12 @@ export const workRowEntry = (work: PieceWork, entry: RowEntry): void => {
 		return;
 	}
 	const { evaluator } = work.simulation;
-	const once = (): void => {
-		for (const item of entry.repeat) {
+	const { repeat, times } = entry;
+	function once(): void {
+		for (const item of repeat) {
 			workRowEntry(work, item);
 		}
-	};
-	const { times } = entry;
+	}
 	if (typeof times === "object" && "untilStitches" in times) {
 		const goal = evaluator.count(times.untilStitches);
 		while (liveLoops(work.simulation) !== goal) {
@@ -98,4 +99,4 @@ export const workRowEntry = (work: PieceWork, entry: RowEntry): void => {
 	for (let index = 0; index < count; index += 1) {
 		once();
 	}
-};
+}

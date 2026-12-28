@@ -13,14 +13,15 @@ import { countLoops, isLoop } from "./state.ts";
 /** Half a stitch's share of a stretch. */
 const HALF = 0.5;
 
-const isMarker = (slug: string) => (item: NeedleItem) =>
-	item.kind === "marker" && item.slug === slug;
+function isMarker(slug: string) {
+	return (item: NeedleItem) => item.kind === "marker" && item.slug === slug;
+}
 
 /**
  * Repeats `once` as `times` says: a number of times, or until a number of
  * loops remain on the left needle, in all or before a ring marker.
  */
-const repeat = (work: Work, times: OperationTimes, once: () => void): void => {
+function repeat(work: Work, times: OperationTimes, once: () => void): void {
 	const { simulation } = work;
 	const { evaluator } = simulation;
 	if (typeof times === "object" && "untilRemaining" in times) {
@@ -32,13 +33,12 @@ const repeat = (work: Work, times: OperationTimes, once: () => void): void => {
 	}
 	if (typeof times === "object" && "untilMarker" in times) {
 		const goal = evaluator.count(times.before);
-		const beforeMarker = (): number =>
-			countLoops(
-				simulation.left.slice(
-					0,
-					simulation.left.findIndex(isMarker(times.untilMarker)),
-				),
+		const marker = isMarker(times.untilMarker);
+		function beforeMarker(): number {
+			return countLoops(
+				simulation.left.slice(0, simulation.left.findIndex(marker)),
 			);
+		}
 		while (beforeMarker() > goal) {
 			once();
 		}
@@ -48,9 +48,9 @@ const repeat = (work: Work, times: OperationTimes, once: () => void): void => {
 	for (let index = 0; index < count; index += 1) {
 		once();
 	}
-};
+}
 
-const hold = (work: Work, slug: string, stitches: OperationTimes): void => {
+function hold(work: Work, slug: string, stitches: OperationTimes): void {
 	const { simulation, row } = work;
 	const holder = simulation.holders.get(slug) ?? { loops: [], side: row.side };
 	holder.side = row.side;
@@ -62,9 +62,9 @@ const hold = (work: Work, slug: string, stitches: OperationTimes): void => {
 			row.held.push(loop);
 		}
 	});
-};
+}
 
-const resume = (work: Work, slug: string): void => {
+function resume(work: Work, slug: string): void {
 	const { simulation, row } = work;
 	const holder = simulation.holders.get(slug);
 	if (holder === undefined) {
@@ -78,15 +78,15 @@ const resume = (work: Work, slug: string): void => {
 	}
 	simulation.left.unshift(...loops);
 	simulation.holders.delete(slug);
-};
+}
 
 /** Picks up stitches spread evenly over an earlier piece's edge stretch. */
-const pickUp = (
+function pickUp(
 	work: Work,
 	stretch: EdgeStretch,
 	entry: WorkStitch,
 	stitches: Expression,
-): void => {
+): void {
 	const { simulation, row } = work;
 	const points = edgeStretch(simulation, stretch);
 	const count = simulation.evaluator.count(stitches);
@@ -101,7 +101,7 @@ const pickUp = (
 		loops.push(...row.created.slice(before));
 	}
 	row.events.push({ kind: "pick-up", stretch, points, loops });
-};
+}
 
 /**
  * Works one of a row's operations: a stitch, a repeat, or a marker, holder,
@@ -110,7 +110,7 @@ const pickUp = (
  * @param work - The row being worked.
  * @param entry - The operation.
  */
-export const workOperation = (work: Work, entry: Operation): void => {
+export function workOperation(work: Work, entry: Operation): void {
 	const { simulation, piece, row } = work;
 	if ("stitch" in entry) {
 		workStitch(work, entry);
@@ -146,4 +146,4 @@ export const workOperation = (work: Work, entry: Operation): void => {
 			at: row.created.length,
 		});
 	}
-};
+}

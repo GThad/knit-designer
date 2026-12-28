@@ -11,11 +11,11 @@ import type {
 } from "./model/state.ts";
 import { liveLoops, workRowEntry } from "./rows.ts";
 
-const resolvePiece = (
+function resolvePiece(
 	simulation: Simulation,
 	definition: Piece,
 	index: number,
-): PieceState => {
+): PieceState {
 	const piece: PieceState = {
 		index,
 		slug: definition.slug,
@@ -56,20 +56,20 @@ const resolvePiece = (
 	piece.edges = deriveEdges(piece);
 	simulation.issues.push(...checkEdges(piece));
 	return piece;
-};
+}
 
 /** Matches the points of two stretches evenly, from the start of each. */
-const matchPoints = (
+function matchPoints(
 	a: readonly EdgePointState[],
 	b: readonly EdgePointState[],
-): (readonly [EdgePointState, EdgePointState])[] => {
+): (readonly [EdgePointState, EdgePointState])[] {
 	const count = Math.max(a.length, b.length);
-	const pick = (points: readonly EdgePointState[], index: number) => {
+	function pick(points: readonly EdgePointState[], index: number) {
 		if (count === 1) {
 			return points[0];
 		}
 		return points[Math.round((index * (points.length - 1)) / (count - 1))];
-	};
+	}
 	const pairs: (readonly [EdgePointState, EdgePointState])[] = [];
 	for (let index = 0; index < count; index += 1) {
 		const first = pick(a, index);
@@ -79,13 +79,13 @@ const matchPoints = (
 		}
 	}
 	return pairs;
-};
+}
 
-const resolveSeam = (
+function resolveSeam(
 	simulation: Simulation,
 	seam: Seam,
 	index: number,
-): ResolvedSeam => {
+): ResolvedSeam {
 	const a = edgeStretch(simulation, seam.seam[0]);
 	const b = edgeStretch(simulation, seam.seam[1]);
 	return {
@@ -97,7 +97,7 @@ const resolveSeam = (
 		points: [a, b],
 		pairs: matchPoints(a, b),
 	};
-};
+}
 
 /**
  * Resolves a pattern in one size: runs its rows on a model of the needles,
@@ -114,10 +114,10 @@ const resolveSeam = (
  * without sizes.
  * @returns What the pattern makes in that size.
  */
-export const resolve = (
+export function resolve(
 	pattern: Pattern,
 	size: string | undefined,
-): ResolvedPattern => {
+): ResolvedPattern {
 	const simulation: Simulation = {
 		pattern,
 		evaluator: createEvaluator(pattern, size),
@@ -143,4 +143,4 @@ export const resolve = (
 		),
 		issues: simulation.issues,
 	};
-};
+}

@@ -19,21 +19,24 @@ const PULL = { knit: "front", purl: "back" } as const;
 const STRAND_MOUNT = { back: "left", front: "right" } as const;
 
 /** Takes `count` loops (or lifted strands) from the tip of a needle. */
-const takeWorkable = (
+function takeWorkable(
 	needle: NeedleItem[],
 	count: number,
-): (LoopState | Strand)[] => needle.splice(0, count).filter(isWorkable);
+): (LoopState | Strand)[] {
+	return needle.splice(0, count).filter(isWorkable);
+}
 
 /** Takes `count` loops from the tip of a needle. */
-const takeLoops = (needle: NeedleItem[], count: number): LoopState[] =>
-	needle.splice(0, count).filter(isLoop);
+function takeLoops(needle: NeedleItem[], count: number): LoopState[] {
+	return needle.splice(0, count).filter(isLoop);
+}
 
-const makeLoop = (
+function makeLoop(
 	step: Step,
 	kind: LoopKind,
 	pull: LoopState["pull"],
 	parents: ParentState[],
-): void => {
+): void {
 	const { simulation, piece, row } = step.work;
 	const loop: LoopState = {
 		id: simulation.loops.length,
@@ -57,13 +60,13 @@ const makeLoop = (
 	row.created.push(loop);
 	step.touched.add(loop);
 	simulation.right.unshift(loop);
-};
+}
 
 /**
  * Records loops from earlier rows as worked by this row, each once: a stitch
  * such as ssk slips its loops, then knits them.
  */
-const consume = (work: Work, items: readonly NeedleItem[]): void => {
+function consume(work: Work, items: readonly NeedleItem[]): void {
 	for (const item of items) {
 		if (isLoop(item) && item.row < work.row.index) {
 			if (!work.row.consumed.includes(item)) {
@@ -72,12 +75,12 @@ const consume = (work: Work, items: readonly NeedleItem[]): void => {
 			work.row.lastConsumed = item;
 		}
 	}
-};
+}
 
-const knitOrPurl = (
+function knitOrPurl(
 	step: Step,
 	motion: Extract<Motion, { do: "knit" | "purl" }>,
-): void => {
+): void {
 	const { work } = step;
 	const worked = takeWorkable(work.simulation.left, motion.loops);
 	consume(work, worked);
@@ -100,9 +103,9 @@ const knitOrPurl = (
 		};
 	});
 	makeLoop(step, "stitch", PULL[motion.do], parents);
-};
+}
 
-const slip = (step: Step, motion: Extract<Motion, { do: "slip" }>): void => {
+function slip(step: Step, motion: Extract<Motion, { do: "slip" }>): void {
 	const { simulation, row } = step.work;
 	const [loop] = takeLoops(simulation.left, 1);
 	if (loop === undefined) {
@@ -123,9 +126,9 @@ const slip = (step: Step, motion: Extract<Motion, { do: "slip" }>): void => {
 		row.slips.set(loop, held);
 		row.events.push({ kind: "slip", loop, slip: held });
 	}
-};
+}
 
-const passOver = (step: Step): void => {
+function passOver(step: Step): void {
 	const { simulation, row } = step.work;
 	const [top] = simulation.right;
 	const passed = simulation.right.splice(1, 1).filter(isLoop);
@@ -149,9 +152,9 @@ const passOver = (step: Step): void => {
 			),
 		);
 	}
-};
+}
 
-const runMotion = (step: Step, motion: Motion): void => {
+function runMotion(step: Step, motion: Motion): void {
 	const { simulation, row } = step.work;
 	switch (motion.do) {
 		case "knit":
@@ -209,7 +212,7 @@ const runMotion = (step: Step, motion: Motion): void => {
 		default:
 			motion satisfies never;
 	}
-};
+}
 
 /**
  * Works one stitch: runs its motions on the needles, in order.
@@ -217,7 +220,7 @@ const runMotion = (step: Step, motion: Motion): void => {
  * @param work - The row being worked.
  * @param entry - The operation naming the stitch, and its yarn.
  */
-export const workStitch = (work: Work, entry: WorkStitch): void => {
+export function workStitch(work: Work, entry: WorkStitch): void {
 	const step: Step = {
 		work,
 		entry,
@@ -241,4 +244,4 @@ export const workStitch = (work: Work, entry: WorkStitch): void => {
 		yarn: entry.yarn,
 		created: step.created,
 	});
-};
+}

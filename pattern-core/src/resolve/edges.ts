@@ -32,14 +32,16 @@ const POSITION_KEY = {
 	bottom: "x",
 } as const satisfies Record<EdgeName, "row" | "x">;
 
-const isPlaced = (loop: LoopState): boolean => !Number.isNaN(loop.x);
+function isPlaced(loop: LoopState): boolean {
+	return !Number.isNaN(loop.x);
+}
 
-const rowEnds = (
+function rowEnds(
 	piece: PieceState,
 	row: RowState,
 	previous: RowState | undefined,
 	edges: Record<EdgeName, EdgePointState[]>,
-): void => {
+): void {
 	const xs = [...row.rightSideOrder, ...row.created]
 		.filter(isPlaced)
 		.map((loop) => loop.x);
@@ -50,15 +52,17 @@ const rowEnds = (
 		left: Math.min(...xs) - HALF,
 		right: Math.max(...xs) + HALF,
 	};
-	const point = (edge: "left" | "right"): EdgePointState => ({
-		piece: piece.index,
-		edge,
-		row: row.index,
-		kind: "row-end",
-		x: bounds[edge],
-		y: row.level + HALF,
-		loop: undefined,
-	});
+	function point(edge: "left" | "right"): EdgePointState {
+		return {
+			piece: piece.index,
+			edge,
+			row: row.index,
+			kind: "row-end",
+			x: bounds[edge],
+			y: row.level + HALF,
+			loop: undefined,
+		};
+	}
 	// A short row ends inside the fabric, and the row after it starts there.
 	const start = START_EDGE[row.side];
 	const end = END_EDGE[row.side];
@@ -68,13 +72,13 @@ const rowEnds = (
 	if (!row.short) {
 		edges[end].push(point(end));
 	}
-};
+}
 
-const boundPoint = (
+function boundPoint(
 	piece: PieceState,
 	row: RowState,
 	loop: LoopState,
-): EdgePointState => {
+): EdgePointState {
 	const closing =
 		piece.rows.find((candidate) => candidate.index === loop.closedInRow) ?? row;
 	// Loops bound off in a bind off segment make the top edge. Loops bound off
@@ -93,7 +97,7 @@ const boundPoint = (
 		y: loop.level + BOUND_OFFSET,
 		loop,
 	};
-};
+}
 
 /** The resolve rules about edges. */
 type EdgeRule = Extract<ResolveRule, `edges/${string}`>;
@@ -121,7 +125,7 @@ const BOTTOM_LOOPS: Partial<
 };
 
 /** Whether a row binds off a loop after one of its stitches made a loop that stays live. */
-const bindsOffLate = (row: RowState): boolean => {
+function bindsOffLate(row: RowState): boolean {
 	let liveMade = false;
 	for (const event of row.events) {
 		if (event.kind === "stitch") {
@@ -137,7 +141,7 @@ const bindsOffLate = (row: RowState): boolean => {
 		}
 	}
 	return false;
-};
+}
 
 /**
  * Derives a piece's edges from its rows, which must already be laid out.
@@ -146,9 +150,9 @@ const bindsOffLate = (row: RowState): boolean => {
  * @returns Each edge's points, in order along it: across for the top and
  * bottom, up for the sides.
  */
-export const deriveEdges = (
+export function deriveEdges(
 	piece: PieceState,
-): Record<EdgeName, EdgePointState[]> => {
+): Record<EdgeName, EdgePointState[]> {
 	const edges: Record<EdgeName, EdgePointState[]> = {
 		left: [],
 		right: [],
@@ -184,7 +188,7 @@ export const deriveEdges = (
 	edges.left.sort((a, b) => a.row - b.row);
 	edges.right.sort((a, b) => a.row - b.row);
 	return edges;
-};
+}
 
 /**
  * Checks a piece for loops the edge rules can't place: the rules decide edges
@@ -198,9 +202,9 @@ export const deriveEdges = (
  * @param piece - The piece, worked.
  * @returns The issues found, in the order of the piece's segments.
  */
-export const checkEdges = (piece: PieceState): ResolveIssue[] => {
+export function checkEdges(piece: PieceState): ResolveIssue[] {
 	const found = new Map<string, ResolveIssue>();
-	const report = (row: RowState, rule: EdgeRule): void => {
+	function report(row: RowState, rule: EdgeRule): void {
 		found.set(`${row.segment} ${rule}`, {
 			severity: "error",
 			rule,
@@ -208,7 +212,7 @@ export const checkEdges = (piece: PieceState): ResolveIssue[] => {
 			piece: piece.index,
 			segment: row.segment,
 		});
-	};
+	}
 	for (const row of piece.rows) {
 		for (const loop of row.created) {
 			const bottom = BOTTOM_LOOPS[loop.kind];
@@ -221,7 +225,7 @@ export const checkEdges = (piece: PieceState): ResolveIssue[] => {
 		}
 	}
 	return [...found.values()];
-};
+}
 
 /**
  * Finds the points of a stretch of an earlier piece's edge.
@@ -231,10 +235,10 @@ export const checkEdges = (piece: PieceState): ResolveIssue[] => {
  * removable markers it runs between.
  * @returns The points between the markers, in the stretch's direction.
  */
-export const edgeStretch = (
+export function edgeStretch(
 	simulation: Simulation,
 	stretch: EdgeStretch,
-): EdgePointState[] => {
+): EdgePointState[] {
 	const piece = simulation.pieces.find(
 		(candidate) => candidate.slug === stretch.piece,
 	);
@@ -243,9 +247,13 @@ export const edgeStretch = (
 	}
 	// On a side edge a marker selects its row; on the top or bottom, its position.
 	const key = POSITION_KEY[stretch.edge];
-	const position = (point: EdgePointState): number => point[key];
-	const markerPosition = (slug: string): number =>
-		piece.markers.get(slug)?.[key] ?? Number.NaN;
+	const { markers } = piece;
+	function position(point: EdgePointState): number {
+		return point[key];
+	}
+	function markerPosition(slug: string): number {
+		return markers.get(slug)?.[key] ?? Number.NaN;
+	}
 	let points = piece.edges[stretch.edge];
 	if (stretch.from !== null) {
 		const from = markerPosition(stretch.from);
@@ -259,4 +267,4 @@ export const edgeStretch = (
 		return points.toReversed();
 	}
 	return points;
-};
+}

@@ -1,11 +1,11 @@
 import type { LoopState, RowState } from "./model/state.ts";
 
-const levelOf = (loop: LoopState): number => {
+function levelOf(loop: LoopState): number {
 	if (Number.isNaN(loop.level)) {
 		return -1;
 	}
 	return loop.level;
-};
+}
 
 /** Where each side's rows start, and which way along the row is outward. */
 const ROW_START = {
@@ -13,14 +13,15 @@ const ROW_START = {
 	ws: { outermost: Math.min, outward: -1 },
 } as const;
 
-const average = (values: readonly number[]): number =>
-	values.reduce((sum, value) => sum + value, 0) / values.length;
+function average(values: readonly number[]): number {
+	return values.reduce((sum, value) => sum + value, 0) / values.length;
+}
 
 /**
  * A row's level: one above the highest loop it was worked from or carries
  * (slipped loops and loops waiting after a short row).
  */
-const rowLevel = (row: RowState): number => {
+function rowLevel(row: RowState): number {
 	let level = -1;
 	for (const loop of row.created) {
 		for (const parent of loop.parents) {
@@ -35,13 +36,13 @@ const rowLevel = (row: RowState): number => {
 		}
 	}
 	return level + 1;
-};
+}
 
 /**
  * Where a loop would like to sit: over the loops it was made from, or
  * undefined if it has none to go by.
  */
-const preferredX = (row: RowState, loop: LoopState): number | undefined => {
+function preferredX(row: RowState, loop: LoopState): number | undefined {
 	if (loop.row !== row.index) {
 		return loop.x; // Slipped or waiting: already placed.
 	}
@@ -65,10 +66,10 @@ const preferredX = (row: RowState, loop: LoopState): number | undefined => {
 		return undefined;
 	}
 	return average(xs);
-};
+}
 
 /** Fills in positions a loop has no preference for, between its neighbours. */
-const interpolate = (wanted: readonly (number | undefined)[]): number[] => {
+function interpolate(wanted: readonly (number | undefined)[]): number[] {
 	const known = wanted
 		.map((x, index) => ({ index, x }))
 		.filter(
@@ -93,13 +94,13 @@ const interpolate = (wanted: readonly (number | undefined)[]): number[] => {
 		}
 		return index;
 	});
-};
+}
 
 /**
  * The positions closest to the wanted ones (least squares) that keep loops in
  * order at least one stitch apart: pool adjacent violators on `x - index`.
  */
-const spread = (wanted: readonly number[]): number[] => {
+function spread(wanted: readonly number[]): number[] {
 	const blocks: { sum: number; count: number }[] = [];
 	wanted.forEach((x, index) => {
 		blocks.push({ sum: x - index, count: 1 });
@@ -123,13 +124,13 @@ const spread = (wanted: readonly number[]): number[] => {
 			Array.from({ length: block.count }, () => block.sum / block.count),
 		)
 		.map((offset, index) => offset + index);
-};
+}
 
 /**
  * Places loops made in a row but bound off in it too: over a parent if they
  * have one, otherwise beyond the row's start, the first made furthest out.
  */
-const placeLost = (row: RowState): void => {
+function placeLost(row: RowState): void {
 	const lost = row.created.filter((loop) => Number.isNaN(loop.x));
 	if (lost.length === 0) {
 		return;
@@ -151,7 +152,7 @@ const placeLost = (row: RowState): void => {
 		}
 		loop.level = row.level;
 	});
-};
+}
 
 /**
  * Positions a piece's loops, row by row: sets each row's `level` and each
@@ -163,7 +164,7 @@ const placeLost = (row: RowState): void => {
  *
  * @param rows - The piece's rows, in the order worked.
  */
-export const layOutRows = (rows: readonly RowState[]): void => {
+export function layOutRows(rows: readonly RowState[]): void {
 	for (const row of rows) {
 		row.level = rowLevel(row);
 		if (row.needle.length > 0) {
@@ -183,4 +184,4 @@ export const layOutRows = (rows: readonly RowState[]): void => {
 		});
 		placeLost(row);
 	}
-};
+}

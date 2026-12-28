@@ -26,17 +26,20 @@ const ROUNDING = {
 /** How far a quotient may be from a whole number and still count as one. */
 const EPSILON = 1e-9;
 
-const length = ({ value, unit }: Length): Quantity => ({
-	value: value * MILLIMETRES[unit],
-	dimension: 1,
-});
+function length({ value, unit }: Length): Quantity {
+	return {
+		value: value * MILLIMETRES[unit],
+		dimension: 1,
+	};
+}
 
-const arithmetic = (
+function arithmetic(
 	expression: Arithmetic,
 	evaluateTerm: (term: Expression) => Quantity,
-): Quantity => {
-	const both = ([left, right]: readonly [Expression, Expression]) =>
-		[evaluateTerm(left), evaluateTerm(right)] as const;
+): Quantity {
+	function both([left, right]: readonly [Expression, Expression]) {
+		return [evaluateTerm(left), evaluateTerm(right)] as const;
+	}
 	if ("add" in expression) {
 		const [left, right] = both(expression.add);
 		return { value: left.value + right.value, dimension: left.dimension };
@@ -57,12 +60,12 @@ const arithmetic = (
 		value: dividend.value / divisor.value,
 		dimension: dividend.dimension - divisor.dimension,
 	};
-};
+}
 
-const gaugeValue = (
+function gaugeValue(
 	scope: Scope,
 	{ gauge: slug, of }: Extract<Expression, { gauge: string }>,
-): Quantity => {
+): Quantity {
 	const gauge = scope.gauges.get(slug);
 	if (gauge === undefined) {
 		return { value: 0, dimension: 0 };
@@ -71,18 +74,20 @@ const gaugeValue = (
 		return { value: gauge[of], dimension: 0 };
 	}
 	return length(gauge[of]);
-};
+}
 
-const measurement = (scope: Scope, slug: string): Quantity => {
+function measurement(scope: Scope, slug: string): Quantity {
 	const measured = scope.sizeDocument?.measurements[slug];
 	if (measured === undefined) {
 		return { value: 0, dimension: 0 };
 	}
 	return length(measured);
-};
+}
 
-const evaluate = (scope: Scope, expression: Expression): Quantity => {
-	const recurse = (inner: Expression) => evaluate(scope, inner);
+function evaluate(scope: Scope, expression: Expression): Quantity {
+	function recurse(inner: Expression) {
+		return evaluate(scope, inner);
+	}
 	if (typeof expression === "number") {
 		return { value: expression, dimension: 0 };
 	}
@@ -115,7 +120,7 @@ const evaluate = (scope: Scope, expression: Expression): Quantity => {
 		};
 	}
 	return arithmetic(expression, recurse);
-};
+}
 
 /**
  * Makes an evaluator of the counts in one size of a pattern.
@@ -130,10 +135,10 @@ const evaluate = (scope: Scope, expression: Expression): Quantity => {
  * without sizes.
  * @returns An evaluator for that size.
  */
-export const createEvaluator = (
+export function createEvaluator(
 	pattern: Pattern,
 	size: string | undefined,
-): Evaluator => {
+): Evaluator {
 	const scope: Scope = {
 		size,
 		sizeDocument: pattern.sizes.find((entry) => entry.slug === size),
@@ -146,4 +151,4 @@ export const createEvaluator = (
 	return {
 		count: (expression) => Math.round(evaluate(scope, expression).value),
 	};
-};
+}
