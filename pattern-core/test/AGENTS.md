@@ -16,7 +16,8 @@
   tests, and follow the same conventions, except that the given is an arbitrary.
 - Arbitraries are test data: they live in `unit/data/arbitraries/`, named for what they generate in plural
   CONSTANT_CASE (`PATTERNS`, `SLUGS`). Functions that make arbitraries are camelCase
-  (`withUnknownProperty`). Expected results are written in the test, from the generated input.
+  (`withUnknownProperty`). Expected results are written in the test, from the generated input,
+  without repeating the logic under test.
 - For a unit that accepts or rejects input, the valid-input `it` is a property over valid inputs.
 - Each way a document can break the pattern format's rules is a property: a valid pattern modified
   in one place, and the one issue `read` reports for that modification.
