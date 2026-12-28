@@ -6,7 +6,6 @@ import {
 	type Piece,
 	type RowEntry,
 	type Segment,
-	type WorkStitch,
 } from "../../../src/index.ts";
 
 // Fixed values: hardcoded parts of a pattern that tests build givens from,
@@ -419,9 +418,6 @@ export const SIZED_PATTERN: Pattern = {
 		},
 	],
 };
-
-/** A knit stitch in the main color. */
-export const K: WorkStitch = { stitch: "k", yarn: "mc" };
 
 /** A piece worked from the right side, with no segments. */
 export const PIECE: Piece = {

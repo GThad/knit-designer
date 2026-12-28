@@ -5,9 +5,9 @@ import {
 	type Pattern,
 	type RowEntry,
 } from "../../../../src/index.ts";
+import { K } from "../../data/swatch.ts";
 import {
 	EMPTY_PATTERN,
-	K,
 	PATTERN_SEGMENT,
 	PIECE,
 	SIZED_PATTERN,

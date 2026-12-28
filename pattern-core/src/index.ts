@@ -52,3 +52,18 @@ export type {
 	SizedPattern,
 	SizedPiece,
 } from "./resolve/evaluate/model/sized.ts";
+export { expand } from "./resolve/expand/expand.ts";
+export type {
+	ExpandedHold,
+	ExpandedOperation,
+	ExpandedPattern,
+	ExpandedPiece,
+	ExpandedRow,
+	ExpandedSegment,
+} from "./resolve/expand/model/expanded.ts";
+export type {
+	ResolveIssue,
+	ResolveRule,
+	Severity,
+} from "./resolve/model/issue.ts";
+export { RESOLVE_RULES } from "./resolve/model/issue.ts";
