@@ -130,6 +130,35 @@ has none to fall back on, because the first row's side depends on the piece. Row
 side: sides alternate from the piece's `firstRow`, and inside a repeat with an odd number of rows
 one row falls on both sides.
 
+## Every value is bounded
+
+Every number, text, list and record in the format has a least and a most it can be, and a document
+can only nest so deep. A value outside its bounds is almost always a typo, a corrupt file or hostile
+input, so `read` reports it as the wrong shape rather than passing it on to code that could overflow,
+lose precision, freeze or run out of memory on it.
+
+- **Least values** follow what the value means: a length, a gauge's stitches and rows and the
+  multiple `round` rounds to are at least 0.01, a seam's inset is at least 1, and a slug has at
+  least one character. A label, a yarn's color, a description and every list may be empty: what a
+  pattern with no sizes or a row with no operations means is for later checks to judge, not the
+  file's shape.
+- **Most values** are far beyond any real pattern, but small enough for code to handle safely:
+  100,000 for those amounts, 1,000 for an inset, 1,000,000 either side of 0 for a number in an
+  expression, 500 characters for a slug, 2,000 for a label or color and 300,000 (about 50,000
+  words) for a description. A list of a pattern's parts, such as its sizes or pieces, and a record
+  have at most 1,000 entries; a list of instructions (a segment's rows, a row's operations, a
+  repeat's entries) at most 10,000, since it can write out every row or stitch of a large piece.
+- **Nesting** is at most 50 levels of arrays and objects. The format's own structure takes up to
+  about 17, which leaves plenty for expressions inside expressions and repeats inside repeats.
+  Checking and decoding a document recurse into it, and decoding takes time that grows with the
+  square of the depth (about 0.1 s at 50 levels), so `read` turns away a deeper document before
+  either.
+
+The bounds don't depend on a length's unit or what it measures, and a value that is unlikely but
+possible is read without a warning: the bounds keep out what can't be a pattern, not what is
+unusual. Only the numbers written in an expression are bounded: what an expression evaluates to is
+for working the pattern out to check, not for reading it. The file as a whole has no size limit.
+
 ## Needles are named in one system
 
 A gauge names its needle in either the US system or the metric system, never both:

@@ -1,5 +1,5 @@
 import Type from "typebox";
-import { CLOSED, LABEL, SIDE, SLUG } from "./common.ts";
+import { CLOSED, INSTRUCTION_LIST, LABEL, LIST, SIDE, SLUG } from "./common.ts";
 import { ROW_TIMES } from "./expressions.ts";
 import { OPERATION } from "./operations.ts";
 
@@ -24,13 +24,13 @@ export const SEGMENT_TYPES = [
 export const ROW_DEFINITIONS = {
 	row: Type.Object(
 		{
-			operations: Type.Array(OPERATION),
+			operations: Type.Array(OPERATION, INSTRUCTION_LIST),
 			short: Type.Boolean(),
 		},
 		CLOSED,
 	),
 	rowRepeat: Type.Object(
-		{ repeat: Type.Array(ROW_ENTRY), times: ROW_TIMES },
+		{ repeat: Type.Array(ROW_ENTRY, INSTRUCTION_LIST), times: ROW_TIMES },
 		CLOSED,
 	),
 	// A yarn is joined where it is first worked, or first worked after a cut;
@@ -42,7 +42,7 @@ export const ROW_DEFINITIONS = {
 			type: Type.Enum(SEGMENT_TYPES),
 			slug: SLUG,
 			label: LABEL,
-			rows: Type.Array(ROW_ENTRY),
+			rows: Type.Array(ROW_ENTRY, INSTRUCTION_LIST),
 		},
 		CLOSED,
 	),
@@ -51,7 +51,7 @@ export const ROW_DEFINITIONS = {
 			slug: SLUG,
 			label: LABEL,
 			firstRow: SIDE,
-			segments: Type.Array(Type.Ref("segment")),
+			segments: Type.Array(Type.Ref("segment"), LIST),
 		},
 		CLOSED,
 	),

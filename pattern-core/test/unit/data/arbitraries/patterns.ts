@@ -13,15 +13,24 @@ import {
 } from "../../../../src/index.ts";
 import {
 	LENGTH_UNITS,
+	MAX_AMOUNT,
+	MAX_LABEL_LENGTH,
+	MAX_SLUG_LENGTH,
+	MIN_AMOUNT,
 	SIDES,
 	SLUG_REGEX,
 } from "../../../../src/model/schema/common.ts";
 import {
 	GAUGE_QUANTITIES,
+	MAX_EXPRESSION_NUMBER,
 	ROUNDING_DIRECTIONS,
 } from "../../../../src/model/schema/expressions.ts";
-import { EDGES } from "../../../../src/model/schema/finishing.ts";
 import {
+	EDGES,
+	MAX_SEAM_INSET,
+} from "../../../../src/model/schema/finishing.ts";
+import {
+	MAX_DESCRIPTION_LENGTH,
 	METRIC_NEEDLE_SIZES,
 	US_NEEDLE_SIZES,
 } from "../../../../src/model/schema/pattern.ts";
@@ -33,7 +42,7 @@ import {
 	labelled,
 	unwrapped,
 } from "./labels.ts";
-import { STRINGS } from "./strings.ts";
+import { stringsUpTo } from "./strings.ts";
 
 // Arbitraries: generators of test data for property-based tests. PATTERNS
 // generates any pattern the format allows, with every object's keys in schema
@@ -75,7 +84,8 @@ const RECURSIVE_ONEOF_CONSTRAINTS = {
 
 /**
  * The constraints of `fc.array` for a pattern's lists: short, so a pattern
- * stays small enough to read in a failure report.
+ * stays small enough to read in a failure report, so none is as long as the
+ * format allows.
  */
 const ARRAY_CONSTRAINTS = {
 	maxLength: 3,
@@ -106,47 +116,72 @@ const DICTIONARY_CONSTRAINTS = {
  * Slugs without a label: a record's keys, which can't hold one, and a
  * stretch's ends, a slug or null, whose own kind says so.
  */
-const SLUGS = fc.stringMatching(SLUG_REGEX);
+const SLUGS = fc.oneof(
+	fc
+		.stringMatching(SLUG_REGEX)
+		.filter((slug) => slug.length <= MAX_SLUG_LENGTH),
+	fc.constant("a".repeat(MAX_SLUG_LENGTH)),
+);
 
 const L_SLUGS = labelled(SLUGS, "slug");
 
-const L_STRINGS = labelled(STRINGS, "text");
+/** Labels, and yarns' colors, which are text like them. */
+const LABELS = stringsUpTo(MAX_LABEL_LENGTH);
+
+const L_LABELS = labelled(LABELS, "label");
+
+const DESCRIPTIONS = stringsUpTo(MAX_DESCRIPTION_LENGTH);
+
+const L_DESCRIPTIONS = labelled(DESCRIPTIONS, "description");
 
 const FLAGS = fc.boolean();
 
 const L_FLAGS = labelled(FLAGS, "flag");
 
-/** Any finite number, negative zero included, which write writes as 0. */
-const NUMBERS = fc.double({ noNaN: true, noDefaultInfinity: true });
-
-/** Finite numbers above 0. */
-const POSITIVE_NUMBERS = fc.double({
-	min: 0,
-	minExcluded: true,
+/**
+ * Numbers an expression can be, negative zero included, which write writes
+ * as 0.
+ */
+const NUMBERS = fc.double({
+	min: -MAX_EXPRESSION_NUMBER,
+	max: MAX_EXPRESSION_NUMBER,
 	noNaN: true,
-	noDefaultInfinity: true,
 });
 
-const L_POSITIVE_NUMBERS = labelled(POSITIVE_NUMBERS, "positive-number");
+/** Lengths' values, gauges' stitches and rows, and the multiples `round` rounds to. */
+const AMOUNTS = fc.double({ min: MIN_AMOUNT, max: MAX_AMOUNT, noNaN: true });
 
-/** Whole numbers from 1. */
-const COUNTS = fc.integer({ min: 1 });
+const L_AMOUNTS = labelled(AMOUNTS, "amount");
 
-const L_COUNTS = labelled(COUNTS, "count");
+/** How far in seams are sewn. */
+const INSETS = fc.integer({ min: 1, max: MAX_SEAM_INSET });
+
+const L_INSETS = labelled(INSETS, "inset");
 
 /** Any one of a vocabulary's values. */
 function lChoiceOf<Value>(values: readonly Value[]) {
 	return labelled(fc.constantFrom(...values), "choice");
 }
 
-/** A list of a pattern's, short (`ARRAY_CONSTRAINTS`). */
+/** A list of a pattern's parts, short (`ARRAY_CONSTRAINTS`). */
 function lListOf<Value>(items: fc.Arbitrary<Value>) {
 	return labelled(fc.array(items, ARRAY_CONSTRAINTS), "list");
 }
 
-/** A list inside a recursive value, short (`RECURSIVE_ARRAY_CONSTRAINTS`). */
-function lRecursiveListOf<Value>(items: fc.Arbitrary<Value>) {
-	return labelled(fc.array(items, RECURSIVE_ARRAY_CONSTRAINTS), "list");
+/** A list of instructions, short (`ARRAY_CONSTRAINTS`). */
+function lInstructionListOf<Value>(items: fc.Arbitrary<Value>) {
+	return labelled(fc.array(items, ARRAY_CONSTRAINTS), "instruction-list");
+}
+
+/**
+ * A list of instructions inside a recursive value, short
+ * (`RECURSIVE_ARRAY_CONSTRAINTS`).
+ */
+function lRecursiveInstructionListOf<Value>(items: fc.Arbitrary<Value>) {
+	return labelled(
+		fc.array(items, RECURSIVE_ARRAY_CONSTRAINTS),
+		"instruction-list",
+	);
 }
 
 /** A record keyed by slugs, with few keys (`DICTIONARY_CONSTRAINTS`). */
@@ -176,10 +211,10 @@ const CONSTRUCTIONS = fc.constant("flat");
 
 const L_CONSTRUCTIONS = labelled(CONSTRUCTIONS, "constant");
 
-const L_DEFINITIONS = lObjectOf({ slug: L_SLUGS, label: L_STRINGS });
+const L_DEFINITIONS = lObjectOf({ slug: L_SLUGS, label: L_LABELS });
 
 const L_LENGTHS = lObjectOf({
-	value: L_POSITIVE_NUMBERS,
+	value: L_AMOUNTS,
 	unit: lChoiceOf(LENGTH_UNITS),
 });
 
@@ -227,7 +262,7 @@ const { expression: L_EXPRESSIONS, rowEntry: L_ROW_ENTRIES } = fc.letrec<
 			fc.record({ divide: lPairOf(tie("expression")) }),
 			fc.record({
 				round: tie("expression"),
-				to: L_POSITIVE_NUMBERS,
+				to: L_AMOUNTS,
 				direction: lChoiceOf(ROUNDING_DIRECTIONS),
 			}),
 		),
@@ -249,7 +284,7 @@ const { expression: L_EXPRESSIONS, rowEntry: L_ROW_ENTRIES } = fc.letrec<
 			RECURSIVE_ONEOF_CONSTRAINTS,
 			L_WORK_STITCHES,
 			fc.record({
-				repeat: lRecursiveListOf(tie("operation")),
+				repeat: lRecursiveInstructionListOf(tie("operation")),
 				times: tie("operationTimes"),
 			}),
 			fc.record({ pm: L_DEFINITIONS }),
@@ -271,11 +306,11 @@ const { expression: L_EXPRESSIONS, rowEntry: L_ROW_ENTRIES } = fc.letrec<
 		fc.oneof(
 			RECURSIVE_ONEOF_CONSTRAINTS,
 			fc.record({
-				operations: lRecursiveListOf(tie("operation")),
+				operations: lRecursiveInstructionListOf(tie("operation")),
 				short: L_FLAGS,
 			}),
 			fc.record({
-				repeat: lRecursiveListOf(tie("rowEntry")),
+				repeat: lRecursiveInstructionListOf(tie("rowEntry")),
 				times: tie("rowTimes"),
 			}),
 			fc.record({ cut: L_SLUGS }),
@@ -299,45 +334,45 @@ export const L_PATTERNS: fc.Arbitrary<LabelledPattern> = fc
 	.record({
 		version: fc.constant(FORMAT_VERSION),
 		slug: L_SLUGS,
-		label: L_STRINGS,
-		description: L_STRINGS,
+		label: L_LABELS,
+		description: L_DESCRIPTIONS,
 		sizes: lListOf(
 			lObjectOf({
 				slug: L_SLUGS,
-				label: L_STRINGS,
+				label: L_LABELS,
 				measurements: lRecordOf(L_LENGTHS),
 			}),
 		),
 		gauges: lListOf(
 			lObjectOf({
 				slug: L_SLUGS,
-				label: L_STRINGS,
+				label: L_LABELS,
 				needle: L_NEEDLES,
-				stitches: L_POSITIVE_NUMBERS,
+				stitches: L_AMOUNTS,
 				width: L_LENGTHS,
-				rows: L_POSITIVE_NUMBERS,
+				rows: L_AMOUNTS,
 				height: L_LENGTHS,
 			}),
 		),
 		measurements: lListOf(L_DEFINITIONS),
 		formulas: lListOf(
-			lObjectOf({ slug: L_SLUGS, label: L_STRINGS, expression: L_EXPRESSIONS }),
+			lObjectOf({ slug: L_SLUGS, label: L_LABELS, expression: L_EXPRESSIONS }),
 		),
 		construction: L_CONSTRUCTIONS,
 		yarns: lListOf(
-			lObjectOf({ slug: L_SLUGS, label: L_STRINGS, color: L_STRINGS }),
+			lObjectOf({ slug: L_SLUGS, label: L_LABELS, color: L_LABELS }),
 		),
 		pieces: lListOf(
 			lObjectOf({
 				slug: L_SLUGS,
-				label: L_STRINGS,
+				label: L_LABELS,
 				firstRow: lChoiceOf(SIDES),
 				segments: lListOf(
 					lObjectOf({
 						type: lChoiceOf(SEGMENT_TYPES),
 						slug: L_SLUGS,
-						label: L_STRINGS,
-						rows: lListOf(L_ROW_ENTRIES),
+						label: L_LABELS,
+						rows: lInstructionListOf(L_ROW_ENTRIES),
 					}),
 				),
 			}),
@@ -347,7 +382,7 @@ export const L_PATTERNS: fc.Arbitrary<LabelledPattern> = fc
 				seam: lPairOf(L_EDGE_STRETCHES),
 				yarn: L_SLUGS,
 				method: lChoiceOf(SEAM_METHODS),
-				inset: L_COUNTS,
+				inset: L_INSETS,
 			}),
 		),
 	})
