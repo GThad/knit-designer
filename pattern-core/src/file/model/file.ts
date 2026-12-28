@@ -50,6 +50,16 @@ export type ReadResult =
 			readonly issues: readonly ReadIssue[];
 	  };
 
+/**
+ * The indents {@link write} can lay a file out with: 0 to 10 spaces, as many
+ * as `JSON.stringify` allows. 0 writes the file on one line.
+ */
+// biome-ignore lint/style/noMagicNumbers: each indent is its own value, the number JSON.stringify takes.
+export const INDENTS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
+
+/** Spaces per level of indentation: a whole number from 0 to 10. */
+export type Indent = (typeof INDENTS)[number];
+
 /** How {@link write} lays out a pattern file. */
 export interface WriteOptions {
 	/**
@@ -57,7 +67,7 @@ export interface WriteOptions {
 	 *
 	 * @defaultValue 2
 	 */
-	readonly indent?: number;
+	readonly indent?: Indent;
 }
 
 /**
