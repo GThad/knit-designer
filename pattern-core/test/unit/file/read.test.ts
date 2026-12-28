@@ -2,6 +2,7 @@ import { fc, it } from "@fast-check/vitest";
 import { describe, expect } from "vitest";
 import {
 	FORMAT_VERSION,
+	type Indent,
 	type Pattern,
 	type ReadIssue,
 	type ReadResult,
@@ -20,6 +21,7 @@ import {
 	withUnknownProperty,
 } from "../data/arbitraries/modifiers.ts";
 import {
+	INDENTS,
 	L_PATTERNS,
 	OTHER_VERSIONS,
 	PATTERNS,
@@ -27,29 +29,7 @@ import {
 import { NON_JSON_STRINGS } from "../data/arbitraries/strings.ts";
 import { EXAMPLE_FILES, exampleFilePattern } from "../data/example-files.ts";
 import { bytesOf } from "./bytes.ts";
-
-function zeroed(value: unknown): unknown {
-	if (Object.is(value, -0)) {
-		return 0;
-	}
-	if (Array.isArray(value)) {
-		return value.map(zeroed);
-	}
-	if (typeof value === "object" && value !== null) {
-		return Object.fromEntries(
-			Object.entries(value).map(([key, item]) => [key, zeroed(item)]),
-		);
-	}
-	return value;
-}
-
-/**
- * A pattern as write writes it and read reads it: with every negative zero
- * as 0, and otherwise the same, so still a pattern.
- */
-function normalized(pattern: Pattern): Pattern {
-	return zeroed(pattern) as Pattern;
-}
+import { normalized } from "./normalized.ts";
 
 /**
  * A pattern with nothing in it but one formula, whose expression is `1`
@@ -82,8 +62,8 @@ function patternNestedTo(depth: number): Pattern {
  * Patterns to try first, written with the default indent: the example files,
  * and one nested as deeply as the format allows.
  */
-const EXAMPLE_INPUTS: [Pattern, number][] = [
-	...EXAMPLE_FILES.map((name): [Pattern, number] => [
+const EXAMPLE_INPUTS: [Pattern, Indent][] = [
+	...EXAMPLE_FILES.map((name): [Pattern, Indent] => [
 		exampleFilePattern(name),
 		2,
 	]),
@@ -112,7 +92,7 @@ function issuesOf(result: ReadResult): readonly ReadIssue[] {
 
 describe("read", () => {
 	describe("a pattern of the right shape", () => {
-		it.prop([PATTERNS, fc.integer({ min: 0, max: 10 })], {
+		it.prop([PATTERNS, INDENTS], {
 			examples: EXAMPLE_INPUTS,
 			// Examples take the place of generated inputs, so they come on top of
 			// the usual count (fast-check's default is 100).

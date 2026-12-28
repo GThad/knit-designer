@@ -482,6 +482,11 @@ Use an example test for a fact about one input, and a property-based test for wh
 every input of a kind. Test the code around a library, not the library. Don't test types; the
 typecheck does.
 
+Work out each expected value without the code under test's logic: by hand for an example, and for
+a property, from a claim about what the code does (such as reading back what it wrote), not how it
+does it. An expected value computed by a copy of that logic, in the test or in a helper, agrees
+with the code whatever the code does, so the test passes even when both are wrong.
+
 Bad:
 
 ```ts
@@ -499,6 +504,19 @@ it("has a readonly stitch", () => {
 it("reads a pattern back as written", () => {
 	expect(read(write(SCARF))).toEqual({ ok: true, pattern: SCARF });
 });
+
+// Computes the expected value the way stitchesWorked does: a mistake in that logic is in both,
+// and the test still passes.
+it.prop([ROWS])("counts the stitches a row works", (row) => {
+	const expected = row.operations.reduce(
+		(sum, { stitch, times }) => sum + STITCHES_WORKED[stitch] * times,
+		0,
+	);
+
+	const worked = stitchesWorked(row);
+
+	expect(worked).toEqual(expected);
+});
 ```
 
 Good:
@@ -507,7 +525,8 @@ Good:
 // Our logic around the library: the issue read reports for what JSON.parse rejects.
 it("reports a JSON issue", () => { … });
 
-// A claim about every pattern, as a property over generated patterns.
+// A claim about every pattern, as a property over generated patterns. It says what read and
+// write do together, not how.
 it.prop([PATTERNS])("reads a pattern back as written", (pattern) => {
 	const bytes = write(pattern);
 
@@ -516,7 +535,8 @@ it.prop([PATTERNS])("reads a pattern back as written", (pattern) => {
 	expect(result).toEqual({ ok: true, pattern });
 });
 
-// A fact about one input in particular, as an example.
+// A fact about one input in particular, as an example, with its expected value worked out by
+// hand.
 it("works two stitches for a k2tog", () => {
 	const row = { operations: [{ stitch: "k2tog", times: 1 }] };
 

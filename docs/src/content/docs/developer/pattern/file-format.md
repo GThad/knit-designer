@@ -180,8 +180,17 @@ versions by migrating them to the current one is planned
 ## Writing is deterministic
 
 `write` always gives the same bytes for the same pattern and options: every object's keys come in
-the order the format's schema defines, values that are data (such as a per-size table's sizes)
-keep their order, and the file ends with a newline. Indentation is an option of `write`
-(two spaces by default). A file written with the default options reads and writes back byte for
-byte, so saving an unchanged pattern doesn't change its file, and diffs between versions of a file
-show only what changed.
+the order the format's schema defines, and the file ends with a newline. Keys that are data, such
+as a per-size table's sizes, come in JavaScript's order for an object's keys: those that look like
+whole numbers, such as a size `36`, first and ascending, then the rest in the order they were
+added. JavaScript can't keep an object's keys in any other order, and a per-size table's order
+means nothing, so slugs may still be all digits. Indentation is an option of `write`, 0 to 10
+spaces (two by default). A file `write` wrote reads and writes back byte for byte, so saving an
+unchanged pattern doesn't change its file, and diffs between versions of a file show only what
+changed. A file written by hand may change when written back: in its layout, its keys' order, how
+its numbers and strings are spelled, and its negative zeros, which are written as 0.
+
+`write` takes only valid patterns, ones `read` could return, and doesn't check what it's given:
+the app builds its patterns itself, and a check on every save would repeat what the types and the
+app's own logic already guarantee. What it does with anything else, such as `Infinity` or a key
+the format doesn't have, isn't specified.

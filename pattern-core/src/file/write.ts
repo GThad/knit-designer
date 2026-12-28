@@ -10,6 +10,12 @@ const ENCODER = new TextEncoder();
 const ROOT: SchemaNode = PATTERN_SCHEMA;
 
 /**
+ * Why write stopped: in a valid pattern, every object fits a variant of its
+ * union and has a schema, so an object that doesn't is a caller's bug.
+ */
+const NOT_A_PATTERN = "write was given a value that isn't a pattern";
+
+/**
  * Whether an object can be an instance of an object schema, judged by its
  * keys alone: it has every required key and no key the schema doesn't name.
  * Enough to tell the variants of the format's unions apart.
@@ -54,7 +60,7 @@ function layOut(value: unknown, schema: SchemaNode): unknown {
 	if (node.anyOf !== undefined) {
 		const variant = variants(node).find((candidate) => fits(value, candidate));
 		if (variant === undefined) {
-			return value;
+			throw new Error(NOT_A_PATTERN);
 		}
 		return layOut(value, variant);
 	}
@@ -68,23 +74,35 @@ function layOut(value: unknown, schema: SchemaNode): unknown {
 		return ordered;
 	}
 	if (node.patternProperties !== undefined) {
-		// A record, such as perSize: its keys are data, so they keep their order.
+		// A record, such as perSize: its keys are data, so they keep the order
+		// JavaScript gives them, integer-like keys first and ascending.
 		const [entry = ANYTHING] = Object.values(node.patternProperties);
 		return Object.fromEntries(
 			Object.entries(value).map(([key, item]) => [key, layOut(item, entry)]),
 		);
 	}
-	return value;
+	throw new Error(NOT_A_PATTERN);
 }
 
 /**
- * Writes a pattern as a pattern file.
+ * Writes a pattern as a pattern file: UTF-8 JSON, indented by `indent`, with
+ * a final newline.
  *
  * @remarks
  * Every object's keys come in schema order, so the same pattern with the same
- * options always gives the same bytes, and a file {@link read} returns writes
- * back unchanged. A negative zero is written as 0, as `JSON.stringify` writes
- * it: no count or length in a pattern tells them apart.
+ * options always gives the same bytes, and a file `write` wrote reads with
+ * {@link read} and writes back unchanged. A record's keys, such as perSize's
+ * sizes, are data and come in JavaScript's order for an object's keys: keys
+ * that look like whole numbers, such as a size `36`, first and in ascending
+ * order, then the rest in the order they were added, which for a pattern
+ * {@link read} returns is the file's. A negative zero is written as 0,
+ * as `JSON.stringify` writes it: no count or length in a pattern tells them
+ * apart.
+ *
+ * Takes a valid pattern, one {@link read} could return; the types can't say
+ * all of what that rules out, such as `Infinity`, `NaN` or keys the format
+ * doesn't have. What it does with anything else isn't specified: it may throw
+ * or write a file {@link read} rejects.
  *
  * @param pattern - The pattern to write.
  * @param options - How to lay out the file.
