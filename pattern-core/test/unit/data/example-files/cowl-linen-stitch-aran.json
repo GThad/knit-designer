@@ -74,13 +74,8 @@
                 {
                   "operations": [
                     {
-                      "repeat": [
-                        {
-                          "stitch": "k",
-                          "yarn": "mc"
-                        }
-                      ],
-                      "times": 2
+                      "stitch": "k",
+                      "yarn": "mc"
                     },
                     {
                       "repeat": [
@@ -93,11 +88,7 @@
                           "yarn": "mc"
                         }
                       ],
-                      "times": 71
-                    },
-                    {
-                      "stitch": "k",
-                      "yarn": "mc"
+                      "times": 72
                     }
                   ],
                   "short": false

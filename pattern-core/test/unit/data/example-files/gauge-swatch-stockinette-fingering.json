@@ -2,7 +2,7 @@
   "version": 1,
   "slug": "gauge-swatch-stockinette-fingering",
   "label": "Stockinette gauge swatch in fingering yarn",
-  "description": "A 15 cm square of stockinette with a garter border, to measure gauge in fingering yarn. Cast on 42 stitches, knit 4 rows, work 46 rows of stockinette keeping 3 garter stitches at each edge, then knit 4 rows and bind off.",
+  "description": "A 15 cm square of stockinette with a garter border, to measure gauge in fingering yarn. Cast on 42 stitches, knit 4 rows, work 50 rows of stockinette keeping 3 garter stitches at each edge, then knit 4 rows and bind off.",
   "sizes": [],
   "gauges": [
     {
@@ -166,7 +166,7 @@
                   "short": false
                 }
               ],
-              "times": 23
+              "times": 25
             }
           ]
         },

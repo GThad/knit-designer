@@ -2,7 +2,7 @@
   "version": 1,
   "slug": "scarf-garter-stripes-worsted",
   "label": "Garter stripe scarf in worsted yarn",
-  "description": "A garter stitch scarf in two-row stripes of two colors, in worsted yarn, about 7 in wide and 64 in long. Each yarn is carried up the right edge while the other works its stripe, and caught at the start of each right-side row so the strand stays short. Cast on 36 stitches in the main color and knit 2 rows, then work the 4-row stripe 159 times, cut the contrast color and bind off.",
+  "description": "A garter stitch scarf in two-row stripes of two colors, in worsted yarn, about 7 in wide and 64 in long. Each yarn is carried up the right edge while the other works its stripe, and caught at the start of each right-side row so the strand stays short. Cast on 36 stitches in the main color and knit 2 rows, then work the 4-row stripe 159 times, cutting the contrast color after its last stripe, and bind off.",
   "sizes": [],
   "gauges": [
     {
@@ -191,10 +191,77 @@
                   "short": false
                 }
               ],
-              "times": 159
+              "times": 158
+            },
+            {
+              "operations": [
+                {
+                  "catch": "mc"
+                },
+                {
+                  "repeat": [
+                    {
+                      "stitch": "k",
+                      "yarn": "cc"
+                    }
+                  ],
+                  "times": {
+                    "untilRemaining": 0
+                  }
+                }
+              ],
+              "short": false
+            },
+            {
+              "operations": [
+                {
+                  "repeat": [
+                    {
+                      "stitch": "k",
+                      "yarn": "cc"
+                    }
+                  ],
+                  "times": {
+                    "untilRemaining": 0
+                  }
+                }
+              ],
+              "short": false
             },
             {
               "cut": "cc"
+            },
+            {
+              "operations": [
+                {
+                  "repeat": [
+                    {
+                      "stitch": "k",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "untilRemaining": 0
+                  }
+                }
+              ],
+              "short": false
+            },
+            {
+              "operations": [
+                {
+                  "repeat": [
+                    {
+                      "stitch": "k",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "untilRemaining": 0
+                  }
+                }
+              ],
+              "short": false
             }
           ]
         },
