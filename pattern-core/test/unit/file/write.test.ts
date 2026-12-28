@@ -1,10 +1,10 @@
 import { fc, it } from "@fast-check/vitest";
 import { describe, expect } from "vitest";
 import { type Pattern, read, write } from "../../../src/index.ts";
-import { PATTERNS } from "../data/arbitraries.ts";
-import { withKeysScrambled } from "../data/arbitrary-modifiers.ts";
+import { WRITTEN_FILES } from "../data/arbitraries/files.ts";
+import { withKeysScrambled } from "../data/arbitraries/modifiers.ts";
+import { PATTERNS } from "../data/arbitraries/patterns.ts";
 import { EXAMPLE_FILES, exampleFileBytes } from "../data/example-files.ts";
-import { WRITTEN_FILES } from "../data/files.ts";
 import { textOf } from "./bytes.ts";
 
 /** The example files' bytes, as inputs to try first. */
