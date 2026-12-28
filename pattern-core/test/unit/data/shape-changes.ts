@@ -25,7 +25,7 @@ import {
 import { type Kind, type LabelledPattern, placesOf } from "./labels.ts";
 
 // Changes to a pattern that break the format's schema, for property-based
-// tests, as in `LABELLED_PATTERNS.chain(withBadValue("slug"))`: a value of a
+// tests, as in `L_PATTERNS.chain(withBadValue("slug"))`: a value of a
 // kind (labels.ts), wherever it is in the pattern, replaced by a value it
 // can't be. What each kind can't be is in BAD_VALUES.
 

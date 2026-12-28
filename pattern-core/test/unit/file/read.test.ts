@@ -8,11 +8,7 @@ import {
 	read,
 	write,
 } from "../../../src/index.ts";
-import {
-	LABELLED_PATTERNS,
-	OTHER_VERSIONS,
-	PATTERNS,
-} from "../data/arbitraries.ts";
+import { L_PATTERNS, OTHER_VERSIONS, PATTERNS } from "../data/arbitraries.ts";
 import {
 	hasRecords,
 	withAnyValue,
@@ -293,9 +289,7 @@ describe("read", () => {
 	describe.each(KINDS)(
 		'a pattern with a value of the kind "%s" replaced by one that kind can\'t be',
 		(kind) => {
-			it.prop([
-				LABELLED_PATTERNS.filter(hasPlaces(kind)).chain(withBadValue(kind)),
-			])(
+			it.prop([L_PATTERNS.filter(hasPlaces(kind)).chain(withBadValue(kind))])(
 				"reports the wrong shape for the whole file, at any depth",
 				({ document }) => {
 					const bytes = bytesOf(JSON.stringify(document));
@@ -310,9 +304,7 @@ describe("read", () => {
 
 	describe("a pattern with several slugs replaced by text that isn't a slug", () => {
 		it.prop([
-			LABELLED_PATTERNS.filter(hasPlaces("slug", 2)).chain(
-				withBadValues("slug"),
-			),
+			L_PATTERNS.filter(hasPlaces("slug", 2)).chain(withBadValues("slug")),
 		])("reports the wrong shape for the whole file, once", ({ document }) => {
 			const bytes = bytesOf(JSON.stringify(document));
 

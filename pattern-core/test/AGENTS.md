@@ -13,7 +13,9 @@
 - The pattern arbitraries label each value they make with its kind (`labelled`, in
   `unit/data/labels.ts`), so a change can find every value of a kind in a pattern, and
   `unit/data/shape-changes.ts` says the values each kind can't be. A new field's arbitrary is
-  labelled with the kind of value it is, and a new kind needs its bad values.
+  labelled with the kind of value it is, and a new kind needs its bad values. A labelled
+  arbitrary's name starts with `L_` (`L_SLUGS`) and a function that makes one with `l`
+  (`lListOf`); the plain name (`SLUGS`) is the arbitrary without labels.
 - Properties try 50 inputs per run, set by `fc.configureGlobal` in `unit/setup.ts`.
 - Realistic inputs a property should always try, such as the example files, and inputs that once
   broke it, go in its `examples` parameter, not a test of their own. Examples replace generated
