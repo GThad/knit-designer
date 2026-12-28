@@ -1,15 +1,17 @@
 import {
 	FORMAT_VERSION,
+	type Formula,
 	type Operation,
 	type Pattern,
 	type RowEntry,
 } from "../../../src/index.ts";
 
-// Patterns at the format's bounds, for tests to try as givens: one with every
-// list and record empty, one with every other value at its least, and one
-// with every value at its most. Generated patterns come near the bounds but
-// aren't sure to reach them, so these state them exactly, written out rather
-// than imported from the schema so that a reader can check them.
+// Fixed values: hardcoded parts of a pattern that tests build givens from,
+// around the one value a test is about, which the test writes itself, and
+// hardcoded inputs for properties to try first. Among those are patterns at
+// the format's bounds: generated patterns come near the bounds but aren't
+// sure to reach them, so these state them exactly, written out rather than
+// imported from the schema so that a reader can check them.
 
 /** The longest slug: 500 characters. */
 const LONGEST_SLUG = "a".repeat(500);
@@ -286,4 +288,66 @@ const MOST_PATTERN: Pattern = {
 	),
 };
 
-export { EMPTY_PATTERN, LEAST_PATTERN, MOST_PATTERN };
+/** A formula's slug and label, for a test to give the expression it's about. */
+export const FORMULA: Omit<Formula, "expression"> = {
+	slug: "cast-on",
+	label: "Cast on",
+};
+
+/**
+ * A pattern whose one formula is a negative zero, which PATTERNS generates
+ * only now and then, for properties to try first.
+ */
+export const NEGATIVE_ZERO_PATTERN: Pattern = {
+	version: FORMAT_VERSION,
+	slug: "zero",
+	label: "",
+	description: "",
+	sizes: [],
+	gauges: [],
+	measurements: [],
+	formulas: [{ ...FORMULA, expression: -0 }],
+	construction: "flat",
+	yarns: [],
+	pieces: [],
+	finishing: [],
+};
+
+/**
+ * A pattern with nothing in it but one formula, whose expression is `1`
+ * rounded again and again, so that the pattern nests `depth` levels deep:
+ * the pattern, its formulas and the formula are the first 3, and each round
+ * is one more.
+ */
+export function patternNestedTo(depth: number): Pattern {
+	let expression: Formula["expression"] = 1;
+	for (let level = 4; level <= depth; level += 1) {
+		expression = { round: expression, to: 1, direction: "nearest" };
+	}
+	return {
+		version: FORMAT_VERSION,
+		slug: "nested",
+		label: "",
+		description: "",
+		sizes: [],
+		gauges: [],
+		measurements: [],
+		formulas: [{ ...FORMULA, expression }],
+		construction: "flat",
+		yarns: [],
+		pieces: [],
+		finishing: [],
+	};
+}
+
+/**
+ * The patterns at the format's bounds, for properties to try first: every
+ * list empty, every value at its least, every value at its most, and nested
+ * as deeply as the format allows, 50 levels.
+ */
+export const BOUNDARY_PATTERNS: readonly Pattern[] = [
+	EMPTY_PATTERN,
+	LEAST_PATTERN,
+	MOST_PATTERN,
+	patternNestedTo(50),
+];
