@@ -11,11 +11,8 @@ export default mergeConfig(
 			},
 			// The default reporter leaves out each benchmark's table of results.
 			reporters: ["verbose"],
-			// Vite's module runner turns every import into a getter, which adds
-			// to each call one module makes to another: about 30% of write's time
-			// on the example files. Without it, Node imports pattern-core's
-			// TypeScript itself, and those calls are plain calls, as in the app's
-			// bundle.
+			// Node imports pattern-core's TypeScript itself, not through Vite's
+			// module runner, so calls between modules are plain calls.
 			experimental: { viteModuleRunner: false },
 		},
 	}),
