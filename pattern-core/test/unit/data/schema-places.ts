@@ -1,5 +1,5 @@
 import Value from "typebox/value";
-import { SLUG_PATTERN } from "../../../src/model/schema/common.ts";
+import { SLUG_REGEX } from "../../../src/model/schema/common.ts";
 import { PATTERN_SCHEMA } from "../../../src/model/schema/pattern.ts";
 import {
 	type Json,
@@ -12,8 +12,7 @@ import {
 // matches, found by walking PATTERN_SCHEMA alongside the pattern, for the
 // changes in shape-changes.ts to find where each applies. A value in a union
 // is walked with the one variant it matches: a pattern matches the schema, so
-// it matches exactly one, and the walk never has to choose a variant as read
-// does.
+// it matches exactly one, and the walk never has to choose a variant.
 
 /** A node of the format's JSON Schema: the keywords the walk reads. */
 interface Schema {
@@ -178,26 +177,27 @@ function suitsType(value: Json, type: string | undefined): boolean {
 }
 
 /**
- * Whether a pattern has a place `isPlace` picks, which a change at such a
+ * Whether a pattern has places `isPlace` picks, which a change at such a
  * place needs: a pattern has operations, say, only with rows that have them.
  *
  * @param isPlace - Which places count.
+ * @param atLeast - How many it needs.
  */
-function hasPlaces(isPlace: (place: Place) => boolean) {
-	return (document: Json): boolean => placesIn(document).some(isPlace);
+function hasPlaces(isPlace: (place: Place) => boolean, atLeast = 1) {
+	return (document: Json): boolean =>
+		placesIn(document).filter(isPlace).length >= atLeast;
 }
 
 /**
  * A place of a value of a JSON type, outside a union, other than the
- * pattern itself, its version and a value that must be one value, which
- * have issues of their own.
+ * pattern itself and its version, which have issues of their own.
  */
 function isTyped(place: Place): boolean {
 	return (
 		place.schema.type !== undefined &&
-		place.schema.const === undefined &&
 		place.union === undefined &&
-		place.path !== ""
+		place.path !== "" &&
+		place.path !== "/version"
 	);
 }
 
@@ -221,7 +221,7 @@ function isBounded(place: Place): boolean {
 
 /** A place of a slug, or of a reference to one. */
 function isSlug(place: Place): boolean {
-	return place.schema.pattern === SLUG_PATTERN;
+	return place.schema.pattern === SLUG_REGEX.source;
 }
 
 /** A place of a tuple. */
@@ -256,7 +256,7 @@ function isInUnion(place: Place): boolean {
 	return place.union !== undefined;
 }
 
-export type { Place, Schema, Union };
+export type { Place, Union };
 export {
 	hasPlaces,
 	isBounded,
@@ -269,7 +269,6 @@ export {
 	isSlug,
 	isTuple,
 	isTyped,
-	jsonTypeOf,
 	placesIn,
 	sharedKeys,
 	suitsType,

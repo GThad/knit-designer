@@ -46,7 +46,7 @@ export type ReadResult =
 	| {
 			/** False: the file can't be read. */
 			readonly ok: false;
-			/** Why not: every problem found. */
+			/** Why not. */
 			readonly issues: readonly ReadIssue[];
 	  };
 
@@ -61,9 +61,8 @@ export interface WriteOptions {
 }
 
 /**
- * The parts of a JSON Schema that decide how {@link write} lays out a value
- * and how {@link read} reports a value that doesn't match. Each is the JSON
- * Schema keyword of the same name.
+ * The parts of a JSON Schema that decide how {@link write} lays out a
+ * value. Each is the JSON Schema keyword of the same name.
  */
 export interface SchemaNode {
 	/** The name of a definition this node stands for. */
@@ -78,8 +77,4 @@ export interface SchemaNode {
 	readonly anyOf?: readonly SchemaNode[];
 	/** An array's items: one schema for every item, or one per position for a tuple. */
 	readonly items?: SchemaNode | readonly SchemaNode[];
-	/** The JSON type a value must have. */
-	readonly type?: string;
-	/** The values a value must be one of. */
-	readonly enum?: readonly unknown[];
 }

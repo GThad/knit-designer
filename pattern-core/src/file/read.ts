@@ -6,7 +6,6 @@ import {
 } from "../model/schema/pattern.ts";
 import type { Pattern } from "../model/schema/types.ts";
 import type { ReadResult } from "./model/file.ts";
-import { shapeIssues } from "./shape.ts";
 import { isObject } from "./utils.ts";
 
 const DECODER = new TextDecoder("utf-8", { fatal: true });
@@ -15,11 +14,15 @@ const DECODER = new TextDecoder("utf-8", { fatal: true });
  * Reads a pattern file into a pattern, checking that it is one.
  *
  * @remarks
- * Never throws: anything wrong with the file comes back as issues. A
- * negative zero in the file is read as 0.
+ * Never throws: anything wrong with the file comes back as one issue. Bytes
+ * that aren't UTF-8 JSON, a document that isn't an object and a format
+ * version other than {@link FORMAT_VERSION} each have their own; any other
+ * document that doesn't match the format is reported as one `format/shape`
+ * issue for the whole file, which doesn't say where or why. A negative zero
+ * in the file is read as 0.
  *
  * @param bytes - The file's contents.
- * @returns The pattern, or issues saying why the file isn't one this
+ * @returns The pattern, or the issue saying why the file isn't one this
  * library can read.
  */
 export function read(bytes: Uint8Array): ReadResult {
@@ -82,9 +85,17 @@ export function read(bytes: Uint8Array): ReadResult {
 		};
 	}
 	if (!PATTERN_VALIDATOR.Check(value)) {
+		// A document of the wrong shape was damaged or edited by hand, which is
+		// rare, so read says only that it isn't a pattern, not where or why.
 		return {
 			ok: false,
-			issues: shapeIssues(value),
+			issues: [
+				{
+					rule: "format/shape",
+					message: "The file isn't a valid pattern.",
+					path: "",
+				},
+			],
 		};
 	}
 	// Decoding applies the schema's normalizations, such as a negative zero in
