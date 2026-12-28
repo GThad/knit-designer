@@ -1,8 +1,11 @@
 import { fc } from "@fast-check/vitest";
+import type { Pattern } from "../../../../src/index.ts";
 import { isObject, type JsonValue } from "./json.ts";
+import { PATTERNS } from "./patterns.ts";
 
 // Arbitraries of JSON texts: the ways to write a value that JSON.parse reads
-// back as the same value, as a person or another tool might write a file.
+// back as the same value, as a person or another tool might write a file,
+// and patterns in them.
 
 /** JSON's whitespace between tokens: none, or a few spaces, tabs and line ends (LF, CRLF or CR). */
 const WHITESPACE = fc
@@ -212,4 +215,9 @@ function spellings(value: JsonValue): fc.Arbitrary<string> {
 		.map((parts) => parts.join(""));
 }
 
-export { spellings };
+/** Any pattern, and any JSON text of it. */
+const SPELLED_PATTERNS: fc.Arbitrary<[Pattern, string]> = PATTERNS.chain(
+	(pattern) => fc.tuple(fc.constant(pattern), spellings(pattern)),
+);
+
+export { SPELLED_PATTERNS };

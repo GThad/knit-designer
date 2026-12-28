@@ -1,15 +1,11 @@
 import { fc, it } from "@fast-check/vitest";
 import { describe, expect } from "vitest";
-import {
-	FORMAT_VERSION,
-	type Pattern,
-	read,
-	write,
-} from "../../../src/index.ts";
+import { type Pattern, read, write } from "../../../src/index.ts";
 import { WRITTEN_FILES } from "../data/arbitraries/files.ts";
 import { withKeysScrambled } from "../data/arbitraries/modifiers.ts";
 import { INDENTS, PATTERNS } from "../data/arbitraries/patterns.ts";
-import { EXAMPLE_FILES, exampleFileBytes } from "../data/example-files.ts";
+import { EXAMPLE_FILE_BYTES } from "../data/example-files.ts";
+import { NEGATIVE_ZERO_PATTERN } from "../data/values.ts";
 import { bytesOf } from "./bytes.ts";
 import { indentsIn, keysIn, keysOf, levelsIn, textOf } from "./layout.ts";
 import { normalized } from "./normalized.ts";
@@ -18,33 +14,8 @@ import { normalized } from "./normalized.ts";
 // its text, rather than comparing the whole file with one built the way write
 // builds it.
 
-/** The example files' bytes, as inputs to try first. */
-const EXAMPLE_FILE_INPUTS: [Uint8Array][] = EXAMPLE_FILES.map((name) => [
-	new Uint8Array(exampleFileBytes(name)),
-]);
-
-/**
- * A pattern whose one formula is a negative zero, which PATTERNS generates
- * only now and then, as an input to try first.
- */
-const NEGATIVE_ZERO_INPUTS: [Pattern][] = [
-	[
-		{
-			version: FORMAT_VERSION,
-			slug: "zero",
-			label: "",
-			description: "",
-			sizes: [],
-			gauges: [],
-			measurements: [],
-			formulas: [{ slug: "zero", label: "", expression: -0 }],
-			construction: "flat",
-			yarns: [],
-			pieces: [],
-			finishing: [],
-		},
-	],
-];
+/** A pattern with a negative zero, in a property's argument shape, as an input to try first. */
+const NEGATIVE_ZERO_INPUTS: [Pattern][] = [[NEGATIVE_ZERO_PATTERN]];
 
 /** The parameters of a property that tries the negative zero first. */
 const NEGATIVE_ZERO_FIRST = {
@@ -188,9 +159,11 @@ describe("write", () => {
 
 	describe("a pattern read from a file", () => {
 		it.prop([WRITTEN_FILES], {
-			examples: EXAMPLE_FILE_INPUTS,
+			examples: EXAMPLE_FILE_BYTES.map((bytes) => [bytes]),
+			// Examples take the place of generated inputs, so they come on top of
+			// the usual count (fast-check's default is 100).
 			numRuns:
-				(fc.readConfigureGlobal().numRuns ?? 100) + EXAMPLE_FILE_INPUTS.length,
+				(fc.readConfigureGlobal().numRuns ?? 100) + EXAMPLE_FILE_BYTES.length,
 		})(
 			"writes back any file it wrote byte for byte, the example files first",
 			(file) => {
