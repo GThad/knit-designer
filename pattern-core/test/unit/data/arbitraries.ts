@@ -1,6 +1,6 @@
 import { fc } from "@fast-check/vitest";
-import { INDENTS as ALLOWED_INDENTS } from "../../../src/file/model/file.ts";
 import {
+	INDENTS as ALLOWED_INDENTS,
 	type Expression,
 	FORMAT_VERSION,
 	type Gauge,

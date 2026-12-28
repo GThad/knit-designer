@@ -31,6 +31,7 @@ Import it only through its entry point, `src/index.ts`.
   return; what it does with anything else, such as `Infinity`, `NaN` or a key the format doesn't
   have, isn't specified. Every example file in `test/unit/data/example-files/` round-trips byte
   for byte.
+- `INDENTS`, the indents `write` takes, 0 to 10, for a caller offering a choice of them.
 - `FORMAT_VERSION`, the version of the format this library reads and writes.
 - `STITCHES`, the stitches a pattern can work, by slug. A row is a list of operations, the actions
   a knitter takes in order; working a stitch in a yarn is one kind, and placing a marker or

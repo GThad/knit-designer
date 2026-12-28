@@ -17,7 +17,7 @@ export type {
 	ReadRule,
 	WriteOptions,
 } from "./file/model/file.ts";
-export { READ_RULES } from "./file/model/file.ts";
+export { INDENTS, READ_RULES } from "./file/model/file.ts";
 export { read } from "./file/read.ts";
 export { write } from "./file/write.ts";
 export type { DeepReadonly, Infer } from "./model/schema/pattern.ts";
