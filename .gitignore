@@ -11,6 +11,7 @@ build/
 
 # Tests and coverage
 coverage/
+bench-results/
 test-results/
 playwright-report/
 blob-report/

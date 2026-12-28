@@ -16,7 +16,8 @@ scripts/                 repository tooling: pr-template-check, determine-risk, 
 .github/                 CI workflows, their shared setup action, agent prompts, CODEOWNERS
 ```
 
-Each project keeps its tests in `test/unit/`, and the desktop app also has `test/e2e/`.
+Each project keeps its tests in `test/unit/`, the desktop app also has `test/e2e/`, and
+pattern-core has benchmarks in `test/bench/`.
 pattern-core's test data, including its example pattern files, is in `pattern-core/test/unit/data/`.
 
 `.github/`, `pattern-core/`, `pattern-core/src/model/schema/` and the `test/` of pattern-core and
@@ -46,6 +47,7 @@ pnpm assist                             # apply Biome assists (import order) eve
 pnpm -r run build                       # build every project
 pnpm test:e2e                           # the whole e2e suite, on the last build
 pnpm test:smoke                         # only the e2e tests tagged @smoke, on the last build
+pnpm bench                              # every benchmark; not part of pnpm check
 pnpm pr-template:check                  # check the branch's PR description against the template
 pnpm clean                              # remove node_modules/ and build and test output
 ```
