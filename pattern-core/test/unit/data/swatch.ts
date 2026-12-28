@@ -19,6 +19,21 @@ export const K: WorkStitch = { stitch: "k", yarn: "mc" };
 /** A purl stitch in the main color. */
 export const P: WorkStitch = { stitch: "p", yarn: "mc" };
 
+/** A slip knot in the main color: the first loop of a cast on. */
+export const SLIP_KNOT: WorkStitch = { stitch: "slip-knot", yarn: "mc" };
+
+/** A long-tail cast on stitch in the main color. */
+export const LONG_TAIL_CAST_ON: WorkStitch = {
+	stitch: "long-tail-cast-on",
+	yarn: "mc",
+};
+
+/** A knitwise bind off stitch in the main color. */
+export const BO_KWISE: WorkStitch = { stitch: "bo-kwise", yarn: "mc" };
+
+/** Fastening off the last loop, in the main color. */
+export const FASTEN_OFF: WorkStitch = { stitch: "fasten-off", yarn: "mc" };
+
 /** Knits every loop left on the left needle. */
 export const KNIT_ACROSS: Operation = {
 	repeat: [K],
@@ -38,13 +53,7 @@ export const CAST_ON: Segment = {
 	label: "",
 	rows: [
 		{
-			operations: [
-				{ stitch: "slip-knot", yarn: "mc" },
-				{
-					repeat: [{ stitch: "long-tail-cast-on", yarn: "mc" }],
-					times: 3,
-				},
-			],
+			operations: [SLIP_KNOT, { repeat: [LONG_TAIL_CAST_ON], times: 3 }],
 			short: false,
 		},
 	],
@@ -70,11 +79,8 @@ export const BIND_OFF: Segment = {
 		{
 			operations: [
 				K,
-				{
-					repeat: [{ stitch: "bo-kwise", yarn: "mc" }],
-					times: { untilRemaining: 0 },
-				},
-				{ stitch: "fasten-off", yarn: "mc" },
+				{ repeat: [BO_KWISE], times: { untilRemaining: 0 } },
+				FASTEN_OFF,
 			],
 			short: false,
 		},
