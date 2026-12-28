@@ -2,20 +2,19 @@ import { describe, expect, it } from "vitest";
 import { evaluate, expand, type Pattern } from "../../../../src/index.ts";
 import {
 	BIND_OFF,
+	BO_KWISE,
 	CAST_ON,
+	FASTEN_OFF,
 	K,
 	KNIT_ACROSS,
+	LONG_TAIL_CAST_ON,
 	P,
 	PURL_ACROSS,
+	SLIP_KNOT,
 	STOCKINETTE,
 	SWATCH,
 	SWATCH_PIECE,
 } from "../../data/swatch.ts";
-
-const SLIP_KNOT = { stitch: "slip-knot", yarn: "mc" } as const;
-const CAST_ON_STITCH = { stitch: "long-tail-cast-on", yarn: "mc" } as const;
-const BO = { stitch: "bo-kwise", yarn: "mc" } as const;
-const FASTEN_OFF = { stitch: "fasten-off", yarn: "mc" } as const;
 
 describe("expand", () => {
 	describe("a stockinette swatch", () => {
@@ -44,9 +43,9 @@ describe("expand", () => {
 										short: false,
 										operations: [
 											SLIP_KNOT,
-											CAST_ON_STITCH,
-											CAST_ON_STITCH,
-											CAST_ON_STITCH,
+											LONG_TAIL_CAST_ON,
+											LONG_TAIL_CAST_ON,
+											LONG_TAIL_CAST_ON,
 										],
 									},
 								],
@@ -70,7 +69,7 @@ describe("expand", () => {
 									{
 										side: "rs",
 										short: false,
-										operations: [K, BO, BO, BO, FASTEN_OFF],
+										operations: [K, BO_KWISE, BO_KWISE, BO_KWISE, FASTEN_OFF],
 									},
 								],
 								stitches: 0,
