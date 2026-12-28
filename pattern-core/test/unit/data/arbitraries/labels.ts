@@ -16,10 +16,11 @@ import type { Path } from "./modifiers.ts";
  */
 const KINDS = [
 	"slug",
-	"text",
+	"label",
+	"description",
 	"flag",
-	"positive-number",
-	"count",
+	"amount",
+	"inset",
 	"choice",
 	"constant",
 	"stretch-end",
@@ -30,6 +31,7 @@ const KINDS = [
 	"row-entry",
 	"pair",
 	"list",
+	"instruction-list",
 	"record",
 	"object",
 ] as const;

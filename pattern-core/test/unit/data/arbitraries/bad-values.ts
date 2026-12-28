@@ -2,15 +2,26 @@ import { fc } from "@fast-check/vitest";
 import { SEAM_METHODS, STITCHES } from "../../../../src/index.ts";
 import {
 	LENGTH_UNITS,
+	MAX_AMOUNT,
+	MAX_INSTRUCTION_LIST_LENGTH,
+	MAX_LABEL_LENGTH,
+	MAX_LIST_LENGTH,
+	MAX_SLUG_LENGTH,
+	MIN_AMOUNT,
 	SIDES,
 	SLUG_REGEX,
 } from "../../../../src/model/schema/common.ts";
 import {
 	GAUGE_QUANTITIES,
+	MAX_EXPRESSION_NUMBER,
 	ROUNDING_DIRECTIONS,
 } from "../../../../src/model/schema/expressions.ts";
-import { EDGES } from "../../../../src/model/schema/finishing.ts";
 import {
+	EDGES,
+	MAX_SEAM_INSET,
+} from "../../../../src/model/schema/finishing.ts";
+import {
+	MAX_DESCRIPTION_LENGTH,
 	METRIC_NEEDLE_SIZES,
 	US_NEEDLE_SIZES,
 } from "../../../../src/model/schema/pattern.ts";
@@ -24,15 +35,25 @@ import {
 	UNKNOWN_KEYS,
 } from "./modifiers.ts";
 import { NUMBERS } from "./patterns.ts";
+import { stringsOfLength } from "./strings.ts";
 
 // Modifiers of a pattern that break the format's schema, for property-based
 // tests, as in `L_PATTERNS.chain(withBadValue("slug"))`: a value of a
 // kind (labels.ts), wherever it is in the pattern, replaced by a value it
 // can't be. What each kind can't be is in BAD_VALUES.
 
-/** Text that isn't a slug. */
+/** Text that isn't a slug, such as one a character too long. */
 const NON_SLUGS = fc.oneof(
-	fc.constantFrom("", "Slug", "two words", "-slug", "slug-", "a--b", "a_b"),
+	fc.constantFrom(
+		"",
+		"Slug",
+		"two words",
+		"-slug",
+		"slug-",
+		"a--b",
+		"a_b",
+		"a".repeat(MAX_SLUG_LENGTH + 1),
+	),
 	fc.string({ unit: "binary" }).filter((string) => !SLUG_REGEX.test(string)),
 );
 
@@ -50,10 +71,31 @@ const CHOICES: ReadonlySet<JsonValue> = new Set([
 	...METRIC_NEEDLE_SIZES,
 ]);
 
-/** Numbers that aren't positive: 0 and below. */
-const NON_POSITIVE_NUMBERS = fc.oneof(
-	fc.constant(0),
-	fc.double({ max: 0, noNaN: true, noDefaultInfinity: true }),
+/**
+ * Finite numbers below `min` and above `max`, such as the 1e-300 and 1e300
+ * a corrupt file can hold.
+ */
+function numbersOutside(min: number, max: number): fc.Arbitrary<number> {
+	return fc.oneof(
+		fc.double({
+			max: min,
+			maxExcluded: true,
+			noNaN: true,
+			noDefaultInfinity: true,
+		}),
+		fc.double({
+			min: max,
+			minExcluded: true,
+			noNaN: true,
+			noDefaultInfinity: true,
+		}),
+	);
+}
+
+/** Numbers outside an expression's bounds. */
+const OUT_OF_RANGE_EXPRESSION_NUMBERS = numbersOutside(
+	-MAX_EXPRESSION_NUMBER,
+	MAX_EXPRESSION_NUMBER,
 );
 
 /** JSON values other than those `allowed` accepts. */
@@ -78,9 +120,10 @@ const NON_OBJECT_UNION_VALUES = fc.oneof(
 	otherThan((value) => isObject(value)),
 );
 
-/** Values a union of numbers and object variants can't be. */
+/** Values a union of expression numbers and object variants can't be. */
 const NON_NUMBER_UNION_VALUES = fc.oneof(
 	UNKNOWN_OBJECTS,
+	OUT_OF_RANGE_EXPRESSION_NUMBERS,
 	otherThan((value) => isObject(value) || typeof value === "number"),
 );
 
@@ -90,6 +133,60 @@ function itemsOf(value: JsonValue): readonly JsonValue[] {
 		return value;
 	}
 	return [];
+}
+
+/** Text a character longer than `maxLength`, or values that aren't text. */
+function nonTextUpTo(maxLength: number): fc.Arbitrary<JsonValue> {
+	return fc.oneof(
+		stringsOfLength(maxLength + 1),
+		otherThan((value) => typeof value === "string"),
+	);
+}
+
+/**
+ * Values a list of at most `maxLength` items can't be: values that aren't
+ * lists, and, for a list with items, the list with them repeated past
+ * `maxLength`, so only its length is wrong.
+ */
+function nonListsUpTo(
+	value: JsonValue,
+	maxLength: number,
+): fc.Arbitrary<JsonValue> {
+	const items = itemsOf(value);
+	const nonLists = otherThan((other) => Array.isArray(other));
+	if (items.length === 0) {
+		return nonLists;
+	}
+	const copies = Math.ceil((maxLength + 1) / items.length);
+	return fc.oneof(
+		nonLists,
+		fc.constant(Array.from({ length: copies }, () => items).flat()),
+	);
+}
+
+/**
+ * Values a record can't be: values that aren't objects, and, for a record
+ * with entries, the record with its first entry's value under more new
+ * keys than a record can have, so only its size is wrong.
+ */
+function nonRecords(value: JsonValue): fc.Arbitrary<JsonValue> {
+	const nonObjects = otherThan((other) => isObject(other));
+	if (!isObject(value)) {
+		return nonObjects;
+	}
+	const [entry] = Object.values(value);
+	if (entry === undefined) {
+		return nonObjects;
+	}
+	const extra = Array.from({ length: MAX_LIST_LENGTH + 1 }, (_, index) => [
+		`extra-${index}`,
+		entry,
+	]);
+	return fc.oneof(
+		nonObjects,
+		// Object.fromEntries makes every key its own, even `__proto__`.
+		fc.constant(Object.fromEntries([...Object.entries(value), ...extra])),
+	);
 }
 
 /**
@@ -106,16 +203,17 @@ const BAD_VALUES: {
 			NON_SLUGS,
 			otherThan((value) => typeof value === "string"),
 		),
-	text: () => otherThan((value) => typeof value === "string"),
+	label: () => nonTextUpTo(MAX_LABEL_LENGTH),
+	description: () => nonTextUpTo(MAX_DESCRIPTION_LENGTH),
 	flag: () => otherThan((value) => typeof value === "boolean"),
-	"positive-number": () =>
+	amount: () =>
 		fc.oneof(
-			NON_POSITIVE_NUMBERS,
+			numbersOutside(MIN_AMOUNT, MAX_AMOUNT),
 			otherThan((value) => typeof value === "number"),
 		),
-	count: () =>
+	inset: () =>
 		fc.oneof(
-			fc.integer({ max: 0 }),
+			numbersOutside(1, MAX_SEAM_INSET),
 			NUMBERS.filter((number) => !Number.isInteger(number)),
 			otherThan((value) => typeof value === "number"),
 		),
@@ -146,8 +244,10 @@ const BAD_VALUES: {
 				.map((extra) => [...items, ...extra]),
 		);
 	},
-	list: () => otherThan((value) => Array.isArray(value)),
-	record: () => otherThan((value) => isObject(value)),
+	list: (value) => nonListsUpTo(value, MAX_LIST_LENGTH),
+	"instruction-list": (value) =>
+		nonListsUpTo(value, MAX_INSTRUCTION_LIST_LENGTH),
+	record: nonRecords,
 	object: () => otherThan((value) => isObject(value)),
 };
 

@@ -24,6 +24,31 @@ export function isObject(
 }
 
 /**
+ * Whether a JSON value nests arrays and objects more than `maxDepth` levels
+ * deep, counting the value itself as the first. Walks the value without
+ * recursing, so a value of any depth can be checked.
+ *
+ * @param value - A value JSON.parse returned.
+ * @param maxDepth - The most levels allowed.
+ * @returns `true` if some array or object is deeper than `maxDepth`.
+ */
+export function nestsDeeperThan(value: unknown, maxDepth: number): boolean {
+	const pending: [item: unknown, depth: number][] = [[value, 1]];
+	for (let next = pending.pop(); next !== undefined; next = pending.pop()) {
+		const [item, depth] = next;
+		if (typeof item === "object" && item !== null) {
+			if (depth > maxDepth) {
+				return true;
+			}
+			for (const child of Object.values(item)) {
+				pending.push([child, depth + 1]);
+			}
+		}
+	}
+	return false;
+}
+
+/**
  * The schema a node stands for, following `$ref`s into the format's
  * definitions.
  *
