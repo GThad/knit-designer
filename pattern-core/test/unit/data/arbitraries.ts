@@ -321,3 +321,5 @@ export const PATTERNS: fc.Arbitrary<Pattern> = LABELLED_PATTERNS.map(
 export const OTHER_VERSIONS = JSON_VALUES.filter(
 	(value) => value !== FORMAT_VERSION,
 );
+
+export { NUMBERS };

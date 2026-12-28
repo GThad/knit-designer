@@ -15,6 +15,7 @@ import {
 	US_NEEDLE_SIZES,
 } from "../../../src/model/schema/pattern.ts";
 import { SEGMENT_TYPES } from "../../../src/model/schema/rows.ts";
+import { NUMBERS } from "./arbitraries.ts";
 import {
 	changed,
 	JSON_VALUES,
@@ -55,9 +56,6 @@ const CHOICES: ReadonlySet<Json> = new Set([
 	...US_NEEDLE_SIZES,
 	...METRIC_NEEDLE_SIZES,
 ]);
-
-/** Finite numbers. */
-const NUMBERS = fc.double({ noNaN: true, noDefaultInfinity: true });
 
 /** Numbers that aren't positive: 0, -0 and below. */
 const NON_POSITIVE_NUMBERS = fc.oneof(
