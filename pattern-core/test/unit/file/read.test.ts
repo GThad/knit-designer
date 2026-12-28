@@ -23,6 +23,7 @@ import {
 	OTHER_VERSIONS,
 	PATTERNS,
 } from "../data/arbitraries/patterns.ts";
+import { SPELLED_PATTERNS } from "../data/arbitraries/spellings.ts";
 import { NON_JSON_STRINGS } from "../data/arbitraries/strings.ts";
 import { EXAMPLE_FILE_PATTERNS } from "../data/example-files.ts";
 import { BOUNDARY_PATTERNS, FORMULA, patternNestedTo } from "../data/values.ts";
@@ -74,6 +75,23 @@ describe("read", () => {
 			// Decoding the pattern with every list as long as it can be takes
 			// about 2.5 s, so the property takes longer than the default 5 s
 			// timeout allows on a slower machine.
+			20_000,
+		);
+	});
+
+	describe("a pattern in any JSON layout and spelling", () => {
+		it.prop([SPELLED_PATTERNS])(
+			"reads it whatever its whitespace, key order, number spellings, escapes or byte order mark",
+			([pattern, text]) => {
+				const bytes = bytesOf(text);
+
+				const result = read(bytes);
+
+				expect(result).toEqual({ ok: true, pattern: normalized(pattern) });
+			},
+			// Spelling and reading patterns with descriptions as long as they can
+			// be takes about 1.2 s, and CI runs this file about 4.5 times slower,
+			// past the default 5 s timeout.
 			20_000,
 		);
 	});
