@@ -3,11 +3,11 @@ import { type Pattern, resolve } from "../../../src/index.ts";
 import {
 	BIND_OFF,
 	CAST_ON,
-	EMPTY,
+	EMPTY_PATTERN,
 	MC,
 	STOCKINETTE,
 	SWATCH,
-} from "../data/patterns.ts";
+} from "../data/values.ts";
 
 describe("resolve", () => {
 	describe("a stockinette swatch", () => {
@@ -76,12 +76,22 @@ describe("resolve", () => {
 
 			const [, firstRow] = resolve(pattern, undefined).rows;
 
+			// The first row is worked right to left, from the cast on's last loop,
+			// at 3.
 			expect(
 				firstRow?.created.map((loop) => {
 					const [parent] = loop.parents;
-					return parent?.kind === "loop" && parent.loop.x;
+					if (parent?.kind !== "loop") {
+						return { x: loop.x, parentX: undefined };
+					}
+					return { x: loop.x, parentX: parent.loop.x };
 				}),
-			).toEqual(firstRow?.created.map((loop) => loop.x));
+			).toEqual([
+				{ x: 3, parentX: 3 },
+				{ x: 2, parentX: 2 },
+				{ x: 1, parentX: 1 },
+				{ x: 0, parentX: 0 },
+			]);
 		});
 
 		it("puts the cast on loops along the bottom edge and the bound loops along the top", () => {
@@ -110,7 +120,7 @@ describe("resolve", () => {
 	describe("a stockinette swatch whose first row is on the wrong side", () => {
 		it("alternates sides, starting from the wrong side", () => {
 			const pattern: Pattern = {
-				...EMPTY,
+				...EMPTY_PATTERN,
 				yarns: [MC],
 				pieces: [
 					{

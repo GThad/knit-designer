@@ -1,11 +1,51 @@
 import Type from "typebox";
-import { CLOSED, SLUG } from "./common.ts";
+import { AMOUNT, CLOSED, RECORD, SLUG } from "./common.ts";
+
+/** A number, with a negative zero as 0. */
+function withoutNegativeZero(value: number): number {
+	if (Object.is(value, -0)) {
+		return 0;
+	}
+	return value;
+}
+
+/**
+ * The most a number in an expression can be, either side of 0: more than any
+ * count or length in a pattern, and far from where arithmetic overflows.
+ */
+const MAX_EXPRESSION_NUMBER = 1_000_000;
+
+/**
+ * A number in an expression, from -{@link MAX_EXPRESSION_NUMBER} to
+ * {@link MAX_EXPRESSION_NUMBER}. No count or length tells -0 from 0, so
+ * reading decodes a negative zero as 0; writing needs nothing, as
+ * JSON.stringify writes -0 as 0. Other numbers in the format are positive, so
+ * their schema already refuses -0.
+ */
+const NUMBER = Type.Decode(
+	Type.Number({
+		minimum: -MAX_EXPRESSION_NUMBER,
+		maximum: MAX_EXPRESSION_NUMBER,
+	}),
+	withoutNegativeZero,
+);
+
+/** What a gauge reference takes from its gauge. */
+export const GAUGE_QUANTITIES = [
+	"stitches",
+	"rows",
+	"width",
+	"height",
+] as const;
+
+/** The ways `round` rounds; `nearest` rounds halves up. */
+export const ROUNDING_DIRECTIONS = ["nearest", "up", "down"] as const;
 
 /**
  * A count or a length: a number, or an expression that evaluates to one.
  */
 export const EXPRESSION = Type.Union([
-	Type.Number(),
+	NUMBER,
 	Type.Ref("perSize"),
 	Type.Ref("formulaReference"),
 	Type.Ref("measurementReference"),
@@ -36,13 +76,13 @@ export const ROW_TIMES = Type.Union([EXPRESSION, Type.Ref("untilStitches")]);
 /** The definitions of expressions and of the conditions that end repeats. */
 export const EXPRESSION_DEFINITIONS = {
 	perSize: Type.Object(
-		{ perSize: Type.Record(SLUG, EXPRESSION, CLOSED) },
+		{ perSize: Type.Record(SLUG, EXPRESSION, RECORD) },
 		CLOSED,
 	),
 	formulaReference: Type.Object({ formula: SLUG }, CLOSED),
 	measurementReference: Type.Object({ measurement: SLUG }, CLOSED),
 	gaugeReference: Type.Object(
-		{ gauge: SLUG, of: Type.Enum(["stitches", "rows", "width", "height"]) },
+		{ gauge: SLUG, of: Type.Enum(GAUGE_QUANTITIES) },
 		CLOSED,
 	),
 	// Arithmetic is binary: each takes exactly two operands, so a
@@ -60,8 +100,8 @@ export const EXPRESSION_DEFINITIONS = {
 	round: Type.Object(
 		{
 			round: EXPRESSION,
-			to: Type.Number({ exclusiveMinimum: 0 }),
-			direction: Type.Enum(["nearest", "up", "down"]),
+			to: AMOUNT,
+			direction: Type.Enum(ROUNDING_DIRECTIONS),
 		},
 		CLOSED,
 	),
@@ -69,3 +109,5 @@ export const EXPRESSION_DEFINITIONS = {
 	untilMarker: Type.Object({ untilMarker: SLUG, before: EXPRESSION }, CLOSED),
 	untilStitches: Type.Object({ untilStitches: EXPRESSION }, CLOSED),
 };
+
+export { MAX_EXPRESSION_NUMBER };

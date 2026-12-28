@@ -1,7 +1,7 @@
 import { VitePlugin } from "@electron-forge/plugin-vite";
 import type { ForgeConfig } from "@electron-forge/shared-types";
 
-const config: ForgeConfig = {
+const CONFIG: ForgeConfig = {
 	packagerConfig: {
 		asar: true,
 	},
@@ -26,4 +26,4 @@ const config: ForgeConfig = {
 	],
 };
 
-export default config;
+export default CONFIG;

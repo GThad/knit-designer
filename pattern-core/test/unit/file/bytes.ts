@@ -1,8 +1,7 @@
-// read and write deal in bytes; the tests mostly reason about the text in them.
+// read and write deal in bytes; the tests mostly write the text in them.
 
-const encoder = new TextEncoder();
-const decoder = new TextDecoder();
+const ENCODER = new TextEncoder();
 
-export const bytesOf = (text: string): Uint8Array => encoder.encode(text);
-
-export const textOf = (bytes: Uint8Array): string => decoder.decode(bytes);
+export function bytesOf(text: string): Uint8Array {
+	return ENCODER.encode(text);
+}

@@ -1,5 +1,14 @@
 import Type, { type Static, type TCyclic } from "typebox";
-import { CLOSED, COMMON_DEFINITIONS, LABEL, SLUG } from "./common.ts";
+import { Compile, type Validator } from "typebox/compile";
+import {
+	AMOUNT,
+	CLOSED,
+	COMMON_DEFINITIONS,
+	LABEL,
+	LIST,
+	RECORD,
+	SLUG,
+} from "./common.ts";
 import { EXPRESSION, EXPRESSION_DEFINITIONS } from "./expressions.ts";
 import { FINISHING_DEFINITIONS } from "./finishing.ts";
 import { OPERATION_DEFINITIONS } from "./operations.ts";
@@ -10,6 +19,19 @@ import { ROW_DEFINITIONS } from "./rows.ts";
  * any other version are refused.
  */
 const FORMAT_VERSION = 1;
+
+/**
+ * The most characters (Unicode code points) a pattern's description has:
+ * about 50,000 words.
+ */
+const MAX_DESCRIPTION_LENGTH = 300_000;
+
+/**
+ * The most levels of arrays and objects a pattern document nests, itself
+ * included. The format's own structure takes up to about 17; the rest is for
+ * expressions inside expressions and repeats inside repeats.
+ */
+const MAX_DEPTH = 50;
 
 /** The US needle sizes the format accepts, smallest first. */
 const US_NEEDLE_SIZES = [
@@ -84,7 +106,7 @@ const DEFINITIONS = {
 		{
 			slug: SLUG,
 			label: LABEL,
-			measurements: Type.Record(SLUG, Type.Ref("length"), CLOSED),
+			measurements: Type.Record(SLUG, Type.Ref("length"), RECORD),
 		},
 		CLOSED,
 	),
@@ -98,9 +120,9 @@ const DEFINITIONS = {
 				Type.Object({ us: Type.Enum(US_NEEDLE_SIZES) }, CLOSED),
 				Type.Object({ metric: Type.Enum(METRIC_NEEDLE_SIZES) }, CLOSED),
 			]),
-			stitches: Type.Number({ exclusiveMinimum: 0 }),
+			stitches: AMOUNT,
 			width: Type.Ref("length"),
-			rows: Type.Number({ exclusiveMinimum: 0 }),
+			rows: AMOUNT,
 			height: Type.Ref("length"),
 		},
 		CLOSED,
@@ -109,21 +131,23 @@ const DEFINITIONS = {
 		{ slug: SLUG, label: LABEL, expression: EXPRESSION },
 		CLOSED,
 	),
-	yarn: Type.Object({ slug: SLUG, label: LABEL, color: Type.String() }, CLOSED),
+	// A yarn's color is its colorway's name, as its maker gives it, so text
+	// like a label.
+	yarn: Type.Object({ slug: SLUG, label: LABEL, color: LABEL }, CLOSED),
 	pattern: Type.Object(
 		{
 			version: Type.Literal(FORMAT_VERSION),
 			slug: SLUG,
 			label: LABEL,
-			description: Type.String(),
-			sizes: Type.Array(Type.Ref("size")),
-			gauges: Type.Array(Type.Ref("gauge")),
-			measurements: Type.Array(Type.Ref("definition")),
-			formulas: Type.Array(Type.Ref("formula")),
+			description: Type.String({ maxLength: MAX_DESCRIPTION_LENGTH }),
+			sizes: Type.Array(Type.Ref("size"), LIST),
+			gauges: Type.Array(Type.Ref("gauge"), LIST),
+			measurements: Type.Array(Type.Ref("definition"), LIST),
+			formulas: Type.Array(Type.Ref("formula"), LIST),
 			construction: Type.Literal("flat"),
-			yarns: Type.Array(Type.Ref("yarn")),
-			pieces: Type.Array(Type.Ref("piece")),
-			finishing: Type.Array(Type.Ref("seam")),
+			yarns: Type.Array(Type.Ref("yarn"), LIST),
+			pieces: Type.Array(Type.Ref("piece"), LIST),
+			finishing: Type.Array(Type.Ref("seam"), LIST),
 		},
 		CLOSED,
 	),
@@ -134,6 +158,15 @@ const DEFINITIONS = {
  * it, and writing orders keys by it.
  */
 const PATTERN_SCHEMA = Type.Cyclic(DEFINITIONS, "pattern");
+
+/**
+ * Checks a value against the pattern schema. Compiled once, when this module
+ * loads: interpreting the recursive schema on every check is far slower.
+ */
+const PATTERN_VALIDATOR: Validator<
+	Record<never, never>,
+	typeof PATTERN_SCHEMA
+> = Compile(PATTERN_SCHEMA);
 
 /** Makes every property and array of a type read-only, at every depth. */
 type DeepReadonly<Value> = Value extends object
@@ -151,4 +184,12 @@ export type Infer<Name extends keyof typeof DEFINITIONS> = DeepReadonly<
 >;
 
 export type { DeepReadonly };
-export { FORMAT_VERSION, PATTERN_SCHEMA };
+export {
+	FORMAT_VERSION,
+	MAX_DEPTH,
+	MAX_DESCRIPTION_LENGTH,
+	METRIC_NEEDLE_SIZES,
+	PATTERN_SCHEMA,
+	PATTERN_VALIDATOR,
+	US_NEEDLE_SIZES,
+};

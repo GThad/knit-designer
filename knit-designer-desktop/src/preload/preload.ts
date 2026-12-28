@@ -1,13 +1,13 @@
 import { contextBridge, ipcRenderer } from "electron";
-import { ipcChannels, type KnitApi } from "../shared/ipc.ts";
+import { IPC_CHANNELS, type KnitApi } from "../shared/ipc.ts";
 
-const api: KnitApi = {
+const API: KnitApi = {
 	getAppVersion: async () => {
 		const version: unknown = await ipcRenderer.invoke(
-			ipcChannels.getAppVersion,
+			IPC_CHANNELS.getAppVersion,
 		);
 		return String(version);
 	},
 };
 
-contextBridge.exposeInMainWorld("knit", api);
+contextBridge.exposeInMainWorld("knit", API);

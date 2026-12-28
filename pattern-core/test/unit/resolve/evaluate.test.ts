@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { Pattern } from "../../../src/index.ts";
 import { createEvaluator } from "../../../src/resolve/evaluate.ts";
-import { EMPTY } from "../data/patterns.ts";
+import { EMPTY_PATTERN } from "../data/values.ts";
 
-const sized: Pattern = {
-	...EMPTY,
+const SIZED: Pattern = {
+	...EMPTY_PATTERN,
 	sizes: [
 		{
 			slug: "s",
@@ -65,7 +65,7 @@ const sized: Pattern = {
 describe("createEvaluator", () => {
 	describe("a number", () => {
 		it("counts as itself", () => {
-			const evaluator = createEvaluator(sized, "s");
+			const evaluator = createEvaluator(SIZED, "s");
 
 			const count = evaluator.count(7);
 
@@ -78,7 +78,7 @@ describe("createEvaluator", () => {
 			["s", 3],
 			["m", 5],
 		])("counts as its value for size %s", (size, value) => {
-			const evaluator = createEvaluator(sized, size);
+			const evaluator = createEvaluator(SIZED, size);
 
 			const count = evaluator.count({ perSize: { s: 3, m: 5 } });
 
@@ -97,7 +97,7 @@ describe("createEvaluator", () => {
 		])(
 			"converts units, so a length over a length is a count: size %s casts on %i",
 			(size, stitches) => {
-				const evaluator = createEvaluator(sized, size);
+				const evaluator = createEvaluator(SIZED, size);
 
 				const count = evaluator.count({ formula: "cast-on" });
 
@@ -112,7 +112,7 @@ describe("createEvaluator", () => {
 			["up", 12],
 			["down", 8],
 		] as const)("rounds 9 to a multiple of 4 %s: %i", (direction, rounded) => {
-			const evaluator = createEvaluator(sized, "s");
+			const evaluator = createEvaluator(SIZED, "s");
 
 			const count = evaluator.count({ round: 9, to: 4, direction });
 
@@ -125,7 +125,7 @@ describe("createEvaluator", () => {
 		])(
 			"rounds %i, halfway between multiples of 4, up to %i when rounding to the nearest",
 			(value, rounded) => {
-				const evaluator = createEvaluator(sized, "s");
+				const evaluator = createEvaluator(SIZED, "s");
 
 				const count = evaluator.count({
 					round: value,
@@ -138,7 +138,7 @@ describe("createEvaluator", () => {
 		);
 
 		it("doesn't let floating-point error move an exact multiple", () => {
-			const evaluator = createEvaluator(sized, "s");
+			const evaluator = createEvaluator(SIZED, "s");
 			// 0.3 / 0.1 is 2.9999999999999996 in floating point.
 			const tenths = { divide: [0.3, 0.1] } as const;
 
@@ -154,7 +154,7 @@ describe("createEvaluator", () => {
 
 	describe("a subtraction", () => {
 		it("subtracts the second operand from the first", () => {
-			const evaluator = createEvaluator(sized, "s");
+			const evaluator = createEvaluator(SIZED, "s");
 
 			const count = evaluator.count({ subtract: [10, 3] });
 

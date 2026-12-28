@@ -3,19 +3,19 @@ import { type Pattern, resolve } from "../../../src/index.ts";
 import {
 	BIND_OFF,
 	CAST_ON,
-	EMPTY,
+	EMPTY_PATTERN,
 	K,
 	KNIT_ACROSS,
 	MC,
 	P,
 	PURL_ACROSS,
 	STOCKINETTE,
-} from "../data/patterns.ts";
+} from "../data/values.ts";
 
 describe("resolve", () => {
 	describe("a knit two together", () => {
 		const decrease: Pattern = {
-			...EMPTY,
+			...EMPTY_PATTERN,
 			yarns: [MC],
 			pieces: [
 				{
@@ -69,7 +69,7 @@ describe("resolve", () => {
 
 	describe("a slip slip knit", () => {
 		const decrease: Pattern = {
-			...EMPTY,
+			...EMPTY_PATTERN,
 			yarns: [MC],
 			pieces: [
 				{
@@ -109,7 +109,7 @@ describe("resolve", () => {
 
 	describe("a make one left", () => {
 		const increase: Pattern = {
-			...EMPTY,
+			...EMPTY_PATTERN,
 			yarns: [MC],
 			pieces: [
 				{
@@ -158,7 +158,7 @@ describe("resolve", () => {
 	describe("a ring marker", () => {
 		it("is recorded by how many loops sit to its left, until it is removed", () => {
 			const pattern: Pattern = {
-				...EMPTY,
+				...EMPTY_PATTERN,
 				yarns: [MC],
 				pieces: [
 					{
@@ -205,7 +205,7 @@ describe("resolve", () => {
 	describe("a short row", () => {
 		it("leaves its loops waiting, and the next row starts inside the fabric", () => {
 			const pattern: Pattern = {
-				...EMPTY,
+				...EMPTY_PATTERN,
 				yarns: [MC],
 				pieces: [
 					{
@@ -244,7 +244,7 @@ describe("resolve", () => {
 	describe("stitches held and resumed from the other side", () => {
 		it("puts them back on the needle reversed", () => {
 			const pattern: Pattern = {
-				...EMPTY,
+				...EMPTY_PATTERN,
 				yarns: [MC],
 				pieces: [
 					{
@@ -281,12 +281,12 @@ describe("resolve", () => {
 
 			const [, first, second] = resolve(pattern, undefined).rows;
 
-			// Two loops are knit from the right, so the two on the left are held.
-
+			// Two loops are knit from the right, so the two on the left are held,
+			// from the one at 1. The wrong-side row works them from the left.
 			expect({
 				held: first?.held.map((loop) => loop.x),
-				resumed: second?.consumed.slice(0, 2),
-			}).toEqual({ held: [1, 0], resumed: first?.held.toReversed() });
+				resumed: second?.consumed.slice(0, 2).map((loop) => loop.x),
+			}).toEqual({ held: [1, 0], resumed: [0, 1] });
 		});
 	});
 });

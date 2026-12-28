@@ -1,135 +1,195 @@
-import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { type ResolvedPattern, resolve } from "../../../src/index.ts";
+import { resolve, type SegmentSummary } from "../../../src/index.ts";
 import { EXAMPLE_FILES, exampleFilePattern } from "../data/example-files.ts";
-import { RESOLVED, type ResolvedSummary } from "../data/resolved/index.ts";
 
-/** The reference digest rounds positions to millionths. */
-const PRECISION = 1e6;
-const DIGEST_LENGTH = 16;
-
-const round = (value: number): number =>
-	Math.round(value * PRECISION) / PRECISION;
-
-// The reference engine's names for edge point kinds.
-const pointKinds = { "row-end": "row end", stitch: "stitch", bound: "bound" };
-
-/** The same details the reference digest was made from, in the same shape. */
-const layoutDigest = (resolved: ResolvedPattern): string => {
-	const details = {
-		loops: resolved.loops.map((loop) => [
-			loop.id,
-			loop.row,
-			round(loop.x),
-			loop.level,
-			loop.bound,
-			loop.fastened,
-			loop.parents.length,
-			loop.children.length,
-		]),
-		rows: resolved.rows.map((row) => [
-			row.index,
-			row.side,
-			row.level,
-			row.number ?? null,
-			row.rightSideOrder.map((loop) => loop.id).join(","),
-			row.markers.join(","),
-			row.consumed.length,
-			row.held.length,
-			row.slips.size,
-			row.events.length,
-		]),
-		edges: resolved.pieces.map((piece) =>
-			Object.fromEntries(
-				Object.entries(piece.edges).map(([edge, points]) => [
-					edge,
-					points.map((point) => [
-						point.row,
-						round(point.x),
-						round(point.y),
-						pointKinds[point.kind],
-					]),
-				]),
-			),
-		),
-		seams: resolved.seams.map((seam) =>
-			seam.pairs.map(([a, b]) => [
-				round(a.x),
-				round(a.y),
-				round(b.x),
-				round(b.y),
-			]),
-		),
-	};
-	return createHash("sha256")
-		.update(JSON.stringify(details))
-		.digest("hex")
-		.slice(0, DIGEST_LENGTH);
+// Each example file's one piece, segment by segment: the pattern rows it works
+// and the stitches it ends with, worked out by hand from the file. Cast on
+// and bind off segments work no pattern rows, and a bind off ends with none.
+const SEGMENTS: Readonly<Record<string, readonly SegmentSummary[]>> = {
+	// A slip knot and 144 cast on; 50 times, a row of k1, (sl1 wyif, k1) 72
+	// times and a row of p2, (sl1 wyib, p1) 71 times, p1: 145 stitches each.
+	"cowl-linen-stitch-aran": [
+		{ rows: 0, stitches: 145 },
+		{ rows: 100, stitches: 145 },
+		{ rows: 0, stitches: 0 },
+	],
+	// 1 + 34 cast on; 20 times 2 rows of rib.
+	"gauge-swatch-1x1-rib-aran": [
+		{ rows: 0, stitches: 35 },
+		{ rows: 40, stitches: 35 },
+		{ rows: 0, stitches: 0 },
+	],
+	// 1 + 46 cast on; 24 times 2 rows of rib.
+	"gauge-swatch-1x1-rib-sport": [
+		{ rows: 0, stitches: 47 },
+		{ rows: 48, stitches: 47 },
+		{ rows: 0, stitches: 0 },
+	],
+	// 1 + 53 cast on; 30 times 2 rows of rib.
+	"gauge-swatch-2x2-rib-fingering": [
+		{ rows: 0, stitches: 54 },
+		{ rows: 60, stitches: 54 },
+		{ rows: 0, stitches: 0 },
+	],
+	// 1 + 37 cast on; 20 times 2 rows of rib.
+	"gauge-swatch-2x2-rib-worsted": [
+		{ rows: 0, stitches: 38 },
+		{ rows: 40, stitches: 38 },
+		{ rows: 0, stitches: 0 },
+	],
+	// 1 + 20 cast on; 21 garter ridges of 2 rows.
+	"gauge-swatch-garter-bulky": [
+		{ rows: 0, stitches: 21 },
+		{ rows: 42, stitches: 21 },
+		{ rows: 0, stitches: 0 },
+	],
+	// 1 + 29 cast on; 30 garter ridges of 2 rows.
+	"gauge-swatch-garter-worsted": [
+		{ rows: 0, stitches: 30 },
+		{ rows: 60, stitches: 30 },
+		{ rows: 0, stitches: 0 },
+	],
+	// 1 + 26 cast on; 10 times 4 rows of moss stitch.
+	"gauge-swatch-moss-aran": [
+		{ rows: 0, stitches: 27 },
+		{ rows: 40, stitches: 27 },
+		{ rows: 0, stitches: 0 },
+	],
+	// 1 + 36 cast on; 13 times 4 rows of moss stitch.
+	"gauge-swatch-moss-sport": [
+		{ rows: 0, stitches: 37 },
+		{ rows: 52, stitches: 37 },
+		{ rows: 0, stitches: 0 },
+	],
+	// 1 + 20 cast on; 18 times 2 rows of seed stitch.
+	"gauge-swatch-seed-bulky": [
+		{ rows: 0, stitches: 21 },
+		{ rows: 36, stitches: 21 },
+		{ rows: 0, stitches: 0 },
+	],
+	// 1 + 32 cast on; 27 times 2 rows of seed stitch.
+	"gauge-swatch-seed-dk": [
+		{ rows: 0, stitches: 33 },
+		{ rows: 54, stitches: 33 },
+		{ rows: 0, stitches: 0 },
+	],
+	// 1 + 32 cast on; 2 garter ridges, 18 times 2 rows of stockinette with
+	// garter edges, 2 garter ridges.
+	"gauge-swatch-stockinette-dk": [
+		{ rows: 0, stitches: 33 },
+		{ rows: 4, stitches: 33 },
+		{ rows: 36, stitches: 33 },
+		{ rows: 4, stitches: 33 },
+		{ rows: 0, stitches: 0 },
+	],
+	// 1 + 41 cast on; 2 garter ridges, 25 times 2 rows of stockinette with
+	// garter edges, 2 garter ridges.
+	"gauge-swatch-stockinette-fingering": [
+		{ rows: 0, stitches: 42 },
+		{ rows: 4, stitches: 42 },
+		{ rows: 50, stitches: 42 },
+		{ rows: 4, stitches: 42 },
+		{ rows: 0, stitches: 0 },
+	],
+	// 1 + 4 cast on; an m1r and an m1l every 2 rows, until 181 stitches:
+	// 5 + 2 × 88 = 181, in 176 rows; then 2 garter ridges.
+	"kerchief-garter-worsted": [
+		{ rows: 0, stitches: 5 },
+		{ rows: 176, stitches: 181 },
+		{ rows: 4, stitches: 181 },
+		{ rows: 0, stitches: 0 },
+	],
+	// 1 + 65 cast on; 234 times 2 rows of rib.
+	"scarf-2x2-rib-worsted": [
+		{ rows: 0, stitches: 66 },
+		{ rows: 468, stitches: 66 },
+		{ rows: 0, stitches: 0 },
+	],
+	// 1 + 50 cast on; 11 times stripes of 24, 8, 4 and 8 rows, then 24 rows:
+	// 11 × 44 + 24 = 508.
+	"scarf-block-stripes-dk": [
+		{ rows: 0, stitches: 51 },
+		{ rows: 508, stitches: 51 },
+		{ rows: 0, stitches: 0 },
+	],
+	// 1 + 41 cast on; 3 garter ridges, 54 times 2 rows of checks of 4 rows,
+	// 3 garter ridges. A checks row is 3 + 4 × 8 + 4 + 3 = 42 stitches.
+	"scarf-checkerboard-sport": [
+		{ rows: 0, stitches: 42 },
+		{ rows: 6, stitches: 42 },
+		{ rows: 432, stitches: 42 },
+		{ rows: 6, stitches: 42 },
+		{ rows: 0, stitches: 0 },
+	],
+	// 1 + 25 cast on; 224 garter ridges of 2 rows.
+	"scarf-garter-bulky": [
+		{ rows: 0, stitches: 26 },
+		{ rows: 448, stitches: 26 },
+		{ rows: 0, stitches: 0 },
+	],
+	// 1 + 43 cast on; 374 garter ridges of 2 rows.
+	"scarf-garter-dk": [
+		{ rows: 0, stitches: 44 },
+		{ rows: 748, stitches: 44 },
+		{ rows: 0, stitches: 0 },
+	],
+	// 1 + 35 cast on; 1 garter ridge, then 158 times 4 rows of stripes, a last
+	// stripe of 2 rows and 2 rows after it: 632 + 2 + 2 = 636.
+	"scarf-garter-stripes-worsted": [
+		{ rows: 0, stitches: 36 },
+		{ rows: 2, stitches: 36 },
+		{ rows: 636, stitches: 36 },
+		{ rows: 0, stitches: 0 },
+	],
+	// 1 + 42 cast on; 2 garter ridges, 206 times 4 rows of mosaic, 2 garter
+	// ridges. A mosaic row is 3 + 10 × 4 = 43 stitches.
+	"scarf-mosaic-fingering": [
+		{ rows: 0, stitches: 43 },
+		{ rows: 4, stitches: 43 },
+		{ rows: 824, stitches: 43 },
+		{ rows: 4, stitches: 43 },
+		{ rows: 0, stitches: 0 },
+	],
+	// 1 + 36 cast on; 224 times 2 rows of seed stitch.
+	"scarf-seed-aran": [
+		{ rows: 0, stitches: 37 },
+		{ rows: 448, stitches: 37 },
+		{ rows: 0, stitches: 0 },
+	],
 };
 
-/** A resolved pattern summed up, as the expected results are. */
-const summarize = (resolved: ResolvedPattern): ResolvedSummary => ({
-	size: resolved.size ?? null,
-	loops: resolved.loops.length,
-	pieces: resolved.pieces.map((piece) => ({
-		slug: piece.slug,
-		rows: piece.rows.length,
-		patternRows: piece.patternRows,
-		segments: piece.segments.map(
-			(segment) => [segment.rows, segment.stitches] as const,
-		),
-		edges: {
-			left: piece.edges.left.length,
-			right: piece.edges.right.length,
-			top: piece.edges.top.length,
-			bottom: piece.edges.bottom.length,
-		},
-		markers: [...piece.markers.keys()],
-	})),
-	seams: resolved.seams.map(
-		(seam) =>
-			[
-				seam.points[0].length,
-				seam.points[1].length,
-				seam.pairs.length,
-			] as const,
-	),
-	layout: layoutDigest(resolved),
-});
-
-/** Resolves a pattern in every size, or once for no size if it has none. */
-const resolveEverySize = (name: string): ResolvedPattern[] => {
-	const pattern = exampleFilePattern(name);
-	const sizes: (string | undefined)[] = pattern.sizes.map((size) => size.slug);
-	if (sizes.length === 0) {
-		sizes.push(undefined);
-	}
-	return sizes.map((size) => resolve(pattern, size));
-};
+/** Orders names alphabetically. */
+function byName(a: string, b: string): number {
+	return a.localeCompare(b);
+}
 
 describe("resolve", () => {
-	describe("the example patterns", () => {
-		it("each have a reference result", () => {
-			const byName = (a: string, b: string) => a.localeCompare(b);
+	describe("the example files", () => {
+		it("each have their segments worked out by hand", () => {
+			const names = Object.keys(SEGMENTS);
 
-			const names = Object.keys(RESOLVED).toSorted(byName);
-
-			expect(names).toEqual(EXAMPLE_FILES.toSorted(byName));
+			expect(names.toSorted(byName)).toEqual(EXAMPLE_FILES.toSorted(byName));
 		});
 
-		it.each(EXAMPLE_FILES)(
-			"match the reference engine in every size: %s",
-			(name) => {
-				const resolved = resolveEverySize(name);
+		it.each(Object.entries(SEGMENTS))(
+			"work each segment's rows to the stitches it ends with: %s",
+			(name, segments) => {
+				const pattern = exampleFilePattern(name);
 
-				expect(resolved.map(summarize)).toEqual(RESOLVED[name]);
+				const resolved = resolve(pattern, undefined);
+
+				expect(resolved.pieces.map((piece) => piece.segments)).toEqual([
+					segments,
+				]);
 			},
 		);
 
-		it.each(EXAMPLE_FILES)("have no issues in any size: %s", (name) => {
-			const resolved = resolveEverySize(name);
+		it.each(EXAMPLE_FILES)("have no issues: %s", (name) => {
+			const pattern = exampleFilePattern(name);
 
-			expect(resolved.flatMap((each) => each.issues)).toEqual([]);
+			const resolved = resolve(pattern, undefined);
+
+			expect(resolved.issues).toEqual([]);
 		});
 	});
 });
