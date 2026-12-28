@@ -73,6 +73,10 @@ function drawGlyph(
 	}
 	if (glyph.text !== undefined) {
 		context.font = `${glyph.text.size}px ${FONT}`;
+		// Centred on the point, as the format spec's chart draws them. Resizing
+		// the canvas resets the context, so nothing else sets these first.
+		context.textAlign = "center";
+		context.textBaseline = "middle";
 		context.fillText(glyph.text.label, 1 / 2, glyph.text.y);
 	}
 	context.restore();

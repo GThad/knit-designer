@@ -171,7 +171,7 @@ function editMenu(mac: boolean): MenuItemModel {
 }
 
 /** View holds the focused panel's options; the chart is the only panel. */
-function viewMenu(developer: boolean): MenuItemModel {
+function viewMenu(mac: boolean, developer: boolean): MenuItemModel {
 	return submenu("View", [
 		command(
 			"zoom-to-fit",
@@ -186,8 +186,15 @@ function viewMenu(developer: boolean): MenuItemModel {
 			{ accelerator: "CmdOrCtrl+1" },
 		),
 		developer && SEPARATOR,
-		// The role brings the platform's own shortcut.
-		developer && role("toggleDevTools", "Toggle Developer Tools"),
+		// Each platform's own shortcut. The role brings it only in a native
+		// menu, and Windows and Linux draw theirs in the page.
+		developer &&
+			mac &&
+			role("toggleDevTools", "Toggle Developer Tools", "Alt+Cmd+I"),
+		developer &&
+			!mac &&
+			// biome-ignore lint/security/noSecrets: an accelerator, not a secret.
+			role("toggleDevTools", "Toggle Developer Tools", "Ctrl+Shift+I"),
 	]);
 }
 
@@ -234,7 +241,7 @@ function buildMenu({
 		mac && appMenu(),
 		fileMenu(mac),
 		editMenu(mac),
-		viewMenu(developer),
+		viewMenu(mac, developer),
 		windowMenu(mac, workspace),
 		helpMenu(mac),
 	];
