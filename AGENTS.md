@@ -60,7 +60,10 @@ pnpm clean                              # remove node_modules/ and build and tes
   `.github/ISSUE_TEMPLATE/issue.md` (`gh issue create` doesn't apply it), deleting sections that
   don't apply. Findings you won't act on yet go in an issue too, with their measurements.
 - Labels: every issue gets exactly one of these.
-  - `feature`: changes what the app or pattern-core does for its users, whether new or improved.
+  - `feature`: something a knitter can see or do in the app or with their pattern files, whether
+    new or improved.
+  - `internal`: new or changed capability that only code sees, such as pattern-core's API, the
+    pattern model or how read reports issues.
   - `bug`: something doesn't work as intended.
   - `refactor`: changes code without changing behavior.
   - `test`: adds or improves tests or test data.
