@@ -4,13 +4,9 @@ import { type Pattern, read, write } from "../../../src/index.ts";
 import { WRITTEN_FILES } from "../data/arbitraries/files.ts";
 import { withKeysScrambled } from "../data/arbitraries/modifiers.ts";
 import { PATTERNS } from "../data/arbitraries/patterns.ts";
-import { EXAMPLE_FILES, exampleFileBytes } from "../data/example-files.ts";
+import { EXAMPLE_FILE_BYTES } from "../data/example-files.ts";
+import { FORMULA } from "../data/values.ts";
 import { textOf } from "./bytes.ts";
-
-/** The example files' bytes, as inputs to try first. */
-const EXAMPLE_FILE_INPUTS: [Uint8Array][] = EXAMPLE_FILES.map((name) => [
-	new Uint8Array(exampleFileBytes(name)),
-]);
 
 describe("write", () => {
 	describe("a pattern whose keys are in schema order", () => {
@@ -37,16 +33,15 @@ describe("write", () => {
 
 	describe("a pattern with a negative zero", () => {
 		it.prop([PATTERNS])("writes it as 0", (pattern) => {
-			const formula = { slug: "zero", label: "" };
 			const negative: Pattern = {
 				...pattern,
-				formulas: [{ ...formula, expression: -0 }],
+				formulas: [{ ...FORMULA, expression: -0 }],
 			};
 
 			const text = textOf(write(negative));
 
 			expect(text).toBe(
-				`${JSON.stringify({ ...pattern, formulas: [{ ...formula, expression: 0 }] }, null, 2)}\n`,
+				`${JSON.stringify({ ...pattern, formulas: [{ ...FORMULA, expression: 0 }] }, null, 2)}\n`,
 			);
 		});
 	});
@@ -64,11 +59,11 @@ describe("write", () => {
 
 	describe("a pattern read from a file", () => {
 		it.prop([WRITTEN_FILES], {
-			examples: EXAMPLE_FILE_INPUTS,
+			examples: EXAMPLE_FILE_BYTES.map((bytes) => [bytes]),
 			// Examples take the place of generated inputs, so they come on top of
 			// the usual count (fast-check's default is 100).
 			numRuns:
-				(fc.readConfigureGlobal().numRuns ?? 100) + EXAMPLE_FILE_INPUTS.length,
+				(fc.readConfigureGlobal().numRuns ?? 100) + EXAMPLE_FILE_BYTES.length,
 		})(
 			"writes back any file it wrote byte for byte, the example files first",
 			(file) => {
