@@ -96,63 +96,121 @@ function numberSpellings(number: number): fc.Arbitrary<string> {
 		);
 }
 
-/** The escapes JSON has a short form for, besides `\uXXXX`. */
-const SHORT_ESCAPES: { readonly [character: string]: string } = {
-	'"': '\\"',
-	"\\": "\\\\",
-	"/": "\\/",
-	"\b": "\\b",
-	"\f": "\\f",
-	"\n": "\\n",
-	"\r": "\\r",
-	"\t": "\\t",
-};
+/** The characters JSON has a short escape for, besides `\uXXXX`, by code unit. */
+const SHORT_ESCAPES: ReadonlyMap<number, string> = new Map([
+	[0x22, '\\"'],
+	[0x5c, "\\\\"],
+	[0x2f, "\\/"],
+	[0x08, "\\b"],
+	[0x0c, "\\f"],
+	[0x0a, "\\n"],
+	[0x0d, "\\r"],
+	[0x09, "\\t"],
+]);
 
-/** A UTF-16 code unit as `\uXXXX`, its hex digits in either case. */
-function unicodeEscapes(unit: number): fc.Arbitrary<string> {
-	const hex = unit.toString(16).padStart(4, "0");
-	return fc.constantFrom(`\\u${hex.toLowerCase()}`, `\\u${hex.toUpperCase()}`);
+/** Every UTF-16 code unit's `\uXXXX` escape, its hex digits in lowercase, by code unit. */
+const LOWERCASE_ESCAPES: readonly string[] = Array.from(
+	{ length: 0x1_00_00 },
+	(_, unit) => `\\u${unit.toString(16).padStart(4, "0")}`,
+);
+
+/** Every UTF-16 code unit's `\uXXXX` escape, its hex digits in uppercase, by code unit. */
+const UPPERCASE_ESCAPES: readonly string[] = LOWERCASE_ESCAPES.map(
+	(lowercase) => `\\u${lowercase.slice(2).toUpperCase()}`,
+);
+
+function isHighSurrogate(unit: number): boolean {
+	return unit >= 0xd8_00 && unit <= 0xdb_ff;
 }
 
-/** Whether a character can be itself in a JSON string, in a UTF-8 file. */
-function writableAsItself(character: string): boolean {
-	const codePoint = character.codePointAt(0) ?? 0;
-	const loneSurrogate =
-		character.length === 1 && codePoint >= 0xd8_00 && codePoint <= 0xdf_ff;
-	// JSON allows a lone surrogate as itself, but UTF-8 can't encode one.
-	return !(
-		loneSurrogate ||
-		codePoint < 0x20 ||
-		character === '"' ||
-		character === "\\"
-	);
+function isLowSurrogate(unit: number): boolean {
+	return unit >= 0xdc_00 && unit <= 0xdf_ff;
 }
 
 /**
- * The ways to write a character in a JSON string: as itself, where it can
- * be, a short escape, where it has one, or its code units escaped.
+ * Whether a character, given by its first code unit, can be itself in a JSON
+ * string in a UTF-8 file: JSON allows a lone surrogate as itself, but UTF-8
+ * can't encode one.
  */
-function characterSpellings(character: string): fc.Arbitrary<string> {
-	const units = Array.from({ length: character.length }, (_, index) =>
-		character.charCodeAt(index),
-	);
-	const ways = [
-		fc.tuple(...units.map(unicodeEscapes)).map((escapes) => escapes.join("")),
-	];
-	if (writableAsItself(character)) {
-		ways.push(fc.constant(character));
-	}
-	const short = SHORT_ESCAPES[character];
-	if (short !== undefined) {
-		ways.push(fc.constant(short));
-	}
-	return fc.oneof(...ways);
+function writableAsItself(unit: number, paired: boolean): boolean {
+	const loneSurrogate =
+		!paired && (isHighSurrogate(unit) || isLowSurrogate(unit));
+	return !(loneSurrogate || unit < 0x20 || unit === 0x22 || unit === 0x5c);
 }
 
+/**
+ * How many code units the character at an index has: 2 for a surrogate pair,
+ * which is one character, and otherwise 1.
+ */
+function widthAt(string: string, index: number): 1 | 2 {
+	if (
+		isHighSurrogate(string.charCodeAt(index)) &&
+		isLowSurrogate(string.charCodeAt(index + 1))
+	) {
+		return 2;
+	}
+	return 1;
+}
+
+/**
+ * One of the ways to write a character in a JSON string, picked by a choice
+ * of any size: as itself, where it can be, as a short escape, where it has
+ * one, or as its code units escaped, in lowercase or uppercase hex. A
+ * surrogate pair is written as itself or with both its code units escaped,
+ * as half of it alone isn't UTF-8.
+ */
+function characterSpelling(character: string, choice: number): string {
+	const unit = character.charCodeAt(0);
+	const asItself = writableAsItself(unit, character.length === 2);
+	const short = SHORT_ESCAPES.get(unit);
+	const way = choice % (2 + Number(asItself) + Number(short !== undefined));
+	if (way === 2 && asItself) {
+		return character;
+	}
+	if (way >= 2 && short !== undefined) {
+		return short;
+	}
+	let escapes = LOWERCASE_ESCAPES;
+	if (way === 1) {
+		escapes = UPPERCASE_ESCAPES;
+	}
+	let escaped = "";
+	for (let offset = 0; offset < character.length; offset += 1) {
+		escaped += escapes[character.charCodeAt(offset)];
+	}
+	return escaped;
+}
+
+/**
+ * The most spelling choices one string's characters take turns with: a
+ * description can be hundreds of thousands of characters, too many to choose
+ * for one by one in a property's time.
+ */
+const MAX_STRING_CHOICES = 100;
+
+/**
+ * The ways to write a string in JSON, each character spelled any of its
+ * ways. Only the spelling picked for each character is worked out, as a
+ * string can have hundreds of thousands of them.
+ */
 function stringSpellings(string: string): fc.Arbitrary<string> {
+	const choiceCount = Math.min(string.length, MAX_STRING_CHOICES);
 	return fc
-		.tuple(...Array.from(string, characterSpellings))
-		.map((characters) => `"${characters.join("")}"`);
+		.array(fc.nat(), { minLength: choiceCount, maxLength: choiceCount })
+		.map((choices) => {
+			let written = "";
+			let characters = 0;
+			for (let index = 0; index < string.length; ) {
+				const width = widthAt(string, index);
+				written += characterSpelling(
+					string.slice(index, index + width),
+					choices[characters % choiceCount] ?? 0,
+				);
+				characters += 1;
+				index += width;
+			}
+			return `"${written}"`;
+		});
 }
 
 /** A value spelled with whitespace around it, as an array's item or an object's key or value is. */

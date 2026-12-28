@@ -89,6 +89,10 @@ describe("read", () => {
 
 				expect(result).toEqual({ ok: true, pattern: normalized(pattern) });
 			},
+			// Spelling and reading patterns with descriptions as long as they can
+			// be takes about 1.2 s, and CI runs this file about 4.5 times slower,
+			// past the default 5 s timeout.
+			20_000,
 		);
 	});
 
