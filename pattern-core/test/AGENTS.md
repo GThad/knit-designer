@@ -45,3 +45,15 @@
   inputs, so raise `numRuns` by their number.
 - A failing property prints its seed and counterexample; pass that `{ seed, path }` as the
   property's parameters to replay it.
+
+## Benchmarks
+
+- Benchmarks are in `bench/`, organized by area as `unit/` is, in `*.bench.ts` files, and use
+  `unit/data/` for their inputs. `pnpm --filter ./pattern-core run bench` runs them with
+  `vitest.bench.config.ts`; `pnpm check` and pull requests don't, and CI runs them after merge
+  (`.github/workflows/benchmarks.yml`).
+- A benchmark times one function over each example file, in one `bench.compare`, so the table
+  shows how its time grows with the file. Each benchmark's name gives the file's size in bytes.
+- A benchmark keeps each call's result and checks it after the run, so the engine can't skip the
+  work and a benchmark never times a call that failed.
+- Benchmarks don't assert how long anything takes: runners vary too much from run to run.

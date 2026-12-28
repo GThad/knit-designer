@@ -45,7 +45,7 @@ Makefile @GThad
 /biome.jsonc @GThad
 /knip.jsonc @GThad
 tsconfig*.json @GThad
-vitest.config.ts @GThad
+vitest*.config.ts @GThad
 /LICENSE @GThad
 package.json @GThad
 /pnpm-lock.yaml @GThad

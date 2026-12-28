@@ -1,0 +1,29 @@
+# Runs pattern-core's benchmarks on each push to main, and on demand from the
+# Actions tab for any branch. It doesn't run on pull requests: GitHub-hosted
+# runners vary in speed from run to run, so a timing can't pass or fail a
+# change, and the benchmarks take about a minute. Each benchmark's table of
+# results is printed to the log, to compare by hand with earlier runs; nothing
+# is uploaded or compared. The job fails only if a benchmark does: read
+# rejects an example file, or write gives back a file of a different size.
+name: Benchmarks
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pattern-core:
+    name: Pattern Core
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Benchmarks
+        run: pnpm --filter "./pattern-core" run bench
