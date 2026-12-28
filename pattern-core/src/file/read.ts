@@ -1,12 +1,13 @@
 import { DecodeUnsafe } from "typebox/value";
 import {
 	FORMAT_VERSION,
+	MAX_DEPTH,
 	PATTERN_SCHEMA,
 	PATTERN_VALIDATOR,
 } from "../model/schema/pattern.ts";
 import type { Pattern } from "../model/schema/types.ts";
 import type { ReadResult } from "./model/file.ts";
-import { isObject } from "./utils.ts";
+import { isObject, nestsDeeperThan } from "./utils.ts";
 
 const DECODER = new TextDecoder("utf-8", { fatal: true });
 
@@ -19,8 +20,9 @@ const DECODER = new TextDecoder("utf-8", { fatal: true });
  * version other than {@link FORMAT_VERSION} each have their own; any other
  * document that doesn't match the format, including one without a version,
  * is reported as one `format/shape` issue for the whole file, which doesn't
- * say where or why. A negative zero
- * in the file is read as 0.
+ * say where or why. That includes a value outside the format's bounds, such
+ * as a length of 0 or a label too long, and a document that nests arrays
+ * and objects too deeply. A negative zero in the file is read as 0.
  *
  * @param bytes - The file's contents.
  * @returns The pattern, or the issue saying why the file isn't one this
@@ -87,7 +89,9 @@ export function read(bytes: Uint8Array): ReadResult {
 			],
 		};
 	}
-	if (!PATTERN_VALIDATOR.Check(value)) {
+	// The validator and the decoder recurse into the document, so one nested
+	// too deep would overflow the stack; it is turned away first.
+	if (nestsDeeperThan(value, MAX_DEPTH) || !PATTERN_VALIDATOR.Check(value)) {
 		// A document of the wrong shape was damaged or edited by hand, which is
 		// rare, so read says only that it isn't a pattern, not where or why.
 		return {

@@ -13,6 +13,25 @@ interface NonJson {
 /** Any string: of printable ASCII, which JSON is mostly written in, or of any code points. */
 const STRINGS = fc.oneof(fc.string(), fc.string({ unit: "binary" }));
 
+/**
+ * Characters of one UTF-16 code unit and of two, which the format counts
+ * alike, as one code point each.
+ */
+const CHARACTERS = fc.constantFrom("a", "é", "😀");
+
+/** Strings of exactly `length` characters (code points): one character, repeated. */
+function stringsOfLength(length: number): fc.Arbitrary<string> {
+	return CHARACTERS.map((character) => character.repeat(length));
+}
+
+/** Strings of at most `maxLength` characters: any short string, or one exactly as long. */
+function stringsUpTo(maxLength: number): fc.Arbitrary<string> {
+	return fc.oneof(
+		STRINGS.filter((string) => [...string].length <= maxLength),
+		stringsOfLength(maxLength),
+	);
+}
+
 /** JSON.parse's message for a string, or nothing for JSON. */
 function parseError(string: string): string | undefined {
 	try {
@@ -48,4 +67,4 @@ const NON_JSON_STRINGS: fc.Arbitrary<NonJson> = fc
 	.map((string) => ({ string, message: parseError(decoded(string)) }))
 	.filter((parsed): parsed is NonJson => parsed.message !== undefined);
 
-export { NON_JSON_STRINGS, STRINGS };
+export { NON_JSON_STRINGS, STRINGS, stringsOfLength, stringsUpTo };

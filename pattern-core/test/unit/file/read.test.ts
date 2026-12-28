@@ -8,6 +8,7 @@ import {
 	read,
 	write,
 } from "../../../src/index.ts";
+import { MAX_DEPTH } from "../../../src/model/schema/pattern.ts";
 import { withBadValue } from "../data/arbitraries/bad-values.ts";
 import { NON_UTF8_FILES } from "../data/arbitraries/files.ts";
 import { hasNodes, KINDS } from "../data/arbitraries/labels.ts";
@@ -26,12 +27,6 @@ import {
 import { NON_JSON_STRINGS } from "../data/arbitraries/strings.ts";
 import { EXAMPLE_FILES, exampleFilePattern } from "../data/example-files.ts";
 import { bytesOf } from "./bytes.ts";
-
-/** The example files' patterns, written with the default indent, as inputs to try first. */
-const EXAMPLE_FILE_INPUTS: [Pattern, number][] = EXAMPLE_FILES.map((name) => [
-	exampleFilePattern(name),
-	2,
-]);
 
 function zeroed(value: unknown): unknown {
 	if (Object.is(value, -0)) {
@@ -56,6 +51,45 @@ function normalized(pattern: Pattern): Pattern {
 	return zeroed(pattern) as Pattern;
 }
 
+/**
+ * A pattern with nothing in it but one formula, whose expression is `1`
+ * rounded again and again, so that the pattern nests `depth` levels deep:
+ * the pattern, its formulas and the formula are the first 3, and each round
+ * is one more.
+ */
+function patternNestedTo(depth: number): Pattern {
+	let expression: Pattern["formulas"][number]["expression"] = 1;
+	for (let level = 4; level <= depth; level += 1) {
+		expression = { round: expression, to: 1, direction: "nearest" };
+	}
+	return {
+		version: FORMAT_VERSION,
+		slug: "nested",
+		label: "",
+		description: "",
+		sizes: [],
+		gauges: [],
+		measurements: [],
+		formulas: [{ slug: "nested", label: "", expression }],
+		construction: "flat",
+		yarns: [],
+		pieces: [],
+		finishing: [],
+	};
+}
+
+/**
+ * Patterns to try first, written with the default indent: the example files,
+ * and one nested as deeply as the format allows.
+ */
+const EXAMPLE_INPUTS: [Pattern, number][] = [
+	...EXAMPLE_FILES.map((name): [Pattern, number] => [
+		exampleFilePattern(name),
+		2,
+	]),
+	[patternNestedTo(MAX_DEPTH), 2],
+];
+
 /** What read returns for a document that isn't a pattern but for its shape. */
 const NOT_A_PATTERN = {
 	ok: false,
@@ -79,13 +113,13 @@ function issuesOf(result: ReadResult): readonly ReadIssue[] {
 describe("read", () => {
 	describe("a pattern of the right shape", () => {
 		it.prop([PATTERNS, fc.integer({ min: 0, max: 10 })], {
-			examples: EXAMPLE_FILE_INPUTS,
+			examples: EXAMPLE_INPUTS,
 			// Examples take the place of generated inputs, so they come on top of
 			// the usual count (fast-check's default is 100).
 			numRuns:
-				(fc.readConfigureGlobal().numRuns ?? 100) + EXAMPLE_FILE_INPUTS.length,
+				(fc.readConfigureGlobal().numRuns ?? 100) + EXAMPLE_INPUTS.length,
 		})(
-			"reads back any pattern as written, the example files first",
+			"reads back any pattern as written, the example files and the most deeply nested first",
 			(pattern, indent) => {
 				const bytes = write(pattern, { indent });
 
@@ -222,6 +256,22 @@ describe("read", () => {
 			"reports the wrong shape for the whole file, at any depth",
 			({ document }) => {
 				const bytes = bytesOf(JSON.stringify(document));
+
+				const result = read(bytes);
+
+				expect(result).toEqual(NOT_A_PATTERN);
+			},
+		);
+	});
+
+	describe("a pattern nested more deeply than the format allows", () => {
+		// One level too deep, and deep enough to overflow the stack of code that
+		// recurses into it, as checking it against the schema once did.
+		it.each([MAX_DEPTH + 1, 10_000])(
+			"reports the wrong shape for the whole file, without throwing, at %i levels",
+			(depth) => {
+				// JSON.stringify, as write recurses into the pattern.
+				const bytes = bytesOf(JSON.stringify(patternNestedTo(depth)));
 
 				const result = read(bytes);
 
