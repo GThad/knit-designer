@@ -8,10 +8,9 @@ import {
 	read,
 	write,
 } from "../../../src/index.ts";
-import { PATTERNS } from "../data/arbitraries.ts";
+import { OTHER_VERSIONS, PATTERNS } from "../data/arbitraries.ts";
 import {
 	hasRecords,
-	JSON_VALUES,
 	withAnyValue,
 	withNonSlugKey,
 	withUnknownProperty,
@@ -84,9 +83,6 @@ const NOT_A_PATTERN = {
 		},
 	],
 } as const satisfies ReadResult;
-
-/** Versions other than the format's: any JSON value but it. */
-const OTHER_VERSIONS = JSON_VALUES.filter((value) => value !== FORMAT_VERSION);
 
 /** The issues read reports: none for a pattern it reads. */
 function issuesOf(result: ReadResult): readonly ReadIssue[] {
@@ -203,25 +199,25 @@ describe("read", () => {
 	});
 
 	describe("a pattern of another format version", () => {
-		it.prop([
-			PATTERNS,
-			fc.jsonValue().filter((value) => value !== FORMAT_VERSION),
-		])("reports the version", (pattern, version) => {
-			const bytes = bytesOf(JSON.stringify({ ...pattern, version }));
+		it.prop([PATTERNS, OTHER_VERSIONS])(
+			"reports the version",
+			(pattern, version) => {
+				const bytes = bytesOf(JSON.stringify({ ...pattern, version }));
 
-			const result = read(bytes);
+				const result = read(bytes);
 
-			expect(result).toEqual({
-				ok: false,
-				issues: [
-					{
-						rule: "format/version",
-						message: `Only format version ${FORMAT_VERSION} can be read.`,
-						path: "/version",
-					},
-				],
-			});
-		});
+				expect(result).toEqual({
+					ok: false,
+					issues: [
+						{
+							rule: "format/version",
+							message: `Only format version ${FORMAT_VERSION} can be read.`,
+							path: "/version",
+						},
+					],
+				});
+			},
+		);
 	});
 
 	describe("a pattern without a version", () => {

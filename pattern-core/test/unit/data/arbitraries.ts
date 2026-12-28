@@ -25,6 +25,7 @@ import {
 	US_NEEDLE_SIZES,
 } from "../../../src/model/schema/pattern.ts";
 import { SEGMENT_TYPES } from "../../../src/model/schema/rows.ts";
+import { JSON_VALUES } from "./arbitrary-modifiers.ts";
 import { STRINGS } from "./strings.ts";
 
 // Arbitraries: generators of test data for property-based tests. PATTERNS
@@ -249,3 +250,8 @@ export const PATTERNS: fc.Arbitrary<Pattern> = fc.record({
 		ARRAY_CONSTRAINTS,
 	),
 });
+
+/** Format versions other than this library's: any JSON value but it. */
+export const OTHER_VERSIONS = JSON_VALUES.filter(
+	(value) => value !== FORMAT_VERSION,
+);
