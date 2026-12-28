@@ -2,6 +2,9 @@ import Type from "typebox";
 import { SEAM_METHODS } from "../seams.ts";
 import { CLOSED, SLUG } from "./common.ts";
 
+/** The most stitches or rows in from an edge a seam can be sewn. */
+export const MAX_SEAM_INSET = 1000;
+
 /** A piece's four edges. */
 export const EDGES = ["left", "right", "top", "bottom"] as const;
 
@@ -28,7 +31,7 @@ export const FINISHING_DEFINITIONS = {
 			method: Type.Enum(SEAM_METHODS),
 			// How far in from each edge the seam is sewn: stitches on a side edge,
 			// rows on a cast-on or bound-off edge.
-			inset: Type.Integer({ minimum: 1 }),
+			inset: Type.Integer({ minimum: 1, maximum: MAX_SEAM_INSET }),
 		},
 		CLOSED,
 	),

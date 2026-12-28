@@ -1,6 +1,6 @@
 import Type from "typebox";
 import { STITCHES } from "../stitches.ts";
-import { CLOSED, SLUG } from "./common.ts";
+import { CLOSED, INSTRUCTION_LIST, SLUG } from "./common.ts";
 import { EXPRESSION, OPERATION_TIMES } from "./expressions.ts";
 
 /**
@@ -29,7 +29,10 @@ export const OPERATION_DEFINITIONS = {
 		CLOSED,
 	),
 	operationRepeat: Type.Object(
-		{ repeat: Type.Array(OPERATION), times: OPERATION_TIMES },
+		{
+			repeat: Type.Array(OPERATION, INSTRUCTION_LIST),
+			times: OPERATION_TIMES,
+		},
 		CLOSED,
 	),
 	placeMarker: Type.Object({ pm: Type.Ref("definition") }, CLOSED),

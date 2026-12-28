@@ -26,7 +26,7 @@ import {
 import { SPELLED_PATTERNS } from "../data/arbitraries/spellings.ts";
 import { NON_JSON_STRINGS } from "../data/arbitraries/strings.ts";
 import { EXAMPLE_FILE_PATTERNS } from "../data/example-files.ts";
-import { FORMULA } from "../data/values.ts";
+import { BOUNDARY_PATTERNS, FORMULA, patternNestedTo } from "../data/values.ts";
 import { bytesOf } from "./bytes.ts";
 import { normalized } from "./normalized.ts";
 
@@ -54,14 +54,17 @@ describe("read", () => {
 	describe("a pattern of the right shape", () => {
 		it.prop([PATTERNS, INDENTS], {
 			// Written with the default indent.
-			examples: EXAMPLE_FILE_PATTERNS.map((pattern) => [pattern, 2]),
+			examples: [...EXAMPLE_FILE_PATTERNS, ...BOUNDARY_PATTERNS].map(
+				(pattern) => [pattern, 2],
+			),
 			// Examples take the place of generated inputs, so they come on top of
 			// the usual count (fast-check's default is 100).
 			numRuns:
 				(fc.readConfigureGlobal().numRuns ?? 100) +
-				EXAMPLE_FILE_PATTERNS.length,
+				EXAMPLE_FILE_PATTERNS.length +
+				BOUNDARY_PATTERNS.length,
 		})(
-			"reads back any pattern as written, the example files first",
+			"reads back any pattern as written, the example files and the patterns at the bounds first",
 			(pattern, indent) => {
 				const bytes = write(pattern, { indent });
 
@@ -69,6 +72,10 @@ describe("read", () => {
 
 				expect(result).toEqual({ ok: true, pattern: normalized(pattern) });
 			},
+			// Decoding the pattern with every list as long as it can be takes
+			// about 2.5 s, so the property takes longer than the default 5 s
+			// timeout allows on a slower machine.
+			20_000,
 		);
 	});
 
@@ -210,6 +217,22 @@ describe("read", () => {
 			"reports the wrong shape for the whole file, at any depth",
 			({ document }) => {
 				const bytes = bytesOf(JSON.stringify(document));
+
+				const result = read(bytes);
+
+				expect(result).toEqual(NOT_A_PATTERN);
+			},
+		);
+	});
+
+	describe("a pattern nested more deeply than the format allows", () => {
+		// One level too deep, and deep enough to overflow the stack of code that
+		// recurses into it, as checking it against the schema once did.
+		it.each([51, 10_000])(
+			"reports the wrong shape for the whole file, without throwing, at %i levels",
+			(depth) => {
+				// JSON.stringify, as write recurses into the pattern.
+				const bytes = bytesOf(JSON.stringify(patternNestedTo(depth)));
 
 				const result = read(bytes);
 

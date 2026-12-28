@@ -1,5 +1,8 @@
 import { fc } from "@fast-check/vitest";
-import { SLUG_REGEX } from "../../../../src/model/schema/common.ts";
+import {
+	MAX_SLUG_LENGTH,
+	SLUG_REGEX,
+} from "../../../../src/model/schema/common.ts";
 import { isObject, JSON_VALUES, type JsonValue } from "./json.ts";
 
 // Modifiers of documents, for property-based tests: each takes a
@@ -146,9 +149,12 @@ const UNKNOWN_KEYS = fc.oneof(
 	fc.string({ unit: "binary" }).map((key) => `unknown ${key}`),
 );
 
-/** Keys that aren't slugs, including inherited ones that aren't. */
+/** Keys that aren't slugs, including inherited ones that aren't and one too long. */
 const NON_SLUG_KEYS = fc.oneof(
-	fc.constantFrom(...INHERITED_KEYS.filter((key) => !SLUG_REGEX.test(key))),
+	fc.constantFrom(
+		...INHERITED_KEYS.filter((key) => !SLUG_REGEX.test(key)),
+		"a".repeat(MAX_SLUG_LENGTH + 1),
+	),
 	fc.string({ unit: "binary" }).filter((key) => !SLUG_REGEX.test(key)),
 );
 
