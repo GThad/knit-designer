@@ -7,7 +7,8 @@ import {
 
 const OPTIONS = { workspace: "example", developer: false } as const;
 
-function titles(menu: readonly MenuItemModel[]) {
+/** The titles of a menu bar's menus. */
+function titles(menu: readonly MenuItemModel[]): string[] {
 	return menu.flatMap((entry) => {
 		if (entry.kind === "submenu") {
 			return [entry.label];
@@ -16,7 +17,8 @@ function titles(menu: readonly MenuItemModel[]) {
 	});
 }
 
-function labelsIn(menu: readonly MenuItemModel[], title: string) {
+/** The labels of the items in one of a menu bar's menus, submenus' included. */
+function labelsIn(menu: readonly MenuItemModel[], title: string): string[] {
 	const found = menu.find(
 		(entry) => entry.kind === "submenu" && entry.label === title,
 	);
@@ -26,89 +28,190 @@ function labelsIn(menu: readonly MenuItemModel[], title: string) {
 	return menuItems(found.items).map((item) => item.label);
 }
 
+/** The values that appear more than once in a list. */
+function repeated(values: readonly string[]): string[] {
+	return values.filter((value, index) => values.indexOf(value) !== index);
+}
+
 describe("buildMenu", () => {
-	it("puts About, Settings and Quit in the app menu on macOS", () => {
-		const menu = buildMenu({ ...OPTIONS, platform: "darwin" });
-		expect(titles(menu)).toEqual([
-			"Knit Designer",
-			"File",
-			"Edit",
-			"View",
-			"Window",
-			"Help",
-		]);
-		expect(labelsIn(menu, "Knit Designer")).toEqual(
-			expect.arrayContaining([
+	describe("on macOS", () => {
+		it("has the app menu first", () => {
+			const menu = buildMenu({ ...OPTIONS, platform: "darwin" });
+
+			expect(titles(menu)).toEqual([
+				"Knit Designer",
+				"File",
+				"Edit",
+				"View",
+				"Window",
+				"Help",
+			]);
+		});
+
+		it("puts About, Settings and Quit in the app menu", () => {
+			const menu = buildMenu({ ...OPTIONS, platform: "darwin" });
+
+			expect(labelsIn(menu, "Knit Designer")).toEqual([
 				"About Knit Designer",
 				"Settings…",
+				"Services",
+				"Hide Knit Designer",
+				"Hide Others",
+				"Show All",
 				"Quit Knit Designer",
-			]),
-		);
-		expect(labelsIn(menu, "File")).not.toContain("Quit");
-	});
+			]);
+		});
 
-	it.each(["win32", "linux"])(
-		"puts About in Help, Settings in Edit and Quit in File on %s",
-		(platform) => {
-			const menu = buildMenu({ ...OPTIONS, platform });
-			expect(titles(menu)).toEqual(["File", "Edit", "View", "Window", "Help"]);
-			expect(labelsIn(menu, "File")).toContain("Quit");
-			expect(labelsIn(menu, "Edit")).toContain("Settings…");
-			expect(labelsIn(menu, "Help")).toContain("About Knit Designer");
-		},
-	);
+		it("leaves Quit out of File", () => {
+			const menu = buildMenu({ ...OPTIONS, platform: "darwin" });
 
-	it.each(["darwin", "linux"])(
-		"gives every item its own id on %s",
-		(platform) => {
-			const ids = menuItems(
-				buildMenu({ ...OPTIONS, platform, developer: true }),
-			).map((item) => item.id);
-			expect(new Set(ids).size).toBe(ids.length);
-		},
-	);
-
-	it.each(["darwin", "linux"])(
-		"gives no two items one accelerator on %s",
-		(platform) => {
-			const accelerators = menuItems(
-				buildMenu({ ...OPTIONS, platform }),
-			).flatMap((item) => item.accelerator ?? []);
-			expect(new Set(accelerators).size).toBe(accelerators.length);
-		},
-	);
-
-	it("checks the current workspace", () => {
-		const items = menuItems(buildMenu({ ...OPTIONS, platform: "linux" }));
-		expect(items.find((item) => item.label === "Example")).toMatchObject({
-			checked: true,
-			action: {
-				kind: "command",
-				command: { kind: "select-workspace", workspace: "example" },
-			},
+			expect(labelsIn(menu, "File")).toEqual([
+				"New Project…",
+				"Open Project…",
+				"Import…",
+				"Export…",
+				"Save",
+				"Close",
+			]);
 		});
 	});
 
-	it("disables what isn't built yet", () => {
-		const items = menuItems(buildMenu({ ...OPTIONS, platform: "linux" }));
-		const disabled = items
-			.filter((item) => !item.enabled)
-			.map((item) => item.label);
-		expect(disabled).toEqual(
-			expect.arrayContaining(["New Project…", "Save", "Undo", "Settings…"]),
-		);
-		for (const item of items) {
-			expect(item.enabled).toBe(item.action.kind !== "none");
-		}
+	describe.each(["win32", "linux"])("on %s", (platform) => {
+		it("has no app menu", () => {
+			const menu = buildMenu({ ...OPTIONS, platform });
+
+			expect(titles(menu)).toEqual(["File", "Edit", "View", "Window", "Help"]);
+		});
+
+		it.each([
+			[
+				"Quit in File",
+				"File",
+				[
+					"New Project…",
+					"Open Project…",
+					"Import…",
+					"Export…",
+					"Save",
+					"Close",
+					"Quit",
+				],
+			],
+			[
+				"Settings in Edit",
+				"Edit",
+				["Undo", "Redo", "Cut", "Copy", "Paste", "Select All", "Settings…"],
+			],
+			[
+				"About in Help",
+				"Help",
+				["Knit Designer Manual", "Diagnostics", "About Knit Designer"],
+			],
+		])("puts %s", (_, title, labels) => {
+			const menu = buildMenu({ ...OPTIONS, platform });
+
+			expect(labelsIn(menu, title)).toEqual(labels);
+		});
 	});
 
-	it("adds developer tools only for developers", () => {
-		function labels(developer: boolean): string[] {
-			return menuItems(
-				buildMenu({ ...OPTIONS, platform: "linux", developer }),
-			).map((item) => item.label);
-		}
-		expect(labels(true)).toContain("Toggle Developer Tools");
-		expect(labels(false)).not.toContain("Toggle Developer Tools");
+	describe.each(["darwin", "linux"])("for a developer on %s", (platform) => {
+		it("gives every item its own id", () => {
+			const menu = buildMenu({ ...OPTIONS, platform, developer: true });
+
+			expect(repeated(menuItems(menu).map((item) => item.id))).toEqual([]);
+		});
+
+		it("gives no two items one accelerator", () => {
+			const menu = buildMenu({ ...OPTIONS, platform, developer: true });
+
+			expect(
+				repeated(menuItems(menu).flatMap((item) => item.accelerator ?? [])),
+			).toEqual([]);
+		});
+	});
+
+	describe("with the Example workspace showing", () => {
+		it("checks Example in Window", () => {
+			const menu = buildMenu({ ...OPTIONS, platform: "linux" });
+
+			expect(menuItems(menu).find((item) => item.label === "Example")).toEqual({
+				kind: "item",
+				id: "command:workspace-example",
+				label: "Example",
+				checked: true,
+				enabled: true,
+				action: {
+					kind: "command",
+					command: { kind: "select-workspace", workspace: "example" },
+				},
+			});
+		});
+	});
+
+	describe("before most features are built", () => {
+		const unbuilt = [
+			"New Project…",
+			"Open Project…",
+			"Import…",
+			"Export…",
+			"Save",
+			"Undo",
+			"Redo",
+			"Settings…",
+			"Knit Designer Manual",
+			"Diagnostics",
+		];
+
+		it("disables what isn't built yet", () => {
+			const menu = buildMenu({ ...OPTIONS, platform: "linux" });
+
+			expect(
+				menuItems(menu)
+					.filter((item) => !item.enabled)
+					.map((item) => item.label),
+			).toEqual(unbuilt);
+		});
+
+		it("gives only what isn't built yet no action", () => {
+			const menu = buildMenu({ ...OPTIONS, platform: "linux" });
+
+			expect(
+				menuItems(menu)
+					.filter((item) => item.action.kind === "none")
+					.map((item) => item.label),
+			).toEqual(unbuilt);
+		});
+	});
+
+	describe.each([
+		[
+			"for a developer",
+			true,
+			["Zoom to Fit", "Actual Size", "Toggle Developer Tools"],
+		],
+		["for anyone else", false, ["Zoom to Fit", "Actual Size"]],
+	])("%s", (_, developer, labels) => {
+		it("shows developer tools in View only to developers", () => {
+			const menu = buildMenu({ ...OPTIONS, platform: "linux", developer });
+
+			expect(labelsIn(menu, "View")).toEqual(labels);
+		});
+	});
+
+	describe.each([
+		["macOS", "darwin", "Alt+Cmd+I"],
+		// biome-ignore lint/security/noSecrets: an accelerator, not a secret.
+		["Windows", "win32", "Ctrl+Shift+I"],
+		// biome-ignore lint/security/noSecrets: an accelerator, not a secret.
+		["Linux", "linux", "Ctrl+Shift+I"],
+	])("for a developer on %s", (_, platform, accelerator) => {
+		it(`toggles developer tools with ${accelerator}`, () => {
+			const menu = buildMenu({ ...OPTIONS, platform, developer: true });
+
+			expect(
+				menuItems(menu).find((item) => item.label === "Toggle Developer Tools")
+					?.accelerator,
+			).toBe(accelerator);
+		});
 	});
 });

@@ -1,99 +1,128 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { read, resolve } from "@knit-designer/pattern-core";
+import type { FabricPiece, FabricRow } from "@knit-designer/pattern-core";
 import { describe, expect, it } from "vitest";
-import {
-	chartPiece,
-	type PieceChart,
-} from "../../src/renderer/chart/layout.ts";
-import {
-	CELL,
-	layOutScene,
-	lineLabels,
-} from "../../src/renderer/chart/scene.ts";
-import { chartFabric } from "../../src/renderer/chart/symbols.ts";
+import type { PieceChart } from "../../src/renderer/chart/layout.ts";
+import { layOutScene, lineLabels } from "../../src/renderer/chart/scene.ts";
 
-/** The chart of each piece of an example pattern, which has no sizes. */
-function chartsOf(name: string): PieceChart[] {
-	const result = read(
-		readFileSync(
-			join(
-				import.meta.dirname,
-				`../../../pattern-core/test/unit/data/example-files/${name}.json`,
-			),
-		),
-	);
-	if (!result.ok) {
-		throw new Error(`${name}.json can't be read`);
-	}
-	const chart = chartFabric(resolve(result.pattern, undefined));
-	return chart.resolved.fabric.pieces.map((piece) => chartPiece(chart, piece));
-}
+// Charts of a swatch's rows, one row per line. Scenes only read each line's
+// rows and each chart's width and line count, so the cells are left out.
+
+const PIECE: FabricPiece = {
+	index: 0,
+	slug: "swatch",
+	label: "Swatch",
+	firstRow: "rs",
+	rows: [],
+	clips: [],
+};
+
+const ROW: FabricRow = {
+	index: 0,
+	piece: 0,
+	segment: 1,
+	segmentType: "pattern",
+	number: 1,
+	side: "rs",
+	short: false,
+	loops: [],
+	rightSideOrder: [],
+};
+
+/** A swatch 4 stitches wide: 2 rows of rib, 1 of body, then the bind off. */
+const RIB_AND_BODY: PieceChart = {
+	piece: PIECE,
+	width: 4,
+	lines: [
+		{ level: 1, rows: [ROW], cells: [] },
+		{ level: 2, rows: [{ ...ROW, number: 2, side: "ws" }], cells: [] },
+		{ level: 3, rows: [{ ...ROW, segment: 2, number: 3 }], cells: [] },
+		{
+			level: 4,
+			rows: [{ ...ROW, segment: 3, segmentType: "bindOff", number: null }],
+			cells: [],
+		},
+	],
+};
+
+const RIB_AND_BODY_NAMES = ["Cast on", "Rib", "Body", "Bind off"];
+
+/** A swatch 2 stitches wide, 2 rows of one segment. */
+const SMALL: PieceChart = {
+	piece: PIECE,
+	width: 2,
+	lines: [
+		{ level: 1, rows: [ROW], cells: [] },
+		{ level: 2, rows: [{ ...ROW, number: 2, side: "ws" }], cells: [] },
+	],
+};
+
+/** A chart with no lines, as a piece with only a cast on has. */
+const EMPTY: PieceChart = { piece: PIECE, width: 0, lines: [] };
 
 describe("lineLabels", () => {
-	const [kerchief] = chartsOf("kerchief-garter-worsted");
-	if (kerchief === undefined) {
-		throw new Error("The kerchief has no piece");
-	}
-	const names = ["Cast on", "Increases", "Edge", "Bind off"];
-	const labels = lineLabels(kerchief, names);
+	describe("a chart of rows on both sides, in three segments", () => {
+		it("numbers each row on its side, arrows the first of each, and names each segment where it starts", () => {
+			const labels = lineLabels(RIB_AND_BODY, RIB_AND_BODY_NAMES);
 
-	it("numbers right-side rows on the right and wrong-side rows on the left", () => {
-		expect(labels.slice(0, 3)).toMatchObject([
-			{ right: "1 ←", left: "" },
-			{ right: "", left: "→ 2" },
-			{ right: "3", left: "" },
-		]);
-	});
-
-	it("labels the bind off row BO", () => {
-		expect(labels.at(-1)?.right).toBe("BO");
-	});
-
-	it("names each segment where it starts, with a line below all but the first", () => {
-		// The cast on isn't charted. The increases take the kerchief from 5
-		// stitches to 181, 2 every 2 rows: 176 rows, so the edge starts on
-		// line 176.
-		expect(labels[0]).toMatchObject({
-			segments: "Increases",
-			separator: false,
+			// A line under every segment but the first.
+			expect(labels).toEqual([
+				{ right: "1 ←", left: "", segments: "Rib", separator: false },
+				{ right: "", left: "→ 2", segments: "", separator: false },
+				{ right: "3", left: "", segments: "Body", separator: true },
+				{ right: "BO", left: "", segments: "Bind off", separator: true },
+			]);
 		});
-		expect(labels[176]).toMatchObject({ segments: "Edge", separator: true });
-		expect(labels[1]).toMatchObject({ segments: "", separator: false });
 	});
 });
 
 describe("layOutScene", () => {
-	// Three single-piece examples of different heights.
-	const charts = [
-		"kerchief-garter-worsted",
-		"gauge-swatch-garter-bulky",
-		"scarf-garter-dk",
-	].flatMap(chartsOf);
-	const scene = layOutScene(
-		charts.map((chart, index) => ({
-			chart,
-			title: `Piece ${index}`,
-			segmentNames: [],
-		})),
-	);
+	describe("charts of different heights, and one with no lines", () => {
+		it("places the charts left to right with their bottoms aligned, leaving the empty one out", () => {
+			const entries = [
+				{
+					chart: RIB_AND_BODY,
+					title: "Rib and body",
+					segmentNames: RIB_AND_BODY_NAMES,
+				},
+				{ chart: EMPTY, title: "Empty", segmentNames: [] },
+				{ chart: SMALL, title: "Small", segmentNames: [] },
+			];
 
-	it("places pieces left to right without overlapping", () => {
-		const spans = scene.charts.map((placed) => [
-			placed.left,
-			placed.left + placed.chart.width * CELL,
-		]);
-		const ends = spans.flat();
-		expect(spans).toHaveLength(3);
-		expect(ends).toEqual(ends.toSorted((a, b) => a - b));
-		expect(new Set(ends).size).toBe(ends.length);
-	});
+			const scene = layOutScene(entries);
 
-	it("aligns the pieces' bottoms", () => {
-		const bottoms = scene.charts.map(
-			(placed) => placed.top + placed.chart.lines.length * CELL,
-		);
-		expect(new Set(bottoms).size).toBe(1);
-		expect(scene.height).toBeGreaterThan(bottoms[0] ?? 0);
+			// Cells are 22 across. Each chart takes its 56 of row numbers on the
+			// left, its cells, 60 of row numbers and 150 of segment names on the
+			// right, then a gap of 48: 402 for the first, 358 for the second,
+			// less the last gap. The tallest has 4 lines, so the smaller one
+			// starts 2 lines lower, under the 40 for titles; 46 below is for
+			// column numbers.
+			expect(scene).toEqual({
+				charts: [
+					{
+						chart: RIB_AND_BODY,
+						title: "Rib and body",
+						left: 56,
+						top: 40,
+						labels: [
+							{ right: "1 ←", left: "", segments: "Rib", separator: false },
+							{ right: "", left: "→ 2", segments: "", separator: false },
+							{ right: "3", left: "", segments: "Body", separator: true },
+							{ right: "BO", left: "", segments: "Bind off", separator: true },
+						],
+					},
+					{
+						chart: SMALL,
+						title: "Small",
+						left: 458,
+						top: 84,
+						labels: [
+							{ right: "1 ←", left: "", segments: "", separator: false },
+							{ right: "", left: "→ 2", segments: "", separator: false },
+						],
+					},
+				],
+				width: 712,
+				height: 174,
+			});
+		});
 	});
 });

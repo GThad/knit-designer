@@ -1,59 +1,74 @@
 import { describe, expect, it } from "vitest";
 import {
 	formatAccelerator,
-	type KeyPress,
 	matchesAccelerator,
 } from "../../src/shared/accelerator.ts";
 
-function press(key: string, modifiers: Partial<KeyPress> = {}): KeyPress {
-	return {
-		key,
-		control: false,
-		meta: false,
-		shift: false,
-		alt: false,
-		...modifiers,
-	};
-}
+const NO_MODIFIERS = {
+	control: false,
+	meta: false,
+	shift: false,
+	alt: false,
+} as const;
 
 describe("matchesAccelerator", () => {
-	it("reads CmdOrCtrl as Ctrl on Windows and Linux, Cmd on macOS", () => {
-		const ctrl0 = press("0", { control: true });
-		const cmd0 = press("0", { meta: true });
-		expect(matchesAccelerator("CmdOrCtrl+0", ctrl0, "linux")).toBe(true);
-		expect(matchesAccelerator("CmdOrCtrl+0", cmd0, "linux")).toBe(false);
-		expect(matchesAccelerator("CmdOrCtrl+0", cmd0, "darwin")).toBe(true);
-		expect(matchesAccelerator("CmdOrCtrl+0", ctrl0, "darwin")).toBe(false);
+	describe("CmdOrCtrl", () => {
+		it.each([
+			["linux", "Ctrl", { ...NO_MODIFIERS, key: "0", control: true }, true],
+			["linux", "Cmd", { ...NO_MODIFIERS, key: "0", meta: true }, false],
+			["darwin", "Cmd", { ...NO_MODIFIERS, key: "0", meta: true }, true],
+			["darwin", "Ctrl", { ...NO_MODIFIERS, key: "0", control: true }, false],
+		])("on %s, matched by %s+0: %s", (platform, _, press, matches) => {
+			const matched = matchesAccelerator("CmdOrCtrl+0", press, platform);
+
+			expect(matched).toBe(matches);
+		});
 	});
 
-	it("needs exactly the accelerator's modifiers", () => {
-		expect(
-			matchesAccelerator("Ctrl+Y", press("y", { control: true }), "win32"),
-		).toBe(true);
-		expect(
-			matchesAccelerator(
-				"Ctrl+Y",
-				press("Y", { control: true, shift: true }),
-				"win32",
-			),
-		).toBe(false);
-		expect(matchesAccelerator("Ctrl+Y", press("y"), "win32")).toBe(false);
+	describe("Ctrl+Y", () => {
+		it.each([
+			["Ctrl and Y", { ...NO_MODIFIERS, key: "y", control: true }, true],
+			[
+				"Ctrl, Shift and Y",
+				{ ...NO_MODIFIERS, key: "Y", control: true, shift: true },
+				false,
+			],
+			["Y alone", { ...NO_MODIFIERS, key: "y" }, false],
+		])(
+			"is matched by exactly its modifiers: %s gives %s",
+			(_, press, matches) => {
+				const matched = matchesAccelerator("Ctrl+Y", press, "win32");
+
+				expect(matched).toBe(matches);
+			},
+		);
 	});
 
-	it("ignores the key's case", () => {
-		expect(
-			matchesAccelerator(
-				"Shift+Cmd+Z",
-				press("Z", { meta: true, shift: true }),
-				"darwin",
-			),
-		).toBe(true);
+	describe("a press of the key in the other case", () => {
+		it("matches", () => {
+			const press = { ...NO_MODIFIERS, key: "Z", meta: true, shift: true };
+
+			const matched = matchesAccelerator("Shift+Cmd+Z", press, "darwin");
+
+			expect(matched).toBe(true);
+		});
 	});
 });
 
 describe("formatAccelerator", () => {
-	it("writes CmdOrCtrl as Ctrl", () => {
-		expect(formatAccelerator("CmdOrCtrl+S")).toBe("Ctrl+S");
-		expect(formatAccelerator("Ctrl+Q")).toBe("Ctrl+Q");
+	describe("an accelerator with CmdOrCtrl", () => {
+		it("writes it as Ctrl", () => {
+			const formatted = formatAccelerator("CmdOrCtrl+S");
+
+			expect(formatted).toBe("Ctrl+S");
+		});
+	});
+
+	describe("an accelerator without CmdOrCtrl", () => {
+		it("leaves it as it is", () => {
+			const formatted = formatAccelerator("Ctrl+Q");
+
+			expect(formatted).toBe("Ctrl+Q");
+		});
 	});
 });
