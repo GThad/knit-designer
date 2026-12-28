@@ -2,8 +2,6 @@ import { fc, it } from "@fast-check/vitest";
 import { describe, expect } from "vitest";
 import {
 	FORMAT_VERSION,
-	type Indent,
-	type Pattern,
 	type ReadIssue,
 	type ReadResult,
 	read,
@@ -26,15 +24,10 @@ import {
 	PATTERNS,
 } from "../data/arbitraries/patterns.ts";
 import { NON_JSON_STRINGS } from "../data/arbitraries/strings.ts";
-import { EXAMPLE_FILES, exampleFilePattern } from "../data/example-files.ts";
+import { EXAMPLE_FILE_PATTERNS } from "../data/example-files.ts";
+import { FORMULA } from "../data/values.ts";
 import { bytesOf } from "./bytes.ts";
 import { normalized } from "./normalized.ts";
-
-/** The example files' patterns, written with the default indent, as inputs to try first. */
-const EXAMPLE_FILE_INPUTS: [Pattern, Indent][] = EXAMPLE_FILES.map((name) => [
-	exampleFilePattern(name),
-	2,
-]);
 
 /** What read returns for a document that isn't a pattern but for its shape. */
 const NOT_A_PATTERN = {
@@ -59,11 +52,13 @@ function issuesOf(result: ReadResult): readonly ReadIssue[] {
 describe("read", () => {
 	describe("a pattern of the right shape", () => {
 		it.prop([PATTERNS, INDENTS], {
-			examples: EXAMPLE_FILE_INPUTS,
+			// Written with the default indent.
+			examples: EXAMPLE_FILE_PATTERNS.map((pattern) => [pattern, 2]),
 			// Examples take the place of generated inputs, so they come on top of
 			// the usual count (fast-check's default is 100).
 			numRuns:
-				(fc.readConfigureGlobal().numRuns ?? 100) + EXAMPLE_FILE_INPUTS.length,
+				(fc.readConfigureGlobal().numRuns ?? 100) +
+				EXAMPLE_FILE_PATTERNS.length,
 		})(
 			"reads back any pattern as written, the example files first",
 			(pattern, indent) => {
@@ -78,13 +73,12 @@ describe("read", () => {
 
 	describe("a pattern file with a negative zero", () => {
 		it.prop([PATTERNS])("reads it as 0", (pattern) => {
-			const formula = { slug: "zero", label: "" };
 			// JSON.stringify writes -0 as 0, so the file's -0 is written in by hand;
 			// "expression" is a key only formulas have, and this is the one formula.
 			const bytes = bytesOf(
 				JSON.stringify({
 					...pattern,
-					formulas: [{ ...formula, expression: 0 }],
+					formulas: [{ ...FORMULA, expression: 0 }],
 				}).replace('"expression":0', '"expression":-0'),
 			);
 
@@ -94,7 +88,7 @@ describe("read", () => {
 				ok: true,
 				pattern: {
 					...normalized(pattern),
-					formulas: [{ ...formula, expression: 0 }],
+					formulas: [{ ...FORMULA, expression: 0 }],
 				},
 			});
 		});
