@@ -32,11 +32,16 @@ export const FINISHING_DEFINITIONS = {
 	),
 	seam: Type.Object(
 		{
+			/** The two edge stretches the seam joins. */
 			seam: Type.Tuple([Type.Ref("edgeStretch"), Type.Ref("edgeStretch")]),
+			/** The slug of the yarn it is sewn with. */
 			yarn: SLUG,
+			/** How it is sewn. */
 			method: Type.Enum(SEAM_METHODS),
-			// How far in from each edge the seam is sewn: stitches on a side edge,
-			// rows on a cast-on or bound-off edge.
+			/**
+			 * How far in from each edge it is sewn: stitches on a side edge, rows on
+			 * a cast-on or bound-off edge.
+			 */
 			inset: Type.Integer({ minimum: 1, maximum: MAX_SEAM_INSET }),
 		},
 		CLOSED,

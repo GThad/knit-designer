@@ -3,9 +3,9 @@ import type {
 	Formula,
 	Gauge,
 	Size,
-} from "../../model/schema/types.ts";
+} from "../../../model/schema/types.ts";
 
-// The types count evaluation works with.
+// The types evaluating expressions works with.
 
 /**
  * A value an expression evaluates to: a number of millimetres raised to a
@@ -19,7 +19,7 @@ export interface Quantity {
 	readonly dimension: number;
 }
 
-/** The expressions that combine two or more others arithmetically. */
+/** The expressions that combine two others arithmetically. */
 export type Arithmetic = Extract<
 	Expression,
 	| { add: unknown }
@@ -40,15 +40,4 @@ export interface Scope {
 	readonly gauges: ReadonlyMap<string, Gauge>;
 	/** Formula results so far, by slug, so each formula is evaluated once. */
 	readonly memo: Map<string, Quantity>;
-}
-
-/** Evaluates the counts of one pattern in one size. */
-export interface Evaluator {
-	/**
-	 * Evaluates an expression in a count position.
-	 *
-	 * @param expression - The expression to evaluate.
-	 * @returns The whole number it comes to.
-	 */
-	readonly count: (expression: Expression) => number;
 }

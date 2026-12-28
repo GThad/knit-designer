@@ -3,8 +3,10 @@ import {
 	type Formula,
 	type Operation,
 	type Pattern,
+	type Piece,
 	type RowEntry,
 	type Segment,
+	type WorkStitch,
 } from "../../../src/index.ts";
 
 // Fixed values: hardcoded parts of a pattern that tests build givens from,
@@ -353,109 +355,88 @@ export const BOUNDARY_PATTERNS: readonly Pattern[] = [
 	patternNestedTo(50),
 ];
 
-// Parts of a small swatch, for resolve's tests to build givens from: one yarn,
-// 4 stitches cast on, rows of stockinette and a bind off.
-
-/** The main color, the only yarn the swatch uses. */
-export const MC = { slug: "mc", label: "", color: "" };
+/**
+ * A pattern in two sizes, for evaluating counts: a width of 18 cm in size `s`
+ * and 8 in in size `m`, a stockinette gauge of 22 stitches to 4 in, and two
+ * formulas. `width-stitches` is the width's stitches at the gauge;
+ * `cast-on` rounds that to the nearest multiple of 4 and adds 2.
+ */
+export const SIZED_PATTERN: Pattern = {
+	...EMPTY_PATTERN,
+	sizes: [
+		{
+			slug: "s",
+			label: "",
+			measurements: { width: { value: 18, unit: "cm" } },
+		},
+		{
+			slug: "m",
+			label: "",
+			measurements: { width: { value: 8, unit: "in" } },
+		},
+	],
+	gauges: [
+		{
+			slug: "stockinette",
+			label: "",
+			needle: { us: "6" },
+			stitches: 22,
+			width: { value: 4, unit: "in" },
+			rows: 30,
+			height: { value: 4, unit: "in" },
+		},
+	],
+	measurements: [{ slug: "width", label: "" }],
+	formulas: [
+		{
+			slug: "width-stitches",
+			label: "",
+			expression: {
+				divide: [
+					{
+						multiply: [
+							{ measurement: "width" },
+							{ gauge: "stockinette", of: "stitches" },
+						],
+					},
+					{ gauge: "stockinette", of: "width" },
+				],
+			},
+		},
+		{
+			slug: "cast-on",
+			label: "",
+			expression: {
+				add: [
+					{
+						round: { formula: "width-stitches" },
+						to: 4,
+						direction: "nearest",
+					},
+					2,
+				],
+			},
+		},
+	],
+};
 
 /** A knit stitch in the main color. */
-export const K: Operation = { stitch: "k", yarn: "mc" };
+export const K: WorkStitch = { stitch: "k", yarn: "mc" };
 
-/** A purl stitch in the main color. */
-export const P: Operation = { stitch: "p", yarn: "mc" };
-
-/** Knits every loop left on the left needle. */
-export const KNIT_ACROSS: Operation = {
-	repeat: [K],
-	times: { untilRemaining: 0 },
-};
-
-/** Purls every loop left on the left needle. */
-export const PURL_ACROSS: Operation = {
-	repeat: [P],
-	times: { untilRemaining: 0 },
-};
-
-/** Casts on 4 stitches: a slip knot, then 3 long-tail cast ons. */
-export const CAST_ON: Segment = {
-	type: "castOn",
-	slug: "cast-on",
+/** A piece worked from the right side, with no segments. */
+export const PIECE: Piece = {
+	slug: "swatch",
 	label: "",
-	rows: [
-		{
-			operations: [
-				{ stitch: "slip-knot", yarn: "mc" },
-				{
-					repeat: [{ stitch: "long-tail-cast-on", yarn: "mc" }],
-					times: 3,
-				},
-			],
-			short: false,
-		},
-	],
+	firstRow: "rs",
+	segments: [],
 };
 
-/** Casts on 6 stitches, enough to work and bind off a few in one row. */
-export const CAST_ON_6: Segment = {
-	...CAST_ON,
-	rows: [
-		{
-			operations: [
-				{ stitch: "slip-knot", yarn: "mc" },
-				{
-					repeat: [{ stitch: "long-tail-cast-on", yarn: "mc" }],
-					times: 5,
-				},
-			],
-			short: false,
-		},
-	],
-};
-
-/** Two rows of stockinette: a knit row, then a purl row. */
-export const STOCKINETTE: Segment = {
+/** A pattern segment with no rows. */
+export const PATTERN_SEGMENT: Segment = {
 	type: "pattern",
 	slug: "pattern",
 	label: "",
-	rows: [
-		{ operations: [KNIT_ACROSS], short: false },
-		{ operations: [PURL_ACROSS], short: false },
-	],
-};
-
-/** Knits one, binds off every other loop knitwise, then fastens off. */
-export const BIND_OFF: Segment = {
-	type: "bindOff",
-	slug: "bind-off",
-	label: "",
-	rows: [
-		{
-			operations: [
-				K,
-				{
-					repeat: [{ stitch: "bo-kwise", yarn: "mc" }],
-					times: { untilRemaining: 0 },
-				},
-				{ stitch: "fasten-off", yarn: "mc" },
-			],
-			short: false,
-		},
-	],
-};
-
-/** A 4-stitch swatch: cast on, two rows of stockinette from the right side, bind off. */
-export const SWATCH: Pattern = {
-	...EMPTY_PATTERN,
-	yarns: [MC],
-	pieces: [
-		{
-			slug: "swatch",
-			label: "",
-			firstRow: "rs",
-			segments: [CAST_ON, STOCKINETTE, BIND_OFF],
-		},
-	],
+	rows: [],
 };
 
 export { EMPTY_PATTERN };

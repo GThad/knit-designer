@@ -1,7 +1,7 @@
 # pattern-core
 
 The library for Knit Designer's pattern format.
-It reads and writes pattern files, and works out what a pattern makes.
+It reads and writes pattern files.
 
 A pattern file is JSON underneath, but callers only see its bytes: reading takes bytes and writing
 gives bytes, so the storage format can change without changing them. Getting the bytes to and from
@@ -31,12 +31,6 @@ Import it only through its entry point, `src/index.ts`.
   return; what it does with anything else, such as `Infinity`, `NaN` or a key the format doesn't
   have, isn't specified. Every example file in `test/unit/data/example-files/` round-trips byte
   for byte.
-- `resolve(pattern, size)`: runs a pattern's rows on a model of the needles, for one size
-  (`undefined` for a pattern without sizes), piece by piece. It returns a `ResolvedPattern`: every
-  row and loop with its stitch, yarn and the loops it was made from, laid out across the fabric
-  (`x`) and up it (`level`), with each piece's edges and the seams between pieces, and the
-  problems found while resolving (`ResolveIssue`: a rule from `RESOLVE_RULES`, a severity, and the
-  piece and segment it comes from). This is the shared input of the views.
 - `INDENTS`, the indents `write` takes, 0 to 10, for a caller offering a choice of them.
 - `FORMAT_VERSION`, the version of the format this library reads and writes.
 - `STITCHES`, the stitches a pattern can work, by slug. A row is a list of operations, the actions
@@ -49,24 +43,16 @@ abbreviations](https://www.craftyarncouncil.com/standards/knitting-abbreviations
   adding one.
 - `SEAM_METHODS`, the ways a pattern can sew edges together, by slug. Fixed in the same way: a
   seam names its method (`mattress-stitch`) and says how far in from each edge it is sewn.
-- Types: `Pattern` and `ResolvedPattern`, and every type the functions and those two refer to,
-  such as `ReadResult`, `ReadIssue`, `Loop` and `ResolvedRow`, so callers can name anything the API
-  hands them. Everything in a `Pattern` is read-only: changing a pattern makes a new one.
+- Types: `Pattern`, and every type the functions and it refer to, such as `ReadResult` and
+  `ReadIssue`, so callers can name anything the API hands them. Everything in a `Pattern` is read-only: changing a pattern makes a new one.
 
 Functions and values are exported when the app needs them. Types are exported whenever the public
 API uses them.
 
 ## Not yet
 
-- **Validation.** The only issues `resolve` reports so far are loops its edge rules can't place.
-  Edges are decided by segment type, so stitches cast on, picked up, or bound off after a live
-  stitch in a segment whose type doesn't say how get an `edges/…` error. These rules go when
-  edges come from each piece's outline (issue #63). Otherwise `resolve` assumes a valid pattern:
-  references resolve, counts come out whole, repeats reach their stop condition. An invalid pattern
-  can resolve to nonsense or never finish. Validation rules, issues with sizes and resolved
-  positions, and resolving invalid patterns as far as possible (architecture section 3) come next.
-- More operations (only the ones the examples use exist so far), standard edits, migrations and
-  source maps from resolved rows back to the document.
+- Working out what a pattern makes (resolving it), which comes in the next pull request.
+- More operations (only the ones the examples use exist so far), standard edits and migrations.
 
 ## Layout
 
@@ -80,15 +66,6 @@ them: each directory's types are in its own `model/`.
 - `file/`: reading and writing pattern files. `write` walks the JSON Schema to order keys.
   `model/file.ts` has the types they use, including the issues reading finds and their rules, and
   `utils.ts` the helpers they share.
-- `resolve/`: the needle simulation, ported from the reference engine in `docs/spec.html` (since
-  deleted from `docs/`; git history keeps it). `evaluate.ts` works out counts from expressions
-  (`perSize`, formulas, measurements, gauges, arithmetic with units, explicit rounding);
-  `stitches.ts` has the hand motions each stitch is made of; `motions.ts` works a stitch's
-  motions, `operations.ts` a row's operations and `rows.ts` its rows; `layout.ts` lays rows out
-  and `edges.ts` derives edges and checks the loops it can't place; `state.ts` has helpers for the
-  simulation's state. In `model/`, `resolved.ts` is the read-only output, `issue.ts` the issues
-  resolving finds and their rules, `state.ts` the mutable state the output is built in,
-  `motions.ts` the motions' types and `evaluate.ts` the evaluator's types.
 - `encoding.d.ts`: declares `TextEncoder` and `TextDecoder`, which every runtime has but
   TypeScript declares only alongside the DOM and Node APIs that `src/` leaves out.
 
@@ -101,9 +78,6 @@ area, as `src/` is:
   bytes; `layout.ts`, which reads a file's keys, indents and nesting levels from its text, so
   `write`'s tests check each thing it promises on its own; and `normalized.ts`, a pattern with its
   negative zeros as 0, as `read` and `write` treat it.
-- `resolve/`: resolving patterns (`resolve.test.ts` on a plain swatch, `stitches.test.ts` on
-  stitches, markers, short rows and held stitches, `issues.test.ts` on resolve issues,
-  `example-files.test.ts` on every example file) and the evaluator (`evaluate.test.ts`).
 - `data/`: the test data.
 - `setup.ts`: Vitest's setup file, which sets how many inputs each property-based test tries (50).
 

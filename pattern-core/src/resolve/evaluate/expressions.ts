@@ -1,10 +1,7 @@
-import type { Expression, Length, Pattern } from "../model/schema/types.ts";
-import type {
-	Arithmetic,
-	Evaluator,
-	Quantity,
-	Scope,
-} from "./model/evaluate.ts";
+import type { Expression, Length, Pattern } from "../../model/schema/types.ts";
+import type { Arithmetic, Quantity, Scope } from "./model/expressions.ts";
+
+// Evaluating one expression in one size: references, units and rounding.
 
 /** Millimetres per unit. */
 const MILLIMETRES: Readonly<Record<Length["unit"], number>> = {
@@ -84,9 +81,9 @@ function measurement(scope: Scope, slug: string): Quantity {
 	return length(measured);
 }
 
-function evaluate(scope: Scope, expression: Expression): Quantity {
+function quantity(scope: Scope, expression: Expression): Quantity {
 	function recurse(inner: Expression) {
-		return evaluate(scope, inner);
+		return quantity(scope, inner);
 	}
 	if (typeof expression === "number") {
 		return { value: expression, dimension: 0 };
@@ -123,23 +120,15 @@ function evaluate(scope: Scope, expression: Expression): Quantity {
 }
 
 /**
- * Makes an evaluator of the counts in one size of a pattern.
- *
- * @remarks
- * Each formula is evaluated at most once. The pattern is assumed to be
- * valid: every reference resolves, units agree and counts come out whole.
- * Checking that is future work.
+ * Makes the scope a pattern's expressions are evaluated in, in one size.
  *
  * @param pattern - The pattern the expressions come from.
  * @param size - One of the pattern's size slugs, or `undefined` for a pattern
  * without sizes.
- * @returns An evaluator for that size.
+ * @returns The scope, with no formula evaluated yet.
  */
-export function createEvaluator(
-	pattern: Pattern,
-	size: string | undefined,
-): Evaluator {
-	const scope: Scope = {
+export function createScope(pattern: Pattern, size: string | undefined): Scope {
+	return {
 		size,
 		sizeDocument: pattern.sizes.find((entry) => entry.slug === size),
 		formulas: new Map(
@@ -148,7 +137,15 @@ export function createEvaluator(
 		gauges: new Map(pattern.gauges.map((gauge) => [gauge.slug, gauge])),
 		memo: new Map(),
 	};
-	return {
-		count: (expression) => Math.round(evaluate(scope, expression).value),
-	};
+}
+
+/**
+ * Evaluates an expression in a count position.
+ *
+ * @param scope - The scope to evaluate it in; remembers each formula's result.
+ * @param expression - The expression.
+ * @returns The whole number it comes to, rounded to the nearest.
+ */
+export function count(scope: Scope, expression: Expression): number {
+	return Math.round(quantity(scope, expression).value);
 }
