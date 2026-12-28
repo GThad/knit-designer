@@ -8,38 +8,22 @@ import {
 	read,
 	write,
 } from "../../../src/index.ts";
-import { OTHER_VERSIONS, PATTERNS } from "../data/arbitraries.ts";
+import {
+	LABELLED_PATTERNS,
+	OTHER_VERSIONS,
+	PATTERNS,
+} from "../data/arbitraries.ts";
 import {
 	hasRecords,
 	withAnyValue,
 	withNonSlugKey,
+	withoutProperty,
 	withUnknownProperty,
 } from "../data/arbitrary-modifiers.ts";
 import { EXAMPLE_FILES, exampleFilePattern } from "../data/example-files.ts";
 import { NON_UTF8_FILES } from "../data/files.ts";
-import {
-	hasPlaces,
-	isBounded,
-	isEnumerated,
-	isInObjectUnion,
-	isInSharingUnion,
-	isInUnion,
-	isSlug,
-	isTuple,
-} from "../data/schema-places.ts";
-import {
-	withNonObjectOfNoVariant,
-	withNonSlug,
-	withNonSlugs,
-	withNumberOutOfRange,
-	withObjectOfNoVariant,
-	withObjectOfSeveralVariants,
-	withoutProperty,
-	withValueOutsideEnum,
-	withWrongConstant,
-	withWrongTupleLength,
-	withWrongType,
-} from "../data/shape-changes.ts";
+import { hasPlaces, KINDS } from "../data/labels.ts";
+import { withBadValue, withBadValues } from "../data/shape-changes.ts";
 import { NON_JSON_STRINGS } from "../data/strings.ts";
 import { bytesOf, fileOf } from "./bytes.ts";
 
@@ -266,7 +250,7 @@ describe("read", () => {
 	});
 
 	describe("a pattern without one of its objects' properties", () => {
-		it.prop([PATTERNS.chain(withoutProperty)])(
+		it.prop([PATTERNS.chain(withoutProperty({ except: ["version"] }))])(
 			"reports the wrong shape for the whole file, at any depth",
 			({ document }) => {
 				const bytes = bytesOf(JSON.stringify(document));
@@ -304,146 +288,38 @@ describe("read", () => {
 		);
 	});
 
-	describe("a pattern with a value of the wrong JSON type", () => {
-		it.prop([PATTERNS.chain(withWrongType)])(
-			"reports the wrong shape for the whole file, at any depth",
-			({ document }) => {
-				const bytes = fileOf(document);
+	// One property for each kind of value the arbitraries label, so a new
+	// kind is tried as soon as it's added.
+	describe.each(KINDS)(
+		'a pattern with a value of the kind "%s" replaced by one that kind can\'t be',
+		(kind) => {
+			it.prop([
+				LABELLED_PATTERNS.filter(hasPlaces(kind)).chain(withBadValue(kind)),
+			])(
+				"reports the wrong shape for the whole file, at any depth",
+				({ document }) => {
+					const bytes = fileOf(document);
 
-				const result = read(bytes);
+					const result = read(bytes);
 
-				expect(result).toEqual(NOT_A_PATTERN);
-			},
-		);
-	});
+					expect(result).toEqual(NOT_A_PATTERN);
+				},
+			);
+		},
+	);
 
-	describe("a pattern with a value outside its list of values", () => {
+	describe("a pattern with several slugs replaced by text that isn't a slug", () => {
 		it.prop([
-			PATTERNS.filter(hasPlaces(isEnumerated)).chain(withValueOutsideEnum),
-		])(
-			"reports the wrong shape for the whole file, at any depth",
-			({ document }) => {
-				const bytes = fileOf(document);
-
-				const result = read(bytes);
-
-				expect(result).toEqual(NOT_A_PATTERN);
-			},
-		);
-	});
-
-	describe("a pattern with a construction other than flat", () => {
-		it.prop([PATTERNS.chain(withWrongConstant)])(
-			"reports the wrong shape for the whole file",
-			({ document }) => {
-				const bytes = fileOf(document);
-
-				const result = read(bytes);
-
-				expect(result).toEqual(NOT_A_PATTERN);
-			},
-		);
-	});
-
-	describe("a pattern with a number below its lower bound, -0 included", () => {
-		it.prop([
-			PATTERNS.filter(hasPlaces(isBounded)).chain(withNumberOutOfRange),
-		])(
-			"reports the wrong shape for the whole file, at any depth",
-			({ document }) => {
-				const bytes = fileOf(document);
-
-				const result = read(bytes);
-
-				expect(result).toEqual(NOT_A_PATTERN);
-			},
-		);
-	});
-
-	describe("a pattern with text that isn't a slug where a slug goes", () => {
-		it.prop([PATTERNS.chain(withNonSlug)])(
-			"reports the wrong shape for the whole file, at any depth",
-			({ document }) => {
-				const bytes = fileOf(document);
-
-				const result = read(bytes);
-
-				expect(result).toEqual(NOT_A_PATTERN);
-			},
-		);
-	});
-
-	describe("a pattern with several slugs that aren't slugs", () => {
-		it.prop([PATTERNS.filter(hasPlaces(isSlug, 2)).chain(withNonSlugs)])(
-			"reports the wrong shape for the whole file, once",
-			({ document }) => {
-				const bytes = fileOf(document);
-
-				const result = read(bytes);
-
-				expect(result).toEqual(NOT_A_PATTERN);
-			},
-		);
-	});
-
-	describe("a pattern with a tuple of the wrong length", () => {
-		it.prop([PATTERNS.filter(hasPlaces(isTuple)).chain(withWrongTupleLength)])(
-			"reports the wrong shape for the whole file, at any depth",
-			({ document }) => {
-				const bytes = fileOf(document);
-
-				const result = read(bytes);
-
-				expect(result).toEqual(NOT_A_PATTERN);
-			},
-		);
-	});
-
-	describe("a pattern with an object in a union whose keys no variant names", () => {
-		it.prop([
-			PATTERNS.filter(hasPlaces(isInObjectUnion)).chain(withObjectOfNoVariant),
-		])(
-			"reports the wrong shape for the whole file, at any depth",
-			({ document }) => {
-				const bytes = fileOf(document);
-
-				const result = read(bytes);
-
-				expect(result).toEqual(NOT_A_PATTERN);
-			},
-		);
-	});
-
-	describe("a pattern with an object in a union whose one key several variants name", () => {
-		it.prop([
-			PATTERNS.filter(hasPlaces(isInSharingUnion)).chain(
-				withObjectOfSeveralVariants,
+			LABELLED_PATTERNS.filter(hasPlaces("slug", 2)).chain(
+				withBadValues("slug"),
 			),
-		])(
-			"reports the wrong shape for the whole file, at any depth",
-			({ document }) => {
-				const bytes = fileOf(document);
+		])("reports the wrong shape for the whole file, once", ({ document }) => {
+			const bytes = fileOf(document);
 
-				const result = read(bytes);
+			const result = read(bytes);
 
-				expect(result).toEqual(NOT_A_PATTERN);
-			},
-		);
-	});
-
-	describe("a pattern with a value in a union of a type no variant has", () => {
-		it.prop([
-			PATTERNS.filter(hasPlaces(isInUnion)).chain(withNonObjectOfNoVariant),
-		])(
-			"reports the wrong shape for the whole file, at any depth",
-			({ document }) => {
-				const bytes = fileOf(document);
-
-				const result = read(bytes);
-
-				expect(result).toEqual(NOT_A_PATTERN);
-			},
-		);
+			expect(result).toEqual(NOT_A_PATTERN);
+		});
 	});
 
 	describe("a pattern with any value inside it replaced by any JSON value", () => {

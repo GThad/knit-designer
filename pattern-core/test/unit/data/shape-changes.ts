@@ -1,203 +1,99 @@
 import { fc } from "@fast-check/vitest";
-import { SLUG_REGEX } from "../../../src/model/schema/common.ts";
+import { SEAM_METHODS, STITCHES } from "../../../src/index.ts";
+import {
+	LENGTH_UNITS,
+	SIDES,
+	SLUG_REGEX,
+} from "../../../src/model/schema/common.ts";
+import {
+	GAUGE_QUANTITIES,
+	ROUNDING_DIRECTIONS,
+} from "../../../src/model/schema/expressions.ts";
+import { EDGES } from "../../../src/model/schema/finishing.ts";
+import {
+	METRIC_NEEDLE_SIZES,
+	US_NEEDLE_SIZES,
+} from "../../../src/model/schema/pattern.ts";
+import { SEGMENT_TYPES } from "../../../src/model/schema/rows.ts";
 import {
 	changed,
 	JSON_VALUES,
 	type Json,
 	UNKNOWN_KEYS,
 } from "./arbitrary-modifiers.ts";
-import {
-	isBounded,
-	isConstant,
-	isEnumerated,
-	isInObjectUnion,
-	isInSharingUnion,
-	isInUnion,
-	isObject,
-	isSlug,
-	isTuple,
-	isTyped,
-	type Place,
-	placesIn,
-	sharedKeys,
-	suitsType,
-	type Union,
-} from "./schema-places.ts";
+import { type Kind, type LabelledPattern, placesOf } from "./labels.ts";
 
-// Changes to a pattern that break the format's schema in one way, for
-// property-based tests, as in `PATTERNS.chain(withNonSlug)`. Each is made at
-// any place in the pattern where its keyword applies, found by walking the
-// schema (schema-places.ts), so the changes keep up as the schema grows. A
-// change that needs a kind of place a pattern may not have says so; filter
-// the patterns with `hasPlaces` first, as in
-// `PATTERNS.filter(hasPlaces(isTuple)).chain(withWrongTupleLength)`.
+// Changes to a pattern that break the format's schema, for property-based
+// tests, as in `LABELLED_PATTERNS.chain(withBadValue("slug"))`: a value of a
+// kind (labels.ts), wherever it is in the pattern, replaced by a value it
+// can't be. What each kind can't be is in BAD_VALUES.
 
 /** A pattern changed so that it no longer matches the schema. */
 interface Broken {
 	/** The changed pattern. */
 	readonly document: Json;
-	/** The JSON Pointer to where it was changed, for a failure to show. */
-	readonly path: string;
+	/** The JSON Pointers to where it was changed, for a failure to show. */
+	readonly paths: readonly string[];
 }
 
-/** Strings that aren't slugs. */
+/** Text that isn't a slug. */
 const NON_SLUGS = fc.oneof(
 	fc.constantFrom("", "Slug", "two words", "-slug", "slug-", "a--b", "a_b"),
 	fc.string({ unit: "binary" }).filter((string) => !SLUG_REGEX.test(string)),
 );
 
-/** Values of another JSON type than `type`, and fractions for an integer. */
-function otherTypes(type: string | undefined): fc.Arbitrary<Json> {
-	const others = JSON_VALUES.filter((value) => !suitsType(value, type));
-	if (type === "integer") {
-		return fc.oneof(
-			others,
-			fc
-				.double({ noNaN: true, noDefaultInfinity: true })
-				.filter((number) => !Number.isInteger(number)),
-		);
-	}
-	return others;
+/** Every value of every vocabulary, which a choice is one of. */
+const CHOICES: ReadonlySet<Json> = new Set([
+	...STITCHES,
+	...SEAM_METHODS,
+	...SIDES,
+	...LENGTH_UNITS,
+	...EDGES,
+	...SEGMENT_TYPES,
+	...GAUGE_QUANTITIES,
+	...ROUNDING_DIRECTIONS,
+	...US_NEEDLE_SIZES,
+	...METRIC_NEEDLE_SIZES,
+]);
+
+/** Finite numbers. */
+const NUMBERS = fc.double({ noNaN: true, noDefaultInfinity: true });
+
+/** Numbers that aren't positive: 0, -0 and below. */
+const NON_POSITIVE_NUMBERS = fc.oneof(
+	fc.constantFrom(0, -0),
+	fc.double({ max: 0, noNaN: true, noDefaultInfinity: true }),
+);
+
+function isObject(value: Json): value is { readonly [key: string]: Json } {
+	return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-/** Replaces the value at one of the places `isPlace` picks with a value from `replacements`. */
-function replacedAt(
-	document: Json,
-	isPlace: (place: Place) => boolean,
-	replacements: (place: Place) => fc.Arbitrary<Json>,
-): fc.Arbitrary<Broken> {
-	return fc.constantFrom(...placesIn(document).filter(isPlace)).chain((place) =>
-		replacements(place).map((replacement) => ({
-			document: changed(document, place.steps, () => replacement),
-			path: place.path,
-		})),
-	);
+/** JSON values other than those `allowed` accepts. */
+function otherThan(allowed: (value: Json) => boolean): fc.Arbitrary<Json> {
+	return JSON_VALUES.filter((value) => !allowed(value));
 }
 
-/** Replaces a value in a union with a value from `replacements`. */
-function replacedInUnion(
-	document: Json,
-	isPlace: (place: Place) => boolean,
-	replacements: (union: Union) => fc.Arbitrary<Json>,
-): fc.Arbitrary<Broken> {
-	return replacedAt(document, isPlace, ({ union }) =>
-		replacements(union ?? { schema: {}, variants: [] }),
-	);
-}
+/** Objects whose keys no object in the format has, `{}` included. */
+const UNKNOWN_OBJECTS = fc
+	.uniqueArray(fc.tuple(UNKNOWN_KEYS, JSON_VALUES), {
+		maxLength: 2,
+		selector: ([key]) => key,
+	})
+	// Object.fromEntries makes every key its own, even `__proto__`.
+	.map((entries): Json => Object.fromEntries(entries));
 
-/**
- * The pattern with a value of a JSON type, outside a union, replaced by one
- * of another type, or a whole number by a fraction. Every pattern has one.
- */
-function withWrongType(document: Json): fc.Arbitrary<Broken> {
-	return replacedAt(document, isTyped, (place) =>
-		otherTypes(place.schema.type),
-	);
-}
+/** Values a union of object variants can't be: an object of no variant, or a value that isn't an object. */
+const NOT_OF_OBJECT_UNION = fc.oneof(
+	UNKNOWN_OBJECTS,
+	otherThan((value) => isObject(value)),
+);
 
-/**
- * The pattern with a value from a list of values replaced by any other JSON
- * value. The pattern must have one (`hasPlaces(isEnumerated)`).
- */
-function withValueOutsideEnum(document: Json): fc.Arbitrary<Broken> {
-	return replacedAt(document, isEnumerated, (place) =>
-		JSON_VALUES.filter((value) => !place.schema.enum?.includes(value)),
-	);
-}
-
-/**
- * The pattern with a value that must be one value, other than the version,
- * replaced by any other JSON value. Every pattern has one: its construction.
- */
-function withWrongConstant(document: Json): fc.Arbitrary<Broken> {
-	return replacedAt(document, isConstant, (place) =>
-		JSON_VALUES.filter((value) => value !== place.schema.const),
-	);
-}
-
-/**
- * The pattern with a number that has a lower bound replaced by a number
- * below it: up to the bound for an exclusive one, 0 and -0 included, and
- * whole numbers below it for an integer's minimum. The pattern must have
- * one (`hasPlaces(isBounded)`).
- */
-function withNumberOutOfRange(document: Json): fc.Arbitrary<Broken> {
-	return replacedAt(document, isBounded, (place) => {
-		const { exclusiveMinimum, minimum = 0 } = place.schema;
-		if (exclusiveMinimum !== undefined) {
-			return fc.oneof(
-				fc.constantFrom(exclusiveMinimum, -0, -1),
-				fc.double({
-					max: exclusiveMinimum,
-					noNaN: true,
-					noDefaultInfinity: true,
-				}),
-			);
-		}
-		return fc.oneof(
-			fc.constantFrom(minimum - 1, -0),
-			fc.integer({ max: minimum - 1 }),
-		);
-	});
-}
-
-/**
- * The pattern with a slug, or a reference to one, replaced by text that
- * isn't a slug. Every pattern has one: its own slug.
- */
-function withNonSlug(document: Json): fc.Arbitrary<Broken> {
-	return replacedAt(document, isSlug, () => NON_SLUGS);
-}
-
-/**
- * The pattern with from 2 to 4 of its slugs, at any depth, each replaced by
- * text that isn't a slug. The pattern must have 2 (`hasPlaces(isSlug, 2)`).
- */
-function withNonSlugs(document: Json): fc.Arbitrary<Broken> {
-	const slugs = placesIn(document).filter(isSlug);
-	return fc
-		.subarray(slugs, {
-			minLength: 2,
-			maxLength: Math.min(4, slugs.length),
-		})
-		.chain((chosen) =>
-			fc.tuple(...chosen.map(() => NON_SLUGS)).map((replacements) => ({
-				document: chosen.reduce(
-					(changing: Json, place, index) =>
-						changed(changing, place.steps, () => replacements[index] ?? ""),
-					document,
-				),
-				path: chosen.map((place) => place.path).join(", "),
-			})),
-		);
-}
-
-/**
- * The pattern without one of the properties of one of its objects, at any
- * depth, other than its version, which has its own rule. Every pattern has
- * one: its own properties.
- */
-function withoutProperty(document: Json): fc.Arbitrary<Broken> {
-	const removables = placesIn(document).flatMap((place) => {
-		if (place.schema.properties === undefined || !isObject(place.value)) {
-			return [];
-		}
-		return Object.keys(place.value)
-			.filter((key) => place.path !== "" || key !== "version")
-			.map((key) => ({ place, key }));
-	});
-	return fc.constantFrom(...removables).map(({ place, key }) => ({
-		document: changed(document, place.steps, (value) => {
-			if (!isObject(value)) {
-				return value;
-			}
-			return Object.fromEntries(
-				Object.entries(value).filter(([other]) => other !== key),
-			);
-		}),
-		path: `${place.path} without ${JSON.stringify(key)}`,
-	}));
-}
+/** Values a union of numbers and object variants can't be. */
+const NOT_OF_NUMBER_UNION = fc.oneof(
+	UNKNOWN_OBJECTS,
+	otherThan((value) => isObject(value) || typeof value === "number"),
+);
 
 /** An array's items, or none for any other value. */
 function itemsOf(value: Json): readonly Json[] {
@@ -208,80 +104,116 @@ function itemsOf(value: Json): readonly Json[] {
 }
 
 /**
- * The pattern with a tuple's items cut short, or more items of any JSON
- * value added to it. The pattern must have a tuple (`hasPlaces(isTuple)`).
+ * For each kind, the values a value of that kind can't be, given the value
+ * it is. A value can be of several kinds, such as a number that is an
+ * expression and the times a repeat runs; each kind's values are wrong for
+ * all of them.
  */
-function withWrongTupleLength(document: Json): fc.Arbitrary<Broken> {
-	return replacedAt(document, isTuple, (place) => {
-		const items = itemsOf(place.value);
+const BAD_VALUES: {
+	readonly [K in Kind]: (value: Json) => fc.Arbitrary<Json>;
+} = {
+	slug: () =>
+		fc.oneof(
+			NON_SLUGS,
+			otherThan((value) => typeof value === "string"),
+		),
+	text: () => otherThan((value) => typeof value === "string"),
+	flag: () => otherThan((value) => typeof value === "boolean"),
+	"positive number": () =>
+		fc.oneof(
+			NON_POSITIVE_NUMBERS,
+			otherThan((value) => typeof value === "number"),
+		),
+	count: () =>
+		fc.oneof(
+			fc.constantFrom(0, -0),
+			fc.integer({ max: 0 }),
+			NUMBERS.filter((number) => !Number.isInteger(number)),
+			otherThan((value) => typeof value === "number"),
+		),
+	choice: () => otherThan((value) => CHOICES.has(value)),
+	constant: () => otherThan((value) => value === "flat"),
+	// A stretch's end is a slug or null.
+	"stretch end": () =>
+		fc.oneof(
+			NON_SLUGS,
+			otherThan((value) => typeof value === "string" || value === null),
+		),
+	needle: () => NOT_OF_OBJECT_UNION,
+	expression: () => NOT_OF_NUMBER_UNION,
+	times: () => NOT_OF_NUMBER_UNION,
+	operation: () =>
+		fc.oneof(
+			NOT_OF_OBJECT_UNION,
+			// Both hold and pickUp have stitches, so it is of neither.
+			JSON_VALUES.map((stitches): Json => ({ stitches })),
+		),
+	"row entry": () => NOT_OF_OBJECT_UNION,
+	pair: (value) => {
+		const items = itemsOf(value);
 		return fc.oneof(
 			fc.subarray([...items], { maxLength: items.length - 1 }),
 			fc
 				.array(JSON_VALUES, { minLength: 1, maxLength: 3 })
 				.map((extra) => [...items, ...extra]),
 		);
-	});
-}
-
-/**
- * The pattern with a value in a union of object variants replaced by an
- * object whose keys no variant names, `{}` included. The pattern must have
- * one (`hasPlaces(isInObjectUnion)`).
- */
-function withObjectOfNoVariant(document: Json): fc.Arbitrary<Broken> {
-	return replacedInUnion(document, isInObjectUnion, () =>
-		fc
-			.uniqueArray(fc.tuple(UNKNOWN_KEYS, JSON_VALUES), {
-				maxLength: 2,
-				selector: ([key]) => key,
-			})
-			// Object.fromEntries makes every key its own, even `__proto__`.
-			.map((entries) => Object.fromEntries(entries)),
-	);
-}
-
-/**
- * The pattern with a value in a union replaced by an object whose one key
- * several of the union's variants name, such as `{ "stitches": … }`, which
- * both `hold` and `pickUp` have. The pattern must have such a union
- * (`hasPlaces(isInSharingUnion)`).
- */
-function withObjectOfSeveralVariants(document: Json): fc.Arbitrary<Broken> {
-	return replacedInUnion(document, isInSharingUnion, (union) =>
-		fc
-			.tuple(fc.constantFrom(...sharedKeys(union)), JSON_VALUES)
-			.map(([key, value]) => Object.fromEntries([[key, value]])),
-	);
-}
-
-/**
- * The pattern with a value in a union replaced by a value that isn't an
- * object, of a JSON type none of the union's variants has, such as `null`
- * for an expression or a number for a stretch's `from`. The pattern must
- * have a union (`hasPlaces(isInUnion)`).
- */
-function withNonObjectOfNoVariant(document: Json): fc.Arbitrary<Broken> {
-	return replacedInUnion(document, isInUnion, (union) =>
-		JSON_VALUES.filter(
-			(value) =>
-				!(
-					isObject(value) ||
-					union.variants.some(({ type }) => suitsType(value, type))
-				),
-		),
-	);
-}
-
-export {
-	withNonObjectOfNoVariant,
-	withNonSlug,
-	withNonSlugs,
-	withNumberOutOfRange,
-	withObjectOfNoVariant,
-	withObjectOfSeveralVariants,
-	withoutProperty,
-	withValueOutsideEnum,
-	withWrongConstant,
-	withWrongTupleLength,
-	withWrongType,
+	},
+	list: () => otherThan((value) => Array.isArray(value)),
+	record: () => otherThan((value) => isObject(value)),
+	object: () => otherThan((value) => isObject(value)),
 };
+
+/**
+ * The pattern with one of its values of a kind, at any depth, replaced by a
+ * value that kind can't be. The pattern must have one
+ * (`hasPlaces(kind)`).
+ *
+ * @param kind - The kind of value to replace.
+ */
+function withBadValue(kind: Kind) {
+	return (labelledPattern: LabelledPattern): fc.Arbitrary<Broken> => {
+		const { pattern } = labelledPattern;
+		return fc
+			.constantFrom(...placesOf(kind, labelledPattern))
+			.chain(({ steps, path, value }) =>
+				BAD_VALUES[kind](value).map((bad) => ({
+					document: changed(pattern, steps, () => bad),
+					paths: [path],
+				})),
+			);
+	};
+}
+
+/**
+ * The pattern with from 2 to 4 of its values of a kind, at any depth, each
+ * replaced by a value that kind can't be. Values of the kind mustn't hold
+ * each other, as slugs don't, and the pattern must have 2
+ * (`hasPlaces(kind, 2)`).
+ *
+ * @param kind - The kind of value to replace.
+ */
+function withBadValues(kind: Kind) {
+	return (labelledPattern: LabelledPattern): fc.Arbitrary<Broken> => {
+		const { pattern } = labelledPattern;
+		const places = placesOf(kind, labelledPattern);
+		return fc
+			.subarray(places, {
+				minLength: 2,
+				maxLength: Math.min(4, places.length),
+			})
+			.chain((chosen) =>
+				fc
+					.tuple(...chosen.map(({ value }) => BAD_VALUES[kind](value)))
+					.map((bad) => ({
+						document: chosen.reduce(
+							(changing: Json, { steps }, index) =>
+								changed(changing, steps, () => bad[index] ?? null),
+							pattern,
+						),
+						paths: chosen.map(({ path }) => path),
+					})),
+			);
+	};
+}
+
+export { withBadValue, withBadValues };

@@ -37,6 +37,16 @@ interface Added {
 	readonly path: string;
 }
 
+/** A document with a property removed from one of its objects. */
+interface Removed {
+	/** The changed document. */
+	readonly document: Json;
+	/** The removed property's key. */
+	readonly key: string;
+	/** The JSON Pointer to the object it was removed from. */
+	readonly path: string;
+}
+
 /** A document with one of its values replaced. */
 interface Replaced {
 	/** The changed document. */
@@ -260,6 +270,39 @@ function withNonSlugKey(document: Json): fc.Arbitrary<Added> {
 	);
 }
 
+/**
+ * The document without one of the properties of one of its objects that
+ * isn't a record, at any depth, other than its own properties in `except`.
+ * The document must have one.
+ *
+ * @param except - The document's own properties to keep.
+ */
+function withoutProperty({ except }: { readonly except: readonly string[] }) {
+	return (document: Json): fc.Arbitrary<Removed> => {
+		const removables = placesIn(document).flatMap((place) => {
+			const { value } = place;
+			if (!isObject(value) || place.record) {
+				return [];
+			}
+			return Object.keys(value)
+				.filter((key) => place.path !== "" || !except.includes(key))
+				.map((key) => ({ place, key }));
+		});
+		return fc.constantFrom(...removables).map(({ place, key }) => ({
+			document: changed(document, place.steps, (value) => {
+				if (!isObject(value)) {
+					return value;
+				}
+				return Object.fromEntries(
+					Object.entries(value).filter(([other]) => other !== key),
+				);
+			}),
+			key,
+			path: place.path,
+		}));
+	};
+}
+
 /** The document with any one of its values, or the whole of it, replaced by any JSON value. */
 function withAnyValue(document: Json): fc.Arbitrary<Replaced> {
 	return fc
@@ -270,7 +313,7 @@ function withAnyValue(document: Json): fc.Arbitrary<Replaced> {
 		}));
 }
 
-export type { Json, JsonObject, Step };
+export type { Json, Step };
 export {
 	changed,
 	hasRecords,
@@ -280,5 +323,6 @@ export {
 	withAnyValue,
 	withKeysScrambled,
 	withNonSlugKey,
+	withoutProperty,
 	withUnknownProperty,
 };
