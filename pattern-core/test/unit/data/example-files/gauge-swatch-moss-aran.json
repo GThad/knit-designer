@@ -1,10 +1,28 @@
 {
   "version": 1,
-  "slug": "seamed-panels",
-  "label": "Two panels seamed",
-  "description": "Two stockinette panels, joined by a seam along their touching side edges.",
+  "slug": "gauge-swatch-moss-aran",
+  "label": "Moss stitch gauge swatch in aran yarn",
+  "description": "A 15 cm square of moss stitch, the US four-row pattern (UK double moss), to measure gauge in aran yarn. Cast on 27 stitches and work the 4-row repeat 10 times, then bind off in pattern, working row 1.",
   "sizes": [],
-  "gauges": [],
+  "gauges": [
+    {
+      "slug": "moss",
+      "label": "Moss stitch, blocked",
+      "needle": {
+        "metric": "5.5mm"
+      },
+      "stitches": 18,
+      "width": {
+        "value": 10,
+        "unit": "cm"
+      },
+      "rows": 28,
+      "height": {
+        "value": 10,
+        "unit": "cm"
+      }
+    }
+  ],
   "measurements": [],
   "formulas": [],
   "construction": "flat",
@@ -12,13 +30,13 @@
     {
       "slug": "mc",
       "label": "Main color",
-      "color": "rust"
+      "color": "denim blue"
     }
   ],
   "pieces": [
     {
-      "slug": "left-panel",
-      "label": "Left panel",
+      "slug": "swatch",
+      "label": "Swatch",
       "firstRow": "rs",
       "segments": [
         {
@@ -39,7 +57,7 @@
                       "yarn": "mc"
                     }
                   ],
-                  "times": 7
+                  "times": 26
                 }
               ],
               "short": false
@@ -48,15 +66,23 @@
         },
         {
           "type": "pattern",
-          "slug": "stockinette",
-          "label": "Stockinette",
+          "slug": "moss",
+          "label": "Moss stitch",
           "rows": [
             {
               "repeat": [
                 {
                   "operations": [
                     {
+                      "stitch": "k",
+                      "yarn": "mc"
+                    },
+                    {
                       "repeat": [
+                        {
+                          "stitch": "p",
+                          "yarn": "mc"
+                        },
                         {
                           "stitch": "k",
                           "yarn": "mc"
@@ -72,7 +98,15 @@
                 {
                   "operations": [
                     {
+                      "stitch": "p",
+                      "yarn": "mc"
+                    },
+                    {
                       "repeat": [
+                        {
+                          "stitch": "k",
+                          "yarn": "mc"
+                        },
                         {
                           "stitch": "p",
                           "yarn": "mc"
@@ -84,86 +118,43 @@
                     }
                   ],
                   "short": false
-                }
-              ],
-              "times": 5
-            }
-          ]
-        },
-        {
-          "type": "bindOff",
-          "slug": "standard-bind-off",
-          "label": "Standard bind off",
-          "rows": [
-            {
-              "operations": [
-                {
-                  "stitch": "k",
-                  "yarn": "mc"
                 },
-                {
-                  "repeat": [
-                    {
-                      "stitch": "bo-kwise",
-                      "yarn": "mc"
-                    }
-                  ],
-                  "times": {
-                    "untilRemaining": 0
-                  }
-                },
-                {
-                  "stitch": "fasten-off",
-                  "yarn": "mc"
-                }
-              ],
-              "short": false
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "slug": "right-panel",
-      "label": "Right panel",
-      "firstRow": "rs",
-      "segments": [
-        {
-          "type": "castOn",
-          "slug": "long-tail-cast-on",
-          "label": "Long tail cast on",
-          "rows": [
-            {
-              "operations": [
-                {
-                  "stitch": "slip-knot",
-                  "yarn": "mc"
-                },
-                {
-                  "repeat": [
-                    {
-                      "stitch": "long-tail-cast-on",
-                      "yarn": "mc"
-                    }
-                  ],
-                  "times": 7
-                }
-              ],
-              "short": false
-            }
-          ]
-        },
-        {
-          "type": "pattern",
-          "slug": "stockinette",
-          "label": "Stockinette",
-          "rows": [
-            {
-              "repeat": [
                 {
                   "operations": [
                     {
+                      "stitch": "p",
+                      "yarn": "mc"
+                    },
+                    {
                       "repeat": [
+                        {
+                          "stitch": "k",
+                          "yarn": "mc"
+                        },
+                        {
+                          "stitch": "p",
+                          "yarn": "mc"
+                        }
+                      ],
+                      "times": {
+                        "untilRemaining": 0
+                      }
+                    }
+                  ],
+                  "short": false
+                },
+                {
+                  "operations": [
+                    {
+                      "stitch": "k",
+                      "yarn": "mc"
+                    },
+                    {
+                      "repeat": [
+                        {
+                          "stitch": "p",
+                          "yarn": "mc"
+                        },
                         {
                           "stitch": "k",
                           "yarn": "mc"
@@ -175,32 +166,16 @@
                     }
                   ],
                   "short": false
-                },
-                {
-                  "operations": [
-                    {
-                      "repeat": [
-                        {
-                          "stitch": "p",
-                          "yarn": "mc"
-                        }
-                      ],
-                      "times": {
-                        "untilRemaining": 0
-                      }
-                    }
-                  ],
-                  "short": false
                 }
               ],
-              "times": 5
+              "times": 10
             }
           ]
         },
         {
           "type": "bindOff",
-          "slug": "standard-bind-off",
-          "label": "Standard bind off",
+          "slug": "bind-off-in-pattern",
+          "label": "Bind off in pattern",
           "rows": [
             {
               "operations": [
@@ -210,6 +185,10 @@
                 },
                 {
                   "repeat": [
+                    {
+                      "stitch": "bo-pwise",
+                      "yarn": "mc"
+                    },
                     {
                       "stitch": "bo-kwise",
                       "yarn": "mc"
@@ -231,27 +210,5 @@
       ]
     }
   ],
-  "finishing": [
-    {
-      "seam": [
-        {
-          "piece": "left-panel",
-          "edge": "right",
-          "from": null,
-          "to": null,
-          "reversed": false
-        },
-        {
-          "piece": "right-panel",
-          "edge": "left",
-          "from": null,
-          "to": null,
-          "reversed": false
-        }
-      ],
-      "yarn": "mc",
-      "method": "mattress-stitch",
-      "inset": 1
-    }
-  ]
+  "finishing": []
 }

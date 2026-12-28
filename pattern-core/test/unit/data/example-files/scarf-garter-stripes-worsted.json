@@ -1,10 +1,28 @@
 {
   "version": 1,
-  "slug": "neck-split",
-  "label": "Neck split with a holder",
-  "description": "The right side's stitches go on a holder while the center is bound off and the left side is worked. The right side is then resumed and worked to the same height. It was held before being worked in the split row, so it needs one more row.",
+  "slug": "scarf-garter-stripes-worsted",
+  "label": "Garter stripe scarf in worsted yarn",
+  "description": "A garter stitch scarf in two-row stripes of two colors, in worsted yarn, about 7 in wide and 64 in long. Each yarn is carried up the right edge while the other works its stripe, and caught at the start of each right-side row so the strand stays short. Cast on 36 stitches in the main color and knit 2 rows, then work the 4-row stripe 159 times, cutting the contrast color after its last stripe, and bind off.",
   "sizes": [],
-  "gauges": [],
+  "gauges": [
+    {
+      "slug": "garter",
+      "label": "Garter stitch, blocked",
+      "needle": {
+        "us": "8"
+      },
+      "stitches": 20,
+      "width": {
+        "value": 4,
+        "unit": "in"
+      },
+      "rows": 40,
+      "height": {
+        "value": 4,
+        "unit": "in"
+      }
+    }
+  ],
   "measurements": [],
   "formulas": [],
   "construction": "flat",
@@ -12,13 +30,18 @@
     {
       "slug": "mc",
       "label": "Main color",
-      "color": "rust"
+      "color": "charcoal"
+    },
+    {
+      "slug": "cc",
+      "label": "Contrast color",
+      "color": "mustard"
     }
   ],
   "pieces": [
     {
-      "slug": "back",
-      "label": "Back",
+      "slug": "scarf",
+      "label": "Scarf",
       "firstRow": "rs",
       "segments": [
         {
@@ -39,7 +62,7 @@
                       "yarn": "mc"
                     }
                   ],
-                  "times": 13
+                  "times": 35
                 }
               ],
               "short": false
@@ -48,8 +71,8 @@
         },
         {
           "type": "pattern",
-          "slug": "body",
-          "label": "Body",
+          "slug": "first-stripe",
+          "label": "First stripe",
           "rows": [
             {
               "repeat": [
@@ -74,7 +97,7 @@
                     {
                       "repeat": [
                         {
-                          "stitch": "p",
+                          "stitch": "k",
                           "yarn": "mc"
                         }
                       ],
@@ -86,151 +109,100 @@
                   "short": false
                 }
               ],
-              "times": 3
+              "times": 1
             }
           ]
         },
         {
           "type": "pattern",
-          "slug": "left-side",
-          "label": "Left side",
+          "slug": "stripes",
+          "label": "Stripes",
           "rows": [
+            {
+              "repeat": [
+                {
+                  "operations": [
+                    {
+                      "catch": "mc"
+                    },
+                    {
+                      "repeat": [
+                        {
+                          "stitch": "k",
+                          "yarn": "cc"
+                        }
+                      ],
+                      "times": {
+                        "untilRemaining": 0
+                      }
+                    }
+                  ],
+                  "short": false
+                },
+                {
+                  "operations": [
+                    {
+                      "repeat": [
+                        {
+                          "stitch": "k",
+                          "yarn": "cc"
+                        }
+                      ],
+                      "times": {
+                        "untilRemaining": 0
+                      }
+                    }
+                  ],
+                  "short": false
+                },
+                {
+                  "operations": [
+                    {
+                      "catch": "cc"
+                    },
+                    {
+                      "repeat": [
+                        {
+                          "stitch": "k",
+                          "yarn": "mc"
+                        }
+                      ],
+                      "times": {
+                        "untilRemaining": 0
+                      }
+                    }
+                  ],
+                  "short": false
+                },
+                {
+                  "operations": [
+                    {
+                      "repeat": [
+                        {
+                          "stitch": "k",
+                          "yarn": "mc"
+                        }
+                      ],
+                      "times": {
+                        "untilRemaining": 0
+                      }
+                    }
+                  ],
+                  "short": false
+                }
+              ],
+              "times": 158
+            },
             {
               "operations": [
                 {
-                  "hold": {
-                    "slug": "right-side",
-                    "label": "Right side"
-                  },
-                  "stitches": 5
-                },
-                {
-                  "stitch": "k",
-                  "yarn": "mc"
-                },
-                {
-                  "stitch": "bo-kwise",
-                  "yarn": "mc"
-                },
-                {
-                  "repeat": [
-                    {
-                      "stitch": "bo-kwise",
-                      "yarn": "mc"
-                    }
-                  ],
-                  "times": 3
+                  "catch": "mc"
                 },
                 {
                   "repeat": [
                     {
                       "stitch": "k",
-                      "yarn": "mc"
-                    }
-                  ],
-                  "times": {
-                    "untilRemaining": 0
-                  }
-                }
-              ],
-              "short": false
-            },
-            {
-              "operations": [
-                {
-                  "repeat": [
-                    {
-                      "stitch": "p",
-                      "yarn": "mc"
-                    }
-                  ],
-                  "times": {
-                    "untilRemaining": 0
-                  }
-                }
-              ],
-              "short": false
-            },
-            {
-              "operations": [
-                {
-                  "repeat": [
-                    {
-                      "stitch": "k",
-                      "yarn": "mc"
-                    }
-                  ],
-                  "times": {
-                    "untilRemaining": 0
-                  }
-                }
-              ],
-              "short": false
-            },
-            {
-              "operations": [
-                {
-                  "repeat": [
-                    {
-                      "stitch": "p",
-                      "yarn": "mc"
-                    }
-                  ],
-                  "times": {
-                    "untilRemaining": 0
-                  }
-                }
-              ],
-              "short": false
-            }
-          ]
-        },
-        {
-          "type": "bindOff",
-          "slug": "left-shoulder",
-          "label": "Left shoulder",
-          "rows": [
-            {
-              "operations": [
-                {
-                  "stitch": "k",
-                  "yarn": "mc"
-                },
-                {
-                  "repeat": [
-                    {
-                      "stitch": "bo-kwise",
-                      "yarn": "mc"
-                    }
-                  ],
-                  "times": {
-                    "untilRemaining": 0
-                  }
-                },
-                {
-                  "stitch": "fasten-off",
-                  "yarn": "mc"
-                }
-              ],
-              "short": false
-            }
-          ]
-        },
-        {
-          "type": "pattern",
-          "slug": "right-side",
-          "label": "Right side",
-          "rows": [
-            {
-              "operations": [
-                {
-                  "resume": "right-side"
-                },
-                {
-                  "repeat": [
-                    {
-                      "stitch": "p",
-                      "yarn": "mc"
+                      "yarn": "cc"
                     }
                   ],
                   "times": {
@@ -246,7 +218,7 @@
                   "repeat": [
                     {
                       "stitch": "k",
-                      "yarn": "mc"
+                      "yarn": "cc"
                     }
                   ],
                   "times": {
@@ -257,11 +229,14 @@
               "short": false
             },
             {
+              "cut": "cc"
+            },
+            {
               "operations": [
                 {
                   "repeat": [
                     {
-                      "stitch": "p",
+                      "stitch": "k",
                       "yarn": "mc"
                     }
                   ],
@@ -292,19 +267,19 @@
         },
         {
           "type": "bindOff",
-          "slug": "right-shoulder",
-          "label": "Right shoulder",
+          "slug": "standard-bind-off",
+          "label": "Standard bind off",
           "rows": [
             {
               "operations": [
                 {
-                  "stitch": "p",
+                  "stitch": "k",
                   "yarn": "mc"
                 },
                 {
                   "repeat": [
                     {
-                      "stitch": "bo-pwise",
+                      "stitch": "bo-kwise",
                       "yarn": "mc"
                     }
                   ],
