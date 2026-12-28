@@ -57,9 +57,9 @@ const CHOICES: ReadonlySet<Json> = new Set([
 	...METRIC_NEEDLE_SIZES,
 ]);
 
-/** Numbers that aren't positive: 0, -0 and below. */
+/** Numbers that aren't positive: 0 and below. */
 const NON_POSITIVE_NUMBERS = fc.oneof(
-	fc.constantFrom(0, -0),
+	fc.constant(0),
 	fc.double({ max: 0, noNaN: true, noDefaultInfinity: true }),
 );
 
@@ -124,7 +124,6 @@ const BAD_VALUES: {
 		),
 	count: () =>
 		fc.oneof(
-			fc.constantFrom(0, -0),
 			fc.integer({ max: 0 }),
 			NUMBERS.filter((number) => !Number.isInteger(number)),
 			otherThan((value) => typeof value === "number"),

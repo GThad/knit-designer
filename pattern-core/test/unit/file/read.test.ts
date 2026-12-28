@@ -25,7 +25,7 @@ import { NON_UTF8_FILES } from "../data/files.ts";
 import { hasPlaces, KINDS } from "../data/labels.ts";
 import { withBadValue, withBadValues } from "../data/shape-changes.ts";
 import { NON_JSON_STRINGS } from "../data/strings.ts";
-import { bytesOf, fileOf } from "./bytes.ts";
+import { bytesOf } from "./bytes.ts";
 
 /** The example files' patterns, written with the default indent, as inputs to try first. */
 const EXAMPLE_FILE_INPUTS: [Pattern, number][] = EXAMPLE_FILES.map((name) => [
@@ -298,7 +298,7 @@ describe("read", () => {
 			])(
 				"reports the wrong shape for the whole file, at any depth",
 				({ document }) => {
-					const bytes = fileOf(document);
+					const bytes = bytesOf(JSON.stringify(document));
 
 					const result = read(bytes);
 
@@ -314,7 +314,7 @@ describe("read", () => {
 				withBadValues("slug"),
 			),
 		])("reports the wrong shape for the whole file, once", ({ document }) => {
-			const bytes = fileOf(document);
+			const bytes = bytesOf(JSON.stringify(document));
 
 			const result = read(bytes);
 
