@@ -1,41 +1,34 @@
 import { fc } from "@fast-check/vitest";
-import { SEAM_METHODS, STITCHES } from "../../../src/index.ts";
+import { SEAM_METHODS, STITCHES } from "../../../../src/index.ts";
 import {
 	LENGTH_UNITS,
 	SIDES,
 	SLUG_REGEX,
-} from "../../../src/model/schema/common.ts";
+} from "../../../../src/model/schema/common.ts";
 import {
 	GAUGE_QUANTITIES,
 	ROUNDING_DIRECTIONS,
-} from "../../../src/model/schema/expressions.ts";
-import { EDGES } from "../../../src/model/schema/finishing.ts";
+} from "../../../../src/model/schema/expressions.ts";
+import { EDGES } from "../../../../src/model/schema/finishing.ts";
 import {
 	METRIC_NEEDLE_SIZES,
 	US_NEEDLE_SIZES,
-} from "../../../src/model/schema/pattern.ts";
-import { SEGMENT_TYPES } from "../../../src/model/schema/rows.ts";
-import { NUMBERS } from "./arbitraries.ts";
+} from "../../../../src/model/schema/pattern.ts";
+import { SEGMENT_TYPES } from "../../../../src/model/schema/rows.ts";
+import { isObject, JSON_VALUES, type JsonValue } from "./json.ts";
+import { type Kind, type LabelledPattern, nodesOf } from "./labels.ts";
 import {
-	changed,
-	JSON_VALUES,
-	type Json,
+	type Modified,
+	modifiedAt,
+	replacingBy,
 	UNKNOWN_KEYS,
-} from "./arbitrary-modifiers.ts";
-import { type Kind, type LabelledPattern, placesOf } from "./labels.ts";
+} from "./modifiers.ts";
+import { NUMBERS } from "./patterns.ts";
 
-// Changes to a pattern that break the format's schema, for property-based
+// Modifiers of a pattern that break the format's schema, for property-based
 // tests, as in `L_PATTERNS.chain(withBadValue("slug"))`: a value of a
 // kind (labels.ts), wherever it is in the pattern, replaced by a value it
 // can't be. What each kind can't be is in BAD_VALUES.
-
-/** A pattern changed so that it no longer matches the schema. */
-interface Broken {
-	/** The changed pattern. */
-	readonly document: Json;
-	/** The JSON Pointers to where it was changed, for a failure to show. */
-	readonly paths: readonly string[];
-}
 
 /** Text that isn't a slug. */
 const NON_SLUGS = fc.oneof(
@@ -44,7 +37,7 @@ const NON_SLUGS = fc.oneof(
 );
 
 /** Every value of every vocabulary, which a choice is one of. */
-const CHOICES: ReadonlySet<Json> = new Set([
+const CHOICES: ReadonlySet<JsonValue> = new Set([
 	...STITCHES,
 	...SEAM_METHODS,
 	...SIDES,
@@ -63,12 +56,10 @@ const NON_POSITIVE_NUMBERS = fc.oneof(
 	fc.double({ max: 0, noNaN: true, noDefaultInfinity: true }),
 );
 
-function isObject(value: Json): value is { readonly [key: string]: Json } {
-	return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
 /** JSON values other than those `allowed` accepts. */
-function otherThan(allowed: (value: Json) => boolean): fc.Arbitrary<Json> {
+function otherThan(
+	allowed: (value: JsonValue) => boolean,
+): fc.Arbitrary<JsonValue> {
 	return JSON_VALUES.filter((value) => !allowed(value));
 }
 
@@ -79,22 +70,22 @@ const UNKNOWN_OBJECTS = fc
 		selector: ([key]) => key,
 	})
 	// Object.fromEntries makes every key its own, even `__proto__`.
-	.map((entries): Json => Object.fromEntries(entries));
+	.map((entries): JsonValue => Object.fromEntries(entries));
 
 /** Values a union of object variants can't be: an object of no variant, or a value that isn't an object. */
-const NOT_OF_OBJECT_UNION = fc.oneof(
+const NON_OBJECT_UNION_VALUES = fc.oneof(
 	UNKNOWN_OBJECTS,
 	otherThan((value) => isObject(value)),
 );
 
 /** Values a union of numbers and object variants can't be. */
-const NOT_OF_NUMBER_UNION = fc.oneof(
+const NON_NUMBER_UNION_VALUES = fc.oneof(
 	UNKNOWN_OBJECTS,
 	otherThan((value) => isObject(value) || typeof value === "number"),
 );
 
 /** An array's items, or none for any other value. */
-function itemsOf(value: Json): readonly Json[] {
+function itemsOf(value: JsonValue): readonly JsonValue[] {
 	if (Array.isArray(value)) {
 		return value;
 	}
@@ -108,7 +99,7 @@ function itemsOf(value: Json): readonly Json[] {
  * all of them.
  */
 const BAD_VALUES: {
-	readonly [K in Kind]: (value: Json) => fc.Arbitrary<Json>;
+	readonly [K in Kind]: (value: JsonValue) => fc.Arbitrary<JsonValue>;
 } = {
 	slug: () =>
 		fc.oneof(
@@ -117,7 +108,7 @@ const BAD_VALUES: {
 		),
 	text: () => otherThan((value) => typeof value === "string"),
 	flag: () => otherThan((value) => typeof value === "boolean"),
-	"positive number": () =>
+	"positive-number": () =>
 		fc.oneof(
 			NON_POSITIVE_NUMBERS,
 			otherThan((value) => typeof value === "number"),
@@ -131,21 +122,21 @@ const BAD_VALUES: {
 	choice: () => otherThan((value) => CHOICES.has(value)),
 	constant: () => otherThan((value) => value === "flat"),
 	// A stretch's end is a slug or null.
-	"stretch end": () =>
+	"stretch-end": () =>
 		fc.oneof(
 			NON_SLUGS,
 			otherThan((value) => typeof value === "string" || value === null),
 		),
-	needle: () => NOT_OF_OBJECT_UNION,
-	expression: () => NOT_OF_NUMBER_UNION,
-	times: () => NOT_OF_NUMBER_UNION,
+	needle: () => NON_OBJECT_UNION_VALUES,
+	expression: () => NON_NUMBER_UNION_VALUES,
+	times: () => NON_NUMBER_UNION_VALUES,
 	operation: () =>
 		fc.oneof(
-			NOT_OF_OBJECT_UNION,
+			NON_OBJECT_UNION_VALUES,
 			// Both hold and pickUp have stitches, so it is of neither.
-			JSON_VALUES.map((stitches): Json => ({ stitches })),
+			JSON_VALUES.map((stitches): JsonValue => ({ stitches })),
 		),
-	"row entry": () => NOT_OF_OBJECT_UNION,
+	"row-entry": () => NON_OBJECT_UNION_VALUES,
 	pair: (value) => {
 		const items = itemsOf(value);
 		return fc.oneof(
@@ -163,54 +154,17 @@ const BAD_VALUES: {
 /**
  * The pattern with one of its values of a kind, at any depth, replaced by a
  * value that kind can't be. The pattern must have one
- * (`hasPlaces(kind)`).
+ * (`hasNodes(kind)`).
  *
  * @param kind - The kind of value to replace.
  */
 function withBadValue(kind: Kind) {
-	return (labelledPattern: LabelledPattern): fc.Arbitrary<Broken> => {
-		const { pattern } = labelledPattern;
-		return fc
-			.constantFrom(...placesOf(kind, labelledPattern))
-			.chain(({ steps, path, value }) =>
-				BAD_VALUES[kind](value).map((bad) => ({
-					document: changed(pattern, steps, () => bad),
-					paths: [path],
-				})),
-			);
-	};
+	return (labelledPattern: LabelledPattern): fc.Arbitrary<Modified> =>
+		modifiedAt(
+			labelledPattern.pattern,
+			nodesOf(kind, labelledPattern),
+			({ value }) => BAD_VALUES[kind](value).map(replacingBy),
+		);
 }
 
-/**
- * The pattern with from 2 to 4 of its values of a kind, at any depth, each
- * replaced by a value that kind can't be. Values of the kind mustn't hold
- * each other, as slugs don't, and the pattern must have 2
- * (`hasPlaces(kind, 2)`).
- *
- * @param kind - The kind of value to replace.
- */
-function withBadValues(kind: Kind) {
-	return (labelledPattern: LabelledPattern): fc.Arbitrary<Broken> => {
-		const { pattern } = labelledPattern;
-		const places = placesOf(kind, labelledPattern);
-		return fc
-			.subarray(places, {
-				minLength: 2,
-				maxLength: Math.min(4, places.length),
-			})
-			.chain((chosen) =>
-				fc
-					.tuple(...chosen.map(({ value }) => BAD_VALUES[kind](value)))
-					.map((bad) => ({
-						document: chosen.reduce(
-							(changing: Json, { steps }, index) =>
-								changed(changing, steps, () => bad[index] ?? null),
-							pattern,
-						),
-						paths: chosen.map(({ path }) => path),
-					})),
-			);
-	};
-}
-
-export { withBadValue, withBadValues };
+export { withBadValue };

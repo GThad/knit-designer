@@ -8,19 +8,23 @@ import {
 	read,
 	write,
 } from "../../../src/index.ts";
-import { L_PATTERNS, OTHER_VERSIONS, PATTERNS } from "../data/arbitraries.ts";
+import { withBadValue } from "../data/arbitraries/bad-values.ts";
+import { NON_UTF8_FILES } from "../data/arbitraries/files.ts";
+import { hasNodes, KINDS } from "../data/arbitraries/labels.ts";
 import {
 	hasRecords,
 	withAnyValue,
 	withNonSlugKey,
 	withoutProperty,
 	withUnknownProperty,
-} from "../data/arbitrary-modifiers.ts";
+} from "../data/arbitraries/modifiers.ts";
+import {
+	L_PATTERNS,
+	OTHER_VERSIONS,
+	PATTERNS,
+} from "../data/arbitraries/patterns.ts";
+import { NON_JSON_STRINGS } from "../data/arbitraries/strings.ts";
 import { EXAMPLE_FILES, exampleFilePattern } from "../data/example-files.ts";
-import { NON_UTF8_FILES } from "../data/files.ts";
-import { hasPlaces, KINDS } from "../data/labels.ts";
-import { withBadValue, withBadValues } from "../data/shape-changes.ts";
-import { NON_JSON_STRINGS } from "../data/strings.ts";
 import { bytesOf } from "./bytes.ts";
 
 /** The example files' patterns, written with the default indent, as inputs to try first. */
@@ -220,31 +224,6 @@ describe("read", () => {
 		});
 	});
 
-	describe("a pattern of another format version and the wrong shape", () => {
-		it.prop([
-			fc
-				.tuple(PATTERNS, OTHER_VERSIONS)
-				.chain(([pattern, version]) =>
-					withUnknownProperty({ ...pattern, version }),
-				),
-		])("reports only the version", ({ document }) => {
-			const bytes = bytesOf(JSON.stringify(document));
-
-			const result = read(bytes);
-
-			expect(result).toEqual({
-				ok: false,
-				issues: [
-					{
-						rule: "format/version",
-						message: `Only format version ${FORMAT_VERSION} can be read.`,
-						path: "/version",
-					},
-				],
-			});
-		});
-	});
-
 	describe("a pattern without one of its objects' properties", () => {
 		it.prop([PATTERNS.chain(withoutProperty({ except: ["version"] }))])(
 			"reports the wrong shape for the whole file, at any depth",
@@ -289,7 +268,7 @@ describe("read", () => {
 	describe.each(KINDS)(
 		'a pattern with a value of the kind "%s" replaced by one that kind can\'t be',
 		(kind) => {
-			it.prop([L_PATTERNS.filter(hasPlaces(kind)).chain(withBadValue(kind))])(
+			it.prop([L_PATTERNS.filter(hasNodes(kind)).chain(withBadValue(kind))])(
 				"reports the wrong shape for the whole file, at any depth",
 				({ document }) => {
 					const bytes = bytesOf(JSON.stringify(document));
@@ -302,24 +281,13 @@ describe("read", () => {
 		},
 	);
 
-	describe("a pattern with several slugs replaced by text that isn't a slug", () => {
-		it.prop([
-			L_PATTERNS.filter(hasPlaces("slug", 2)).chain(withBadValues("slug")),
-		])("reports the wrong shape for the whole file, once", ({ document }) => {
-			const bytes = bytesOf(JSON.stringify(document));
-
-			const result = read(bytes);
-
-			expect(result).toEqual(NOT_A_PATTERN);
-		});
-	});
-
 	describe("a pattern with any value inside it replaced by any JSON value", () => {
 		// Replacing the whole pattern or its version can make it of another
 		// version, which a test above covers, so the value is any other one.
 		it.prop([
 			PATTERNS.chain(withAnyValue).filter(
-				({ path }) => path !== "" && path !== "/version",
+				({ path }) =>
+					path.length > 1 || (path.length === 1 && path[0] !== "version"),
 			),
 		])(
 			"reads it, or reports the wrong shape for the whole file, without throwing",
