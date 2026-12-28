@@ -1,8 +1,10 @@
 import { fc } from "@fast-check/vitest";
+import { INDENTS as ALLOWED_INDENTS } from "../../../src/file/model/file.ts";
 import {
 	type Expression,
 	FORMAT_VERSION,
 	type Gauge,
+	type Indent,
 	type Operation,
 	type OperationTimes,
 	type Pattern,
@@ -66,6 +68,17 @@ const RECURSIVE_ONEOF_CONSTRAINTS = {
  */
 const ARRAY_CONSTRAINTS = {
 	maxLength: 3,
+} as const satisfies fc.ArrayConstraints;
+
+/**
+ * The constraints of `fc.array` for the lists inside recursive values, a
+ * repeat's and a row's: short, and counting a depth with the recursive
+ * values' `fc.oneof`. Only these count one: the lists a row is in count none,
+ * or a row's operations would start at the depth where every `fc.oneof` gives
+ * its first variant.
+ */
+const RECURSIVE_ARRAY_CONSTRAINTS = {
+	...ARRAY_CONSTRAINTS,
 	depthIdentifier: DEPTH_IDENTIFIER,
 } as const satisfies fc.ArrayConstraints;
 
@@ -141,8 +154,10 @@ const { expression: EXPRESSIONS, rowEntry: ROW_ENTRIES } = fc.letrec<
 			direction: fc.constantFrom(...ROUNDING_DIRECTIONS),
 		}),
 	),
+	// Times, a repeat's or a hold's, contain no times of their own, only
+	// expressions, whose union limits the depth, so the times' variants are
+	// equally likely at any depth. The same goes for a row repeat's times.
 	operationTimes: fc.oneof(
-		RECURSIVE_ONEOF_CONSTRAINTS,
 		tie("expression"),
 		fc.record({ untilRemaining: tie("expression") }),
 		fc.record({ untilMarker: SLUGS, before: tie("expression") }),
@@ -151,7 +166,7 @@ const { expression: EXPRESSIONS, rowEntry: ROW_ENTRIES } = fc.letrec<
 		RECURSIVE_ONEOF_CONSTRAINTS,
 		WORK_STITCHES,
 		fc.record({
-			repeat: fc.array(tie("operation"), ARRAY_CONSTRAINTS),
+			repeat: fc.array(tie("operation"), RECURSIVE_ARRAY_CONSTRAINTS),
 			times: tie("operationTimes"),
 		}),
 		fc.record({ pm: DEFINITIONS }),
@@ -170,17 +185,16 @@ const { expression: EXPRESSIONS, rowEntry: ROW_ENTRIES } = fc.letrec<
 	rowEntry: fc.oneof(
 		RECURSIVE_ONEOF_CONSTRAINTS,
 		fc.record({
-			operations: fc.array(tie("operation"), ARRAY_CONSTRAINTS),
+			operations: fc.array(tie("operation"), RECURSIVE_ARRAY_CONSTRAINTS),
 			short: fc.boolean(),
 		}),
 		fc.record({
-			repeat: fc.array(tie("rowEntry"), ARRAY_CONSTRAINTS),
+			repeat: fc.array(tie("rowEntry"), RECURSIVE_ARRAY_CONSTRAINTS),
 			times: tie("rowTimes"),
 		}),
 		fc.record({ cut: SLUGS }),
 	),
 	rowTimes: fc.oneof(
-		RECURSIVE_ONEOF_CONSTRAINTS,
 		tie("expression"),
 		fc.record({ untilStitches: tie("expression") }),
 	),
@@ -249,3 +263,8 @@ export const PATTERNS: fc.Arbitrary<Pattern> = fc.record({
 		ARRAY_CONSTRAINTS,
 	),
 });
+
+/** Any indent write takes: 0 to 10 spaces. */
+export const INDENTS: fc.Arbitrary<Indent> = fc.constantFrom(
+	...ALLOWED_INDENTS,
+);

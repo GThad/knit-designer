@@ -20,10 +20,16 @@ Import it only through its entry point, `src/index.ts`.
   match the schema is one `format/shape` issue for the whole file, which doesn't say where or why:
   such a file was damaged or edited by hand, which is rare. A negative zero in the file is read
   as 0.
-- `write(pattern, options?)`: writes a `Pattern` as a file's bytes, with every object's keys in
-  schema order, so the same pattern with the same options always gives the same bytes. `indent`
-  (default 2) sets the spaces per level. A negative zero is written as 0: no count or length in a
-  pattern tells them apart. Every example file in `test/unit/data/example-files/` round-trips byte
+- `write(pattern, options?)`: writes a `Pattern` as a file's bytes, UTF-8 JSON with a final
+  newline. Every object's keys come in schema order, so the same pattern with the same options
+  always gives the same bytes, and a file `write` wrote reads and writes back byte for byte. A
+  record's keys (perSize's sizes, a size's measurements) are data and come in JavaScript's order:
+  keys that look like whole numbers, such as a size `36`, first and ascending, then the rest in
+  the order they were added, which for a pattern `read` returns is the file's. `indent` (an
+  `Indent`, 0 to 10, default 2) sets the spaces per level. A negative zero is written as 0: no
+  count or length in a pattern tells them apart. `write` takes a valid pattern, one `read` could
+  return; what it does with anything else, such as `Infinity`, `NaN` or a key the format doesn't
+  have, isn't specified. Every example file in `test/unit/data/example-files/` round-trips byte
   for byte.
 - `FORMAT_VERSION`, the version of the format this library reads and writes.
 - `STITCHES`, the stitches a pattern can work, by slug. A row is a list of operations, the actions
@@ -68,7 +74,8 @@ them: each directory's types are in its own `model/`.
 area, as `src/` is:
 
 - `file/`: `read` and `write`, and `bytes.ts`, which converts between text and bytes for them.
-- `data/`: the test data.
+- `data/`: the test data, and `arbitraries.test.ts`, which checks that `PATTERNS` generates every
+  variant of every union in the format, as the properties over it rely on.
 - `setup.ts`: Vitest's setup file, which sets how many inputs each property-based test tries (50).
 
 Most tests are property-based: they check what holds for any pattern, or any document that is a
@@ -82,12 +89,15 @@ The test data is in `test/unit/data/`:
   schema order. Each object's arbitrary lists its keys in the order the schema does, so a change
   to the schema's order or shape needs the same change here. It takes the format's fixed values,
   such as `SLUG_REGEX` and the needle sizes, from `src/model/`, so it generates every value the
-  schema allows; the rest of the tests import only through `src/index.ts`.
+  schema allows; the rest of the tests import only through `src/index.ts`. Also `INDENTS`, any
+  indent `write` takes.
 - `arbitrary-modifiers.ts`: changes to any JSON document, each a function from a document to an
   arbitrary of it changed in one way, for `chain`, as in `PATTERNS.chain(withUnknownProperty)`:
   keys out of order, a property no object of its shape has, a record key that isn't a slug, a
   missing property, any value replaced. Also `hasRecords`, for documents that have a record.
 - `files.ts`: arbitraries of files as bytes: strings in another encoding than UTF-8 (UTF-16 with a
   byte order mark, or Latin-1 that isn't also UTF-8), which `read` can't decode.
-- `strings.ts`: arbitraries of strings: any string, and any string that isn't JSON, some starting
-  with a byte order mark.
+- `strings.ts`: arbitraries of strings: any string, lone surrogates included, and any string that
+  isn't JSON, some starting with a byte order mark.
+- `unions.ts`: the variants of the format's unions, and which of them a pattern's values are, for
+  the check that `PATTERNS` generates every one.

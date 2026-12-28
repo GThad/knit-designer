@@ -11,6 +11,7 @@
  */
 
 export type {
+	Indent,
 	ReadIssue,
 	ReadResult,
 	ReadRule,

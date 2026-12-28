@@ -10,8 +10,23 @@ interface NonJson {
 	readonly message: string;
 }
 
-/** Any string: of printable ASCII, which JSON is mostly written in, or of any code points. */
-const STRINGS = fc.oneof(fc.string(), fc.string({ unit: "binary" }));
+/**
+ * Any UTF-16 code unit, so a lone surrogate (U+D800 to U+DFFF, unpaired) one
+ * time in 32, which a JavaScript string can hold but UTF-8 can't encode.
+ */
+const CODE_UNITS = fc
+	.integer({ min: 0, max: 0xff_ff })
+	.map((code) => String.fromCharCode(code));
+
+/**
+ * Any string: of printable ASCII, which JSON is mostly written in, of any
+ * code points, or of any code units, lone surrogates included.
+ */
+const STRINGS = fc.oneof(
+	fc.string(),
+	fc.string({ unit: "binary" }),
+	fc.string({ unit: CODE_UNITS }),
+);
 
 /** JSON.parse's message for a string, or nothing for JSON. */
 function parseError(string: string): string | undefined {
@@ -29,18 +44,21 @@ function parseError(string: string): string | undefined {
 /** The byte order mark, which some tools start a UTF-8 file with. */
 const BOM = "\ufeff";
 
-/** A string as read decodes it: UTF-8's decoder drops a leading byte order mark. */
+const ENCODER = new TextEncoder();
+const DECODER = new TextDecoder();
+
+/**
+ * A string as read decodes it once saved as UTF-8: a lone surrogate becomes
+ * U+FFFD, the replacement character, and a leading byte order mark is dropped.
+ */
 function decoded(string: string): string {
-	if (string.startsWith(BOM)) {
-		return string.slice(BOM.length);
-	}
-	return string;
+	return DECODER.decode(ENCODER.encode(string));
 }
 
 /**
  * Any string but JSON, the empty string included, and some with a byte order
  * mark first. Whether it is JSON, and JSON.parse's message, are of the string
- * read decodes, without the mark.
+ * read decodes: without the mark, and with any lone surrogate replaced.
  */
 const NON_JSON_STRINGS: fc.Arbitrary<NonJson> = fc
 	.tuple(fc.constantFrom("", BOM), STRINGS)

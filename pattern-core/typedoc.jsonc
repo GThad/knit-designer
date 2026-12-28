@@ -8,8 +8,9 @@
 		"notDocumented": true,
 		"invalidLink": true
 	},
-	// The schema value Infer takes its names from. It stays private, as the
-	// conventions keep the values types derive from (callers name the types).
-	"intentionallyNotExported": ["DEFINITIONS"],
+	// The values types derive from: the schema Infer takes its names from, and
+	// the indents Indent lists. They stay private, as the conventions keep the
+	// values types derive from (callers name the types).
+	"intentionallyNotExported": ["DEFINITIONS", "INDENTS"],
 	"treatWarningsAsErrors": true
 }

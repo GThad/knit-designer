@@ -2,13 +2,14 @@ import { fc, it } from "@fast-check/vitest";
 import { describe, expect } from "vitest";
 import {
 	FORMAT_VERSION,
+	type Indent,
 	type Pattern,
 	type ReadIssue,
 	type ReadResult,
 	read,
 	write,
 } from "../../../src/index.ts";
-import { PATTERNS } from "../data/arbitraries.ts";
+import { INDENTS, PATTERNS } from "../data/arbitraries.ts";
 import {
 	hasRecords,
 	withAnyValue,
@@ -22,7 +23,7 @@ import { NON_JSON_STRINGS } from "../data/strings.ts";
 import { bytesOf } from "./bytes.ts";
 
 /** The example files' patterns, written with the default indent, as inputs to try first. */
-const EXAMPLE_FILE_INPUTS: [Pattern, number][] = EXAMPLE_FILES.map((name) => [
+const EXAMPLE_FILE_INPUTS: [Pattern, Indent][] = EXAMPLE_FILES.map((name) => [
 	exampleFilePattern(name),
 	2,
 ]);
@@ -72,7 +73,7 @@ function issuesOf(result: ReadResult): readonly ReadIssue[] {
 
 describe("read", () => {
 	describe("a pattern of the right shape", () => {
-		it.prop([PATTERNS, fc.integer({ min: 0, max: 10 })], {
+		it.prop([PATTERNS, INDENTS], {
 			examples: EXAMPLE_FILE_INPUTS,
 			// Examples take the place of generated inputs, so they come on top of
 			// the usual count (fast-check's default is 100).
