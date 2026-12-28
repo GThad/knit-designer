@@ -64,9 +64,6 @@ interface Scrambled<Document> {
 /** The keys of the format's records: perSize, keyed by size, and a size's measurements. */
 const RECORD_KEYS: ReadonlySet<string> = new Set(["perSize", "measurements"]);
 
-/** An array index in a JSON Pointer. */
-const INDEX = /^(?:0|[1-9][0-9]*)$/u;
-
 /**
  * The keys every plain object inherits, such as `constructor` and
  * `__proto__`: a check of whether an object has a key that uses `in` finds
@@ -158,39 +155,6 @@ function withEntry(key: string, entry: Json): (value: Json) => Json {
 		}
 		return Object.fromEntries([...Object.entries(value), [key, entry]]);
 	};
-}
-
-/**
- * Whether a JSON Pointer points into a document: at a value in it, or at a
- * key missing from one of its objects.
- *
- * @param document - A parsed JSON document.
- * @param path - A JSON Pointer; the empty string is the whole document.
- */
-function pointsInto(document: Json, path: string): boolean {
-	if (path === "") {
-		return true;
-	}
-	const steps = path
-		.split("/")
-		.slice(1)
-		.map((step) => step.replaceAll("~1", "/").replaceAll("~0", "~"));
-	let value: Json | undefined = document;
-	for (const [index, step] of steps.entries()) {
-		const last = index === steps.length - 1;
-		if (
-			Array.isArray(value) &&
-			INDEX.test(step) &&
-			Number(step) < value.length
-		) {
-			value = value[Number(step)];
-		} else if (isObject(value) && (last || Object.hasOwn(value, step))) {
-			value = value[step];
-		} else {
-			return false;
-		}
-	}
-	return true;
 }
 
 /**
@@ -336,8 +300,6 @@ function withAnyValue(document: Json): fc.Arbitrary<Replaced> {
 
 export {
 	hasRecords,
-	pointer,
-	pointsInto,
 	withAnyValue,
 	withKeysScrambled,
 	withNonSlugKey,

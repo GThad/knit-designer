@@ -11,8 +11,6 @@ import {
 import { PATTERNS } from "../data/arbitraries.ts";
 import {
 	hasRecords,
-	pointer,
-	pointsInto,
 	withAnyValue,
 	withNonSlugKey,
 	withoutProperty,
@@ -51,6 +49,18 @@ function zeroed(value: unknown): unknown {
 function normalized(pattern: Pattern): Pattern {
 	return zeroed(pattern) as Pattern;
 }
+
+/** What read returns for a document that isn't a pattern but for its shape. */
+const NOT_A_PATTERN = {
+	ok: false,
+	issues: [
+		{
+			rule: "format/shape",
+			message: "The file isn't a valid pattern.",
+			path: "",
+		},
+	],
+} as const satisfies ReadResult;
 
 /** The issues read reports: none for a pattern it reads. */
 function issuesOf(result: ReadResult): readonly ReadIssue[] {
@@ -210,81 +220,58 @@ describe("read", () => {
 
 	describe("a pattern without one of its properties", () => {
 		it.prop([PATTERNS.chain(withoutProperty({ except: ["version"] }))])(
-			"reports the missing property on the pattern",
-			({ document, key }) => {
+			"reports the wrong shape for the whole file",
+			({ document }) => {
 				const bytes = bytesOf(JSON.stringify(document));
 
 				const result = read(bytes);
 
-				expect(result).toEqual({
-					ok: false,
-					issues: [
-						{
-							rule: "format/shape",
-							message: `Missing the property ${JSON.stringify(key)}.`,
-							path: "",
-						},
-					],
-				});
+				expect(result).toEqual(NOT_A_PATTERN);
 			},
 		);
 	});
 
 	describe("a pattern with a property no object of its shape has", () => {
 		it.prop([PATTERNS.chain(withUnknownProperty)])(
-			"reports only that property, at any depth",
-			({ document, key, path }) => {
+			"reports the wrong shape for the whole file, at any depth",
+			({ document }) => {
 				const bytes = bytesOf(JSON.stringify(document));
 
 				const result = read(bytes);
 
-				expect(result).toEqual({
-					ok: false,
-					issues: [
-						{
-							rule: "format/shape",
-							message: `There's no property ${JSON.stringify(key)} here.`,
-							path: pointer(path, key),
-						},
-					],
-				});
+				expect(result).toEqual(NOT_A_PATTERN);
 			},
 		);
 	});
 
 	describe("a pattern with a record key that isn't a slug", () => {
 		it.prop([PATTERNS.filter(hasRecords).chain(withNonSlugKey)])(
-			"reports only that key, at any depth",
-			({ document, key, path }) => {
-				const bytes = bytesOf(JSON.stringify(document));
-
-				const result = read(bytes);
-
-				expect(result).toEqual({
-					ok: false,
-					issues: [
-						{
-							rule: "format/shape",
-							message: `The key ${JSON.stringify(key)} isn't a slug: use lowercase letters and digits, in groups joined by "-".`,
-							path: pointer(path, key),
-						},
-					],
-				});
-			},
-		);
-	});
-
-	describe("a pattern with any value replaced by any JSON value", () => {
-		it.prop([PATTERNS.chain(withAnyValue)])(
-			"points every issue into the file, without throwing",
+			"reports the wrong shape for the whole file, at any depth",
 			({ document }) => {
 				const bytes = bytesOf(JSON.stringify(document));
 
 				const result = read(bytes);
 
-				expect(
-					issuesOf(result).filter((issue) => !pointsInto(document, issue.path)),
-				).toEqual([]);
+				expect(result).toEqual(NOT_A_PATTERN);
+			},
+		);
+	});
+
+	describe("a pattern with any value inside it replaced by any JSON value", () => {
+		// Replacing the whole pattern or its version can make it of another
+		// version, which a test above covers, so the value is any other one.
+		it.prop([
+			PATTERNS.chain(withAnyValue).filter(
+				({ path }) => path !== "" && path !== "/version",
+			),
+		])(
+			"reads it, or reports the wrong shape for the whole file, without throwing",
+			({ document }) => {
+				const bytes = bytesOf(JSON.stringify(document));
+
+				const result = read(bytes);
+
+				expect([[], NOT_A_PATTERN.issues]).toContainEqual(issuesOf(result));
 			},
 		);
 	});
