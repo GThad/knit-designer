@@ -1,10 +1,28 @@
 {
   "version": 1,
-  "slug": "garter-seed",
-  "label": "Garter and seed stitch",
-  "description": "Garter, then seed stitch over an odd count.",
+  "slug": "scarf-garter-stripes-worsted",
+  "label": "Garter stripe scarf in worsted yarn",
+  "description": "A garter stitch scarf in two-row stripes of two colors, in worsted yarn, about 7 in wide and 64 in long. Each yarn is carried up the right edge while the other works its stripe, and caught at the start of each right-side row so the strand stays short. Cast on 36 stitches in the main color and knit 2 rows, then work the 4-row stripe 159 times, cut the contrast color and bind off.",
   "sizes": [],
-  "gauges": [],
+  "gauges": [
+    {
+      "slug": "garter",
+      "label": "Garter stitch, blocked",
+      "needle": {
+        "us": "8"
+      },
+      "stitches": 20,
+      "width": {
+        "value": 4,
+        "unit": "in"
+      },
+      "rows": 40,
+      "height": {
+        "value": 4,
+        "unit": "in"
+      }
+    }
+  ],
   "measurements": [],
   "formulas": [],
   "construction": "flat",
@@ -12,13 +30,18 @@
     {
       "slug": "mc",
       "label": "Main color",
-      "color": "rust"
+      "color": "charcoal"
+    },
+    {
+      "slug": "cc",
+      "label": "Contrast color",
+      "color": "mustard"
     }
   ],
   "pieces": [
     {
-      "slug": "panel",
-      "label": "Panel",
+      "slug": "scarf",
+      "label": "Scarf",
       "firstRow": "rs",
       "segments": [
         {
@@ -39,7 +62,7 @@
                       "yarn": "mc"
                     }
                   ],
-                  "times": 10
+                  "times": 35
                 }
               ],
               "short": false
@@ -48,8 +71,8 @@
         },
         {
           "type": "pattern",
-          "slug": "garter",
-          "label": "Garter",
+          "slug": "first-stripe",
+          "label": "First stripe",
           "rows": [
             {
               "repeat": [
@@ -86,29 +109,59 @@
                   "short": false
                 }
               ],
-              "times": 2
+              "times": 1
             }
           ]
         },
         {
           "type": "pattern",
-          "slug": "seed",
-          "label": "Seed",
+          "slug": "stripes",
+          "label": "Stripes",
           "rows": [
             {
               "repeat": [
                 {
                   "operations": [
                     {
-                      "stitch": "k",
-                      "yarn": "mc"
+                      "catch": "mc"
                     },
                     {
                       "repeat": [
                         {
-                          "stitch": "p",
-                          "yarn": "mc"
-                        },
+                          "stitch": "k",
+                          "yarn": "cc"
+                        }
+                      ],
+                      "times": {
+                        "untilRemaining": 0
+                      }
+                    }
+                  ],
+                  "short": false
+                },
+                {
+                  "operations": [
+                    {
+                      "repeat": [
+                        {
+                          "stitch": "k",
+                          "yarn": "cc"
+                        }
+                      ],
+                      "times": {
+                        "untilRemaining": 0
+                      }
+                    }
+                  ],
+                  "short": false
+                },
+                {
+                  "operations": [
+                    {
+                      "catch": "cc"
+                    },
+                    {
+                      "repeat": [
                         {
                           "stitch": "k",
                           "yarn": "mc"
@@ -124,15 +177,7 @@
                 {
                   "operations": [
                     {
-                      "stitch": "k",
-                      "yarn": "mc"
-                    },
-                    {
                       "repeat": [
-                        {
-                          "stitch": "p",
-                          "yarn": "mc"
-                        },
                         {
                           "stitch": "k",
                           "yarn": "mc"
@@ -146,7 +191,10 @@
                   "short": false
                 }
               ],
-              "times": 2
+              "times": 159
+            },
+            {
+              "cut": "cc"
             }
           ]
         },

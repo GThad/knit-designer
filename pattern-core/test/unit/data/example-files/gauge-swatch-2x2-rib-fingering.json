@@ -1,0 +1,208 @@
+{
+  "version": 1,
+  "slug": "gauge-swatch-2x2-rib-fingering",
+  "label": "2x2 rib gauge swatch in fingering yarn",
+  "description": "A 6 in square of 2x2 rib, unstretched, to measure gauge in fingering yarn. Cast on 54 stitches and work 60 rows of k2, p2 rib, starting and ending each right-side row with k2, then bind off in pattern.",
+  "sizes": [],
+  "gauges": [
+    {
+      "slug": "rib",
+      "label": "2x2 rib, unstretched",
+      "needle": {
+        "us": "2"
+      },
+      "stitches": 36,
+      "width": {
+        "value": 4,
+        "unit": "in"
+      },
+      "rows": 40,
+      "height": {
+        "value": 4,
+        "unit": "in"
+      }
+    }
+  ],
+  "measurements": [],
+  "formulas": [],
+  "construction": "flat",
+  "yarns": [
+    {
+      "slug": "mc",
+      "label": "Main color",
+      "color": "plum"
+    }
+  ],
+  "pieces": [
+    {
+      "slug": "swatch",
+      "label": "Swatch",
+      "firstRow": "rs",
+      "segments": [
+        {
+          "type": "castOn",
+          "slug": "long-tail-cast-on",
+          "label": "Long tail cast on",
+          "rows": [
+            {
+              "operations": [
+                {
+                  "stitch": "slip-knot",
+                  "yarn": "mc"
+                },
+                {
+                  "repeat": [
+                    {
+                      "stitch": "long-tail-cast-on",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": 53
+                }
+              ],
+              "short": false
+            }
+          ]
+        },
+        {
+          "type": "pattern",
+          "slug": "rib",
+          "label": "2x2 rib",
+          "rows": [
+            {
+              "repeat": [
+                {
+                  "operations": [
+                    {
+                      "repeat": [
+                        {
+                          "stitch": "k",
+                          "yarn": "mc"
+                        }
+                      ],
+                      "times": 2
+                    },
+                    {
+                      "repeat": [
+                        {
+                          "repeat": [
+                            {
+                              "stitch": "p",
+                              "yarn": "mc"
+                            }
+                          ],
+                          "times": 2
+                        },
+                        {
+                          "repeat": [
+                            {
+                              "stitch": "k",
+                              "yarn": "mc"
+                            }
+                          ],
+                          "times": 2
+                        }
+                      ],
+                      "times": {
+                        "untilRemaining": 0
+                      }
+                    }
+                  ],
+                  "short": false
+                },
+                {
+                  "operations": [
+                    {
+                      "repeat": [
+                        {
+                          "stitch": "p",
+                          "yarn": "mc"
+                        }
+                      ],
+                      "times": 2
+                    },
+                    {
+                      "repeat": [
+                        {
+                          "repeat": [
+                            {
+                              "stitch": "k",
+                              "yarn": "mc"
+                            }
+                          ],
+                          "times": 2
+                        },
+                        {
+                          "repeat": [
+                            {
+                              "stitch": "p",
+                              "yarn": "mc"
+                            }
+                          ],
+                          "times": 2
+                        }
+                      ],
+                      "times": {
+                        "untilRemaining": 0
+                      }
+                    }
+                  ],
+                  "short": false
+                }
+              ],
+              "times": 30
+            }
+          ]
+        },
+        {
+          "type": "bindOff",
+          "slug": "bind-off-in-pattern",
+          "label": "Bind off in pattern",
+          "rows": [
+            {
+              "operations": [
+                {
+                  "stitch": "k",
+                  "yarn": "mc"
+                },
+                {
+                  "stitch": "bo-kwise",
+                  "yarn": "mc"
+                },
+                {
+                  "repeat": [
+                    {
+                      "stitch": "bo-pwise",
+                      "yarn": "mc"
+                    },
+                    {
+                      "stitch": "bo-pwise",
+                      "yarn": "mc"
+                    },
+                    {
+                      "stitch": "bo-kwise",
+                      "yarn": "mc"
+                    },
+                    {
+                      "stitch": "bo-kwise",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "untilRemaining": 0
+                  }
+                },
+                {
+                  "stitch": "fasten-off",
+                  "yarn": "mc"
+                }
+              ],
+              "short": false
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "finishing": []
+}

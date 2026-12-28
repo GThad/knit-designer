@@ -1,10 +1,28 @@
 {
   "version": 1,
-  "slug": "stripes",
-  "label": "Stripes carried up the edge",
-  "description": "Two-row stripes. The resting yarn is caught at the start of each right-side row.",
+  "slug": "gauge-swatch-moss-aran",
+  "label": "Moss stitch gauge swatch in aran yarn",
+  "description": "A 15 cm square of moss stitch, the US four-row pattern (UK double moss), to measure gauge in aran yarn. Cast on 27 stitches and work the 4-row repeat 10 times, then bind off in pattern.",
   "sizes": [],
-  "gauges": [],
+  "gauges": [
+    {
+      "slug": "moss",
+      "label": "Moss stitch, blocked",
+      "needle": {
+        "metric": "5.5mm"
+      },
+      "stitches": 18,
+      "width": {
+        "value": 10,
+        "unit": "cm"
+      },
+      "rows": 28,
+      "height": {
+        "value": 10,
+        "unit": "cm"
+      }
+    }
+  ],
   "measurements": [],
   "formulas": [],
   "construction": "flat",
@@ -12,18 +30,13 @@
     {
       "slug": "mc",
       "label": "Main color",
-      "color": "navy"
-    },
-    {
-      "slug": "cc",
-      "label": "Contrast color",
-      "color": "cream"
+      "color": "denim blue"
     }
   ],
   "pieces": [
     {
-      "slug": "panel",
-      "label": "Panel",
+      "slug": "swatch",
+      "label": "Swatch",
       "firstRow": "rs",
       "segments": [
         {
@@ -44,7 +57,7 @@
                       "yarn": "mc"
                     }
                   ],
-                  "times": 9
+                  "times": 26
                 }
               ],
               "short": false
@@ -53,18 +66,23 @@
         },
         {
           "type": "pattern",
-          "slug": "stripes",
-          "label": "Stripes",
+          "slug": "moss",
+          "label": "Moss stitch",
           "rows": [
             {
               "repeat": [
                 {
                   "operations": [
                     {
-                      "catch": "cc"
+                      "stitch": "k",
+                      "yarn": "mc"
                     },
                     {
                       "repeat": [
+                        {
+                          "stitch": "p",
+                          "yarn": "mc"
+                        },
                         {
                           "stitch": "k",
                           "yarn": "mc"
@@ -80,7 +98,15 @@
                 {
                   "operations": [
                     {
+                      "stitch": "p",
+                      "yarn": "mc"
+                    },
+                    {
                       "repeat": [
+                        {
+                          "stitch": "k",
+                          "yarn": "mc"
+                        },
                         {
                           "stitch": "p",
                           "yarn": "mc"
@@ -96,13 +122,18 @@
                 {
                   "operations": [
                     {
-                      "catch": "mc"
+                      "stitch": "p",
+                      "yarn": "mc"
                     },
                     {
                       "repeat": [
                         {
                           "stitch": "k",
-                          "yarn": "cc"
+                          "yarn": "mc"
+                        },
+                        {
+                          "stitch": "p",
+                          "yarn": "mc"
                         }
                       ],
                       "times": {
@@ -115,10 +146,18 @@
                 {
                   "operations": [
                     {
+                      "stitch": "k",
+                      "yarn": "mc"
+                    },
+                    {
                       "repeat": [
                         {
                           "stitch": "p",
-                          "yarn": "cc"
+                          "yarn": "mc"
+                        },
+                        {
+                          "stitch": "k",
+                          "yarn": "mc"
                         }
                       ],
                       "times": {
@@ -129,17 +168,14 @@
                   "short": false
                 }
               ],
-              "times": 3
-            },
-            {
-              "cut": "cc"
+              "times": 10
             }
           ]
         },
         {
           "type": "bindOff",
-          "slug": "standard-bind-off",
-          "label": "Standard bind off",
+          "slug": "bind-off-in-pattern",
+          "label": "Bind off in pattern",
           "rows": [
             {
               "operations": [
@@ -149,6 +185,10 @@
                 },
                 {
                   "repeat": [
+                    {
+                      "stitch": "bo-pwise",
+                      "yarn": "mc"
+                    },
                     {
                       "stitch": "bo-kwise",
                       "yarn": "mc"

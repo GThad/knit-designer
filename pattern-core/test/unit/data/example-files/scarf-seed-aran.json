@@ -1,10 +1,28 @@
 {
   "version": 1,
-  "slug": "stockinette",
-  "label": "Stockinette swatch",
-  "description": "Long tail cast on, 8 rows of stockinette, standard bind off.",
+  "slug": "scarf-seed-aran",
+  "label": "Seed stitch scarf in aran yarn",
+  "description": "A seed stitch scarf in aran yarn, about 20 cm wide and 160 cm long. Cast on 37 stitches, work k1, *p1, k1* on every row for 448 rows, then bind off in pattern.",
   "sizes": [],
-  "gauges": [],
+  "gauges": [
+    {
+      "slug": "seed",
+      "label": "Seed stitch, blocked",
+      "needle": {
+        "metric": "5mm"
+      },
+      "stitches": 18,
+      "width": {
+        "value": 10,
+        "unit": "cm"
+      },
+      "rows": 28,
+      "height": {
+        "value": 10,
+        "unit": "cm"
+      }
+    }
+  ],
   "measurements": [],
   "formulas": [],
   "construction": "flat",
@@ -12,13 +30,13 @@
     {
       "slug": "mc",
       "label": "Main color",
-      "color": "rust"
+      "color": "burgundy"
     }
   ],
   "pieces": [
     {
-      "slug": "panel",
-      "label": "Panel",
+      "slug": "scarf",
+      "label": "Scarf",
       "firstRow": "rs",
       "segments": [
         {
@@ -39,7 +57,7 @@
                       "yarn": "mc"
                     }
                   ],
-                  "times": 9
+                  "times": 36
                 }
               ],
               "short": false
@@ -48,15 +66,23 @@
         },
         {
           "type": "pattern",
-          "slug": "stockinette",
-          "label": "Stockinette",
+          "slug": "seed",
+          "label": "Seed stitch",
           "rows": [
             {
               "repeat": [
                 {
                   "operations": [
                     {
+                      "stitch": "k",
+                      "yarn": "mc"
+                    },
+                    {
                       "repeat": [
+                        {
+                          "stitch": "p",
+                          "yarn": "mc"
+                        },
                         {
                           "stitch": "k",
                           "yarn": "mc"
@@ -72,9 +98,17 @@
                 {
                   "operations": [
                     {
+                      "stitch": "k",
+                      "yarn": "mc"
+                    },
+                    {
                       "repeat": [
                         {
                           "stitch": "p",
+                          "yarn": "mc"
+                        },
+                        {
+                          "stitch": "k",
                           "yarn": "mc"
                         }
                       ],
@@ -86,14 +120,14 @@
                   "short": false
                 }
               ],
-              "times": 4
+              "times": 224
             }
           ]
         },
         {
           "type": "bindOff",
-          "slug": "standard-bind-off",
-          "label": "Standard bind off",
+          "slug": "bind-off-in-pattern",
+          "label": "Bind off in pattern",
           "rows": [
             {
               "operations": [
@@ -103,6 +137,10 @@
                 },
                 {
                   "repeat": [
+                    {
+                      "stitch": "bo-pwise",
+                      "yarn": "mc"
+                    },
                     {
                       "stitch": "bo-kwise",
                       "yarn": "mc"

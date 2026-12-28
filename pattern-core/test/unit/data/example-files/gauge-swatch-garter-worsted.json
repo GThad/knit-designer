@@ -1,10 +1,28 @@
 {
   "version": 1,
-  "slug": "heel-stitch",
-  "label": "Heel stitch with slipped edge",
-  "description": "Slip every other stitch with the yarn behind on right-side rows, and slip the first stitch with the yarn in front on wrong-side rows.",
+  "slug": "gauge-swatch-garter-worsted",
+  "label": "Garter gauge swatch in worsted yarn",
+  "description": "A 6 in square of garter stitch, to measure gauge in worsted yarn. Cast on 30 stitches, knit every row for 60 rows (30 ridges), then bind off.",
   "sizes": [],
-  "gauges": [],
+  "gauges": [
+    {
+      "slug": "garter",
+      "label": "Garter stitch, blocked",
+      "needle": {
+        "us": "8"
+      },
+      "stitches": 20,
+      "width": {
+        "value": 4,
+        "unit": "in"
+      },
+      "rows": 40,
+      "height": {
+        "value": 4,
+        "unit": "in"
+      }
+    }
+  ],
   "measurements": [],
   "formulas": [],
   "construction": "flat",
@@ -12,13 +30,13 @@
     {
       "slug": "mc",
       "label": "Main color",
-      "color": "rust"
+      "color": "red"
     }
   ],
   "pieces": [
     {
-      "slug": "panel",
-      "label": "Panel",
+      "slug": "swatch",
+      "label": "Swatch",
       "firstRow": "rs",
       "segments": [
         {
@@ -39,7 +57,7 @@
                       "yarn": "mc"
                     }
                   ],
-                  "times": 11
+                  "times": 29
                 }
               ],
               "short": false
@@ -48,8 +66,8 @@
         },
         {
           "type": "pattern",
-          "slug": "heel-stitch",
-          "label": "Heel stitch",
+          "slug": "garter",
+          "label": "Garter stitch",
           "rows": [
             {
               "repeat": [
@@ -57,10 +75,6 @@
                   "operations": [
                     {
                       "repeat": [
-                        {
-                          "stitch": "sl1p-wyib",
-                          "yarn": "mc"
-                        },
                         {
                           "stitch": "k",
                           "yarn": "mc"
@@ -76,13 +90,9 @@
                 {
                   "operations": [
                     {
-                      "stitch": "sl1p-wyif",
-                      "yarn": "mc"
-                    },
-                    {
                       "repeat": [
                         {
-                          "stitch": "p",
+                          "stitch": "k",
                           "yarn": "mc"
                         }
                       ],
@@ -94,7 +104,7 @@
                   "short": false
                 }
               ],
-              "times": 4
+              "times": 30
             }
           ]
         },

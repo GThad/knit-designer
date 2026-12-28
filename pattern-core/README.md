@@ -77,7 +77,10 @@ pattern but for one change, with fast-check generating them. Example tests check
 The test data is in `test/unit/data/`:
 
 - `example-files/`: example files, patterns in the format as they are kept on the filesystem,
-  which `example-files.ts` loads.
+  which `example-files.ts` loads. They are realistic patterns, ones a knitter would make, from
+  gauge swatches to scarves, in a range of yarn weights, so tests try real inputs as well as
+  generated ones. Generated data covers the format's features; the example files cover how real
+  patterns use them.
 - `arbitraries.ts`: `PATTERNS`, which generates any pattern the format allows, with its keys in
   schema order. Each object's arbitrary lists its keys in the order the schema does, so a change
   to the schema's order or shape needs the same change here. It takes the format's fixed values,

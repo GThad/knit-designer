@@ -1,0 +1,440 @@
+{
+  "version": 1,
+  "slug": "scarf-checkerboard-sport",
+  "label": "Stranded checkerboard scarf in sport yarn",
+  "description": "A two-color checkerboard scarf in sport yarn, about 16 cm wide and 160 cm long. The checks are 4 stitches by 4 rows, worked in stranded stockinette, so each float runs behind 4 stitches. A garter border of 3 stitches at each edge and 6 rows at each end is worked in the main color only.",
+  "sizes": [],
+  "gauges": [
+    {
+      "slug": "stranded",
+      "label": "Stranded stockinette, blocked",
+      "needle": {
+        "metric": "3.25mm"
+      },
+      "stitches": 26,
+      "width": {
+        "value": 10,
+        "unit": "cm"
+      },
+      "rows": 28,
+      "height": {
+        "value": 10,
+        "unit": "cm"
+      }
+    }
+  ],
+  "measurements": [],
+  "formulas": [],
+  "construction": "flat",
+  "yarns": [
+    {
+      "slug": "mc",
+      "label": "Main color",
+      "color": "black"
+    },
+    {
+      "slug": "cc",
+      "label": "Contrast color",
+      "color": "white"
+    }
+  ],
+  "pieces": [
+    {
+      "slug": "scarf",
+      "label": "Scarf",
+      "firstRow": "rs",
+      "segments": [
+        {
+          "type": "castOn",
+          "slug": "long-tail-cast-on",
+          "label": "Long tail cast on",
+          "rows": [
+            {
+              "operations": [
+                {
+                  "stitch": "slip-knot",
+                  "yarn": "mc"
+                },
+                {
+                  "repeat": [
+                    {
+                      "stitch": "long-tail-cast-on",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": 41
+                }
+              ],
+              "short": false
+            }
+          ]
+        },
+        {
+          "type": "pattern",
+          "slug": "garter-border",
+          "label": "Garter border",
+          "rows": [
+            {
+              "repeat": [
+                {
+                  "operations": [
+                    {
+                      "repeat": [
+                        {
+                          "stitch": "k",
+                          "yarn": "mc"
+                        }
+                      ],
+                      "times": {
+                        "untilRemaining": 0
+                      }
+                    }
+                  ],
+                  "short": false
+                },
+                {
+                  "operations": [
+                    {
+                      "repeat": [
+                        {
+                          "stitch": "k",
+                          "yarn": "mc"
+                        }
+                      ],
+                      "times": {
+                        "untilRemaining": 0
+                      }
+                    }
+                  ],
+                  "short": false
+                }
+              ],
+              "times": 3
+            }
+          ]
+        },
+        {
+          "type": "pattern",
+          "slug": "checks",
+          "label": "Checks",
+          "rows": [
+            {
+              "repeat": [
+                {
+                  "repeat": [
+                    {
+                      "operations": [
+                        {
+                          "repeat": [
+                            {
+                              "stitch": "k",
+                              "yarn": "mc"
+                            }
+                          ],
+                          "times": 3
+                        },
+                        {
+                          "repeat": [
+                            {
+                              "repeat": [
+                                {
+                                  "stitch": "k",
+                                  "yarn": "mc"
+                                }
+                              ],
+                              "times": 4
+                            },
+                            {
+                              "repeat": [
+                                {
+                                  "stitch": "k",
+                                  "yarn": "cc"
+                                }
+                              ],
+                              "times": 4
+                            }
+                          ],
+                          "times": 4
+                        },
+                        {
+                          "repeat": [
+                            {
+                              "stitch": "k",
+                              "yarn": "mc"
+                            }
+                          ],
+                          "times": 4
+                        },
+                        {
+                          "repeat": [
+                            {
+                              "stitch": "k",
+                              "yarn": "mc"
+                            }
+                          ],
+                          "times": 3
+                        }
+                      ],
+                      "short": false
+                    },
+                    {
+                      "operations": [
+                        {
+                          "repeat": [
+                            {
+                              "stitch": "k",
+                              "yarn": "mc"
+                            }
+                          ],
+                          "times": 3
+                        },
+                        {
+                          "repeat": [
+                            {
+                              "repeat": [
+                                {
+                                  "stitch": "p",
+                                  "yarn": "mc"
+                                }
+                              ],
+                              "times": 4
+                            },
+                            {
+                              "repeat": [
+                                {
+                                  "stitch": "p",
+                                  "yarn": "cc"
+                                }
+                              ],
+                              "times": 4
+                            }
+                          ],
+                          "times": 4
+                        },
+                        {
+                          "repeat": [
+                            {
+                              "stitch": "p",
+                              "yarn": "mc"
+                            }
+                          ],
+                          "times": 4
+                        },
+                        {
+                          "repeat": [
+                            {
+                              "stitch": "k",
+                              "yarn": "mc"
+                            }
+                          ],
+                          "times": 3
+                        }
+                      ],
+                      "short": false
+                    }
+                  ],
+                  "times": 2
+                },
+                {
+                  "repeat": [
+                    {
+                      "operations": [
+                        {
+                          "repeat": [
+                            {
+                              "stitch": "k",
+                              "yarn": "mc"
+                            }
+                          ],
+                          "times": 3
+                        },
+                        {
+                          "repeat": [
+                            {
+                              "repeat": [
+                                {
+                                  "stitch": "k",
+                                  "yarn": "cc"
+                                }
+                              ],
+                              "times": 4
+                            },
+                            {
+                              "repeat": [
+                                {
+                                  "stitch": "k",
+                                  "yarn": "mc"
+                                }
+                              ],
+                              "times": 4
+                            }
+                          ],
+                          "times": 4
+                        },
+                        {
+                          "repeat": [
+                            {
+                              "stitch": "k",
+                              "yarn": "cc"
+                            }
+                          ],
+                          "times": 4
+                        },
+                        {
+                          "repeat": [
+                            {
+                              "stitch": "k",
+                              "yarn": "mc"
+                            }
+                          ],
+                          "times": 3
+                        }
+                      ],
+                      "short": false
+                    },
+                    {
+                      "operations": [
+                        {
+                          "repeat": [
+                            {
+                              "stitch": "k",
+                              "yarn": "mc"
+                            }
+                          ],
+                          "times": 3
+                        },
+                        {
+                          "repeat": [
+                            {
+                              "repeat": [
+                                {
+                                  "stitch": "p",
+                                  "yarn": "cc"
+                                }
+                              ],
+                              "times": 4
+                            },
+                            {
+                              "repeat": [
+                                {
+                                  "stitch": "p",
+                                  "yarn": "mc"
+                                }
+                              ],
+                              "times": 4
+                            }
+                          ],
+                          "times": 4
+                        },
+                        {
+                          "repeat": [
+                            {
+                              "stitch": "p",
+                              "yarn": "cc"
+                            }
+                          ],
+                          "times": 4
+                        },
+                        {
+                          "repeat": [
+                            {
+                              "stitch": "k",
+                              "yarn": "mc"
+                            }
+                          ],
+                          "times": 3
+                        }
+                      ],
+                      "short": false
+                    }
+                  ],
+                  "times": 2
+                }
+              ],
+              "times": 54
+            },
+            {
+              "cut": "cc"
+            }
+          ]
+        },
+        {
+          "type": "pattern",
+          "slug": "garter-border-top",
+          "label": "Garter border",
+          "rows": [
+            {
+              "repeat": [
+                {
+                  "operations": [
+                    {
+                      "repeat": [
+                        {
+                          "stitch": "k",
+                          "yarn": "mc"
+                        }
+                      ],
+                      "times": {
+                        "untilRemaining": 0
+                      }
+                    }
+                  ],
+                  "short": false
+                },
+                {
+                  "operations": [
+                    {
+                      "repeat": [
+                        {
+                          "stitch": "k",
+                          "yarn": "mc"
+                        }
+                      ],
+                      "times": {
+                        "untilRemaining": 0
+                      }
+                    }
+                  ],
+                  "short": false
+                }
+              ],
+              "times": 3
+            }
+          ]
+        },
+        {
+          "type": "bindOff",
+          "slug": "standard-bind-off",
+          "label": "Standard bind off",
+          "rows": [
+            {
+              "operations": [
+                {
+                  "stitch": "k",
+                  "yarn": "mc"
+                },
+                {
+                  "repeat": [
+                    {
+                      "stitch": "bo-kwise",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "untilRemaining": 0
+                  }
+                },
+                {
+                  "stitch": "fasten-off",
+                  "yarn": "mc"
+                }
+              ],
+              "short": false
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "finishing": []
+}

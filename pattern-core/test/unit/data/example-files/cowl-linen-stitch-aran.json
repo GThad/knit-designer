@@ -1,0 +1,198 @@
+{
+  "version": 1,
+  "slug": "cowl-linen-stitch-aran",
+  "label": "Linen stitch cowl in aran yarn",
+  "description": "A linen stitch cowl in aran yarn, about 24 in around and 10 in tall. Worked flat as a rectangle, with one stockinette stitch at each edge for seaming, then the side edges are joined with mattress stitch into a tube.",
+  "sizes": [],
+  "gauges": [
+    {
+      "slug": "linen",
+      "label": "Linen stitch, blocked",
+      "needle": {
+        "us": "9"
+      },
+      "stitches": 24,
+      "width": {
+        "value": 4,
+        "unit": "in"
+      },
+      "rows": 40,
+      "height": {
+        "value": 4,
+        "unit": "in"
+      }
+    }
+  ],
+  "measurements": [],
+  "formulas": [],
+  "construction": "flat",
+  "yarns": [
+    {
+      "slug": "mc",
+      "label": "Main color",
+      "color": "teal"
+    }
+  ],
+  "pieces": [
+    {
+      "slug": "cowl",
+      "label": "Cowl",
+      "firstRow": "rs",
+      "segments": [
+        {
+          "type": "castOn",
+          "slug": "long-tail-cast-on",
+          "label": "Long tail cast on",
+          "rows": [
+            {
+              "operations": [
+                {
+                  "stitch": "slip-knot",
+                  "yarn": "mc"
+                },
+                {
+                  "repeat": [
+                    {
+                      "stitch": "long-tail-cast-on",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": 144
+                }
+              ],
+              "short": false
+            }
+          ]
+        },
+        {
+          "type": "pattern",
+          "slug": "linen-stitch",
+          "label": "Linen stitch",
+          "rows": [
+            {
+              "repeat": [
+                {
+                  "operations": [
+                    {
+                      "repeat": [
+                        {
+                          "stitch": "k",
+                          "yarn": "mc"
+                        }
+                      ],
+                      "times": 2
+                    },
+                    {
+                      "repeat": [
+                        {
+                          "stitch": "sl1p-wyif",
+                          "yarn": "mc"
+                        },
+                        {
+                          "stitch": "k",
+                          "yarn": "mc"
+                        }
+                      ],
+                      "times": 71
+                    },
+                    {
+                      "stitch": "k",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "short": false
+                },
+                {
+                  "operations": [
+                    {
+                      "repeat": [
+                        {
+                          "stitch": "p",
+                          "yarn": "mc"
+                        }
+                      ],
+                      "times": 2
+                    },
+                    {
+                      "repeat": [
+                        {
+                          "stitch": "sl1p-wyib",
+                          "yarn": "mc"
+                        },
+                        {
+                          "stitch": "p",
+                          "yarn": "mc"
+                        }
+                      ],
+                      "times": 71
+                    },
+                    {
+                      "stitch": "p",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "short": false
+                }
+              ],
+              "times": 50
+            }
+          ]
+        },
+        {
+          "type": "bindOff",
+          "slug": "standard-bind-off",
+          "label": "Standard bind off",
+          "rows": [
+            {
+              "operations": [
+                {
+                  "stitch": "k",
+                  "yarn": "mc"
+                },
+                {
+                  "repeat": [
+                    {
+                      "stitch": "bo-kwise",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "untilRemaining": 0
+                  }
+                },
+                {
+                  "stitch": "fasten-off",
+                  "yarn": "mc"
+                }
+              ],
+              "short": false
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "finishing": [
+    {
+      "seam": [
+        {
+          "piece": "cowl",
+          "edge": "right",
+          "from": null,
+          "to": null,
+          "reversed": false
+        },
+        {
+          "piece": "cowl",
+          "edge": "left",
+          "from": null,
+          "to": null,
+          "reversed": false
+        }
+      ],
+      "yarn": "mc",
+      "method": "mattress-stitch",
+      "inset": 1
+    }
+  ]
+}
