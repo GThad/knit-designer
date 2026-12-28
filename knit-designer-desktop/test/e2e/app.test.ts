@@ -8,15 +8,15 @@ import {
 	type Page,
 } from "@playwright/test";
 
-const appDir = join(import.meta.dirname, "../..");
-const percent = /^\d+%$/u;
-const actualSize = /^Actual Size/u;
+const APP_DIR = join(import.meta.dirname, "../..");
+const PERCENT = /^\d+%$/u;
+const ACTUAL_SIZE = /^Actual Size/u;
 
 let app: ElectronApplication;
 let window: Page;
 
 it.beforeEach(async () => {
-	app = await electron.launch({ args: [appDir] });
+	app = await electron.launch({ args: [APP_DIR] });
 	window = await app.firstWindow();
 });
 
@@ -28,8 +28,8 @@ it.afterEach(async () => {
  * Presses a key through Electron's input path, which shortcuts handled by the
  * main process see. Playwright's own key presses go straight to the page.
  */
-const pressShortcut = (keyCode: string) =>
-	app.evaluate(({ BrowserWindow }, key) => {
+function pressShortcut(keyCode: string) {
+	return app.evaluate(({ BrowserWindow }, key) => {
 		const [first] = BrowserWindow.getAllWindows();
 		const modifiers: ["control"] = ["control"];
 		first?.webContents.sendInputEvent({
@@ -43,6 +43,7 @@ const pressShortcut = (keyCode: string) =>
 			modifiers,
 		});
 	}, keyCode);
+}
 
 // Tests tagged @smoke make up the smoke suite (`pnpm test:smoke`), which runs on
 // every pull request: tag only fast checks that the app's core paths work.
@@ -52,8 +53,10 @@ it("opens the example pattern, titled by its file", {
 	const title = await app.evaluate(
 		({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.getTitle() ?? "",
 	);
-	expect(title).toBe("vest.json");
-	await expect(window.locator(".file-name")).toHaveText("vest.json");
+	expect(title).toBe("kerchief-garter-worsted.json");
+	await expect(window.locator(".file-name")).toHaveText(
+		"kerchief-garter-worsted.json",
+	);
 	await expect(window.getByRole("tab", { name: "Example" })).toHaveAttribute(
 		"aria-selected",
 		"true",
@@ -64,20 +67,19 @@ it("shows the chart and the status bar", { tag: "@smoke" }, async () => {
 	await expect(
 		window.getByRole("img", { name: "Knitting chart" }),
 	).toBeVisible();
-	await expect(window.getByLabel("Size")).toHaveValue("s");
 	await expect(window.locator(".status-bar")).toContainText("Read-only");
-	await expect(window.locator(".status-zoom")).toHaveText(percent);
+	await expect(window.locator(".status-zoom")).toHaveText(PERCENT);
 });
 
 it("carries out view commands from the menu and their shortcuts", async () => {
 	// biome-ignore lint/suspicious/noSkippedTests: macOS has no menu in the page, and its shortcuts use Cmd.
 	it.skip(process.platform === "darwin", "macOS uses the native menu bar");
 	const zoom = window.locator(".status-zoom");
-	await expect(zoom).toHaveText(percent);
+	await expect(zoom).toHaveText(PERCENT);
 	const fitted = await zoom.innerText();
 
 	await window.getByRole("menuitem", { name: "View", exact: true }).click();
-	await window.getByRole("menuitem", { name: actualSize }).click();
+	await window.getByRole("menuitem", { name: ACTUAL_SIZE }).click();
 	await expect(zoom).toHaveText("100%");
 
 	await pressShortcut("0");

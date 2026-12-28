@@ -1,6 +1,6 @@
 import Type from "typebox";
 import { STITCHES } from "../stitches.ts";
-import { CLOSED, SLUG } from "./common.ts";
+import { CLOSED, INSTRUCTION_LIST, SLUG } from "./common.ts";
 import { EXPRESSION, OPERATION_TIMES } from "./expressions.ts";
 
 /**
@@ -24,30 +24,83 @@ export const OPERATION = Type.Union([
 /** The definitions of the operations a row is made of. */
 export const OPERATION_DEFINITIONS = {
 	workStitch: Type.Object(
-		// The stitch, and the yarn it is worked in.
-		{ stitch: Type.Enum(STITCHES), yarn: SLUG },
+		{
+			/** The stitch. */
+			stitch: Type.Enum(STITCHES),
+			/** The slug of the yarn it is worked in. */
+			yarn: SLUG,
+		},
 		CLOSED,
 	),
 	operationRepeat: Type.Object(
-		{ repeat: Type.Array(OPERATION), times: OPERATION_TIMES },
+		{
+			/** The operations repeated, in order. */
+			repeat: Type.Array(OPERATION, INSTRUCTION_LIST),
+			/** How many times they're repeated, or what stops them. */
+			times: OPERATION_TIMES,
+		},
 		CLOSED,
 	),
-	placeMarker: Type.Object({ pm: Type.Ref("definition") }, CLOSED),
-	slipMarker: Type.Object({ sm: SLUG }, CLOSED),
-	removeMarker: Type.Object({ rm: SLUG }, CLOSED),
-	clip: Type.Object({ clip: Type.Ref("definition") }, CLOSED),
+	placeMarker: Type.Object(
+		{
+			/** The ring marker placed on the right needle. */
+			pm: Type.Ref("definition"),
+		},
+		CLOSED,
+	),
+	slipMarker: Type.Object(
+		{
+			/** The slug of the ring marker moved from the left needle to the right. */
+			sm: SLUG,
+		},
+		CLOSED,
+	),
+	removeMarker: Type.Object(
+		{
+			/** The slug of the ring marker taken off the left needle. */
+			rm: SLUG,
+		},
+		CLOSED,
+	),
+	clip: Type.Object(
+		{
+			/** The removable marker clipped into the stitch just made. */
+			clip: Type.Ref("definition"),
+		},
+		CLOSED,
+	),
 	hold: Type.Object(
-		{ hold: Type.Ref("definition"), stitches: OPERATION_TIMES },
+		{
+			/** The stitch holder the stitches are moved to. */
+			hold: Type.Ref("definition"),
+			/** How many stitches are moved, or what stops the moving. */
+			stitches: OPERATION_TIMES,
+		},
 		CLOSED,
 	),
-	resume: Type.Object({ resume: SLUG }, CLOSED),
+	resume: Type.Object(
+		{
+			/** The slug of the stitch holder whose stitches go back on the left needle. */
+			resume: SLUG,
+		},
+		CLOSED,
+	),
 	pickUp: Type.Object(
 		{
+			/** The stretch of edge picked up along. */
 			pickUp: Type.Ref("edgeStretch"),
+			/** The stitch each stitch is picked up with, and its yarn. */
 			with: Type.Ref("workStitch"),
+			/** How many stitches are picked up. */
 			stitches: EXPRESSION,
 		},
 		CLOSED,
 	),
-	catch: Type.Object({ catch: SLUG }, CLOSED),
+	catch: Type.Object(
+		{
+			/** The slug of the carried yarn caught, trapping its float. */
+			catch: SLUG,
+		},
+		CLOSED,
+	),
 };

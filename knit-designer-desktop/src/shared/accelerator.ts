@@ -12,7 +12,7 @@ interface KeyPress {
 
 type Modifier = "control" | "meta" | "shift" | "alt";
 
-const modifierNames = (mac: boolean): Readonly<Record<string, Modifier>> => {
+function modifierNames(mac: boolean): Readonly<Record<string, Modifier>> {
 	let commandOrControl: Modifier = "control";
 	if (mac) {
 		commandOrControl = "meta";
@@ -28,14 +28,14 @@ const modifierNames = (mac: boolean): Readonly<Record<string, Modifier>> => {
 		alt: "alt",
 		option: "alt",
 	};
-};
+}
 
 /** Whether a key press is an accelerator's, on a platform. */
-const matchesAccelerator = (
+function matchesAccelerator(
 	accelerator: string,
 	press: KeyPress,
 	platform: string,
-): boolean => {
+): boolean {
 	const parts = accelerator.toLowerCase().split("+");
 	const key = parts.pop();
 	const names = modifierNames(platform === "darwin");
@@ -45,11 +45,12 @@ const matchesAccelerator = (
 		press.key.toLowerCase() === key &&
 		modifiers.every((modifier) => wanted.has(modifier) === press[modifier])
 	);
-};
+}
 
 /** An accelerator, as Windows and Linux menus show it. */
-const formatAccelerator = (accelerator: string): string =>
-	accelerator.replace("CmdOrCtrl", "Ctrl");
+function formatAccelerator(accelerator: string): string {
+	return accelerator.replace("CmdOrCtrl", "Ctrl");
+}
 
 export type { KeyPress };
 export { formatAccelerator, matchesAccelerator };

@@ -1,0 +1,166 @@
+{
+  "version": 1,
+  "slug": "gauge-swatch-1x1-rib-sport",
+  "label": "1x1 rib gauge swatch in sport yarn",
+  "description": "A 15 cm square of 1x1 rib, unstretched, to measure gauge in sport yarn. Cast on 47 stitches and work 48 rows of k1, p1 rib, starting and ending each right-side row with a knit, then bind off in pattern.",
+  "sizes": [],
+  "gauges": [
+    {
+      "slug": "rib",
+      "label": "1x1 rib, unstretched",
+      "needle": {
+        "metric": "3.5mm"
+      },
+      "stitches": 32,
+      "width": {
+        "value": 10,
+        "unit": "cm"
+      },
+      "rows": 32,
+      "height": {
+        "value": 10,
+        "unit": "cm"
+      }
+    }
+  ],
+  "measurements": [],
+  "formulas": [],
+  "construction": "flat",
+  "yarns": [
+    {
+      "slug": "mc",
+      "label": "Main color",
+      "color": "forest green"
+    }
+  ],
+  "pieces": [
+    {
+      "slug": "swatch",
+      "label": "Swatch",
+      "firstRow": "rs",
+      "segments": [
+        {
+          "type": "castOn",
+          "slug": "long-tail-cast-on",
+          "label": "Long tail cast on",
+          "rows": [
+            {
+              "operations": [
+                {
+                  "stitch": "slip-knot",
+                  "yarn": "mc"
+                },
+                {
+                  "repeat": [
+                    {
+                      "stitch": "long-tail-cast-on",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": 46
+                }
+              ],
+              "short": false
+            }
+          ]
+        },
+        {
+          "type": "pattern",
+          "slug": "rib",
+          "label": "1x1 rib",
+          "rows": [
+            {
+              "repeat": [
+                {
+                  "operations": [
+                    {
+                      "stitch": "k",
+                      "yarn": "mc"
+                    },
+                    {
+                      "repeat": [
+                        {
+                          "stitch": "p",
+                          "yarn": "mc"
+                        },
+                        {
+                          "stitch": "k",
+                          "yarn": "mc"
+                        }
+                      ],
+                      "times": {
+                        "untilRemaining": 0
+                      }
+                    }
+                  ],
+                  "short": false
+                },
+                {
+                  "operations": [
+                    {
+                      "stitch": "p",
+                      "yarn": "mc"
+                    },
+                    {
+                      "repeat": [
+                        {
+                          "stitch": "k",
+                          "yarn": "mc"
+                        },
+                        {
+                          "stitch": "p",
+                          "yarn": "mc"
+                        }
+                      ],
+                      "times": {
+                        "untilRemaining": 0
+                      }
+                    }
+                  ],
+                  "short": false
+                }
+              ],
+              "times": 24
+            }
+          ]
+        },
+        {
+          "type": "bindOff",
+          "slug": "bind-off-in-pattern",
+          "label": "Bind off in pattern",
+          "rows": [
+            {
+              "operations": [
+                {
+                  "stitch": "k",
+                  "yarn": "mc"
+                },
+                {
+                  "repeat": [
+                    {
+                      "stitch": "bo-pwise",
+                      "yarn": "mc"
+                    },
+                    {
+                      "stitch": "bo-kwise",
+                      "yarn": "mc"
+                    }
+                  ],
+                  "times": {
+                    "untilRemaining": 0
+                  }
+                },
+                {
+                  "stitch": "fasten-off",
+                  "yarn": "mc"
+                }
+              ],
+              "short": false
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "finishing": []
+}

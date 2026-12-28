@@ -37,8 +37,28 @@ export interface ReadIssue {
  * say why it can't be read.
  */
 export type ReadResult =
-	| { readonly ok: true; readonly pattern: Pattern }
-	| { readonly ok: false; readonly issues: readonly ReadIssue[] };
+	| {
+			/** True: the file was read. */
+			readonly ok: true;
+			/** The pattern the file holds. */
+			readonly pattern: Pattern;
+	  }
+	| {
+			/** False: the file can't be read. */
+			readonly ok: false;
+			/** Why not. */
+			readonly issues: readonly ReadIssue[];
+	  };
+
+/**
+ * The indents {@link write} can lay a file out with: 0 to 10 spaces, as many
+ * as `JSON.stringify` allows. 0 writes the file on one line.
+ */
+// biome-ignore lint/style/noMagicNumbers: each indent is its own value, the number JSON.stringify takes.
+export const INDENTS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
+
+/** Spaces per level of indentation: a whole number from 0 to 10. */
+export type Indent = (typeof INDENTS)[number];
 
 /** How {@link write} lays out a pattern file. */
 export interface WriteOptions {
@@ -47,13 +67,12 @@ export interface WriteOptions {
 	 *
 	 * @defaultValue 2
 	 */
-	readonly indent?: number;
+	readonly indent?: Indent;
 }
 
 /**
- * The parts of a JSON Schema that decide how {@link write} lays out a value
- * and how {@link read} reports a value that doesn't match. Each is the JSON
- * Schema keyword of the same name.
+ * The parts of a JSON Schema that decide how {@link write} lays out a
+ * value. Each is the JSON Schema keyword of the same name.
  */
 export interface SchemaNode {
 	/** The name of a definition this node stands for. */
@@ -68,8 +87,4 @@ export interface SchemaNode {
 	readonly anyOf?: readonly SchemaNode[];
 	/** An array's items: one schema for every item, or one per position for a tuple. */
 	readonly items?: SchemaNode | readonly SchemaNode[];
-	/** The JSON type a value must have. */
-	readonly type?: string;
-	/** The values a value must be one of. */
-	readonly enum?: readonly unknown[];
 }

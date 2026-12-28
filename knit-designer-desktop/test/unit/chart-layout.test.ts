@@ -7,18 +7,22 @@ import {
 	chartPiece,
 	type PieceChart,
 } from "../../src/renderer/chart/layout.ts";
+import { chartFabric } from "../../src/renderer/chart/symbols.ts";
 
-// reference-charts.json holds the chart the reference engine (the chart view
-// in docs/spec.html, which the chart layout is ported from; that page has
-// since been deleted from docs/, and git history keeps it) draws for every
-// piece of each example in each size. `digest` covers every cell's column,
-// symbol and yarn, line by line; the other fields say roughly what changed.
+// reference-charts.json holds the chart drawn for every piece of each example
+// in each size. The chart layout was ported from the chart view in the format
+// spec (docs/spec.html, since deleted; git history keeps it) and matched it
+// on the examples of the time. When the examples were replaced, the fixture
+// was made again with the chart code of then, before pattern-core's
+// resolving was split into stages, so it holds the chart as it was drawn
+// before that change. `digest` covers every cell's column, symbol and yarn,
+// line by line; the other fields say roughly what changed.
 
-const examplesDir = join(
+const EXAMPLES_DIR = join(
 	import.meta.dirname,
 	"../../../pattern-core/test/unit/data/example-files",
 );
-const reference: Record<string, unknown[]> = JSON.parse(
+const REFERENCE: Record<string, unknown[]> = JSON.parse(
 	readFileSync(join(import.meta.dirname, "fixtures/reference-charts.json"), {
 		encoding: "utf8",
 	}),
@@ -26,15 +30,15 @@ const reference: Record<string, unknown[]> = JSON.parse(
 
 const DIGEST_LENGTH = 16;
 
-const load = (name: string): Pattern => {
-	const result = read(readFileSync(join(examplesDir, `${name}.json`)));
+function load(name: string): Pattern {
+	const result = read(readFileSync(join(EXAMPLES_DIR, `${name}.json`)));
 	if (!result.ok) {
 		throw new Error(`${name} can't be read`);
 	}
 	return result.pattern;
-};
+}
 
-const summarize = (chart: PieceChart) => {
+function summarize(chart: PieceChart) {
 	const lines = chart.lines.map((line) =>
 		line.cells.map((cell) => [cell.column, cell.symbol, cell.yarn ?? null]),
 	);
@@ -53,21 +57,23 @@ const summarize = (chart: PieceChart) => {
 			.digest("hex")
 			.slice(0, DIGEST_LENGTH),
 	};
-};
+}
 
-const examples = readdirSync(examplesDir)
+const EXAMPLES = readdirSync(EXAMPLES_DIR)
 	.filter((name) => name.endsWith(".json"))
 	.map((name) => name.slice(0, -".json".length));
 
 describe("chartPiece on the example patterns", () => {
 	it("has a reference chart for every example", () => {
-		const byName = (a: string, b: string) => a.localeCompare(b);
-		expect(Object.keys(reference).toSorted(byName)).toEqual(
-			examples.toSorted(byName),
+		function byName(a: string, b: string): number {
+			return a.localeCompare(b);
+		}
+		expect(Object.keys(REFERENCE).toSorted(byName)).toEqual(
+			EXAMPLES.toSorted(byName),
 		);
 	});
 
-	it.each(examples)("%s matches the reference charts in every size", (name) => {
+	it.each(EXAMPLES)("%s matches the reference charts in every size", (name) => {
 		const pattern = load(name);
 		const sizes: (string | undefined)[] = pattern.sizes.map(
 			(size) => size.slug,
@@ -75,11 +81,12 @@ describe("chartPiece on the example patterns", () => {
 		if (sizes.length === 0) {
 			sizes.push(undefined);
 		}
-		const charts = sizes.map((size) =>
-			resolve(pattern, size).pieces.map((piece) =>
-				summarize(chartPiece(piece)),
-			),
-		);
-		expect(charts).toEqual(reference[name]);
+		const charts = sizes.map((size) => {
+			const chart = chartFabric(resolve(pattern, size));
+			return chart.resolved.fabric.pieces.map((piece) =>
+				summarize(chartPiece(chart, piece)),
+			);
+		});
+		expect(charts).toEqual(REFERENCE[name]);
 	});
 });

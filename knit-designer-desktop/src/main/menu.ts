@@ -6,7 +6,7 @@ import {
 	type MenuItemConstructorOptions,
 } from "electron";
 import { type KeyPress, matchesAccelerator } from "../shared/accelerator.ts";
-import { ipcChannels, type WindowCommand } from "../shared/ipc.ts";
+import { IPC_CHANNELS, type WindowCommand } from "../shared/ipc.ts";
 import {
 	type MenuAction,
 	type MenuItemModel,
@@ -14,16 +14,16 @@ import {
 	menuItems,
 } from "../shared/menu.ts";
 
-const sendCommand = (window: BrowserWindow, command: WindowCommand): void => {
-	window.webContents.send(ipcChannels.command, command);
-};
+function sendCommand(window: BrowserWindow, command: WindowCommand): void {
+	window.webContents.send(IPC_CHANNELS.command, command);
+}
 
 /**
  * Carries out a role for a menu drawn by the renderer. Roles that only exist
  * in macOS's native menu (Services, Hide Others, Show All, Bring All to
  * Front) are never drawn, so they do nothing here.
  */
-const performRole = (window: BrowserWindow, role: MenuRole): void => {
+function performRole(window: BrowserWindow, role: MenuRole): void {
 	const { webContents } = window;
 	const actions: Partial<Record<MenuRole, () => void>> = {
 		about: () => app.showAboutPanel(),
@@ -38,32 +38,32 @@ const performRole = (window: BrowserWindow, role: MenuRole): void => {
 		toggleDevTools: () => webContents.toggleDevTools(),
 	};
 	actions[role]?.();
-};
+}
 
-const performAction = (window: BrowserWindow, action: MenuAction): void => {
+function performAction(window: BrowserWindow, action: MenuAction): void {
 	if (action.kind === "role") {
 		performRole(window, action.role);
 	} else if (action.kind === "command") {
 		sendCommand(window, action.command);
 	}
-};
+}
 
 /** Chooses a menu item by id, for a menu the renderer drew. */
-const activateMenuItem = (
+function activateMenuItem(
 	window: BrowserWindow,
 	menu: readonly MenuItemModel[],
 	id: string,
-): void => {
+): void {
 	const item = menuItems(menu).find((candidate) => candidate.id === id);
 	if (item?.enabled === true) {
 		performAction(window, item.action);
 	}
-};
+}
 
-const toTemplate = (
+function toTemplate(
 	window: BrowserWindow,
 	entry: MenuItemModel,
-): MenuItemConstructorOptions => {
+): MenuItemConstructorOptions {
 	if (entry.kind === "separator") {
 		return { type: "separator" };
 	}
@@ -89,17 +89,17 @@ const toTemplate = (
 		options.checked = entry.checked;
 	}
 	return { ...options, click: () => performAction(window, action) };
-};
+}
 
 /**
  * Makes a menu the app's native menu, acting on the given window. Only macOS
  * shows it: on Windows and Linux the renderer draws it in the title bar, and
  * `handleShortcut` stands in for its accelerators.
  */
-const installMenu = (
+function installMenu(
 	window: BrowserWindow,
 	menu: readonly MenuItemModel[],
-): void => {
+): void {
 	if (process.platform !== "darwin") {
 		Menu.setApplicationMenu(null);
 		return;
@@ -107,17 +107,17 @@ const installMenu = (
 	Menu.setApplicationMenu(
 		Menu.buildFromTemplate(menu.map((entry) => toTemplate(window, entry))),
 	);
-};
+}
 
 /**
  * Chooses the menu item whose accelerator a key press is, for a window
  * without a native menu. Returns whether there was one.
  */
-const handleShortcut = (
+function handleShortcut(
 	window: BrowserWindow,
 	menu: readonly MenuItemModel[],
 	press: KeyPress,
-): boolean => {
+): boolean {
 	const item = menuItems(menu).find(
 		(candidate) =>
 			candidate.enabled &&
@@ -129,6 +129,6 @@ const handleShortcut = (
 	}
 	performAction(window, item.action);
 	return true;
-};
+}
 
 export { activateMenuItem, handleShortcut, installMenu };

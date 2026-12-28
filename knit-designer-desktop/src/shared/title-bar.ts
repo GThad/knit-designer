@@ -3,7 +3,7 @@
  * native window controls are overlaid on it, in these colours; on macOS the
  * traffic lights sit at its left.
  */
-export const titleBar = {
+export const TITLE_BAR = {
 	height: 36,
 	color: "#e8e8e8",
 	symbolColor: "#333333",

@@ -43,7 +43,7 @@ const PURL_DOT = {
 };
 const UNKNOWN: Glyph = { text: { label: "?", y: MIDDLE, size: TEXT_SIZE } };
 
-const glyphs: Readonly<Record<ChartSymbol, Glyph>> = {
+const GLYPHS: Readonly<Record<ChartSymbol, Glyph>> = {
 	k: {},
 	p: { stroke: "M.28 .5L.72 .5" },
 	tk: { stroke: TWISTED },
@@ -81,4 +81,4 @@ const glyphs: Readonly<Record<ChartSymbol, Glyph>> = {
 	},
 };
 
-export { glyphs };
+export { GLYPHS };

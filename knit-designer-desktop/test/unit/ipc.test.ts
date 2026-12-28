@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { ipcChannels } from "../../src/shared/ipc.ts";
+import { IPC_CHANNELS } from "../../src/shared/ipc.ts";
 
-const namespacedChannel = /^[a-z]+:[a-z-]+$/u;
+const NAMESPACED_CHANNEL = /^[a-z]+:[a-z-]+$/u;
 
-describe("ipcChannels", () => {
+describe("IPC_CHANNELS", () => {
 	it("uses unique, namespaced channel names", () => {
-		const names = Object.values(ipcChannels);
+		const names = Object.values(IPC_CHANNELS);
 		expect(new Set(names).size).toBe(names.length);
 		for (const name of names) {
-			expect(name).toMatch(namespacedChannel);
+			expect(name).toMatch(NAMESPACED_CHANNEL);
 		}
 	});
 });

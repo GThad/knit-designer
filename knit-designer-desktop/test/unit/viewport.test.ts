@@ -7,23 +7,25 @@ import {
 	zoomAt,
 } from "../../src/renderer/chart/viewport.ts";
 
-const view = { width: 1000, height: 600 };
+const VIEW = { width: 1000, height: 600 };
 
 /** Where a chart point lands on screen. */
-const onScreen = (viewport: Viewport, x: number, y: number) => ({
-	x: x * viewport.scale + viewport.x,
-	y: y * viewport.scale + viewport.y,
-});
+function onScreen(viewport: Viewport, x: number, y: number) {
+	return {
+		x: x * viewport.scale + viewport.x,
+		y: y * viewport.scale + viewport.y,
+	};
+}
 
 describe("fitViewport", () => {
 	it("centres the content, as large as fits with padding", () => {
-		const viewport = fitViewport({ width: 476, height: 276 }, view);
+		const viewport = fitViewport({ width: 476, height: 276 }, VIEW);
 		expect(viewport.scale).toBe(2);
 		expect(onScreen(viewport, 238, 138)).toEqual({ x: 500, y: 300 });
 	});
 
 	it("shrinks content larger than the view", () => {
-		const viewport = fitViewport({ width: 1904, height: 100 }, view);
+		const viewport = fitViewport({ width: 1904, height: 100 }, VIEW);
 		expect(viewport.scale).toBe(0.5);
 	});
 });
@@ -48,7 +50,7 @@ describe("zoomAt", () => {
 describe("actualSize", () => {
 	it("goes to 100% around the view's centre", () => {
 		const start = { scale: 2.5, x: -100, y: 50 };
-		const actual = actualSize(start, view);
+		const actual = actualSize(start, VIEW);
 		expect(actual.scale).toBe(1);
 		const centre = { x: (500 - start.x) / 2.5, y: (300 - start.y) / 2.5 };
 		const after = onScreen(actual, centre.x, centre.y);

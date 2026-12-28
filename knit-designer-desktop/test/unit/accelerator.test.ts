@@ -5,14 +5,16 @@ import {
 	matchesAccelerator,
 } from "../../src/shared/accelerator.ts";
 
-const press = (key: string, modifiers: Partial<KeyPress> = {}): KeyPress => ({
-	key,
-	control: false,
-	meta: false,
-	shift: false,
-	alt: false,
-	...modifiers,
-});
+function press(key: string, modifiers: Partial<KeyPress> = {}): KeyPress {
+	return {
+		key,
+		control: false,
+		meta: false,
+		shift: false,
+		alt: false,
+		...modifiers,
+	};
+}
 
 describe("matchesAccelerator", () => {
 	it("reads CmdOrCtrl as Ctrl on Windows and Linux, Cmd on macOS", () => {

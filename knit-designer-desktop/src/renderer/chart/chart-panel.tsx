@@ -4,26 +4,27 @@ import { useWindowStore } from "../store.ts";
 import { ChartCanvas } from "./chart-canvas.tsx";
 import { chartPiece } from "./layout.ts";
 import { layOutScene, type Scene } from "./scene.ts";
+import { chartFabric } from "./symbols.ts";
 
-const text = { size: "Size" };
+const TEXT = { size: "Size" };
 
 /** The chart of every piece of a pattern, in one size. */
-const sceneOf = (pattern: Pattern, size: string | undefined): Scene => {
-	const resolved = resolve(pattern, size);
+function sceneOf(pattern: Pattern, size: string | undefined): Scene {
+	const chart = chartFabric(resolve(pattern, size));
 	return layOutScene(
-		resolved.pieces.map((piece) => {
+		chart.resolved.fabric.pieces.map((piece) => {
 			const segments = pattern.pieces[piece.index]?.segments ?? [];
 			return {
-				chart: chartPiece(piece),
+				chart: chartPiece(chart, piece),
 				title: piece.label,
 				segmentNames: segments.map((segment) => segment.label),
 			};
 		}),
 	);
-};
+}
 
 /** A read-only knitting chart of the open pattern. */
-export const ChartPanel = () => {
+export function ChartPanel() {
 	const pattern = useWindowStore((state) => state.pattern);
 	const sizes = pattern?.sizes ?? [];
 	const [size, setSize] = useState(sizes[0]?.slug);
@@ -42,7 +43,7 @@ export const ChartPanel = () => {
 		<div className="chart-panel">
 			{sizes.length > 0 && (
 				<div className="panel-toolbar">
-					<label htmlFor={sizeId}>{text.size}</label>
+					<label htmlFor={sizeId}>{TEXT.size}</label>
 					<select id={sizeId} onChange={chooseSize} value={size}>
 						{sizes.map((entry) => (
 							<option key={entry.slug} value={entry.slug}>
@@ -55,4 +56,4 @@ export const ChartPanel = () => {
 			{scene !== undefined && <ChartCanvas scene={scene} />}
 		</div>
 	);
-};
+}

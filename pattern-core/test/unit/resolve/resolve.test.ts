@@ -1,130 +1,74 @@
 import { describe, expect, it } from "vitest";
 import { type Pattern, resolve } from "../../../src/index.ts";
-import {
-	BIND_OFF,
-	CAST_ON,
-	EMPTY,
-	MC,
-	STOCKINETTE,
-	SWATCH,
-} from "../data/patterns.ts";
+import { BIND_OFF, STOCKINETTE } from "../data/swatch.ts";
+import { PIECE, SIZED_PATTERN } from "../data/values.ts";
+
+/** A swatch cast on to the sized pattern's `cast-on` formula: 42 stitches in size `s`, 46 in `m`. */
+const SIZED_SWATCH: Pattern = {
+	...SIZED_PATTERN,
+	yarns: [{ slug: "mc", label: "", color: "" }],
+	pieces: [
+		{
+			...PIECE,
+			segments: [
+				{
+					type: "castOn",
+					slug: "cast-on",
+					label: "",
+					rows: [
+						{
+							operations: [
+								{ stitch: "slip-knot", yarn: "mc" },
+								{
+									repeat: [{ stitch: "long-tail-cast-on", yarn: "mc" }],
+									times: { subtract: [{ formula: "cast-on" }, 1] },
+								},
+							],
+							short: false,
+						},
+					],
+				},
+				STOCKINETTE,
+				BIND_OFF,
+			],
+		},
+	],
+};
 
 describe("resolve", () => {
-	describe("a stockinette swatch", () => {
-		it("counts each segment's rows and the stitches it ends with", () => {
-			const pattern = SWATCH;
+	describe("a pattern in two sizes", () => {
+		it.each([
+			// 18 cm at 22 stitches per 4 in is 38.98, rounded to 40, plus 2.
+			["s", 42],
+			// 8 in at 22 stitches per 4 in is 44, plus 2.
+			["m", 46],
+		])("knits the fabric of size %s: %i stitches across", (size, stitches) => {
+			const resolved = resolve(SIZED_SWATCH, size);
 
-			const [piece] = resolve(pattern, undefined).pieces;
-
-			expect(piece?.segments).toEqual([
-				{ rows: 0, stitches: 4 },
-				{ rows: 2, stitches: 4 },
-				{ rows: 0, stitches: 0 },
+			expect(resolved.fabric.rows.map((row) => row.loops.length)).toEqual([
+				stitches,
+				stitches,
+				stitches,
+				stitches,
 			]);
 		});
 
-		it("counts its pattern rows", () => {
-			const pattern = SWATCH;
+		it.each([
+			["s", 168, 42],
+			["m", 184, 46],
+		])(
+			"joins and lays out every loop it knits in size %s",
+			(size, loops, stitches) => {
+				const resolved = resolve(SIZED_SWATCH, size);
 
-			const [piece] = resolve(pattern, undefined).pieces;
-
-			expect(piece?.patternRows).toBe(2);
-		});
-
-		it("lays the cast on loops out from left to right", () => {
-			const pattern = SWATCH;
-
-			const [castOn] = resolve(pattern, undefined).rows;
-
-			expect(castOn?.rightSideOrder.map((loop) => loop.x)).toEqual([
-				0, 1, 2, 3,
-			]);
-		});
-
-		it("numbers the pattern rows, and not the cast on or bind off", () => {
-			const pattern = SWATCH;
-
-			const { rows } = resolve(pattern, undefined);
-
-			expect(rows.map((row) => row.number)).toEqual([
-				undefined,
-				1,
-				2,
-				undefined,
-			]);
-		});
-
-		it("alternates sides, starting from the right side", () => {
-			const pattern = SWATCH;
-
-			const { rows } = resolve(pattern, undefined);
-
-			// The cast on row comes before the first row, so is on the other side.
-			expect(rows.map((row) => row.side)).toEqual(["ws", "rs", "ws", "rs"]);
-		});
-
-		it("stacks each row one level above the last", () => {
-			const pattern = SWATCH;
-
-			const { rows } = resolve(pattern, undefined);
-
-			expect(rows.map((row) => row.level)).toEqual([0, 1, 2, 3]);
-		});
-
-		it("places each loop over its parent", () => {
-			const pattern = SWATCH;
-
-			const [, firstRow] = resolve(pattern, undefined).rows;
-
-			expect(
-				firstRow?.created.map((loop) => {
-					const [parent] = loop.parents;
-					return parent?.kind === "loop" && parent.loop.x;
-				}),
-			).toEqual(firstRow?.created.map((loop) => loop.x));
-		});
-
-		it("puts the cast on loops along the bottom edge and the bound loops along the top", () => {
-			const pattern = SWATCH;
-
-			const [piece] = resolve(pattern, undefined).pieces;
-
-			expect({
-				bottom: piece?.edges.bottom.map((point) => point.x),
-				top: piece?.edges.top.map((point) => point.x),
-			}).toEqual({ bottom: [0, 1, 2, 3], top: [0, 1, 2, 3] });
-		});
-
-		it("gives every row an end on each side edge", () => {
-			const pattern = SWATCH;
-
-			const [piece] = resolve(pattern, undefined).pieces;
-
-			expect({
-				left: piece?.edges.left.map((point) => point.row),
-				right: piece?.edges.right.map((point) => point.row),
-			}).toEqual({ left: [0, 1, 2, 3], right: [0, 1, 2, 3] });
-		});
-	});
-
-	describe("a stockinette swatch whose first row is on the wrong side", () => {
-		it("alternates sides, starting from the wrong side", () => {
-			const pattern: Pattern = {
-				...EMPTY,
-				yarns: [MC],
-				pieces: [
-					{
-						slug: "swatch",
-						label: "",
-						firstRow: "ws",
-						segments: [CAST_ON, STOCKINETTE, BIND_OFF],
-					},
-				],
-			};
-
-			const { rows } = resolve(pattern, undefined);
-
-			expect(rows.map((row) => row.side)).toEqual(["rs", "ws", "rs", "ws"]);
-		});
+				// 4 rows of the same number of stitches, the cast on's along the
+				// bottom and the bind off's along the top.
+				expect({
+					laidOut: resolved.layout.loops.length,
+					bottom: resolved.joins.edges[0]?.bottom.length,
+					top: resolved.joins.edges[0]?.top.length,
+				}).toEqual({ laidOut: loops, bottom: stitches, top: stitches });
+			},
+		);
 	});
 });

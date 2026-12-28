@@ -7,46 +7,49 @@ import {
 	dialog,
 	ipcMain,
 } from "electron";
-import { ipcChannels, type WindowState } from "../shared/ipc.ts";
+import { IPC_CHANNELS, type WindowState } from "../shared/ipc.ts";
 import { buildMenu, type MenuItemModel } from "../shared/menu.ts";
-import { titleBar } from "../shared/title-bar.ts";
+import { TITLE_BAR } from "../shared/title-bar.ts";
 import { isWorkspaceId } from "../shared/workspaces.ts";
-import { exampleDocument } from "./example-document.ts";
+import { EXAMPLE_DOCUMENT } from "./example-document.ts";
 import { activateMenuItem, handleShortcut, installMenu } from "./menu.ts";
 
-const windowSize = { width: 1280, height: 800, minWidth: 720, minHeight: 480 };
+const WINDOW_SIZE = { width: 1280, height: 800, minWidth: 720, minHeight: 480 };
 
 /**
  * The renderer draws the title bar. macOS keeps its traffic lights; Windows
  * and Linux overlay their window controls on the bar's right.
  */
-const titleBarOptions = (): BrowserWindowConstructorOptions => {
+function titleBarOptions(): BrowserWindowConstructorOptions {
 	if (process.platform === "darwin") {
 		return {
 			titleBarStyle: "hidden",
-			trafficLightPosition: titleBar.trafficLights,
+			trafficLightPosition: TITLE_BAR.trafficLights,
 		};
 	}
 	return {
 		titleBarStyle: "hidden",
 		titleBarOverlay: {
-			color: titleBar.color,
-			symbolColor: titleBar.symbolColor,
-			height: titleBar.height,
+			color: TITLE_BAR.color,
+			symbolColor: TITLE_BAR.symbolColor,
+			height: TITLE_BAR.height,
 		},
 	};
-};
+}
 
-const isWindowState = (value: unknown): value is WindowState =>
-	typeof value === "object" &&
-	value !== null &&
-	"workspace" in value &&
-	isWorkspaceId(value.workspace);
+function isWindowState(value: unknown): value is WindowState {
+	return (
+		typeof value === "object" &&
+		value !== null &&
+		"workspace" in value &&
+		isWorkspaceId(value.workspace)
+	);
+}
 
-const createWindow = (): BrowserWindow => {
+function createWindow(): BrowserWindow {
 	const window = new BrowserWindow({
-		...windowSize,
-		title: exampleDocument.fileName,
+		...WINDOW_SIZE,
+		title: EXAMPLE_DOCUMENT.fileName,
 		show: false,
 		...titleBarOptions(),
 		webPreferences: {
@@ -69,21 +72,22 @@ const createWindow = (): BrowserWindow => {
 		event.preventDefault();
 	});
 	return window;
-};
+}
 
 /** Keeps the window's menu in step with what the renderer shows. */
-const serveMenu = (window: BrowserWindow): void => {
+function serveMenu(window: BrowserWindow): void {
 	const developer = !app.isPackaged;
-	const menuFor = (state: WindowState): readonly MenuItemModel[] =>
-		buildMenu({
+	function menuFor(state: WindowState): readonly MenuItemModel[] {
+		return buildMenu({
 			platform: process.platform,
 			workspace: state.workspace,
 			developer,
 		});
+	}
 	let menu = menuFor({ workspace: "example" });
 	installMenu(window, menu);
 
-	ipcMain.handle(ipcChannels.getMenu, () => menu);
+	ipcMain.handle(IPC_CHANNELS.getMenu, () => menu);
 	window.webContents.on("before-input-event", (event, input) => {
 		if (
 			process.platform !== "darwin" &&
@@ -93,24 +97,24 @@ const serveMenu = (window: BrowserWindow): void => {
 			event.preventDefault();
 		}
 	});
-	ipcMain.on(ipcChannels.activateMenuItem, (_event, id: unknown) => {
+	ipcMain.on(IPC_CHANNELS.activateMenuItem, (_event, id: unknown) => {
 		if (typeof id === "string") {
 			activateMenuItem(window, menu, id);
 		}
 	});
-	ipcMain.on(ipcChannels.setWindowState, (_event, state: unknown) => {
+	ipcMain.on(IPC_CHANNELS.setWindowState, (_event, state: unknown) => {
 		if (isWindowState(state)) {
 			menu = menuFor(state);
 			installMenu(window, menu);
-			window.webContents.send(ipcChannels.menuChanged, menu);
+			window.webContents.send(IPC_CHANNELS.menuChanged, menu);
 		}
 	});
-};
+}
 
 /** A window showing one pattern, with the menu that acts on it. */
-const openPatternWindow = async (): Promise<void> => {
+async function openPatternWindow(): Promise<void> {
 	const window = createWindow();
-	ipcMain.handle(ipcChannels.getDocument, () => exampleDocument);
+	ipcMain.handle(IPC_CHANNELS.getDocument, () => EXAMPLE_DOCUMENT);
 	serveMenu(window);
 
 	if (MAIN_WINDOW_VITE_DEV_SERVER_URL) {
@@ -123,7 +127,7 @@ const openPatternWindow = async (): Promise<void> => {
 			`.vite/renderer/${MAIN_WINDOW_VITE_NAME}/index.html`,
 		),
 	);
-};
+}
 
 app.on("window-all-closed", () => {
 	app.quit();

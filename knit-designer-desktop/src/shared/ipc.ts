@@ -2,7 +2,7 @@ import type { MenuItemModel } from "./menu.ts";
 import type { WorkspaceId } from "./workspaces.ts";
 
 /** IPC channel names, shared by the main process, preload and renderer. */
-export const ipcChannels = {
+export const IPC_CHANNELS = {
 	/** Renderer asks for the document its window shows. */
 	getDocument: "document:get",
 	/** Renderer asks for the menu, to draw it in the title bar. */

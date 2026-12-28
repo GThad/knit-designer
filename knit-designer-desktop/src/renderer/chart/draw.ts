@@ -1,12 +1,12 @@
-import { glyphs } from "./glyphs.ts";
+import { GLYPHS } from "./glyphs.ts";
 import type { ChartLine } from "./layout.ts";
-import { CELL, labelOffsets, type PlacedChart, type Scene } from "./scene.ts";
+import { CELL, LABEL_OFFSETS, type PlacedChart, type Scene } from "./scene.ts";
 import { type Size, type Viewport, visibleArea } from "./viewport.ts";
 
 // Draws the chart scene on a canvas, only what is in view. Everything is
 // drawn in chart units under the viewport's transform.
 
-const colors = {
+const COLORS = {
 	background: "#f6f6f6",
 	cell: "#ffffff",
 	noStitch: "#8a8680",
@@ -43,21 +43,24 @@ interface Run {
 }
 
 /** The cells of a run that fall between `from` and `to`. */
-const spanInView = (run: Run, from: number, to: number): Span => ({
-	first: Math.max(0, Math.floor((from - run.start) / run.size)),
-	last: Math.min(run.count - 1, Math.floor((to - run.start) / run.size)),
-});
+function spanInView(run: Run, from: number, to: number): Span {
+	return {
+		first: Math.max(0, Math.floor((from - run.start) / run.size)),
+		last: Math.min(run.count - 1, Math.floor((to - run.start) / run.size)),
+	};
+}
 
-const lineTop = (placed: PlacedChart, index: number): number =>
-	placed.top + (placed.chart.lines.length - 1 - index) * CELL;
+function lineTop(placed: PlacedChart, index: number): number {
+	return placed.top + (placed.chart.lines.length - 1 - index) * CELL;
+}
 
-const drawGlyph = (
+function drawGlyph(
 	context: CanvasRenderingContext2D,
-	symbol: keyof typeof glyphs,
+	symbol: keyof typeof GLYPHS,
 	x: number,
 	y: number,
-): void => {
-	const glyph = glyphs[symbol];
+): void {
+	const glyph = GLYPHS[symbol];
 	context.save();
 	context.translate(x, y);
 	context.scale(CELL, CELL);
@@ -73,7 +76,7 @@ const drawGlyph = (
 		context.fillText(glyph.text.label, 1 / 2, glyph.text.y);
 	}
 	context.restore();
-};
+}
 
 interface LineView {
 	readonly top: number;
@@ -81,14 +84,14 @@ interface LineView {
 	readonly glyphsShown: boolean;
 }
 
-const drawLine = (
+function drawLine(
 	context: CanvasRenderingContext2D,
 	placed: PlacedChart,
 	line: ChartLine,
 	{ top, columns, glyphsShown }: LineView,
-): void => {
+): void {
 	const { left } = placed;
-	context.fillStyle = colors.noStitch;
+	context.fillStyle = COLORS.noStitch;
 	context.fillRect(
 		left + columns.first * CELL,
 		top,
@@ -98,25 +101,25 @@ const drawLine = (
 	const shown = line.cells.filter(
 		(cell) => cell.column >= columns.first && cell.column <= columns.last,
 	);
-	context.fillStyle = colors.cell;
+	context.fillStyle = COLORS.cell;
 	for (const cell of shown) {
 		context.fillRect(left + cell.column * CELL, top, CELL, CELL);
 	}
 	if (!glyphsShown) {
 		return;
 	}
-	context.fillStyle = colors.ink;
+	context.fillStyle = COLORS.ink;
 	for (const cell of shown) {
 		drawGlyph(context, cell.symbol, left + cell.column * CELL, top);
 	}
-};
+}
 
-const drawGrid = (
+function drawGrid(
 	context: CanvasRenderingContext2D,
 	placed: PlacedChart,
 	lines: Span,
 	columns: Span,
-): void => {
+): void {
 	const left = placed.left + columns.first * CELL;
 	const right = placed.left + (columns.last + 1) * CELL;
 	const top = lineTop(placed, lines.last);
@@ -131,16 +134,16 @@ const drawGrid = (
 		context.moveTo(left, y);
 		context.lineTo(right, y);
 	}
-	context.strokeStyle = colors.grid;
+	context.strokeStyle = COLORS.grid;
 	context.lineWidth = GRID_WIDTH;
 	context.stroke();
-};
+}
 
-const drawLabels = (
+function drawLabels(
 	context: CanvasRenderingContext2D,
 	placed: PlacedChart,
 	lines: Span,
-): void => {
+): void {
 	const { left, chart } = placed;
 	const right = left + chart.width * CELL;
 	context.font = `${LABEL_SIZE}px ${FONT}`;
@@ -150,15 +153,15 @@ const drawLabels = (
 		const top = lineTop(placed, index);
 		if (labels !== undefined) {
 			const middle = top + CELL / 2;
-			context.fillStyle = colors.muted;
+			context.fillStyle = COLORS.muted;
 			context.textAlign = "right";
-			context.fillText(labels.left, left - labelOffsets.rowNumbers, middle);
+			context.fillText(labels.left, left - LABEL_OFFSETS.rowNumbers, middle);
 			context.textAlign = "left";
-			context.fillText(labels.right, right + labelOffsets.rowNumbers, middle);
-			context.fillStyle = colors.ink;
+			context.fillText(labels.right, right + LABEL_OFFSETS.rowNumbers, middle);
+			context.fillStyle = COLORS.ink;
 			context.fillText(
 				labels.segments,
-				right + labelOffsets.segmentNames,
+				right + LABEL_OFFSETS.segmentNames,
 				middle,
 			);
 		}
@@ -166,25 +169,25 @@ const drawLabels = (
 			context.beginPath();
 			context.moveTo(left, top + CELL);
 			context.lineTo(right, top + CELL);
-			context.strokeStyle = colors.ink;
+			context.strokeStyle = COLORS.ink;
 			context.lineWidth = SEPARATOR_WIDTH;
 			context.stroke();
 		}
 	}
-};
+}
 
 /** The title above the grid, and column numbers below it, counted from the right. */
-const drawFrame = (
+function drawFrame(
 	context: CanvasRenderingContext2D,
 	placed: PlacedChart,
-): void => {
+): void {
 	const { left, top, chart } = placed;
-	context.fillStyle = colors.ink;
+	context.fillStyle = COLORS.ink;
 	context.textAlign = "left";
 	context.textBaseline = "alphabetic";
 	context.font = `600 ${TITLE_SIZE}px ${FONT}`;
 	context.fillText(placed.title, left, top - TITLE_GAP);
-	context.fillStyle = colors.muted;
+	context.fillStyle = COLORS.muted;
 	context.textAlign = "center";
 	context.font = `${LABEL_SIZE}px ${FONT}`;
 	const below = top + chart.lines.length * CELL + COLUMN_NUMBERS_GAP;
@@ -194,17 +197,17 @@ const drawFrame = (
 			context.fillText(String(number), left + (column + 1 / 2) * CELL, below);
 		}
 	}
-};
+}
 
 /** How far labels reach past a grid's sides. */
 const REACH = { left: 56, right: 220 };
 
-const drawChart = (
+function drawChart(
 	context: CanvasRenderingContext2D,
 	placed: PlacedChart,
 	area: Area,
 	scale: number,
-): void => {
+): void {
 	const { chart } = placed;
 	const gridRight = placed.left + chart.width * CELL;
 	if (
@@ -229,7 +232,7 @@ const drawChart = (
 	if (lines.first <= lines.last && columns.first <= columns.last) {
 		context.lineCap = "round";
 		context.lineJoin = "round";
-		context.strokeStyle = colors.ink;
+		context.strokeStyle = COLORS.ink;
 		const glyphsShown = CELL * scale >= MIN_GLYPH_CELL;
 		for (let index = lines.first; index <= lines.last; index += 1) {
 			const line = chart.lines[index];
@@ -247,7 +250,7 @@ const drawChart = (
 		drawLabels(context, placed, lines);
 		drawFrame(context, placed);
 	}
-};
+}
 
 /** Where the scene is drawn: through a viewport, on a canvas of a size. */
 interface Frame {
@@ -259,13 +262,13 @@ interface Frame {
 }
 
 /** Draws what of the scene is in view. */
-const drawScene = (
+function drawScene(
 	context: CanvasRenderingContext2D,
 	scene: Scene,
 	{ viewport, view, pixelRatio }: Frame,
-): void => {
+): void {
 	context.setTransform(1, 0, 0, 1, 0, 0);
-	context.fillStyle = colors.background;
+	context.fillStyle = COLORS.background;
 	context.fillRect(0, 0, view.width * pixelRatio, view.height * pixelRatio);
 	const { scale } = viewport;
 	context.setTransform(
@@ -280,6 +283,6 @@ const drawScene = (
 	for (const placed of scene.charts) {
 		drawChart(context, placed, area, scale);
 	}
-};
+}
 
 export { drawScene };

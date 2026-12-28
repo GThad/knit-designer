@@ -1,9 +1,6 @@
-import type {
-	Loop,
-	ResolvedPiece,
-	ResolvedRow,
-} from "@knit-designer/pattern-core";
+import type { FabricPiece, FabricRow } from "@knit-designer/pattern-core";
 import {
+	type ChartFabric,
 	type ChartSymbol,
 	parentLoops,
 	strandOf,
@@ -24,39 +21,41 @@ interface ChartCell {
 interface ChartLine {
 	readonly level: number;
 	/** The rows worked at this level: one, or several side by side. */
-	readonly rows: readonly ResolvedRow[];
+	readonly rows: readonly FabricRow[];
 	readonly cells: readonly ChartCell[];
 }
 
 interface PieceChart {
-	readonly piece: ResolvedPiece;
+	readonly piece: FabricPiece;
 	/** Columns, from the leftmost stitch to the rightmost. */
 	readonly width: number;
 	/** Bottom line first. */
 	readonly lines: readonly ChartLine[];
 }
 
-/** Where each loop sits, in columns, and each row's loops. */
+/** Where each loop sits, in columns, and each row's loops, by loop id and row index. */
 interface Columns {
-	readonly ofLoop: Map<Loop, number>;
-	readonly ofRow: Map<ResolvedRow, Map<Loop, number>>;
+	readonly ofLoop: Map<number, number>;
+	readonly ofRow: Map<number, Map<number, number>>;
 	/** Loops a row made and bound off in the same row, so not on its needle. */
-	readonly lost: Map<ResolvedRow, Loop[]>;
+	readonly lost: Map<number, number[]>;
 }
 
-const average = (values: readonly number[]): number =>
-	values.reduce((sum, value) => sum + value, 0) / values.length;
+function average(values: readonly number[]): number {
+	return values.reduce((sum, value) => sum + value, 0) / values.length;
+}
 
 /** Where a loop's row would put it, from its parents' columns; undefined if they have none. */
-const wantedColumn = (
-	loop: Loop,
-	row: ResolvedRow,
-	ofLoop: ReadonlyMap<Loop, number>,
-): number | undefined => {
-	if (loop.row !== row.index) {
+function wantedColumn(
+	chart: ChartFabric,
+	loop: number,
+	row: FabricRow,
+	ofLoop: ReadonlyMap<number, number>,
+): number | undefined {
+	if (chart.resolved.fabric.loops[loop]?.row !== row.index) {
 		return ofLoop.get(loop);
 	}
-	const placed = parentLoops(loop).flatMap((parent) => {
+	const placed = parentLoops(chart, loop).flatMap((parent) => {
 		const column = ofLoop.get(parent);
 		if (column === undefined) {
 			return [];
@@ -66,24 +65,29 @@ const wantedColumn = (
 	if (placed.length > 0) {
 		return topOf(placed, row);
 	}
-	const [before, after] = strandOf(loop)?.between ?? [];
-	const beforeColumn = before && ofLoop.get(before);
-	const afterColumn = after && ofLoop.get(after);
+	const [before, after] = strandOf(chart, loop)?.between ?? [null, null];
+	if (before === null || after === null) {
+		return undefined;
+	}
+	const beforeColumn = ofLoop.get(before);
+	const afterColumn = ofLoop.get(after);
 	if (beforeColumn === undefined || afterColumn === undefined) {
 		return undefined;
 	}
 	return (beforeColumn + afterColumn) / 2;
-};
+}
 
 /** Places a row's lost loops over a parent, or past the row's end. */
-const placeLost = (row: ResolvedRow, columns: Columns): void => {
+function placeLost(chart: ChartFabric, row: FabricRow, columns: Columns): void {
 	const { ofLoop } = columns;
-	const ofRow = columns.ofRow.get(row) ?? new Map<Loop, number>();
+	const ofRow = columns.ofRow.get(row.index) ?? new Map<number, number>();
 	const used = [...ofRow.values()];
-	const lost = row.created.filter((loop) => !ofRow.has(loop));
-	columns.lost.set(row, lost);
+	const lost = row.loops.filter((loop) => !ofRow.has(loop));
+	columns.lost.set(row.index, lost);
 	for (const [step, loop] of lost.toReversed().entries()) {
-		const parent = parentLoops(loop).find((candidate) => ofLoop.has(candidate));
+		const parent = parentLoops(chart, loop).find((candidate) =>
+			ofLoop.has(candidate),
+		);
 		let column = Math.min(...used, 1) - step - 1;
 		if (parent !== undefined) {
 			column = ofLoop.get(parent) ?? column;
@@ -93,22 +97,23 @@ const placeLost = (row: ResolvedRow, columns: Columns): void => {
 		ofLoop.set(loop, column);
 		ofRow.set(loop, column);
 	}
-};
+}
 
 /**
  * Gives every loop a column. Each row is contiguous, shifted to sit as well
  * as it can over the columns of the loops it was made from.
  */
-const placeColumns = (piece: ResolvedPiece): Columns => {
+function placeColumns(chart: ChartFabric, rows: readonly FabricRow[]): Columns {
 	const columns: Columns = {
 		ofLoop: new Map(),
 		ofRow: new Map(),
 		lost: new Map(),
 	};
-	for (const row of piece.rows) {
+	const { loops } = chart.resolved.fabric;
+	for (const row of rows) {
 		const order = row.rightSideOrder;
 		const offsets = order.flatMap((loop, index) => {
-			const wanted = wantedColumn(loop, row, columns.ofLoop);
+			const wanted = wantedColumn(chart, loop, row, columns.ofLoop);
 			if (wanted === undefined) {
 				return [];
 			}
@@ -118,64 +123,76 @@ const placeColumns = (piece: ResolvedPiece): Columns => {
 		if (offsets.length > 0) {
 			offset = Math.round(average(offsets));
 		}
-		const ofRow = new Map<Loop, number>();
+		const ofRow = new Map<number, number>();
 		for (const [index, loop] of order.entries()) {
 			ofRow.set(loop, offset + index);
-			if (loop.row === row.index) {
+			if (loops[loop]?.row === row.index) {
 				columns.ofLoop.set(loop, offset + index);
 			}
 		}
-		columns.ofRow.set(row, ofRow);
-		placeLost(row, columns);
+		columns.ofRow.set(row.index, ofRow);
+		placeLost(chart, row, columns);
 	}
 	return columns;
-};
+}
 
 interface PlacedCell extends Omit<ChartCell, "column"> {
 	readonly column: number | undefined;
 }
 
-const rowCells = (row: ResolvedRow, columns: Columns): PlacedCell[] => {
+function rowCells(
+	chart: ChartFabric,
+	row: FabricRow,
+	columns: Columns,
+): PlacedCell[] {
+	const { fabric, trace } = chart.resolved;
 	if (row.segmentType === "bindOff") {
-		return row.consumed.map((loop) => ({
+		return (trace.rows[row.index]?.consumed ?? []).map((loop) => ({
 			column: columns.ofLoop.get(loop),
 			symbol: "bo",
 			yarn: undefined,
 		}));
 	}
-	const ofRow = columns.ofRow.get(row);
+	const ofRow = columns.ofRow.get(row.index);
 	const shown = row.rightSideOrder.flatMap((loop) => {
-		const symbol = symbolOf(loop, row);
+		const symbol = symbolOf(chart, loop, row);
 		if (symbol === undefined) {
 			return [];
 		}
-		return [{ column: ofRow?.get(loop), symbol, yarn: loop.yarn }];
+		return [
+			{ column: ofRow?.get(loop), symbol, yarn: fabric.loops[loop]?.yarn },
+		];
 	});
-	const lost = (columns.lost.get(row) ?? []).map(
+	const lost = (columns.lost.get(row.index) ?? []).map(
 		(loop): PlacedCell => ({
 			column: ofRow?.get(loop),
 			symbol: "bo",
-			yarn: loop.yarn,
+			yarn: fabric.loops[loop]?.yarn,
 		}),
 	);
 	return [...shown, ...lost];
-};
+}
 
 /** Lays out a piece's chart. Cast on and pick up rows are not shown. */
-const chartPiece = (piece: ResolvedPiece): PieceChart => {
-	const columns = placeColumns(piece);
-	const shown = piece.rows.filter(
+function chartPiece(chart: ChartFabric, piece: FabricPiece): PieceChart {
+	const { fabric, layout } = chart.resolved;
+	const rows = piece.rows.flatMap((index) => fabric.rows[index] ?? []);
+	const columns = placeColumns(chart, rows);
+	const shown = rows.filter(
 		(row) => row.segmentType !== "castOn" && row.segmentType !== "pickUp",
 	);
-	const levels = [...new Set(shown.map((row) => row.level))].toSorted(
+	function levelOf(row: FabricRow): number {
+		return layout.rows[row.index] ?? 0;
+	}
+	const levels = [...new Set(shown.map(levelOf))].toSorted(
 		(first, second) => first - second,
 	);
 	const placed = levels.map((level) => {
-		const rows = shown.filter((row) => row.level === level);
+		const atLevel = shown.filter((row) => levelOf(row) === level);
 		return {
 			level,
-			rows,
-			cells: rows.flatMap((row) => rowCells(row, columns)),
+			rows: atLevel,
+			cells: atLevel.flatMap((row) => rowCells(chart, row, columns)),
 		};
 	});
 	const all = placed.flatMap((line) =>
@@ -200,7 +217,7 @@ const chartPiece = (piece: ResolvedPiece): PieceChart => {
 		}),
 	}));
 	return { piece, width: Math.max(...all) - least + 1, lines };
-};
+}
 
 export type { ChartLine, PieceChart };
 export { chartPiece };

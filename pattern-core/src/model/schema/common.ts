@@ -16,28 +16,101 @@ import Type from "typebox";
  */
 export const CLOSED = { additionalProperties: false } as const;
 
+// Every value has bounds: the least and most its meaning allows, and a most
+// far beyond any real pattern's but small enough for code to handle safely.
+// The file as a whole has no size limit.
+
 /** The regular expression every slug matches. */
-export const SLUG_PATTERN = "^[a-z0-9]+(-[a-z0-9]+)*$";
+export const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
+
+/** The most characters (Unicode code points) a slug has. */
+export const MAX_SLUG_LENGTH = 500;
 
 /**
  * A slug: an identifier of lowercase ASCII letters and digits, in groups
- * separated by `-`.
+ * separated by `-`, of at most {@link MAX_SLUG_LENGTH} characters.
  */
-export const SLUG = Type.String({ pattern: SLUG_PATTERN });
+export const SLUG = Type.String({
+	pattern: SLUG_REGEX.source,
+	maxLength: MAX_SLUG_LENGTH,
+});
 
-/** A side of the fabric: the right side (`rs`) or the wrong side (`ws`). */
-export const SIDE = Type.Enum(["rs", "ws"]);
+/** The most entries a list of a pattern's parts or a record has. */
+export const MAX_LIST_LENGTH = 1000;
 
-/** A label: any text, for people; empty when there is none. */
-export const LABEL = Type.String();
+/**
+ * The most entries a list of instructions has: a segment's rows, a row's
+ * operations and a repeat's entries, which can write out every row or
+ * stitch of a large piece.
+ */
+export const MAX_INSTRUCTION_LIST_LENGTH = 10_000;
+
+/** Schema options for a list of a pattern's parts, such as its sizes or pieces. */
+export const LIST = { maxItems: MAX_LIST_LENGTH } as const;
+
+/** Schema options for a list of instructions. */
+export const INSTRUCTION_LIST = {
+	maxItems: MAX_INSTRUCTION_LIST_LENGTH,
+} as const;
+
+/**
+ * Schema options for a record keyed by slugs, such as a size's
+ * measurements: closed, with at most {@link MAX_LIST_LENGTH} entries. A
+ * record's schema checks its keys only against the slug's pattern, so
+ * `propertyNames` checks their length too.
+ */
+export const RECORD = {
+	...CLOSED,
+	propertyNames: SLUG,
+	maxProperties: MAX_LIST_LENGTH,
+} as const;
+
+/** The sides of the fabric: the right side (`rs`) and the wrong side (`ws`). */
+export const SIDES = ["rs", "ws"] as const;
+
+/** A side of the fabric: one of the {@link SIDES}. */
+export const SIDE = Type.Enum(SIDES);
+
+/** The units a length can be in. */
+export const LENGTH_UNITS = ["mm", "cm", "in"] as const;
+
+/** The most characters (Unicode code points) a label has. */
+export const MAX_LABEL_LENGTH = 2000;
+
+/**
+ * A label: any text, for people, of at most {@link MAX_LABEL_LENGTH}
+ * characters; empty when there is none.
+ */
+export const LABEL = Type.String({ maxLength: MAX_LABEL_LENGTH });
+
+/**
+ * The least a positive amount can be: a length, the stitches or rows of a
+ * gauge, or the multiple a value is rounded to. A smaller one is no use to
+ * a knitter, so is a mistake.
+ */
+export const MIN_AMOUNT = 0.01;
+
+/** The most a positive amount can be. */
+export const MAX_AMOUNT = 100_000;
+
+/** A positive amount, from {@link MIN_AMOUNT} to {@link MAX_AMOUNT}. */
+export const AMOUNT = Type.Number({ minimum: MIN_AMOUNT, maximum: MAX_AMOUNT });
 
 /** The definitions every part of the format uses: a named definition and a length. */
 export const COMMON_DEFINITIONS = {
-	definition: Type.Object({ slug: SLUG, label: LABEL }, CLOSED),
+	definition: Type.Object(
+		{
+			/** The slug the rest of the pattern refers to it by. */
+			slug: SLUG,
+			/** Its name, for people; empty when it has none. */
+			label: LABEL,
+		},
+		CLOSED,
+	),
 	length: Type.Object(
 		{
-			value: Type.Number({ exclusiveMinimum: 0 }),
-			unit: Type.Enum(["mm", "cm", "in"]),
+			value: AMOUNT,
+			unit: Type.Enum(LENGTH_UNITS),
 		},
 		CLOSED,
 	),

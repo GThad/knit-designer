@@ -8,27 +8,27 @@ import {
 import { formatAccelerator } from "../../shared/accelerator.ts";
 import type { MenuItem, MenuItemModel } from "../../shared/menu.ts";
 
-const symbols = { submenu: "›" };
+const SYMBOLS = { submenu: "›" };
 
 /** Calls back with the `data-id` of the element clicked. */
 type ChooseHandler = (event: MouseEvent<HTMLButtonElement>) => void;
 
-const Shortcut = ({ item }: { readonly item: MenuItem }) => {
+function Shortcut({ item }: { readonly item: MenuItem }) {
 	if (item.accelerator === undefined) {
 		return null;
 	}
 	return (
 		<span className="menu-shortcut">{formatAccelerator(item.accelerator)}</span>
 	);
-};
+}
 
-const ItemButton = ({
+function ItemButton({
 	item,
 	onChoose,
 }: {
 	readonly item: MenuItem;
 	readonly onChoose: ChooseHandler;
-}) => {
+}) {
 	if (item.checked !== undefined) {
 		return (
 			<button
@@ -61,66 +61,68 @@ const ItemButton = ({
 			<Shortcut item={item} />
 		</button>
 	);
-};
+}
 
 /** The items of one menu, drawn as a dropdown; submenus open on hover. */
-const MenuList = ({
+function MenuList({
 	items,
 	onChoose,
 }: {
 	readonly items: readonly MenuItemModel[];
 	readonly onChoose: ChooseHandler;
-}) => (
-	<div className="menu-list" role="menu">
-		{items.map((entry, index) => {
-			if (entry.kind === "separator") {
-				// biome-ignore lint/suspicious/noArrayIndexKey: a separator has no identity but its place.
-				return <hr className="menu-separator" key={index} />;
-			}
-			if (entry.kind === "item") {
-				return <ItemButton item={entry} key={entry.id} onChoose={onChoose} />;
-			}
-			return (
-				<div className="menu-submenu" key={entry.label}>
-					<button
-						aria-haspopup="menu"
-						className="menu-entry"
-						role="menuitem"
-						type="button"
-					>
-						<span className="menu-check" />
-						{entry.label}
-						<span className="menu-shortcut">{symbols.submenu}</span>
-					</button>
-					<MenuList items={entry.items} onChoose={onChoose} />
-				</div>
-			);
-		})}
-	</div>
-);
+}) {
+	return (
+		<div className="menu-list" role="menu">
+			{items.map((entry, index) => {
+				if (entry.kind === "separator") {
+					// biome-ignore lint/suspicious/noArrayIndexKey: a separator has no identity but its place.
+					return <hr className="menu-separator" key={index} />;
+				}
+				if (entry.kind === "item") {
+					return <ItemButton item={entry} key={entry.id} onChoose={onChoose} />;
+				}
+				return (
+					<div className="menu-submenu" key={entry.label}>
+						<button
+							aria-haspopup="menu"
+							className="menu-entry"
+							role="menuitem"
+							type="button"
+						>
+							<span className="menu-check" />
+							{entry.label}
+							<span className="menu-shortcut">{SYMBOLS.submenu}</span>
+						</button>
+						<MenuList items={entry.items} onChoose={onChoose} />
+					</div>
+				);
+			})}
+		</div>
+	);
+}
 
 /** Closes an open menu on a click outside it, Escape, or the window losing focus. */
-const useDismiss = (
+function useDismiss(
 	open: boolean,
 	bar: React.RefObject<HTMLElement | null>,
 	close: () => void,
-): void => {
+): void {
 	useEffect(() => {
 		if (!open) {
 			return;
 		}
-		const closeOutside = (event: PointerEvent) => {
+		function closeOutside(event: PointerEvent): void {
 			const inside =
 				event.target instanceof Node && bar.current?.contains(event.target);
 			if (inside !== true) {
 				close();
 			}
-		};
-		const closeOnEscape = (event: KeyboardEvent) => {
+		}
+		function closeOnEscape(event: KeyboardEvent): void {
 			if (event.key === "Escape") {
 				close();
 			}
-		};
+		}
 		globalThis.addEventListener("pointerdown", closeOutside);
 		globalThis.addEventListener("keydown", closeOnEscape);
 		globalThis.addEventListener("blur", close);
@@ -130,10 +132,10 @@ const useDismiss = (
 			globalThis.removeEventListener("blur", close);
 		};
 	}, [open, bar, close]);
-};
+}
 
 /** The menu as the main process last sent it. */
-const useMenu = (): readonly MenuItemModel[] => {
+function useMenu(): readonly MenuItemModel[] {
 	const [menu, setMenu] = useState<readonly MenuItemModel[]>([]);
 	useEffect(() => {
 		globalThis.knit.getMenu().then(setMenu, () => {
@@ -142,13 +144,13 @@ const useMenu = (): readonly MenuItemModel[] => {
 		return globalThis.knit.onMenuChanged(setMenu);
 	}, []);
 	return menu;
-};
+}
 
 /**
  * The menu, drawn in the title bar on Windows and Linux, where the window has
  * no native menu bar. The main process defines it and carries out choices.
  */
-export const MenuBar = () => {
+export function MenuBar() {
 	const menu = useMenu();
 	const [open, setOpen] = useState<string | undefined>(undefined);
 	const bar = useRef<HTMLDivElement>(null);
@@ -211,4 +213,4 @@ export const MenuBar = () => {
 			})}
 		</div>
 	);
-};
+}

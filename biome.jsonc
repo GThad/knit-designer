@@ -8,8 +8,21 @@
 	"files": {
 		// The example files are in the pattern format's own layout, which
 		// write() must reproduce byte for byte, not in Biome's.
-		"includes": ["**", "!pattern-core/test/unit/data/example-files"]
+		// The project and types domains make Biome's scanner walk the root
+		// node_modules for dependencies, .gitignore notwithstanding. pnpm
+		// creates and removes a lock in .pnpm-task-run-state-v1 for each
+		// pnpm run, so Biome in one run fails when another run removes the
+		// lock mid-scan. The force-ignore (!!) keeps the scanner out of it;
+		// the * keeps it out when a pnpm update changes the -v1 suffix.
+		"includes": [
+			"**",
+			"!pattern-core/test/unit/data/example-files",
+			"!!node_modules/.pnpm-task-run-state-*"
+		]
 	},
+	// Rules no built-in rule covers. noTodoComments: deferred work goes in a
+	// GitHub issue, not a comment that the next change copies.
+	"plugins": ["./scripts/biome-plugins/src/no-todo-comments.ts"],
 	"markdown": {
 		// Starlight pages start with YAML frontmatter. Without this, Biome
 		// formats it as Markdown and flattens its nested keys.
@@ -48,10 +61,47 @@
 			"performance": "error",
 			"security": "error",
 			"style": "error",
-			"suspicious": "error"
+			"suspicious": "error",
+			// Named functions are function declarations, and arrow functions
+			// are kept for callbacks and other inline functions. That makes
+			// every module-level const a value, not a function, so
+			// useNamingConvention can require CONSTANT_CASE for them all.
+			// This is the one nursery rule turned on, because no stable rule
+			// checks function style. The lockfile holds Biome's version, so
+			// the rule changes only in a Biome update, whose PR runs the lint.
+			"nursery": {
+				"useConsistentFunctionStyle": {
+					"level": "error",
+					"options": { "style": "declaration" }
+				}
+			}
 		}
 	},
 	"overrides": [
+		{
+			// Module-level constants are CONSTANT_CASE. Functions, local
+			// variables and the rest keep the rule's default conventions.
+			// Biome counts a const in a block at the top of a module, such as
+			// an if's, as global too, so a script does its work in a function.
+			"includes": ["**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"useNamingConvention": {
+							"level": "error",
+							"options": {
+								"conventions": [
+									{
+										"selector": { "kind": "const", "scope": "global" },
+										"formats": ["CONSTANT_CASE"]
+									}
+								]
+							}
+						}
+					}
+				}
+			}
+		},
 		{
 			// TypeScript already fails on any import that doesn't resolve, and
 			// this rule misreads `export =` type declarations such as React's.
@@ -107,16 +157,6 @@
 				"rules": {
 					"complexity": { "noExcessiveLinesPerFunction": "off" },
 					"style": { "noMagicNumbers": "off" }
-				}
-			}
-		},
-		{
-			// The expected results of resolving the examples include a digest of
-			// each layout: hex strings that only look like secrets.
-			"includes": ["pattern-core/test/unit/data/resolved/**"],
-			"linter": {
-				"rules": {
-					"security": { "noSecrets": "off" }
 				}
 			}
 		},

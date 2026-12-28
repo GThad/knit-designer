@@ -2,8 +2,11 @@
 // stitch on the needles, not part of the file format: a pattern names
 // stitches, and resolve looks up their motions.
 
-/** A face of the fabric, or a leg of a loop. */
+/** A face of the fabric as the knitter sees it, or a leg of a loop. */
 type Face = "front" | "back";
+
+/** Which leg of a loop sits in front of the needle. */
+export type Mount = "right" | "left";
 
 /** One hand motion inside a stitch. */
 export type Motion =

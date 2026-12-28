@@ -1,5 +1,5 @@
 import type { WindowCommand } from "./ipc.ts";
-import { type WorkspaceId, workspaces } from "./workspaces.ts";
+import { WORKSPACES, type WorkspaceId } from "./workspaces.ts";
 
 const APP_NAME = "Knit Designer";
 
@@ -63,109 +63,116 @@ interface MenuOptions {
 /** An entry, or `false` for one the platform leaves out. */
 type Entry = MenuItemModel | false;
 
-const separator: MenuItemModel = { kind: "separator" };
+const SEPARATOR: MenuItemModel = { kind: "separator" };
 
-const withAccelerator = (accelerator: string | undefined) => {
+function withAccelerator(accelerator: string | undefined) {
 	if (accelerator === undefined) {
 		return {};
 	}
 	return { accelerator };
-};
+}
 
-const role = (
+function role(
 	id: MenuRole,
 	label: string,
 	accelerator?: string,
-): MenuItemModel => ({
-	kind: "item",
-	id: `role:${id}`,
-	label,
-	...withAccelerator(accelerator),
-	enabled: true,
-	action: { kind: "role", role: id },
-});
+): MenuItemModel {
+	return {
+		kind: "item",
+		id: `role:${id}`,
+		label,
+		...withAccelerator(accelerator),
+		enabled: true,
+		action: { kind: "role", role: id },
+	};
+}
 
 /** An item for something not built yet. */
-const later = (
-	id: string,
-	label: string,
-	accelerator?: string,
-): MenuItemModel => ({
-	kind: "item",
-	id: `later:${id}`,
-	label,
-	...withAccelerator(accelerator),
-	enabled: false,
-	action: { kind: "none" },
-});
+function later(id: string, label: string, accelerator?: string): MenuItemModel {
+	return {
+		kind: "item",
+		id: `later:${id}`,
+		label,
+		...withAccelerator(accelerator),
+		enabled: false,
+		action: { kind: "none" },
+	};
+}
 
-const command = (
+function command(
 	id: string,
 	label: string,
 	windowCommand: WindowCommand,
 	extra: { readonly accelerator?: string; readonly checked?: boolean } = {},
-): MenuItemModel => ({
-	kind: "item",
-	id: `command:${id}`,
-	label,
-	...extra,
-	enabled: true,
-	action: { kind: "command", command: windowCommand },
-});
+): MenuItemModel {
+	return {
+		kind: "item",
+		id: `command:${id}`,
+		label,
+		...extra,
+		enabled: true,
+		action: { kind: "command", command: windowCommand },
+	};
+}
 
-const submenu = (label: string, items: readonly Entry[]): MenuItemModel => ({
-	kind: "submenu",
-	label,
-	items: items.filter((item) => item !== false),
-});
+function submenu(label: string, items: readonly Entry[]): MenuItemModel {
+	return {
+		kind: "submenu",
+		label,
+		items: items.filter((item) => item !== false),
+	};
+}
 
-const appMenu = (): MenuItemModel =>
-	submenu(APP_NAME, [
+function appMenu(): MenuItemModel {
+	return submenu(APP_NAME, [
 		role("about", `About ${APP_NAME}`),
-		separator,
+		SEPARATOR,
 		later("settings", "Settings…", "Cmd+,"),
-		separator,
+		SEPARATOR,
 		role("services", "Services"),
-		separator,
+		SEPARATOR,
 		role("hide", `Hide ${APP_NAME}`),
 		role("hideOthers", "Hide Others"),
 		role("unhide", "Show All"),
-		separator,
+		SEPARATOR,
 		role("quit", `Quit ${APP_NAME}`),
 	]);
+}
 
-const fileMenu = (mac: boolean): MenuItemModel =>
-	submenu("File", [
+function fileMenu(mac: boolean): MenuItemModel {
+	return submenu("File", [
 		later("new", "New Project…", "CmdOrCtrl+N"),
 		later("open", "Open Project…", "CmdOrCtrl+O"),
 		submenu("Import/Export", [
 			later("import", "Import…"),
 			later("export", "Export…"),
 		]),
-		separator,
+		SEPARATOR,
 		later("save", "Save", "CmdOrCtrl+S"),
 		role("close", "Close", "CmdOrCtrl+W"),
-		!mac && separator,
+		!mac && SEPARATOR,
 		!mac && role("quit", "Quit", "Ctrl+Q"),
 	]);
+}
 
-const editMenu = (mac: boolean): MenuItemModel =>
-	submenu("Edit", [
+function editMenu(mac: boolean): MenuItemModel {
+	return submenu("Edit", [
 		later("undo", "Undo", "CmdOrCtrl+Z"),
 		mac && later("redo", "Redo", "Shift+Cmd+Z"),
 		!mac && later("redo", "Redo", "Ctrl+Y"),
-		separator,
+		SEPARATOR,
 		role("cut", "Cut", "CmdOrCtrl+X"),
 		role("copy", "Copy", "CmdOrCtrl+C"),
 		role("paste", "Paste", "CmdOrCtrl+V"),
 		role("selectAll", "Select All", "CmdOrCtrl+A"),
-		!mac && separator,
+		!mac && SEPARATOR,
 		!mac && later("settings", "Settings…", "Ctrl+,"),
 	]);
+}
 
 /** View holds the focused panel's options; the chart is the only panel. */
-const viewMenu = (developer: boolean): MenuItemModel =>
-	submenu("View", [
+function viewMenu(developer: boolean): MenuItemModel {
+	return submenu("View", [
 		command(
 			"zoom-to-fit",
 			"Zoom to Fit",
@@ -178,14 +185,15 @@ const viewMenu = (developer: boolean): MenuItemModel =>
 			{ kind: "actual-size" },
 			{ accelerator: "CmdOrCtrl+1" },
 		),
-		developer && separator,
+		developer && SEPARATOR,
 		// The role brings the platform's own shortcut.
 		developer && role("toggleDevTools", "Toggle Developer Tools"),
 	]);
+}
 
-const windowMenu = (mac: boolean, workspace: WorkspaceId): MenuItemModel =>
-	submenu("Window", [
-		...workspaces.map((entry) =>
+function windowMenu(mac: boolean, workspace: WorkspaceId): MenuItemModel {
+	return submenu("Window", [
+		...WORKSPACES.map((entry) =>
 			command(
 				`workspace-${entry.id}`,
 				entry.label,
@@ -193,20 +201,22 @@ const windowMenu = (mac: boolean, workspace: WorkspaceId): MenuItemModel =>
 				{ checked: entry.id === workspace },
 			),
 		),
-		separator,
+		SEPARATOR,
 		role("minimize", "Minimize", "CmdOrCtrl+M"),
 		mac && role("zoom", "Zoom"),
-		mac && separator,
+		mac && SEPARATOR,
 		mac && role("front", "Bring All to Front"),
 	]);
+}
 
-const helpMenu = (mac: boolean): MenuItemModel =>
-	submenu("Help", [
+function helpMenu(mac: boolean): MenuItemModel {
+	return submenu("Help", [
 		later("manual", `${APP_NAME} Manual`),
 		later("diagnostics", "Diagnostics"),
-		!mac && separator,
+		!mac && SEPARATOR,
 		!mac && role("about", `About ${APP_NAME}`),
 	]);
+}
 
 /**
  * The menu for a pattern window, following the platform's conventions: on
@@ -214,11 +224,11 @@ const helpMenu = (mac: boolean): MenuItemModel =>
  * Help, Edit and File. Menus are kept small, and there is no menu for
  * editing the pattern: that is done with tools.
  */
-const buildMenu = ({
+function buildMenu({
 	platform,
 	workspace,
 	developer,
-}: MenuOptions): readonly MenuItemModel[] => {
+}: MenuOptions): readonly MenuItemModel[] {
 	const mac = platform === "darwin";
 	const menus: readonly Entry[] = [
 		mac && appMenu(),
@@ -229,11 +239,11 @@ const buildMenu = ({
 		helpMenu(mac),
 	];
 	return menus.filter((menu) => menu !== false);
-};
+}
 
 /** Every item in a menu, depth first. */
-const menuItems = (menu: readonly MenuItemModel[]): MenuItem[] =>
-	menu.flatMap((entry) => {
+function menuItems(menu: readonly MenuItemModel[]): MenuItem[] {
+	return menu.flatMap((entry) => {
 		if (entry.kind === "submenu") {
 			return menuItems(entry.items);
 		}
@@ -242,6 +252,7 @@ const menuItems = (menu: readonly MenuItemModel[]): MenuItem[] =>
 		}
 		return [];
 	});
+}
 
 export type { MenuAction, MenuItem, MenuItemModel, MenuRole };
 export { buildMenu, menuItems };

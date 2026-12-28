@@ -1,0 +1,15 @@
+{
+	"$schema": "https://typedoc.org/schema.json",
+	"entryPoints": ["src/index.ts"],
+	"tsconfig": "tsconfig.json",
+	"emit": "none",
+	"validation": {
+		"notExported": true,
+		"notDocumented": true,
+		"invalidLink": true
+	},
+	// The schema value Infer takes its names from. It stays private, as the
+	// conventions keep the values types derive from (callers name the types).
+	"intentionallyNotExported": ["DEFINITIONS"],
+	"treatWarningsAsErrors": true
+}

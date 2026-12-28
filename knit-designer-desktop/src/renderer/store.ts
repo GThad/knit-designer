@@ -23,7 +23,7 @@ interface WindowStore {
 	readonly setZoom: (zoom: number | undefined) => void;
 }
 
-const patternOf = (document: OpenDocument): Pattern | undefined => {
+function patternOf(document: OpenDocument): Pattern | undefined {
 	const result = read(new TextEncoder().encode(document.text));
 	if (result.ok) {
 		return result.pattern;
@@ -31,8 +31,9 @@ const patternOf = (document: OpenDocument): Pattern | undefined => {
 	// Reading patterns that can't be read is for a later change: the window
 	// only opens the built-in example for now.
 	return undefined;
-};
+}
 
+// biome-ignore lint/style/useNamingConvention: a React hook, whose name must start with use.
 const useWindowStore = create<WindowStore>()((set) => ({
 	document: undefined,
 	pattern: undefined,

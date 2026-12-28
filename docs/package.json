@@ -14,14 +14,14 @@
 		"knip": "knip"
 	},
 	"dependencies": {
-		"@astrojs/starlight": "0.43.3",
-		"astro": "7.5.2",
-		"sharp": "0.35.6"
+		"@astrojs/starlight": "^0.43.3",
+		"astro": "^7.5.2",
+		"sharp": "^0.35.6"
 	},
 	"devDependencies": {
-		"@astrojs/check": "0.9.12",
-		"@biomejs/biome": "2.6.11",
-		"knip": "6.56.0",
-		"typescript": "6.0.3"
+		"@astrojs/check": "^0.9.12",
+		"@biomejs/biome": "^2.6.11",
+		"knip": "^6.56.0",
+		"typescript": "^6.0.3"
 	}
 }

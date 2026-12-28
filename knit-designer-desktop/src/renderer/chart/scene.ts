@@ -1,4 +1,4 @@
-import type { ResolvedRow } from "@knit-designer/pattern-core";
+import type { FabricRow } from "@knit-designer/pattern-core";
 import type { ChartLine, PieceChart } from "./layout.ts";
 
 // Where everything in the chart panel goes, in chart units: one unit is a
@@ -41,18 +41,19 @@ interface Scene {
 	readonly height: number;
 }
 
-const rowLabel = (row: ResolvedRow): string => {
+function rowLabel(row: FabricRow): string {
 	if (row.segmentType === "bindOff") {
 		return "BO";
 	}
 	return String(row.number ?? "");
-};
+}
 
-const sideLabel = (line: ChartLine, side: ResolvedRow["side"]): string =>
-	line.rows
+function sideLabel(line: ChartLine, side: FabricRow["side"]): string {
+	return line.rows
 		.filter((row) => row.side === side)
 		.map(rowLabel)
 		.join(", ");
+}
 
 const NUMBERED = /\d/u;
 
@@ -61,12 +62,15 @@ const NUMBERED = /\d/u;
  * on the side the row is worked from, the first of each side with an arrow
  * for the direction it is read in.
  */
-const lineLabels = (
+function lineLabels(
 	chart: PieceChart,
 	segmentNames: readonly string[],
-): LineLabels[] => {
-	const numbered = (side: ResolvedRow["side"]) =>
-		chart.lines.findIndex((line) => NUMBERED.test(sideLabel(line, side)));
+): LineLabels[] {
+	function numbered(side: FabricRow["side"]): number {
+		return chart.lines.findIndex((line) =>
+			NUMBERED.test(sideLabel(line, side)),
+		);
+	}
 	const firstRight = numbered("rs");
 	const firstLeft = numbered("ws");
 	return chart.lines.map((line, index) => {
@@ -91,7 +95,7 @@ const lineLabels = (
 			separator: fresh.length > 0 && index > 0,
 		};
 	});
-};
+}
 
 interface SceneEntry {
 	readonly chart: PieceChart;
@@ -100,7 +104,7 @@ interface SceneEntry {
 }
 
 /** Places pieces' charts side by side, bottoms aligned. */
-const layOutScene = (entries: readonly SceneEntry[]): Scene => {
+function layOutScene(entries: readonly SceneEntry[]): Scene {
 	const shown = entries.filter((entry) => entry.chart.lines.length > 0);
 	const tallest = Math.max(
 		0,
@@ -128,10 +132,10 @@ const layOutScene = (entries: readonly SceneEntry[]): Scene => {
 		width: Math.max(0, left - GAP),
 		height: MARGIN.top + tallest * CELL + MARGIN.bottom,
 	};
-};
+}
 
 /** Offsets of the row-number and segment-name columns from a grid's right edge. */
-const labelOffsets = { rowNumbers: 6, segmentNames: RIGHT_LABELS } as const;
+const LABEL_OFFSETS = { rowNumbers: 6, segmentNames: RIGHT_LABELS } as const;
 
 export type { PlacedChart, Scene };
-export { CELL, labelOffsets, layOutScene, lineLabels };
+export { CELL, LABEL_OFFSETS, layOutScene, lineLabels };

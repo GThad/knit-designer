@@ -1,0 +1,55 @@
+# Runs pattern-core's benchmarks on each push to main, and on demand from the
+# Actions tab for any branch. It doesn't run on pull requests: GitHub-hosted
+# runners vary in speed from run to run, so a timing can't pass or fail a
+# change, and the benchmarks take about a minute. Each benchmark's table of
+# results is printed to the log, and its results are kept as a
+# benchmark-results-<commit> artifact for 90 days, the most a public
+# repository allows, with a run.json that says which commit, Node and machine
+# they come from. Nothing compares them yet. The job fails only if a benchmark
+# does: read rejects an example file, or write gives back a file of a
+# different size.
+name: Benchmarks
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pattern-core:
+    name: Pattern Core
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Benchmarks
+        run: pnpm --filter "./pattern-core" run bench
+      # Each benchmark wrote its result to pattern-core/bench-results/ (its
+      # writeResult option); this adds what the results were measured on.
+      - name: Describe the Run
+        run: |
+          jq --null-input \
+            --arg commit "$GITHUB_SHA" \
+            --arg ref "$GITHUB_REF" \
+            --arg runId "$GITHUB_RUN_ID" \
+            --arg runAttempt "$GITHUB_RUN_ATTEMPT" \
+            --arg finishedAt "$(date --utc +%Y-%m-%dT%H:%M:%SZ)" \
+            --arg node "$(node --version)" \
+            --arg image "$ImageOS $ImageVersion" \
+            --arg cpu "$(lscpu | sed -n 's/^Model name: *//p')" \
+            --arg cpus "$(nproc)" \
+            '$ARGS.named' > pattern-core/bench-results/run.json
+          cat pattern-core/bench-results/run.json
+      - name: Keep the Results
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: benchmark-results-${{ github.sha }}
+          path: pattern-core/bench-results/
+          if-no-files-found: error
+          retention-days: 90

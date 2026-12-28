@@ -65,6 +65,8 @@ jobs:
             run: pnpm --filter "./pattern-core" run typecheck
           - name: Find Dead Code
             run: pnpm --filter "./pattern-core" run knip
+          - name: Validate TypeDoc Comments
+            run: pnpm --filter "./pattern-core" run typedoc:check
           - name: Unit Tests
             run: pnpm --filter "./pattern-core" run test
 
@@ -136,8 +138,8 @@ jobs:
 
   scripts:
     name: Scripts
-    # The repository's tooling: scripts/pr-template-check, scripts/determine-risk
-    # and scripts/clean.
+    # The repository's tooling: scripts/pr-template-check, scripts/determine-risk,
+    # scripts/clean and scripts/biome-plugins.
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

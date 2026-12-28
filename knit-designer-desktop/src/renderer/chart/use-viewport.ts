@@ -27,7 +27,7 @@ type SetViewport = Dispatch<SetStateAction<Viewport | undefined>>;
 const DRAG_BUTTONS = new Set([0, 1]);
 
 /** An element's size in CSS pixels, kept up to date. */
-const useSize = (element: RefObject<HTMLElement | null>): Size | undefined => {
+function useSize(element: RefObject<HTMLElement | null>): Size | undefined {
 	const [size, setSize] = useState<Size | undefined>(undefined);
 	useLayoutEffect(() => {
 		const target = element.current;
@@ -46,14 +46,14 @@ const useSize = (element: RefObject<HTMLElement | null>): Size | undefined => {
 		};
 	}, [element]);
 	return size;
-};
+}
 
 /** Zoom to Fit and Actual Size, from the menu. */
-const useViewCommands = (
+function useViewCommands(
 	scene: Scene,
 	view: Size | undefined,
 	setViewport: SetViewport,
-): void => {
+): void {
 	const viewCommand = useWindowStore((state) => state.viewCommand);
 	const handled = useRef(viewCommand?.serial);
 	useEffect(() => {
@@ -70,10 +70,10 @@ const useViewCommands = (
 			setViewport((current) => current && actualSize(current, view));
 		}
 	}, [viewCommand, scene, view, setViewport]);
-};
+}
 
 /** Shows the zoom in the status bar while the chart is open. */
-const useReportZoom = (viewport: Viewport | undefined): void => {
+function useReportZoom(viewport: Viewport | undefined): void {
 	const setZoom = useWindowStore((state) => state.setZoom);
 	useEffect(() => {
 		setZoom(viewport?.scale);
@@ -84,39 +84,47 @@ const useReportZoom = (viewport: Viewport | undefined): void => {
 		},
 		[setZoom],
 	);
-};
+}
+
+/** Pans or zooms an element's viewport by each wheel event over it. */
+function wheelListener(
+	target: HTMLElement,
+	setViewport: SetViewport,
+): (event: WheelEvent) => void {
+	return (event) => {
+		event.preventDefault();
+		const bounds = target.getBoundingClientRect();
+		const wheel = {
+			deltaX: event.deltaX,
+			deltaY: event.deltaY,
+			shiftKey: event.shiftKey,
+			zoom: event.ctrlKey || event.metaKey,
+			at: { x: event.clientX - bounds.left, y: event.clientY - bounds.top },
+		};
+		setViewport((current) => current && applyWheel(current, wheel));
+	};
+}
 
 /** Wheel and pinch. React's wheel listeners are passive and can't stop the page zooming. */
-const useWheel = (
+function useWheel(
 	element: RefObject<HTMLElement | null>,
 	setViewport: SetViewport,
-): void => {
+): void {
 	useEffect(() => {
 		const target = element.current;
 		if (target === null) {
 			return;
 		}
-		const onWheel = (event: WheelEvent) => {
-			event.preventDefault();
-			const bounds = target.getBoundingClientRect();
-			const wheel = {
-				deltaX: event.deltaX,
-				deltaY: event.deltaY,
-				shiftKey: event.shiftKey,
-				zoom: event.ctrlKey || event.metaKey,
-				at: { x: event.clientX - bounds.left, y: event.clientY - bounds.top },
-			};
-			setViewport((current) => current && applyWheel(current, wheel));
-		};
+		const onWheel = wheelListener(target, setViewport);
 		target.addEventListener("wheel", onWheel, { passive: false });
 		return () => {
 			target.removeEventListener("wheel", onWheel);
 		};
 	}, [element, setViewport]);
-};
+}
 
 /** Dragging with the primary or middle button pans. */
-const useDrag = (setViewport: SetViewport) => {
+function useDrag(setViewport: SetViewport) {
 	const from = useRef<Point | undefined>(undefined);
 	const onPointerDown = useCallback((event: PointerEvent<HTMLElement>) => {
 		if (!DRAG_BUTTONS.has(event.button)) {
@@ -148,13 +156,13 @@ const useDrag = (setViewport: SetViewport) => {
 		onPointerUp,
 		onLostPointerCapture: onPointerUp,
 	};
-};
+}
 
 /**
  * The viewport of a chart drawn on an element: fitted to each new scene,
  * then moved with the wheel, a pinch, a drag and the menu's view commands.
  */
-const useViewport = (element: RefObject<HTMLElement | null>, scene: Scene) => {
+function useViewport(element: RefObject<HTMLElement | null>, scene: Scene) {
 	const view = useSize(element);
 	const [viewport, setViewport] = useState<Viewport | undefined>(undefined);
 	const [fitted, setFitted] = useState<Scene | undefined>(undefined);
@@ -166,6 +174,6 @@ const useViewport = (element: RefObject<HTMLElement | null>, scene: Scene) => {
 	useReportZoom(viewport);
 	useWheel(element, setViewport);
 	return { view, viewport, handlers: useDrag(setViewport) };
-};
+}
 
 export { useViewport };

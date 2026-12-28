@@ -12,22 +12,22 @@ import { ChartPanel } from "../chart/chart-panel.tsx";
 import { useWindowStore } from "../store.ts";
 
 /** Every kind of panel, by the name layouts use. */
-const panels = { chart: ChartPanel };
+const PANELS = { chart: ChartPanel };
 
 /** Each workspace's panels and how they are arranged. */
-const layouts: Readonly<Record<WorkspaceId, (api: DockviewApi) => void>> = {
+const LAYOUTS: Readonly<Record<WorkspaceId, (api: DockviewApi) => void>> = {
 	example: (api) => {
 		api.addPanel({ id: "chart", component: "chart", title: "Chart" });
 	},
 };
 
 /** Panels can't be closed yet: there would be no way to open them again. */
-const Tab = (props: IDockviewPanelHeaderProps) => (
-	<DockviewDefaultTab {...props} hideClose={true} />
-);
+function Tab(props: IDockviewPanelHeaderProps) {
+	return <DockviewDefaultTab {...props} hideClose={true} />;
+}
 
 /** The panels of the current workspace. */
-export const WorkspaceHost = () => {
+export function WorkspaceHost() {
 	const workspace = useWindowStore((state) => state.workspace);
 	const [api, setApi] = useState<DockviewApi | undefined>(undefined);
 
@@ -36,7 +36,7 @@ export const WorkspaceHost = () => {
 			return;
 		}
 		api.clear();
-		layouts[workspace](api);
+		LAYOUTS[workspace](api);
 	}, [api, workspace]);
 
 	const onReady = useCallback((event: DockviewReadyEvent) => {
@@ -46,10 +46,10 @@ export const WorkspaceHost = () => {
 	return (
 		<DockviewReact
 			className="dock"
-			components={panels}
+			components={PANELS}
 			defaultTabComponent={Tab}
 			onReady={onReady}
 			theme={themeLight}
 		/>
 	);
-};
+}

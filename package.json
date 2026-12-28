@@ -9,24 +9,25 @@
 	},
 	"scripts": {
 		"prepare": "git config core.hooksPath .githooks",
-		"lint": "biome check --formatter-enabled=false --assist-enabled=false *.json *.jsonc *.ts",
-		"format:check": "biome check --linter-enabled=false --assist-enabled=false *.json *.jsonc *.ts",
-		"assist:check": "biome check --linter-enabled=false --formatter-enabled=false *.json *.jsonc *.ts",
+		"lint": "biome check --formatter-enabled=false --assist-enabled=false *.json *.jsonc *.ts .pnpmfile.mjs",
+		"format:check": "biome check --linter-enabled=false --assist-enabled=false *.json *.jsonc *.ts .pnpmfile.mjs",
+		"assist:check": "biome check --linter-enabled=false --formatter-enabled=false *.json *.jsonc *.ts .pnpmfile.mjs",
 		"typecheck": "tsc -p tsconfig.json",
 		"knip": "knip --workspace .",
-		"check": "pnpm -r --include-workspace-root --workspace-concurrency=1 run \"/^(lint|format:check|assist:check|typecheck|knip|test|build)$/\"",
+		"check": "pnpm -r --include-workspace-root --workspace-concurrency=1 run \"/^(lint|format:check|assist:check|typecheck|knip|typedoc:check|test|build)$/\"",
 		"format": "biome check --linter-enabled=false --assist-enabled=false --write",
 		"assist": "biome check --linter-enabled=false --formatter-enabled=false --write",
 		"test:e2e": "pnpm -r --if-present run test:e2e",
 		"test:smoke": "pnpm -r --if-present run test:smoke",
+		"bench": "pnpm -r --if-present run bench",
 		"pr-template:check": "pnpm --filter @knit-designer/pr-template-check run check",
 		"clean": "pnpm purge --yes && pnpm --config.verify-deps-before-run=false --dir scripts/clean run clean"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "2.6.11",
-		"@types/node": "26.6.12",
-		"knip": "6.56.0",
-		"typescript": "7.0.2",
-		"vitest": "5.1.2"
+		"@biomejs/biome": "^2.6.11",
+		"@types/node": "^26.6.12",
+		"knip": "^6.56.0",
+		"typescript": "^7.0.2",
+		"vitest": "^5.1.2"
 	}
 }

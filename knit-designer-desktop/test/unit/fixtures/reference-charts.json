@@ -1,410 +1,312 @@
 {
-	"edge-decreases": [
+	"cowl-linen-stitch-aran": [
 		[
 			{
-				"width": 12,
-				"lines": 7,
+				"width": 145,
+				"lines": 101,
 				"symbols": {
-					"k": 54,
-					"dr": 3,
-					"dl": 3,
-					"bo": 8
+					"k": 7350,
+					"slf": 7150,
+					"bo": 145
 				},
-				"digest": "1a5a2db9ea887dcf"
+				"digest": "551e22a7cf0b4c42"
 			}
 		]
 	],
-	"edge-increases": [
+	"gauge-swatch-1x1-rib-aran": [
 		[
 			{
-				"width": 14,
-				"lines": 7,
+				"width": 35,
+				"lines": 41,
 				"symbols": {
-					"k": 66,
-					"m1l": 3,
-					"m1r": 3,
-					"bo": 14
+					"k": 720,
+					"p": 680,
+					"bo": 35
 				},
-				"digest": "22764cd47b300ce0"
+				"digest": "61e19bd0a4dca867"
 			}
 		]
 	],
-	"garter-seed": [
+	"gauge-swatch-1x1-rib-sport": [
 		[
 			{
-				"width": 11,
-				"lines": 9,
+				"width": 47,
+				"lines": 49,
 				"symbols": {
-					"k": 44,
-					"p": 44,
-					"bo": 11
+					"k": 1152,
+					"p": 1104,
+					"bo": 47
 				},
-				"digest": "4963339517005c76"
+				"digest": "59c5d9732ebe0626"
 			}
 		]
 	],
-	"graded-panel": [
+	"gauge-swatch-2x2-rib-fingering": [
+		[
+			{
+				"width": 54,
+				"lines": 61,
+				"symbols": {
+					"k": 1680,
+					"p": 1560,
+					"bo": 54
+				},
+				"digest": "674e27028500c20f"
+			}
+		]
+	],
+	"gauge-swatch-2x2-rib-worsted": [
 		[
 			{
 				"width": 38,
-				"lines": 37,
+				"lines": 41,
 				"symbols": {
-					"k": 1296,
-					"p": 72,
+					"k": 800,
+					"p": 720,
 					"bo": 38
 				},
-				"digest": "c2731196958ca299"
+				"digest": "7bec8f7cb4a8d585"
 			}
-		],
+		]
+	],
+	"gauge-swatch-garter-bulky": [
 		[
 			{
-				"width": 42,
+				"width": 21,
 				"lines": 43,
 				"symbols": {
-					"k": 1684,
-					"p": 80,
-					"bo": 42
+					"k": 441,
+					"p": 441,
+					"bo": 21
 				},
-				"digest": "131696df3eba5ca2"
-			}
-		],
-		[
-			{
-				"width": 46,
-				"lines": 49,
-				"symbols": {
-					"k": 2076,
-					"p": 132,
-					"bo": 46
-				},
-				"digest": "b0672b1db969f0f0"
+				"digest": "a6c82e8b4000bafe"
 			}
 		]
 	],
-	"heel-stitch": [
-		[
-			{
-				"width": 12,
-				"lines": 9,
-				"symbols": {
-					"k": 68,
-					"sl": 28,
-					"bo": 12
-				},
-				"digest": "6994083559e1dbcb"
-			}
-		]
-	],
-	"long-floats": [
-		[
-			{
-				"width": 12,
-				"lines": 7,
-				"symbols": {
-					"k": 72,
-					"bo": 12
-				},
-				"digest": "492e41af2d07127f"
-			}
-		]
-	],
-	"markers": [
-		[
-			{
-				"width": 15,
-				"lines": 14,
-				"symbols": {
-					"k": 145,
-					"m1l": 3,
-					"m1r": 3,
-					"dl": 2,
-					"dr": 2,
-					"bo": 11
-				},
-				"digest": "728d5a3c6194d8a3"
-			}
-		]
-	],
-	"mosaic": [
-		[
-			{
-				"width": 10,
-				"lines": 15,
-				"symbols": {
-					"k": 110,
-					"sl": 30,
-					"bo": 10
-				},
-				"digest": "b9c833d525cdef73"
-			}
-		]
-	],
-	"neck-split": [
-		[
-			{
-				"width": 14,
-				"lines": 11,
-				"symbols": {
-					"k": 124,
-					"bo": 14
-				},
-				"digest": "8fce8a0be0dd2e59"
-			}
-		]
-	],
-	"picked-up-band": [
-		[
-			{
-				"width": 12,
-				"lines": 15,
-				"symbols": {
-					"k": 168,
-					"bo": 12
-				},
-				"digest": "16a55344db746632"
-			},
-			{
-				"width": 7,
-				"lines": 5,
-				"symbols": {
-					"p": 14,
-					"k": 14,
-					"bo": 7
-				},
-				"digest": "f863f204a5d9ed28"
-			}
-		]
-	],
-	"rib-hem": [
-		[
-			{
-				"width": 14,
-				"lines": 17,
-				"symbols": {
-					"k": 172,
-					"p": 52,
-					"bo": 14
-				},
-				"digest": "c660579a8d0548d3"
-			}
-		]
-	],
-	"seamed-panels": [
-		[
-			{
-				"width": 8,
-				"lines": 11,
-				"symbols": {
-					"k": 80,
-					"bo": 8
-				},
-				"digest": "1798d804c68fa963"
-			},
-			{
-				"width": 8,
-				"lines": 11,
-				"symbols": {
-					"k": 80,
-					"bo": 8
-				},
-				"digest": "1798d804c68fa963"
-			}
-		]
-	],
-	"short-rows": [
-		[
-			{
-				"width": 13,
-				"lines": 9,
-				"symbols": {
-					"k": 70,
-					"sl": 2,
-					"yo": 2,
-					"dr": 2,
-					"bo": 12
-				},
-				"digest": "ef648b5687dd2309"
-			}
-		]
-	],
-	"sized-panel": [
-		[
-			{
-				"width": 22,
-				"lines": 21,
-				"symbols": {
-					"k": 346,
-					"p": 40,
-					"dr": 3,
-					"dl": 3,
-					"bo": 16
-				},
-				"digest": "f97c64b3544ace8d"
-			}
-		],
-		[
-			{
-				"width": 26,
-				"lines": 31,
-				"symbols": {
-					"k": 602,
-					"p": 48,
-					"dr": 5,
-					"dl": 5,
-					"bo": 16
-				},
-				"digest": "c55b65d179245cb6"
-			}
-		],
+	"gauge-swatch-garter-worsted": [
 		[
 			{
 				"width": 30,
-				"lines": 35,
+				"lines": 61,
 				"symbols": {
-					"k": 836,
-					"p": 56,
-					"dr": 4,
-					"dl": 4,
-					"bo": 22
+					"k": 900,
+					"p": 900,
+					"bo": 30
 				},
-				"digest": "210ab59432e57ea8"
+				"digest": "7f275b717eeadc57"
 			}
 		]
 	],
-	"stockinette": [
+	"gauge-swatch-moss-aran": [
 		[
 			{
-				"width": 10,
-				"lines": 9,
+				"width": 27,
+				"lines": 41,
 				"symbols": {
-					"k": 80,
-					"bo": 10
+					"k": 540,
+					"p": 540,
+					"bo": 27
 				},
-				"digest": "c32386212c97659d"
+				"digest": "066f880d7c34654e"
 			}
 		]
 	],
-	"stranded": [
+	"gauge-swatch-moss-sport": [
 		[
 			{
-				"width": 12,
-				"lines": 9,
+				"width": 37,
+				"lines": 53,
 				"symbols": {
-					"k": 96,
-					"bo": 12
+					"k": 962,
+					"p": 962,
+					"bo": 37
 				},
-				"digest": "866af81ca1d36974"
+				"digest": "2086a85f9a18f053"
 			}
 		]
 	],
-	"stripes": [
+	"gauge-swatch-seed-bulky": [
 		[
 			{
-				"width": 10,
-				"lines": 13,
+				"width": 21,
+				"lines": 37,
 				"symbols": {
-					"k": 120,
-					"bo": 10
+					"k": 378,
+					"p": 378,
+					"bo": 21
 				},
-				"digest": "1496cb6f8cb5323a"
+				"digest": "803decd5fabbaf6b"
 			}
 		]
 	],
-	"vest": [
+	"gauge-swatch-seed-dk": [
 		[
 			{
-				"width": 14,
-				"lines": 13,
+				"width": 33,
+				"lines": 55,
 				"symbols": {
-					"k": 142,
-					"p": 12,
-					"bo": 14
+					"k": 891,
+					"p": 891,
+					"bo": 33
 				},
-				"digest": "65abae206572fca8"
-			},
-			{
-				"width": 14,
-				"lines": 13,
-				"symbols": {
-					"k": 142,
-					"p": 12,
-					"bo": 14
-				},
-				"digest": "65abae206572fca8"
-			},
-			{
-				"width": 10,
-				"lines": 3,
-				"symbols": {
-					"p": 10,
-					"k": 10,
-					"bo": 10
-				},
-				"digest": "1b98cf8c6de4cce1"
+				"digest": "caab5fb1547178ea"
 			}
-		],
+		]
+	],
+	"gauge-swatch-stockinette-dk": [
 		[
 			{
-				"width": 18,
-				"lines": 17,
+				"width": 33,
+				"lines": 45,
 				"symbols": {
-					"k": 250,
-					"p": 16,
-					"bo": 18
+					"k": 1212,
+					"p": 240,
+					"bo": 33
 				},
-				"digest": "5de1648f4edb48af"
-			},
-			{
-				"width": 18,
-				"lines": 17,
-				"symbols": {
-					"k": 250,
-					"p": 16,
-					"bo": 18
-				},
-				"digest": "5de1648f4edb48af"
-			},
-			{
-				"width": 14,
-				"lines": 3,
-				"symbols": {
-					"p": 14,
-					"k": 14,
-					"bo": 14
-				},
-				"digest": "ae3178582656b470"
+				"digest": "6a23489a7b6e53df"
 			}
-		],
+		]
+	],
+	"gauge-swatch-stockinette-fingering": [
 		[
 			{
-				"width": 22,
-				"lines": 19,
+				"width": 42,
+				"lines": 59,
 				"symbols": {
-					"k": 343,
-					"p": 20,
-					"bo": 22
+					"k": 2118,
+					"p": 318,
+					"bo": 42
 				},
-				"digest": "ec125ac2d64a7c95"
-			},
+				"digest": "51743f12acbb1958"
+			}
+		]
+	],
+	"kerchief-garter-worsted": [
+		[
 			{
-				"width": 22,
-				"lines": 19,
+				"width": 181,
+				"lines": 181,
 				"symbols": {
-					"k": 343,
-					"p": 20,
-					"bo": 22
+					"k": 8458,
+					"m1l": 88,
+					"m1r": 88,
+					"p": 8634,
+					"bo": 181
 				},
-				"digest": "ec125ac2d64a7c95"
-			},
+				"digest": "e2ab33aca4dd6497"
+			}
+		]
+	],
+	"scarf-2x2-rib-worsted": [
+		[
 			{
-				"width": 14,
-				"lines": 3,
+				"width": 66,
+				"lines": 469,
 				"symbols": {
-					"p": 14,
-					"k": 14,
-					"bo": 14
+					"k": 15912,
+					"p": 14976,
+					"bo": 66
 				},
-				"digest": "ae3178582656b470"
+				"digest": "518888a4d1c6ba60"
+			}
+		]
+	],
+	"scarf-block-stripes-dk": [
+		[
+			{
+				"width": 51,
+				"lines": 509,
+				"symbols": {
+					"k": 13208,
+					"p": 12700,
+					"bo": 51
+				},
+				"digest": "f909e23bad719672"
+			}
+		]
+	],
+	"scarf-checkerboard-sport": [
+		[
+			{
+				"width": 42,
+				"lines": 445,
+				"symbols": {
+					"k": 17100,
+					"p": 1548,
+					"bo": 42
+				},
+				"digest": "8942cfabaaa898d1"
+			}
+		]
+	],
+	"scarf-garter-bulky": [
+		[
+			{
+				"width": 26,
+				"lines": 449,
+				"symbols": {
+					"k": 5824,
+					"p": 5824,
+					"bo": 26
+				},
+				"digest": "0712a914fdd42c73"
+			}
+		]
+	],
+	"scarf-garter-dk": [
+		[
+			{
+				"width": 44,
+				"lines": 749,
+				"symbols": {
+					"k": 16456,
+					"p": 16456,
+					"bo": 44
+				},
+				"digest": "66cae5ef09898ffb"
+			}
+		]
+	],
+	"scarf-garter-stripes-worsted": [
+		[
+			{
+				"width": 36,
+				"lines": 639,
+				"symbols": {
+					"k": 11484,
+					"p": 11484,
+					"bo": 36
+				},
+				"digest": "809dd225f747abd8"
+			}
+		]
+	],
+	"scarf-mosaic-fingering": [
+		[
+			{
+				"width": 43,
+				"lines": 833,
+				"symbols": {
+					"k": 13562,
+					"p": 13562,
+					"sl": 8652,
+					"bo": 43
+				},
+				"digest": "dd8e588212cd9e50"
+			}
+		]
+	],
+	"scarf-seed-aran": [
+		[
+			{
+				"width": 37,
+				"lines": 449,
+				"symbols": {
+					"k": 8288,
+					"p": 8288,
+					"bo": 37
+				},
+				"digest": "de34d57a6ae04310"
 			}
 		]
 	]
