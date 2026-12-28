@@ -8,19 +8,18 @@ import {
 } from "../../../../src/index.ts";
 import {
 	BIND_OFF,
+	BO_KWISE,
 	CAST_ON,
 	CAST_ON_6,
 	K,
 	KNIT_ACROSS,
+	LONG_TAIL_CAST_ON,
 	P,
 	PURL_ACROSS,
 	STOCKINETTE,
 	SWATCH,
 	SWATCH_PIECE,
 } from "../../data/swatch.ts";
-
-const LONG_TAIL_CAST_ON = { stitch: "long-tail-cast-on", yarn: "mc" } as const;
-const BO_KWISE = { stitch: "bo-kwise", yarn: "mc" } as const;
 
 /** A point at the end of one of the swatch's rows. */
 function rowEnd(edge: string, row: number) {
