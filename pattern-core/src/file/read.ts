@@ -13,10 +13,6 @@ import { isObject } from "./utils.ts";
 const DECODER = new TextDecoder("utf-8", { fatal: true });
 
 // The most errors TypeBox collects for a file that doesn't match the schema.
-// Its default of 8 is too few: one wrong value in an example file gives up to
-// 155, since TypeBox reports every variant of every union around it. Past
-// about 200, the cap barely changes how long collecting takes, as TypeBox
-// walks the whole file anyway.
 const MAX_ERRORS = 1000;
 
 /**
