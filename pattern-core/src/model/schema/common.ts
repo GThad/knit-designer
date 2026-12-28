@@ -19,14 +19,11 @@ export const CLOSED = { additionalProperties: false } as const;
 /** The regular expression every slug matches. */
 export const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 
-/** {@link SLUG_REGEX}'s source, as a JSON Schema `pattern`. */
-export const SLUG_PATTERN = SLUG_REGEX.source;
-
 /**
  * A slug: an identifier of lowercase ASCII letters and digits, in groups
  * separated by `-`.
  */
-export const SLUG = Type.String({ pattern: SLUG_PATTERN });
+export const SLUG = Type.String({ pattern: SLUG_REGEX.source });
 
 /** The sides of the fabric: the right side (`rs`) and the wrong side (`ws`). */
 export const SIDES = ["rs", "ws"] as const;
