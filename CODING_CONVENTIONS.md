@@ -13,7 +13,7 @@ How code is written in every project of this repository.
   - [6. Surface the Unexpected; Report the Expected Precisely](#6-surface-the-unexpected-report-the-expected-precisely)
   - [7. Abstract Only Real Logic](#7-abstract-only-real-logic)
   - [8. Name in the Domain's Plain Words, One Meaning per Word](#8-name-in-the-domains-plain-words-one-meaning-per-word)
-  - [9. Document Behavior at the Code, Decisions in the Docs](#9-document-behavior-at-the-code-decisions-in-the-docs)
+  - [9. Document Behavior at the Code, Not the Decisions Behind It](#9-document-behavior-at-the-code-not-the-decisions-behind-it)
   - [10. Write Tests a Reader Can Verify at a Glance](#10-write-tests-a-reader-can-verify-at-a-glance)
   - [11. Test Your Own Logic, With the Right Kind of Test](#11-test-your-own-logic-with-the-right-kind-of-test)
   - [12. Back Changes With Evidence](#12-back-changes-with-evidence)
@@ -388,11 +388,11 @@ const startingStitches = segment.type === "pickUp" ? pickedUp : castOn;
 type Stitch = "k" | "p" | "k2tog";
 ```
 
-### 9. Document Behavior at the Code, Decisions in the Docs
+### 9. Document Behavior at the Code, Not the Decisions Behind It
 
 Every export has a short doc comment on its behavior and assumptions, which doesn't restate its
 types. Add remarks only for what the signature doesn't show, and link to references. Code comments
-explain the code below them; design decisions and the reasons for them go in the project's docs.
+explain the code below them, not the design decisions behind it or the reasons for them.
 
 Bad:
 
