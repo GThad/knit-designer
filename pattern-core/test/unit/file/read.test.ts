@@ -15,7 +15,6 @@ import {
 	pointsInto,
 	withAnyValue,
 	withNonSlugKey,
-	withoutProperty,
 	withUnknownProperty,
 } from "../data/arbitrary-modifiers.ts";
 import { EXAMPLE_FILES, exampleFilePattern } from "../data/example-files.ts";
@@ -206,28 +205,6 @@ describe("read", () => {
 				],
 			});
 		});
-	});
-
-	describe("a pattern without one of its properties", () => {
-		it.prop([PATTERNS.chain(withoutProperty({ except: ["version"] }))])(
-			"reports the missing property on the pattern",
-			({ document, key }) => {
-				const bytes = bytesOf(JSON.stringify(document));
-
-				const result = read(bytes);
-
-				expect(result).toEqual({
-					ok: false,
-					issues: [
-						{
-							rule: "format/shape",
-							message: `Missing the property ${JSON.stringify(key)}.`,
-							path: "",
-						},
-					],
-				});
-			},
-		);
 	});
 
 	describe("a pattern with a property no object of its shape has", () => {

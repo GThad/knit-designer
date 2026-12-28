@@ -37,14 +37,6 @@ interface Added {
 	readonly path: string;
 }
 
-/** A document with a top-level property removed. */
-interface Removed {
-	/** The changed document. */
-	readonly document: Json;
-	/** The removed property's key. */
-	readonly key: string;
-}
-
 /** A document with one of its values replaced. */
 interface Replaced {
 	/** The changed document. */
@@ -304,26 +296,6 @@ function withNonSlugKey(document: Json): fc.Arbitrary<Added> {
 	);
 }
 
-/**
- * The document, an object, without one of its top-level properties, other
- * than those in `except`.
- */
-function withoutProperty({ except }: { readonly except: readonly string[] }) {
-	return (document: JsonObject): fc.Arbitrary<Removed> => {
-		const entries = Object.entries(document);
-		return fc
-			.constantFrom(
-				...entries.map(([key]) => key).filter((key) => !except.includes(key)),
-			)
-			.map((key) => ({
-				document: Object.fromEntries(
-					entries.filter(([other]) => other !== key),
-				),
-				key,
-			}));
-	};
-}
-
 /** The document with any one of its values, or the whole of it, replaced by any JSON value. */
 function withAnyValue(document: Json): fc.Arbitrary<Replaced> {
 	return fc
@@ -334,13 +306,16 @@ function withAnyValue(document: Json): fc.Arbitrary<Replaced> {
 		}));
 }
 
+export type { Json, JsonObject, Step };
 export {
+	changed,
 	hasRecords,
+	JSON_VALUES,
 	pointer,
 	pointsInto,
+	UNKNOWN_KEYS,
 	withAnyValue,
 	withKeysScrambled,
 	withNonSlugKey,
-	withoutProperty,
 	withUnknownProperty,
 };

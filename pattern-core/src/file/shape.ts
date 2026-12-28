@@ -290,9 +290,20 @@ function check(value: unknown, schema: SchemaNode, path: string): ReadIssue[] {
 	}
 	// Nothing in the structure is wrong, so the value itself is: the wrong
 	// type, a value outside a list, a number out of range.
-	return Value.Errors(DEFINITIONS, node, value).map((error) =>
-		issue(`${path}${error.instancePath}`, messageFor(error)),
+	const errors = Value.Errors(DEFINITIONS, node, value);
+	// A value that must be one of some values gets one issue, saying which:
+	// that it is of the wrong type as well adds nothing.
+	const exact = new Set(
+		errors
+			.filter(({ keyword }) => keyword === "const" || keyword === "enum")
+			.map(({ instancePath }) => instancePath),
 	);
+	return errors
+		.filter(
+			({ keyword, instancePath }) =>
+				keyword !== "type" || !exact.has(instancePath),
+		)
+		.map((error) => issue(`${path}${error.instancePath}`, messageFor(error)));
 }
 
 /**
