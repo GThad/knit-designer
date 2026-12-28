@@ -1,39 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { type Pattern, resolve } from "../../../src/index.ts";
-import { BIND_OFF, STOCKINETTE } from "../data/swatch.ts";
-import { PIECE, SIZED_PATTERN } from "../data/values.ts";
-
-/** A swatch cast on to the sized pattern's `cast-on` formula: 42 stitches in size `s`, 46 in `m`. */
-const SIZED_SWATCH: Pattern = {
-	...SIZED_PATTERN,
-	yarns: [{ slug: "mc", label: "", color: "" }],
-	pieces: [
-		{
-			...PIECE,
-			segments: [
-				{
-					type: "castOn",
-					slug: "cast-on",
-					label: "",
-					rows: [
-						{
-							operations: [
-								{ stitch: "slip-knot", yarn: "mc" },
-								{
-									repeat: [{ stitch: "long-tail-cast-on", yarn: "mc" }],
-									times: { subtract: [{ formula: "cast-on" }, 1] },
-								},
-							],
-							short: false,
-						},
-					],
-				},
-				STOCKINETTE,
-				BIND_OFF,
-			],
-		},
-	],
-};
+import { resolve } from "../../../src/index.ts";
+import { SIZED_SWATCH } from "../data/swatch.ts";
 
 describe("resolve", () => {
 	describe("a pattern in two sizes", () => {
