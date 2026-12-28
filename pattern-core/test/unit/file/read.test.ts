@@ -6,7 +6,6 @@ import {
 	type ReadIssue,
 	type ReadResult,
 	read,
-	write,
 } from "../../../src/index.ts";
 import { withBadValue } from "../data/arbitraries/bad-values.ts";
 import { NON_UTF8_FILES } from "../data/arbitraries/files.ts";
@@ -23,14 +22,23 @@ import {
 	OTHER_VERSIONS,
 	PATTERNS,
 } from "../data/arbitraries/patterns.ts";
+import { spellings } from "../data/arbitraries/spellings.ts";
 import { NON_JSON_STRINGS } from "../data/arbitraries/strings.ts";
-import { EXAMPLE_FILES, exampleFilePattern } from "../data/example-files.ts";
+import {
+	EXAMPLE_FILES,
+	exampleFileBytes,
+	exampleFilePattern,
+} from "../data/example-files.ts";
 import { bytesOf } from "./bytes.ts";
 
-/** The example files' patterns, written with the default indent, as inputs to try first. */
-const EXAMPLE_FILE_INPUTS: [Pattern, number][] = EXAMPLE_FILES.map((name) => [
-	exampleFilePattern(name),
-	2,
+/** Any pattern, and any JSON text of it. */
+const SPELLED_PATTERNS = PATTERNS.chain((pattern) =>
+	fc.tuple(fc.constant(pattern), spellings(pattern)),
+);
+
+/** The example files' patterns and their text as kept, as inputs to try first. */
+const EXAMPLE_FILE_INPUTS: [[Pattern, string]][] = EXAMPLE_FILES.map((name) => [
+	[exampleFilePattern(name), exampleFileBytes(name).toString("utf8")],
 ]);
 
 function zeroed(value: unknown): unknown {
@@ -78,16 +86,16 @@ function issuesOf(result: ReadResult): readonly ReadIssue[] {
 
 describe("read", () => {
 	describe("a pattern of the right shape", () => {
-		it.prop([PATTERNS, fc.integer({ min: 0, max: 10 })], {
+		it.prop([SPELLED_PATTERNS], {
 			examples: EXAMPLE_FILE_INPUTS,
 			// Examples take the place of generated inputs, so they come on top of
 			// the usual count (fast-check's default is 100).
 			numRuns:
 				(fc.readConfigureGlobal().numRuns ?? 100) + EXAMPLE_FILE_INPUTS.length,
 		})(
-			"reads back any pattern as written, the example files first",
-			(pattern, indent) => {
-				const bytes = write(pattern, { indent });
+			"reads any pattern in any JSON layout and spelling, the example files first",
+			([pattern, text]) => {
+				const bytes = bytesOf(text);
 
 				const result = read(bytes);
 
