@@ -148,6 +148,32 @@ files of the current version and refuses others with an issue. Reading files of 
 versions by migrating them to the current one is planned
 ([#61](https://github.com/GThad/knit-designer/issues/61)).
 
+A file without a `version` is missing a property, like a file missing any other property, and
+gets the same issue.
+
+## Shape issues come from the validator's errors
+
+When a file doesn't match the schema, `read` takes TypeBox's errors for it and turns them into
+issues in the format's own words, rather than walking the schema a second time beside TypeBox's
+own walk. Where a value is one of a union's variants, only the variant it was meant to be gets
+issues, chosen by its keys. Issues come in document order, so a list of them reads top to bottom
+like the file.
+
+TypeBox reports every variant of every union around a mistake, so one wrong value gives many
+errors: up to 155 for a single wrong value anywhere in the example files, mostly deep in
+formulas. `read` collects up to 1,000. TypeBox's default cap of 8 is far too few, and at 100, 33
+of the 1,906 single wrong values in the example files would get only a "too many problems" issue.
+Beyond about 200, a higher cap barely changes the time, because TypeBox walks the whole file
+anyway. A file whose only problems are in unions the cap cuts off gets that one issue for the
+whole file.
+
+The cost is time on files that don't match, and only on those. Collecting errors interprets the
+schema over the whole file: about 0.8 s for `vest.json` (26 KB) with one wrong value, where the
+schema walk it replaces took 14–41 ms (measured with Node 26 and TypeBox 1.4.9). Files that
+match are checked by the compiled validator and don't pay it. A file only fails to match when it
+was damaged or edited by hand, so this was accepted. Checking a pattern while it is edited is a
+matter of its meaning, not its shape, and doesn't go through this path.
+
 ## Writing is deterministic
 
 `write` always gives the same bytes for the same pattern and options: every object's keys come in

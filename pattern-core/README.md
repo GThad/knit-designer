@@ -18,8 +18,13 @@ Import it only through its entry point, `src/index.ts`.
   schema come back as read issues (`ReadIssue`), each with a rule from `READ_RULES` and a JSON
   Pointer to where in the file it is. Any read issue means the file can't be read. Where a value
   can take one of several shapes, such as an operation or an expression, the shape it was meant
-  to be is told by its keys, and only that shape's issues are reported. A negative zero in the
-  file is read as 0.
+  to be is told by its keys, and only that shape's issues are reported. Issues come in document
+  order: one at an earlier place in the file comes first, and one about a whole value, such as a
+  property missing from an object, comes before those inside it. Keys are taken in the order
+  `JSON.parse` gives them, which puts keys that are whole numbers, such as a size `"4"`, first. A
+  file without a `version` is missing a property like any other; one with a version other than
+  `FORMAT_VERSION` gets a `format/version` issue. A file with more problems than can be reported
+  gets one issue saying so. A negative zero in the file is read as 0.
 - `write(pattern, options?)`: writes a `Pattern` as a file's bytes, with every object's keys in
   schema order, so the same pattern with the same options always gives the same bytes. `indent`
   (default 2) sets the spaces per level. A negative zero is written as 0: no count or length in a
@@ -56,8 +61,11 @@ them: each directory's types are in its own `model/`.
   area, merged in `pattern.ts`; `types.ts` has the static types. Every definition is an object and
   unions are written inline, because TypeBox infers `any` where a union refers back to itself.
   `stitches.ts` and `seams.ts` list the stitches and seam methods a pattern can name.
-- `file/`: reading and writing pattern files. `write` walks the JSON Schema to order keys, and
-  `shape.ts` walks it to say why a value doesn't match.
+- `file/`: reading and writing pattern files. `write` walks the JSON Schema to order keys.
+  `read` collects TypeBox's errors for a file that doesn't match, up to 1,000, and `shape.ts`
+  turns them into issues, with `variants.ts` working out which variant of each union a value was
+  meant to be. TypeBox adds a union's own error after all its variants', so a union cut off by the
+  cap is left out rather than reported from part of its errors.
   `model/file.ts` has the types they use, including the issues reading finds and their rules, and
   `utils.ts` the helpers they share.
 - `encoding.d.ts`: declares `TextEncoder` and `TextDecoder`, which every runtime has but

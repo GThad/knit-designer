@@ -1,3 +1,4 @@
+import { Settings } from "typebox/system";
 import { DecodeUnsafe } from "typebox/value";
 import {
 	FORMAT_VERSION,
@@ -11,11 +12,19 @@ import { isObject } from "./utils.ts";
 
 const DECODER = new TextDecoder("utf-8", { fatal: true });
 
+// The most errors TypeBox collects for a file that doesn't match the schema.
+// Its default of 8 is too few: one wrong value in an example file gives up to
+// 155, since TypeBox reports every variant of every union around it. Past
+// about 200, the cap barely changes how long collecting takes, as TypeBox
+// walks the whole file anyway.
+const MAX_ERRORS = 1000;
+
 /**
  * Reads a pattern file into a pattern, checking that it is one.
  *
  * @remarks
- * Never throws: anything wrong with the file comes back as issues. A
+ * Never throws: anything wrong with the file comes back as issues, in
+ * document order: an issue at an earlier place in the file comes first. A
  * negative zero in the file is read as 0.
  *
  * @param bytes - The file's contents.
@@ -68,8 +77,9 @@ export function read(bytes: Uint8Array): ReadResult {
 			],
 		};
 	}
+	// A file without a version is missing a property like any other.
 	const { version } = value;
-	if (version !== FORMAT_VERSION) {
+	if (Object.hasOwn(value, "version") && version !== FORMAT_VERSION) {
 		return {
 			ok: false,
 			issues: [
@@ -82,10 +92,18 @@ export function read(bytes: Uint8Array): ReadResult {
 		};
 	}
 	if (!PATTERN_VALIDATOR.Check(value)) {
-		return {
-			ok: false,
-			issues: shapeIssues(value),
-		};
+		// TypeBox's cap is a setting for the whole process, so it is put back
+		// as it was for the app's own uses of TypeBox.
+		const { maxErrors } = Settings.Get();
+		Settings.Set({ maxErrors: MAX_ERRORS });
+		try {
+			return {
+				ok: false,
+				issues: shapeIssues(value, PATTERN_VALIDATOR.Errors(value)),
+			};
+		} finally {
+			Settings.Set({ maxErrors });
+		}
 	}
 	// Decoding applies the schema's normalizations, such as a negative zero in
 	// an expression read as 0. DecodeUnsafe skips Decode's own check of the

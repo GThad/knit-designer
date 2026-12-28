@@ -8,6 +8,8 @@ function isSchemaNode(value: unknown): value is SchemaNode {
 
 const DEFINITIONS: Readonly<Record<string, unknown>> = PATTERN_SCHEMA.$defs;
 
+const ROOT: SchemaNode = PATTERN_SCHEMA;
+
 /** The schema that allows anything. */
 export const ANYTHING: SchemaNode = {};
 
@@ -56,4 +58,58 @@ export function itemSchema(node: SchemaNode, index: number): SchemaNode {
 		return items[index] ?? ANYTHING;
 	}
 	return items;
+}
+
+/**
+ * The decoded keys and indices of a JSON Pointer.
+ *
+ * @param path - A JSON Pointer, such as `/pieces/0/slug`.
+ * @returns Its steps, such as `["pieces", "0", "slug"]`.
+ */
+export function stepsOf(path: string): string[] {
+	if (path === "") {
+		return [];
+	}
+	return path
+		.slice(1)
+		.split("/")
+		.map((step) => step.replaceAll("~1", "/").replaceAll("~0", "~"));
+}
+
+/**
+ * The value at one step into a parsed JSON value or a schema.
+ *
+ * @param value - The value to step into.
+ * @param step - An object's key, or an array's index.
+ * @returns The value there, or `undefined` if there is none.
+ */
+export function entry(value: unknown, step: string): unknown {
+	if (Array.isArray(value)) {
+		return value[Number(step)];
+	}
+	if (isObject(value)) {
+		return value[step];
+	}
+	return undefined;
+}
+
+/**
+ * The schema node at one of TypeBox's schema paths. The paths step through
+ * `$ref`s as if they weren't there, so each step follows them first.
+ *
+ * @param schemaPath - A schema path from a TypeBox error, such as
+ * `#/properties/formulas/items`.
+ * @returns The node there, with its `$ref`s followed.
+ */
+export function schemaAt(schemaPath: string): SchemaNode {
+	const node = stepsOf(schemaPath.slice(1)).reduce((current: unknown, step) => {
+		if (isSchemaNode(current)) {
+			return entry(dereference(current), step);
+		}
+		return entry(current, step);
+	}, ROOT);
+	if (!isSchemaNode(node)) {
+		return ANYTHING;
+	}
+	return dereference(node);
 }

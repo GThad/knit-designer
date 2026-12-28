@@ -189,27 +189,30 @@ describe("read", () => {
 	});
 
 	describe("a pattern without a version", () => {
-		it.prop([PATTERNS])("reports the missing version", (pattern) => {
-			const { version: _, ...unversioned } = pattern;
-			const bytes = bytesOf(JSON.stringify(unversioned));
+		it.prop([PATTERNS])(
+			"reports the missing version like any missing property",
+			(pattern) => {
+				const { version: _, ...unversioned } = pattern;
+				const bytes = bytesOf(JSON.stringify(unversioned));
 
-			const result = read(bytes);
+				const result = read(bytes);
 
-			expect(result).toEqual({
-				ok: false,
-				issues: [
-					{
-						rule: "format/version",
-						message: `Only format version ${FORMAT_VERSION} can be read.`,
-						path: "/version",
-					},
-				],
-			});
-		});
+				expect(result).toEqual({
+					ok: false,
+					issues: [
+						{
+							rule: "format/shape",
+							message: 'Missing the property "version".',
+							path: "",
+						},
+					],
+				});
+			},
+		);
 	});
 
 	describe("a pattern without one of its properties", () => {
-		it.prop([PATTERNS.chain(withoutProperty({ except: ["version"] }))])(
+		it.prop([PATTERNS.chain(withoutProperty)])(
 			"reports the missing property on the pattern",
 			({ document, key }) => {
 				const bytes = bytesOf(JSON.stringify(document));
@@ -267,6 +270,125 @@ describe("read", () => {
 							rule: "format/shape",
 							message: `The key ${JSON.stringify(key)} isn't a slug: use lowercase letters and digits, in groups joined by "-".`,
 							path: pointer(path, key),
+						},
+					],
+				});
+			},
+		);
+	});
+
+	describe("a pattern with an arithmetic operation of more than two operands", () => {
+		it.prop([PATTERNS])(
+			"reports the operands once, on the operation",
+			(pattern) => {
+				const bytes = bytesOf(
+					JSON.stringify({
+						...pattern,
+						formulas: [
+							{ slug: "sum", label: "", expression: { add: [1, 2, 3, 4] } },
+						],
+					}),
+				);
+
+				const result = read(bytes);
+
+				expect(result).toEqual({
+					ok: false,
+					issues: [
+						{
+							rule: "format/shape",
+							message: "Expected exactly 2 items.",
+							path: "/formulas/0/expression/add",
+						},
+					],
+				});
+			},
+		);
+	});
+
+	describe("a pattern with an arithmetic operation of one operand", () => {
+		it.prop([PATTERNS])("reports the operands on the operation", (pattern) => {
+			const bytes = bytesOf(
+				JSON.stringify({
+					...pattern,
+					formulas: [{ slug: "sum", label: "", expression: { add: [1] } }],
+				}),
+			);
+
+			const result = read(bytes);
+
+			expect(result).toEqual({
+				ok: false,
+				issues: [
+					{
+						rule: "format/shape",
+						message: "Expected exactly 2 items.",
+						path: "/formulas/0/expression/add",
+					},
+				],
+			});
+		});
+	});
+
+	describe("a pattern with a value that is no variant of its union", () => {
+		it.prop([PATTERNS])(
+			"reports every variant the value could be",
+			(pattern) => {
+				const bytes = bytesOf(
+					JSON.stringify({
+						...pattern,
+						formulas: [{ slug: "list", label: "", expression: [1, 2] }],
+					}),
+				);
+
+				const result = read(bytes);
+
+				expect(result).toEqual({
+					ok: false,
+					issues: [
+						{
+							rule: "format/shape",
+							message:
+								'Expected a number, or an object with "perSize", or an object with "formula", or an object with "measurement", or an object with "gauge" and "of", or an object with "add", or an object with "subtract", or an object with "multiply", or an object with "divide", or an object with "round", "to" and "direction".',
+							path: "/formulas/0/expression",
+						},
+					],
+				});
+			},
+		);
+	});
+
+	describe("a pattern with problems in another order than its schema's", () => {
+		it.prop([PATTERNS])(
+			"reports them in document order, a missing property first",
+			(pattern) => {
+				const { label: _, ...unlabeled } = pattern;
+				// The slug keeps its place near the start; the unknown property
+				// comes last.
+				const bytes = bytesOf(
+					JSON.stringify({ ...unlabeled, slug: "Not A Slug", extra: true }),
+				);
+
+				const result = read(bytes);
+
+				expect(result).toEqual({
+					ok: false,
+					issues: [
+						{
+							rule: "format/shape",
+							message: 'Missing the property "label".',
+							path: "",
+						},
+						{
+							rule: "format/shape",
+							message:
+								'Expected a slug: lowercase letters and digits, in groups joined by "-".',
+							path: "/slug",
+						},
+						{
+							rule: "format/shape",
+							message: 'There\'s no property "extra" here.',
+							path: "/extra",
 						},
 					],
 				});

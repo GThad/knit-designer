@@ -1,16 +1,12 @@
 import type { TLocalizedValidationError } from "typebox/error";
-import Value from "typebox/value";
 import { SLUG_PATTERN } from "../model/schema/common.ts";
-import { PATTERN_SCHEMA } from "../model/schema/pattern.ts";
-import type { ReadIssue, SchemaNode } from "./model/file.ts";
-import { ANYTHING, dereference, isObject, itemSchema } from "./utils.ts";
+import type { ErrorIndex, ReadIssue, SchemaNode } from "./model/file.ts";
+import { dereference, entry, isObject, schemaAt, stepsOf } from "./utils.ts";
+import { chosenVariant, indexErrors, isChosen, isNested } from "./variants.ts";
 
-// Finds why a value doesn't match the format's schema. A union reports only
-// for the variant the value was meant to be, told by its keys, so a value
-// that is nearly right gets the one issue that says what's wrong with it, not
-// one for every variant it isn't.
-
-const DEFINITIONS = PATTERN_SCHEMA.$defs;
+// Turns TypeBox's errors for a value that doesn't match the format's schema
+// into issues, in the format's own words, for the variant of each union the
+// value was meant to be (see variants.ts), in document order.
 
 /** How the issues name each JSON type. */
 const TYPE_NAMES: Readonly<Record<string, string>> = {
@@ -22,6 +18,12 @@ const TYPE_NAMES: Readonly<Record<string, string>> = {
 	array: "an array",
 	null: "null",
 };
+
+const SLUG_MESSAGE =
+	'Expected a slug: lowercase letters and digits, in groups joined by "-".';
+
+const TOO_MANY_MESSAGE =
+	"The file has more problems than can be reported: it may be damaged.";
 
 function nameOf(type: string): string {
 	return TYPE_NAMES[type] ?? type;
@@ -45,28 +47,27 @@ function choiceOf(values: readonly unknown[]): string {
 	return `one of ${quoted.join(", ")}`;
 }
 
-function issue(path: string, message: string): ReadIssue {
-	return {
-		rule: "format/shape",
-		message,
-		path,
-	};
+function shapeIssue(path: string, message: string): ReadIssue {
+	return { rule: "format/shape", message, path };
 }
 
-/** The JSON Pointer to a key or index inside the value at `path`. */
-function pointer(path: string, key: string | number): string {
-	return `${path}/${String(key).replaceAll("~", "~0").replaceAll("/", "~1")}`;
+/** The JSON Pointer to a key inside the value at `path`. */
+function pointer(path: string, key: string): string {
+	return `${path}/${key.replaceAll("~", "~0").replaceAll("/", "~1")}`;
 }
 
-/** The JSON type of a parsed value, as JSON Schema names it. */
-function jsonType(value: unknown): string {
-	if (value === null) {
-		return "null";
+/** The JSON Pointer to the value that holds the one at `path`. */
+function parentOf(path: string): string {
+	return path.slice(0, path.lastIndexOf("/"));
+}
+
+/** A union's variants, with nested unions and references flattened. */
+function variantsOf(schema: SchemaNode): SchemaNode[] {
+	const node = dereference(schema);
+	if (node.anyOf === undefined) {
+		return [node];
 	}
-	if (Array.isArray(value)) {
-		return "array";
-	}
-	return typeof value;
+	return node.anyOf.flatMap(variantsOf);
 }
 
 /** A schema node in words, for a list of what a union allows. */
@@ -87,220 +88,207 @@ function description(node: SchemaNode): string {
 	return "a value";
 }
 
-/** What a validation error from TypeBox means, for people. */
-function messageFor(error: TLocalizedValidationError): string {
-	switch (error.keyword) {
-		case "type":
-			return `Expected ${[error.params.type].flat().map(nameOf).join(" or ")}.`;
-		case "enum":
-			return `Expected ${choiceOf(error.params.allowedValues)}.`;
-		case "const":
-			return `Expected ${choiceOf([error.params.allowedValue])}.`;
-		case "exclusiveMinimum":
-			return `Expected a number greater than ${error.params.limit}.`;
-		case "minimum":
-			return `Expected a number of at least ${error.params.limit}.`;
-		case "pattern":
-			if (error.params.pattern === SLUG_PATTERN) {
-				return 'Expected a slug: lowercase letters and digits, in groups joined by "-".';
-			}
-			return error.message;
-		default:
-			return error.message;
+/** How many items a tuple has. */
+function tupleLength(node: SchemaNode): number {
+	const { items = [] } = node;
+	if ("length" in items) {
+		return items.length;
 	}
+	return 0;
 }
 
-/** A union's variants, with nested unions and references flattened. */
-function variantsOf(schema: SchemaNode): SchemaNode[] {
-	const node = dereference(schema);
-	if (node.anyOf === undefined) {
-		return [node];
-	}
-	return node.anyOf.flatMap(variantsOf);
-}
-
-/** The object variants that name the most of an object's keys. */
-function closestObjects(
-	value: Readonly<Record<string, unknown>>,
-	variants: readonly SchemaNode[],
-): SchemaNode[] {
-	let most = 0;
-	let closest: SchemaNode[] = [];
-	for (const variant of variants) {
-		const { properties } = variant;
-		if (properties !== undefined) {
-			const named = Object.keys(value).filter((key) =>
-				Object.hasOwn(properties, key),
-			).length;
-			if (named > most) {
-				most = named;
-				closest = [variant];
-			} else if (named === most && named > 0) {
-				closest.push(variant);
-			}
-		}
-	}
-	return closest;
-}
-
-/** Whether a variant that isn't an object could be meant for a value. */
-function admits(variant: SchemaNode, value: unknown): boolean {
-	if (variant.properties !== undefined) {
-		return false;
-	}
-	if (variant.enum !== undefined) {
-		return variant.enum.some(
-			(allowed) => jsonType(allowed) === jsonType(value),
+/** The issues for a key an object doesn't allow: an unknown property, or a record key that isn't a slug. */
+function additionalIssues(
+	schemaPath: string,
+	path: string,
+	keys: readonly string[],
+): ReadIssue[] {
+	// Every record in the format is keyed by slugs, so a key a record doesn't
+	// allow isn't a slug.
+	if (schemaAt(schemaPath).patternProperties !== undefined) {
+		return keys.map((key) =>
+			shapeIssue(
+				pointer(path, key),
+				`The key ${JSON.stringify(key)} isn't a slug: use lowercase letters and digits, in groups joined by "-".`,
+			),
 		);
 	}
-	if (variant.type === "integer") {
-		return typeof value === "number";
-	}
-	return variant.type === undefined || variant.type === jsonType(value);
-}
-
-function checkUnion(
-	value: unknown,
-	node: SchemaNode,
-	path: string,
-): ReadIssue[] {
-	const variants = variantsOf(node);
-	let meant: SchemaNode[] = variants.filter((candidate) =>
-		admits(candidate, value),
-	);
-	if (isObject(value)) {
-		meant = closestObjects(value, variants);
-	}
-	const [variant] = meant;
-	if (variant !== undefined && meant.length === 1) {
-		return check(value, variant, path);
-	}
-	return [issue(path, `Expected ${variants.map(description).join(", or ")}.`)];
-}
-
-function checkObject(
-	value: unknown,
-	node: SchemaNode,
-	path: string,
-): ReadIssue[] {
-	const { properties = {}, required = [] } = node;
-	if (!isObject(value)) {
-		return [issue(path, "Expected an object.")];
-	}
-	return [
-		...required
-			.filter((key) => !Object.hasOwn(value, key))
-			.map((key) =>
-				issue(path, `Missing the property ${JSON.stringify(key)}.`),
-			),
-		...Object.keys(value)
-			.filter((key) => !Object.hasOwn(properties, key))
-			.map((key) =>
-				issue(
-					pointer(path, key),
-					`There's no property ${JSON.stringify(key)} here.`,
-				),
-			),
-		...Object.entries(properties).flatMap(([key, property]) => {
-			if (!Object.hasOwn(value, key)) {
-				return [];
-			}
-			return check(value[key], property, pointer(path, key));
-		}),
-	];
-}
-
-function checkArray(
-	value: unknown,
-	node: SchemaNode,
-	path: string,
-): ReadIssue[] {
-	if (!Array.isArray(value)) {
-		return [issue(path, "Expected an array.")];
-	}
-	const { items } = node;
-	// A tuple has exactly one item per position.
-	if (
-		items !== undefined &&
-		"length" in items &&
-		value.length !== items.length
-	) {
-		return [issue(path, `Expected exactly ${items.length} items.`)];
-	}
-	return value.flatMap((item: unknown, index) =>
-		check(item, itemSchema(node, index), pointer(path, index)),
+	return keys.map((key) =>
+		shapeIssue(
+			pointer(path, key),
+			`There's no property ${JSON.stringify(key)} here.`,
+		),
 	);
 }
 
-function checkRecord(
-	value: unknown,
-	node: SchemaNode,
-	path: string,
-): ReadIssue[] {
-	if (!isObject(value)) {
-		return [issue(path, "Expected an object.")];
-	}
-	// Every record in the format is keyed by slugs, under one key pattern.
-	const [[keyPattern, entry] = [SLUG_PATTERN, ANYTHING]] = Object.entries(
-		node.patternProperties ?? {},
-	);
-	const keys = new RegExp(keyPattern, "u");
-	return Object.entries(value).flatMap(([key, item]) => {
-		if (!keys.test(key)) {
-			return [
-				issue(
-					pointer(path, key),
-					`The key ${JSON.stringify(key)} isn't a slug: use lowercase letters and digits, in groups joined by "-".`,
-				),
-			];
-		}
-		return check(item, entry, pointer(path, key));
-	});
-}
-
-/** The issues of a value's structure: its variant, keys and items. */
-function structureIssues(
-	value: unknown,
-	node: SchemaNode,
-	path: string,
-): ReadIssue[] {
-	if (node.anyOf !== undefined) {
-		return checkUnion(value, node, path);
-	}
-	if (node.properties !== undefined) {
-		return checkObject(value, node, path);
-	}
-	if (node.items !== undefined) {
-		return checkArray(value, node, path);
-	}
-	if (node.patternProperties !== undefined) {
-		return checkRecord(value, node, path);
-	}
-	return [];
-}
-
-function check(value: unknown, schema: SchemaNode, path: string): ReadIssue[] {
-	const node = dereference(schema);
-	if (Value.Check(DEFINITIONS, node, value)) {
+/** The issues for a `boolean` error: a schema of `false`, which allows nothing. */
+function falseSchemaIssues(error: TLocalizedValidationError): ReadIssue[] {
+	const { schemaPath, instancePath } = error;
+	// A key no object allows has its issue from the object's
+	// additionalProperties error.
+	if (schemaPath.endsWith("/additionalProperties")) {
 		return [];
 	}
-	const found = structureIssues(value, node, path);
-	if (found.length > 0) {
-		return found;
+	if (schemaPath.endsWith("/additionalItems")) {
+		return [
+			shapeIssue(
+				parentOf(instancePath),
+				`Expected exactly ${tupleLength(schemaAt(parentOf(schemaPath)))} items.`,
+			),
+		];
 	}
-	// Nothing in the structure is wrong, so the value itself is: the wrong
-	// type, a value outside a list, a number out of range.
-	return Value.Errors(DEFINITIONS, node, value).map((error) =>
-		issue(`${path}${error.instancePath}`, messageFor(error)),
+	throw new Error(`No words for a false schema at ${schemaPath}.`);
+}
+
+/** The issues one error from TypeBox gives. */
+function issuesFor(
+	index: ErrorIndex,
+	error: TLocalizedValidationError,
+): ReadIssue[] {
+	const { schemaPath, instancePath: path } = error;
+	switch (error.keyword) {
+		case "anyOf":
+			// Only a union no one variant fits has issues of its own; one with a
+			// variant has that variant's.
+			if (isNested(index, error) || chosenVariant(index, error) !== null) {
+				return [];
+			}
+			return [
+				shapeIssue(
+					path,
+					`Expected ${variantsOf(schemaAt(schemaPath)).map(description).join(", or ")}.`,
+				),
+			];
+		case "required":
+			return error.params.requiredProperties.map((key) =>
+				shapeIssue(path, `Missing the property ${JSON.stringify(key)}.`),
+			);
+		case "additionalProperties":
+			return additionalIssues(
+				schemaPath,
+				path,
+				error.params.additionalProperties,
+			);
+		case "boolean":
+			return falseSchemaIssues(error);
+		case "minItems":
+			// Only tuples have a fewest number of items, and it is their length.
+			return [
+				shapeIssue(path, `Expected exactly ${error.params.limit} items.`),
+			];
+		case "type":
+			return [
+				shapeIssue(
+					path,
+					`Expected ${[error.params.type].flat().map(nameOf).join(" or ")}.`,
+				),
+			];
+		case "enum":
+			return [
+				shapeIssue(path, `Expected ${choiceOf(error.params.allowedValues)}.`),
+			];
+		case "const":
+			return [
+				shapeIssue(path, `Expected ${choiceOf([error.params.allowedValue])}.`),
+			];
+		case "exclusiveMinimum":
+			return [
+				shapeIssue(
+					path,
+					`Expected a number greater than ${error.params.limit}.`,
+				),
+			];
+		case "minimum":
+			return [
+				shapeIssue(
+					path,
+					`Expected a number of at least ${error.params.limit}.`,
+				),
+			];
+		case "pattern":
+			if (error.params.pattern === SLUG_PATTERN) {
+				return [shapeIssue(path, SLUG_MESSAGE)];
+			}
+			break;
+		default:
+			break;
+	}
+	// Every keyword the format's schema uses has its own words above.
+	throw new Error(
+		`No words for the schema keyword ${error.keyword} at ${schemaPath}.`,
 	);
+}
+
+/** Where a JSON Pointer is in a parsed document: the key's or item's position at each depth. */
+function positionOf(document: unknown, path: string): number[] {
+	const positions: number[] = [];
+	let value = document;
+	for (const step of stepsOf(path)) {
+		if (isObject(value)) {
+			positions.push(Object.keys(value).indexOf(step));
+		} else {
+			positions.push(Number(step));
+		}
+		value = entry(value, step);
+	}
+	return positions;
+}
+
+/** Orders positions as places in a document: a value before what's in it. */
+function compareOrder(
+	left: readonly number[],
+	right: readonly number[],
+): number {
+	for (const [depth, position] of left.entries()) {
+		const other = right[depth];
+		if (other === undefined) {
+			return 1;
+		}
+		if (position !== other) {
+			return position - other;
+		}
+	}
+	return left.length - right.length;
 }
 
 /**
  * The issues that say why a value isn't a pattern.
  *
- * @param value - A parsed JSON value that doesn't match the format's schema.
- * @returns One issue for each thing wrong with it, at its JSON Pointer.
+ * @param document - A parsed JSON value that doesn't match the format's schema.
+ * @param errors - TypeBox's errors for it, in the order TypeBox gives them.
+ * @returns One issue for each thing wrong with it, at its JSON Pointer, in
+ * document order: an issue at an earlier place in the file comes first, and
+ * one about a whole value, such as a property missing from an object, comes
+ * before those inside it. Keys are in the order `JSON.parse` gives them,
+ * which puts keys that are whole numbers, such as a size `"4"`, first. If the
+ * cap cut off every union with an error and there is no other error, one issue
+ * for the whole file says there are too many problems to report.
  */
-export function shapeIssues(value: unknown): ReadIssue[] {
-	return check(value, PATTERN_SCHEMA, "");
+export function shapeIssues(
+	document: unknown,
+	errors: readonly TLocalizedValidationError[],
+): ReadIssue[] {
+	const index = indexErrors(document, errors);
+	const issues = new Map<string, ReadIssue>();
+	for (const error of errors) {
+		if (isChosen(index, error)) {
+			for (const issue of issuesFor(index, error)) {
+				// The same issue can come from several errors, such as one for
+				// each item past a tuple's end.
+				issues.set(JSON.stringify([issue.path, issue.message]), issue);
+			}
+		}
+	}
+	if (issues.size === 0) {
+		return [shapeIssue("", TOO_MANY_MESSAGE)];
+	}
+	const positions = new Map(
+		[...issues.values()].map(({ path }) => [path, positionOf(document, path)]),
+	);
+	return [...issues.values()].sort((left, right) =>
+		compareOrder(
+			positions.get(left.path) ?? [],
+			positions.get(right.path) ?? [],
+		),
+	);
 }

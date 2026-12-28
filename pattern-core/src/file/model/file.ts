@@ -1,3 +1,4 @@
+import type { TLocalizedValidationError } from "typebox/error";
 import type { Pattern } from "../../model/schema/types.ts";
 
 // The types reading and writing pattern files work with.
@@ -82,4 +83,24 @@ export interface SchemaNode {
 	readonly type?: string;
 	/** The values a value must be one of. */
 	readonly enum?: readonly unknown[];
+}
+
+/** A place TypeBox reports an error at: in the schema, and in the value. */
+export interface ErrorPlace {
+	/** Where in the schema, as TypeBox's schema path (`#/properties/…`). */
+	readonly schemaPath: string;
+	/** Where in the value, as a JSON Pointer. */
+	readonly instancePath: string;
+}
+
+/** TypeBox's errors for a document, looked up by place. */
+export interface ErrorIndex {
+	/** The document the errors are for. */
+	readonly document: unknown;
+	/** The errors at each place, keyed by the place as a JSON array. */
+	readonly errorsAt: ReadonlyMap<string, readonly TLocalizedValidationError[]>;
+	/** For each union's schema path, the instance paths it has its `anyOf` error at. */
+	readonly unions: ReadonlyMap<string, readonly string[]>;
+	/** The variant chosen of each union, keyed as `errorsAt` is, once it is worked out. */
+	readonly chosen: Map<string, string | null>;
 }
