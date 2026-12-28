@@ -87,6 +87,8 @@ export type {
 	TracedRow,
 	TraceEvent,
 } from "./resolve/knit/model/trace.ts";
+export { layOut } from "./resolve/layout/layout.ts";
+export type { Layout, LoopPosition } from "./resolve/layout/model/layout.ts";
 export type {
 	ResolveIssue,
 	ResolveRule,
