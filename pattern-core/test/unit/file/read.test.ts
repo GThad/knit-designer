@@ -21,35 +21,13 @@ import { EXAMPLE_FILES, exampleFilePattern } from "../data/example-files.ts";
 import { NON_UTF8_FILES } from "../data/files.ts";
 import { NON_JSON_STRINGS } from "../data/strings.ts";
 import { bytesOf } from "./bytes.ts";
+import { normalized } from "./normalized.ts";
 
 /** The example files' patterns, written with the default indent, as inputs to try first. */
 const EXAMPLE_FILE_INPUTS: [Pattern, Indent][] = EXAMPLE_FILES.map((name) => [
 	exampleFilePattern(name),
 	2,
 ]);
-
-function zeroed(value: unknown): unknown {
-	if (Object.is(value, -0)) {
-		return 0;
-	}
-	if (Array.isArray(value)) {
-		return value.map(zeroed);
-	}
-	if (typeof value === "object" && value !== null) {
-		return Object.fromEntries(
-			Object.entries(value).map(([key, item]) => [key, zeroed(item)]),
-		);
-	}
-	return value;
-}
-
-/**
- * A pattern as write writes it and read reads it: with every negative zero
- * as 0, and otherwise the same, so still a pattern.
- */
-function normalized(pattern: Pattern): Pattern {
-	return zeroed(pattern) as Pattern;
-}
 
 /** What read returns for a document that isn't a pattern but for its shape. */
 const NOT_A_PATTERN = {

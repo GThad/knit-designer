@@ -74,8 +74,10 @@ them: each directory's types are in its own `model/`.
 `test/unit/` follows the given / when / then convention in the root README, and is organized by
 area, as `src/` is:
 
-- `file/`: `read` and `write`, and `bytes.ts`, which turns text, and a value as `write` lays out its
-  JSON, into bytes for them.
+- `file/`: `read` and `write`, and the helpers their tests share: `bytes.ts`, which turns text into
+  bytes; `layout.ts`, which reads a file's keys, indents and nesting levels from its text, so
+  `write`'s tests check each thing it promises on its own; and `normalized.ts`, a pattern with its
+  negative zeros as 0, as `read` and `write` treat it.
 - `data/`: the test data, and `arbitraries.test.ts`, which checks that `PATTERNS` generates every
   variant of every union in the format, as the properties over it rely on.
 - `setup.ts`: Vitest's setup file, which sets how many inputs each property-based test tries (50).
