@@ -46,6 +46,14 @@ export type { SeamMethod } from "./model/seams.ts";
 export { SEAM_METHODS } from "./model/seams.ts";
 export type { Stitch } from "./model/stitches.ts";
 export { STITCHES } from "./model/stitches.ts";
+export { join } from "./resolve/edges/join.ts";
+export type {
+	EdgePoint,
+	Edges,
+	Joins,
+	MatchedSeam,
+	PickedUpLoop,
+} from "./resolve/edges/model/joins.ts";
 export { evaluate } from "./resolve/evaluate/evaluate.ts";
 export type {
 	Evaluated,

@@ -14,6 +14,17 @@ export const RESOLVE_RULES = [
 	// A marker is slipped, removed or worked toward where it isn't: not at the
 	// left needle's tip, or not on the left needle.
 	"markers/missing",
+	// Stitches cast on outside a cast-on segment, which the edges can't place.
+	"edges/cast-on",
+	// Stitches picked up outside a pick-up segment, which the edges can't place.
+	"edges/pick-up",
+	// Stitches bound off after a live stitch in the same row, outside a
+	// bind-off segment, which the edges put on the wrong edge.
+	"edges/bind-off",
+	// A stretch of edge runs from or to a removable marker that isn't clipped
+	// into the piece, or on the top or bottom edge isn't clipped into a loop on
+	// that edge.
+	"edges/marker",
 ] as const;
 
 /** One of the {@link RESOLVE_RULES}. */
@@ -39,6 +50,9 @@ export interface ResolveIssue {
 	readonly message: string;
 	/** The index of the piece in the pattern's `pieces`. */
 	readonly piece: number;
-	/** The index of the segment in the piece's `segments`. */
-	readonly segment: number;
+	/**
+	 * The index of the segment in the piece's `segments`; `null` for an issue
+	 * with the piece's edges, such as a stretch's marker.
+	 */
+	readonly segment: number | null;
 }
