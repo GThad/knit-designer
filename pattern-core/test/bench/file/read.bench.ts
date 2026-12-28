@@ -11,9 +11,13 @@ describe("read", () => {
 
 			await bench.compare(
 				...EXAMPLE_FILES.map(({ name, bytes }) =>
-					bench(`${name} (${bytes.length} bytes)`, () => {
-						results.set(name, read(bytes));
-					}),
+					bench(
+						`${name} (${bytes.length} bytes)`,
+						{ writeResult: `./bench-results/read/${name}.json` },
+						() => {
+							results.set(name, read(bytes));
+						},
+					),
 				),
 			);
 

@@ -1,7 +1,8 @@
 /**
  * Names of the folders the repo's tools generate: dependencies, tsc's
  * declaration output, Vite, Electron Forge and Astro's build output, Astro's
- * generated types, and Vitest and Playwright's reports.
+ * generated types, Vitest and Playwright's reports, and Vitest's benchmark
+ * results.
  *
  * `pnpm clean` runs `pnpm purge` first, which removes the installed packages
  * from node_modules without following Windows junctions into their targets,
@@ -18,6 +19,7 @@ const GENERATED_FOLDERS = new Set([
 	"test-results",
 	"playwright-report",
 	"coverage",
+	"bench-results",
 ]);
 
 const GENERATED_FILE_SUFFIX = ".tsbuildinfo";

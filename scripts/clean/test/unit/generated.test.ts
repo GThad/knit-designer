@@ -11,6 +11,7 @@ describe("generatedEntries", () => {
 			"knit-designer-desktop/playwright-report/",
 			"pattern-core/dist/",
 			"pattern-core/coverage/",
+			"pattern-core/bench-results/",
 			"pattern-core/test/.tsbuild/",
 			"docs/.astro/",
 			"docs/dist/",

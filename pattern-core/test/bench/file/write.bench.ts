@@ -11,9 +11,13 @@ describe("write", () => {
 
 			await bench.compare(
 				...EXAMPLE_FILES.map(({ name, bytes, pattern }) =>
-					bench(`${name} (${bytes.length} bytes)`, () => {
-						written.set(name, write(pattern));
-					}),
+					bench(
+						`${name} (${bytes.length} bytes)`,
+						{ writeResult: `./bench-results/write/${name}.json` },
+						() => {
+							written.set(name, write(pattern));
+						},
+					),
 				),
 			);
 

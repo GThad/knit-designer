@@ -54,6 +54,8 @@
   (`.github/workflows/benchmarks.yml`).
 - A benchmark times one function over each example file, in one `bench.compare`, so the table
   shows how its time grows with the file. Each benchmark's name gives the file's size in bytes.
+- Each benchmark writes its result to `bench-results/<function>/<example file>.json`, with its
+  `writeResult` option, and CI keeps that folder as an artifact of the run.
 - A benchmark keeps each call's result and checks it after the run, so the engine can't skip the
   work and a benchmark never times a call that failed.
 - Benchmarks don't assert how long anything takes: runners vary too much from run to run.
