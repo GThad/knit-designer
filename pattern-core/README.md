@@ -78,8 +78,7 @@ area, as `src/` is:
   bytes; `layout.ts`, which reads a file's keys, indents and nesting levels from its text, so
   `write`'s tests check each thing it promises on its own; and `normalized.ts`, a pattern with its
   negative zeros as 0, as `read` and `write` treat it.
-- `data/`: the test data, and `arbitraries.test.ts`, which checks that `PATTERNS` generates every
-  variant of every union in the format, as the properties over it rely on.
+- `data/`: the test data.
 - `setup.ts`: Vitest's setup file, which sets how many inputs each property-based test tries (50).
 
 Most tests are property-based: they check what holds for any pattern, or any document that is a
@@ -103,5 +102,3 @@ The test data is in `test/unit/data/`:
   byte order mark, or Latin-1 that isn't also UTF-8), which `read` can't decode.
 - `strings.ts`: arbitraries of strings: any string, lone surrogates included, and any string that
   isn't JSON, some starting with a byte order mark.
-- `unions.ts`: the variants of the format's unions, and which of them a pattern's values are, for
-  the check that `PATTERNS` generates every one.
