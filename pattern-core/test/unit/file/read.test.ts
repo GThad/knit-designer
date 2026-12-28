@@ -9,7 +9,6 @@ import {
 	read,
 	write,
 } from "../../../src/index.ts";
-import { MAX_DEPTH } from "../../../src/model/schema/pattern.ts";
 import { withBadValue } from "../data/arbitraries/bad-values.ts";
 import { NON_UTF8_FILES } from "../data/arbitraries/files.ts";
 import { hasNodes, KINDS } from "../data/arbitraries/labels.ts";
@@ -27,6 +26,11 @@ import {
 	PATTERNS,
 } from "../data/arbitraries/patterns.ts";
 import { NON_JSON_STRINGS } from "../data/arbitraries/strings.ts";
+import {
+	EMPTY_PATTERN,
+	LEAST_PATTERN,
+	MOST_PATTERN,
+} from "../data/boundary-patterns.ts";
 import { EXAMPLE_FILES, exampleFilePattern } from "../data/example-files.ts";
 import { bytesOf } from "./bytes.ts";
 import { normalized } from "./normalized.ts";
@@ -60,14 +64,19 @@ function patternNestedTo(depth: number): Pattern {
 
 /**
  * Patterns to try first, written with the default indent: the example files,
- * and one nested as deeply as the format allows.
+ * and patterns at the format's bounds, one of them nested as deeply as the
+ * format allows.
  */
 const EXAMPLE_INPUTS: [Pattern, Indent][] = [
 	...EXAMPLE_FILES.map((name): [Pattern, Indent] => [
 		exampleFilePattern(name),
 		2,
 	]),
-	[patternNestedTo(MAX_DEPTH), 2],
+	[EMPTY_PATTERN, 2],
+	[LEAST_PATTERN, 2],
+	[MOST_PATTERN, 2],
+	// As deeply as the format allows: 50 levels.
+	[patternNestedTo(50), 2],
 ];
 
 /** What read returns for a document that isn't a pattern but for its shape. */
@@ -99,7 +108,7 @@ describe("read", () => {
 			numRuns:
 				(fc.readConfigureGlobal().numRuns ?? 100) + EXAMPLE_INPUTS.length,
 		})(
-			"reads back any pattern as written, the example files and the most deeply nested first",
+			"reads back any pattern as written, the example files and the patterns at the bounds first",
 			(pattern, indent) => {
 				const bytes = write(pattern, { indent });
 
@@ -107,6 +116,10 @@ describe("read", () => {
 
 				expect(result).toEqual({ ok: true, pattern: normalized(pattern) });
 			},
+			// Decoding the pattern with every list as long as it can be takes
+			// about 2.5 s, so the property takes longer than the default 5 s
+			// timeout allows on a slower machine.
+			20_000,
 		);
 	});
 
@@ -247,7 +260,7 @@ describe("read", () => {
 	describe("a pattern nested more deeply than the format allows", () => {
 		// One level too deep, and deep enough to overflow the stack of code that
 		// recurses into it, as checking it against the schema once did.
-		it.each([MAX_DEPTH + 1, 10_000])(
+		it.each([51, 10_000])(
 			"reports the wrong shape for the whole file, without throwing, at %i levels",
 			(depth) => {
 				// JSON.stringify, as write recurses into the pattern.
