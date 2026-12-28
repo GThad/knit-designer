@@ -1,10 +1,28 @@
 {
   "version": 1,
-  "slug": "edge-increases",
-  "label": "Edge increases",
-  "description": "m1r near the right edge and m1l near the left edge, so each increase leans with the edge, until there are 14 stitches.",
+  "slug": "scarf-seed-aran",
+  "label": "Seed stitch scarf in aran yarn",
+  "description": "A seed stitch scarf in aran yarn, about 20 cm wide and 160 cm long. Cast on 37 stitches, work k1, *p1, k1* on every row for 448 rows, then bind off in pattern.",
   "sizes": [],
-  "gauges": [],
+  "gauges": [
+    {
+      "slug": "seed",
+      "label": "Seed stitch, blocked",
+      "needle": {
+        "metric": "5mm"
+      },
+      "stitches": 18,
+      "width": {
+        "value": 10,
+        "unit": "cm"
+      },
+      "rows": 28,
+      "height": {
+        "value": 10,
+        "unit": "cm"
+      }
+    }
+  ],
   "measurements": [],
   "formulas": [],
   "construction": "flat",
@@ -12,13 +30,13 @@
     {
       "slug": "mc",
       "label": "Main color",
-      "color": "rust"
+      "color": "burgundy"
     }
   ],
   "pieces": [
     {
-      "slug": "panel",
-      "label": "Panel",
+      "slug": "scarf",
+      "label": "Scarf",
       "firstRow": "rs",
       "segments": [
         {
@@ -39,7 +57,7 @@
                       "yarn": "mc"
                     }
                   ],
-                  "times": 7
+                  "times": 36
                 }
               ],
               "short": false
@@ -48,8 +66,8 @@
         },
         {
           "type": "pattern",
-          "slug": "wedge",
-          "label": "Wedge",
+          "slug": "seed",
+          "label": "Seed stitch",
           "rows": [
             {
               "repeat": [
@@ -60,27 +78,19 @@
                       "yarn": "mc"
                     },
                     {
-                      "stitch": "m1r",
-                      "yarn": "mc"
-                    },
-                    {
                       "repeat": [
+                        {
+                          "stitch": "p",
+                          "yarn": "mc"
+                        },
                         {
                           "stitch": "k",
                           "yarn": "mc"
                         }
                       ],
                       "times": {
-                        "untilRemaining": 1
+                        "untilRemaining": 0
                       }
-                    },
-                    {
-                      "stitch": "m1l",
-                      "yarn": "mc"
-                    },
-                    {
-                      "stitch": "k",
-                      "yarn": "mc"
                     }
                   ],
                   "short": false
@@ -88,9 +98,17 @@
                 {
                   "operations": [
                     {
+                      "stitch": "k",
+                      "yarn": "mc"
+                    },
+                    {
                       "repeat": [
                         {
                           "stitch": "p",
+                          "yarn": "mc"
+                        },
+                        {
+                          "stitch": "k",
                           "yarn": "mc"
                         }
                       ],
@@ -102,16 +120,14 @@
                   "short": false
                 }
               ],
-              "times": {
-                "untilStitches": 14
-              }
+              "times": 224
             }
           ]
         },
         {
           "type": "bindOff",
-          "slug": "standard-bind-off",
-          "label": "Standard bind off",
+          "slug": "bind-off-in-pattern",
+          "label": "Bind off in pattern",
           "rows": [
             {
               "operations": [
@@ -121,6 +137,10 @@
                 },
                 {
                   "repeat": [
+                    {
+                      "stitch": "bo-pwise",
+                      "yarn": "mc"
+                    },
                     {
                       "stitch": "bo-kwise",
                       "yarn": "mc"

@@ -1,6 +1,6 @@
 import { fc } from "@fast-check/vitest";
-import { write } from "../../../src/index.ts";
-import { PATTERNS } from "./arbitraries.ts";
+import { write } from "../../../../src/index.ts";
+import { PATTERNS } from "./patterns.ts";
 import { STRINGS } from "./strings.ts";
 
 // Arbitraries of files as bytes: files write writes, and strings saved in
@@ -34,29 +34,27 @@ function utf16(string: string, littleEndian: boolean): Uint8Array {
 	return bytes;
 }
 
-/** Any of the 256 characters Latin-1 has, U+0000 to U+00FF. */
-const LATIN1_CHARACTERS = fc
-	.integer({ min: 0, max: 0xff })
-	.map((code) => String.fromCharCode(code));
-
-/** A string of code points up to U+00FF as Latin-1 (ISO 8859-1): one byte each. */
-function latin1(string: string): Uint8Array {
-	return Uint8Array.from(string, (character) => character.charCodeAt(0));
-}
+/**
+ * Files of strings as UTF-16, either byte order, whose byte order mark
+ * (`ff fe` or `fe ff`) is never UTF-8.
+ */
+const UTF16_FILES = fc
+	.tuple(CONTENTS, fc.boolean())
+	.map(([string, littleEndian]) => utf16(string, littleEndian));
 
 /**
- * Files of strings in another encoding than UTF-8: UTF-16, either byte order,
- * whose byte order mark (`ff fe` or `fe ff`) is never UTF-8; or Latin-1,
- * except where its bytes happen to be UTF-8 too, as ASCII strings' are.
+ * Files of strings as Latin-1 (ISO 8859-1), except where their bytes happen
+ * to be UTF-8 too, as ASCII strings' are. Latin-1 gives each of the 256 bytes
+ * a character, so any bytes are a Latin-1 string.
  */
+const LATIN1_FILES = fc
+	.uint8Array({ minLength: 1 })
+	.filter((bytes) => !isUtf8(bytes));
+
+/** Files of strings in another encoding than UTF-8. */
 const NON_UTF8_FILES: fc.Arbitrary<Uint8Array> = fc.oneof(
-	fc
-		.tuple(CONTENTS, fc.boolean())
-		.map(([string, littleEndian]) => utf16(string, littleEndian)),
-	fc
-		.string({ unit: LATIN1_CHARACTERS, minLength: 1 })
-		.map(latin1)
-		.filter((bytes) => !isUtf8(bytes)),
+	UTF16_FILES,
+	LATIN1_FILES,
 );
 
 export { NON_UTF8_FILES };

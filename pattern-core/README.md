@@ -87,18 +87,31 @@ pattern but for one change, with fast-check generating them. Example tests check
 The test data is in `test/unit/data/`:
 
 - `example-files/`: example files, patterns in the format as they are kept on the filesystem,
-  which `example-files.ts` loads.
-- `arbitraries.ts`: `PATTERNS`, which generates any pattern the format allows, with its keys in
-  schema order. Each object's arbitrary lists its keys in the order the schema does, so a change
-  to the schema's order or shape needs the same change here. It takes the format's fixed values,
-  such as `SLUG_REGEX` and the needle sizes, from `src/model/`, so it generates every value the
-  schema allows; the rest of the tests import only through `src/index.ts`. Also `INDENTS`, any
-  indent `write` takes.
-- `arbitrary-modifiers.ts`: changes to any JSON document, each a function from a document to an
-  arbitrary of it changed in one way, for `chain`, as in `PATTERNS.chain(withUnknownProperty)`:
-  keys out of order, a property no object of its shape has, a record key that isn't a slug, a
-  missing property, any value replaced. Also `hasRecords`, for documents that have a record.
-- `files.ts`: arbitraries of files as bytes: strings in another encoding than UTF-8 (UTF-16 with a
-  byte order mark, or Latin-1 that isn't also UTF-8), which `read` can't decode.
-- `strings.ts`: arbitraries of strings: any string, lone surrogates included, and any string that
-  isn't JSON, some starting with a byte order mark.
+  which `example-files.ts` loads. They are realistic patterns, ones a knitter would make, from
+  gauge swatches to scarves, in a range of yarn weights, so tests try real inputs as well as
+  generated ones. Generated data covers the format's features; the example files cover how real
+  patterns use them.
+- `arbitraries/`: generators of test data for the property-based tests.
+  - `patterns.ts`: `PATTERNS`, which generates any pattern the format allows, with its keys in
+    schema order, and `L_PATTERNS`, the same patterns with where each value of a kind is. Each
+    object's arbitrary lists its keys in the order the schema does, so a change to the schema's
+    order or shape needs the same change here. It takes the format's fixed values, such as
+    `SLUG_REGEX` and the needle sizes, from `src/model/`, so it generates every value the schema
+    allows; the rest of the tests import only through `src/index.ts`. Also `INDENTS`, any
+    indent `write` takes.
+  - `labels.ts`: the kinds of value the pattern arbitraries label, `labelled`, and the unwrapping
+    that lists where each value of a kind is in a pattern.
+  - `json.ts`: `JsonValue`, a JavaScript value JSON can represent, and `JSON_VALUES`, any of them.
+  - `modifiers.ts`: the nodes in a document (`nodesIn`), each a value and its path; `modified`,
+    which copies a document with one value modified; and modifiers of any document, each a
+    function from a document to an arbitrary of it modified in one way, for `chain`, as in
+    `PATTERNS.chain(withUnknownProperty)`: keys out of order, a property no object of its shape
+    has, a record key that isn't a slug, a missing property at any depth, any value replaced. Also
+    `hasRecords`, for documents that have a record.
+  - `bad-values.ts`: for each kind, the values it can't be, and `withBadValue`, which puts one at
+    any node of that kind in a pattern.
+  - `files.ts`: arbitraries of files as bytes: strings in another encoding than UTF-8 (UTF-16 with
+    a byte order mark, or Latin-1 that isn't also UTF-8), which `read` can't decode, and the files
+    `write` writes.
+  - `strings.ts`: arbitraries of strings: any string, lone surrogates included, and any string
+    that isn't JSON, some starting with a byte order mark.

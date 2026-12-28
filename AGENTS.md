@@ -59,6 +59,18 @@ pnpm clean                              # remove node_modules/ and build and tes
 - Issues: every pull request addresses a GitHub issue; open one first if there isn't one, from
   `.github/ISSUE_TEMPLATE/issue.md` (`gh issue create` doesn't apply it), deleting sections that
   don't apply. Findings you won't act on yet go in an issue too, with their measurements.
+- Labels: every issue gets exactly one of these.
+  - `feature`: something a knitter can see or do in the app or with their pattern files, whether
+    new or improved.
+  - `internal`: new or changed capability that only code sees, such as pattern-core's API, the
+    pattern model or how read reports issues.
+  - `bug`: something doesn't work as intended.
+  - `refactor`: changes code without changing behavior.
+  - `test`: adds or improves tests or test data.
+  - `performance`: makes something faster or use less memory.
+  - `documentation`: the docs site, READMEs, AGENTS.md or CODING_CONVENTIONS.md.
+  - `tooling`: CI, checks, dependencies and package management, scripts, AI workflows and prompts,
+    and repository process.
 - Pull requests: one topic each, titled like a commit subject. The description's Issue section
   says "Closes #12" in the one that finishes the issue, and "Part of #12" in the ones before it.
   The title and description become the squash commit on `main`.

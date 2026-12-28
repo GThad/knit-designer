@@ -9,17 +9,24 @@ import {
 	read,
 	write,
 } from "../../../src/index.ts";
-import { INDENTS, PATTERNS } from "../data/arbitraries.ts";
+import { withBadValue } from "../data/arbitraries/bad-values.ts";
+import { NON_UTF8_FILES } from "../data/arbitraries/files.ts";
+import { hasNodes, KINDS } from "../data/arbitraries/labels.ts";
 import {
 	hasRecords,
 	withAnyValue,
 	withNonSlugKey,
 	withoutProperty,
 	withUnknownProperty,
-} from "../data/arbitrary-modifiers.ts";
+} from "../data/arbitraries/modifiers.ts";
+import {
+	INDENTS,
+	L_PATTERNS,
+	OTHER_VERSIONS,
+	PATTERNS,
+} from "../data/arbitraries/patterns.ts";
+import { NON_JSON_STRINGS } from "../data/arbitraries/strings.ts";
 import { EXAMPLE_FILES, exampleFilePattern } from "../data/example-files.ts";
-import { NON_UTF8_FILES } from "../data/files.ts";
-import { NON_JSON_STRINGS } from "../data/strings.ts";
 import { bytesOf } from "./bytes.ts";
 import { normalized } from "./normalized.ts";
 
@@ -156,50 +163,30 @@ describe("read", () => {
 	});
 
 	describe("a pattern of another format version", () => {
-		it.prop([
-			PATTERNS,
-			fc.jsonValue().filter((value) => value !== FORMAT_VERSION),
-		])("reports the version", (pattern, version) => {
-			const bytes = bytesOf(JSON.stringify({ ...pattern, version }));
+		it.prop([PATTERNS, OTHER_VERSIONS])(
+			"reports the version",
+			(pattern, version) => {
+				const bytes = bytesOf(JSON.stringify({ ...pattern, version }));
 
-			const result = read(bytes);
+				const result = read(bytes);
 
-			expect(result).toEqual({
-				ok: false,
-				issues: [
-					{
-						rule: "format/version",
-						message: `Only format version ${FORMAT_VERSION} can be read.`,
-						path: "/version",
-					},
-				],
-			});
-		});
+				expect(result).toEqual({
+					ok: false,
+					issues: [
+						{
+							rule: "format/version",
+							message: `Only format version ${FORMAT_VERSION} can be read.`,
+							path: "/version",
+						},
+					],
+				});
+			},
+		);
 	});
 
-	describe("a pattern without a version", () => {
-		it.prop([PATTERNS])("reports the missing version", (pattern) => {
-			const { version: _, ...unversioned } = pattern;
-			const bytes = bytesOf(JSON.stringify(unversioned));
-
-			const result = read(bytes);
-
-			expect(result).toEqual({
-				ok: false,
-				issues: [
-					{
-						rule: "format/version",
-						message: `Only format version ${FORMAT_VERSION} can be read.`,
-						path: "/version",
-					},
-				],
-			});
-		});
-	});
-
-	describe("a pattern without one of its properties", () => {
-		it.prop([PATTERNS.chain(withoutProperty({ except: ["version"] }))])(
-			"reports the wrong shape for the whole file",
+	describe("a pattern without one of its objects' properties", () => {
+		it.prop([PATTERNS.chain(withoutProperty)])(
+			"reports the wrong shape for the whole file, at any depth",
 			({ document }) => {
 				const bytes = bytesOf(JSON.stringify(document));
 
@@ -236,12 +223,31 @@ describe("read", () => {
 		);
 	});
 
+	// One property for each kind of value the arbitraries label, so a new
+	// kind is tried as soon as it's added.
+	describe.each(KINDS)(
+		'a pattern with a value of the kind "%s" replaced by one that kind can\'t be',
+		(kind) => {
+			it.prop([L_PATTERNS.filter(hasNodes(kind)).chain(withBadValue(kind))])(
+				"reports the wrong shape for the whole file, at any depth",
+				({ document }) => {
+					const bytes = bytesOf(JSON.stringify(document));
+
+					const result = read(bytes);
+
+					expect(result).toEqual(NOT_A_PATTERN);
+				},
+			);
+		},
+	);
+
 	describe("a pattern with any value inside it replaced by any JSON value", () => {
 		// Replacing the whole pattern or its version can make it of another
 		// version, which a test above covers, so the value is any other one.
 		it.prop([
 			PATTERNS.chain(withAnyValue).filter(
-				({ path }) => path !== "" && path !== "/version",
+				({ path }) =>
+					path.length > 1 || (path.length === 1 && path[0] !== "version"),
 			),
 		])(
 			"reads it, or reports the wrong shape for the whole file, without throwing",

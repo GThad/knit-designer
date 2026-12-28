@@ -1,26 +1,28 @@
 {
   "version": 1,
-  "slug": "sized-panel",
-  "label": "Panel in three sizes",
-  "description": "Rib, stockinette, then decreases at each edge every 4th (4th, 6th) row, 3 (5, 4) times. Cast on 22 (26, 30) stitches.",
-  "sizes": [
+  "slug": "gauge-swatch-stockinette-fingering",
+  "label": "Stockinette gauge swatch in fingering yarn",
+  "description": "A 15 cm square of stockinette with a garter border, to measure gauge in fingering yarn. Cast on 42 stitches, knit 4 rows, work 50 rows of stockinette keeping 3 garter stitches at each edge, then knit 4 rows and bind off.",
+  "sizes": [],
+  "gauges": [
     {
-      "slug": "s",
-      "label": "S",
-      "measurements": {}
-    },
-    {
-      "slug": "m",
-      "label": "M",
-      "measurements": {}
-    },
-    {
-      "slug": "l",
-      "label": "L",
-      "measurements": {}
+      "slug": "stockinette",
+      "label": "Stockinette, blocked",
+      "needle": {
+        "metric": "2.75mm"
+      },
+      "stitches": 28,
+      "width": {
+        "value": 10,
+        "unit": "cm"
+      },
+      "rows": 36,
+      "height": {
+        "value": 10,
+        "unit": "cm"
+      }
     }
   ],
-  "gauges": [],
   "measurements": [],
   "formulas": [],
   "construction": "flat",
@@ -28,13 +30,13 @@
     {
       "slug": "mc",
       "label": "Main color",
-      "color": "rust"
+      "color": "teal"
     }
   ],
   "pieces": [
     {
-      "slug": "panel",
-      "label": "Panel",
+      "slug": "swatch",
+      "label": "Swatch",
       "firstRow": "rs",
       "segments": [
         {
@@ -55,13 +57,7 @@
                       "yarn": "mc"
                     }
                   ],
-                  "times": {
-                    "perSize": {
-                      "s": 21,
-                      "m": 25,
-                      "l": 29
-                    }
-                  }
+                  "times": 41
                 }
               ],
               "short": false
@@ -70,8 +66,8 @@
         },
         {
           "type": "pattern",
-          "slug": "rib",
-          "label": "Rib",
+          "slug": "garter-border",
+          "label": "Garter border",
           "rows": [
             {
               "repeat": [
@@ -82,31 +78,11 @@
                         {
                           "stitch": "k",
                           "yarn": "mc"
-                        },
-                        {
-                          "stitch": "k",
-                          "yarn": "mc"
-                        },
-                        {
-                          "stitch": "p",
-                          "yarn": "mc"
-                        },
-                        {
-                          "stitch": "p",
-                          "yarn": "mc"
                         }
                       ],
                       "times": {
-                        "untilRemaining": 2
+                        "untilRemaining": 0
                       }
-                    },
-                    {
-                      "stitch": "k",
-                      "yarn": "mc"
-                    },
-                    {
-                      "stitch": "k",
-                      "yarn": "mc"
                     }
                   ],
                   "short": false
@@ -114,29 +90,9 @@
                 {
                   "operations": [
                     {
-                      "stitch": "p",
-                      "yarn": "mc"
-                    },
-                    {
-                      "stitch": "p",
-                      "yarn": "mc"
-                    },
-                    {
                       "repeat": [
                         {
                           "stitch": "k",
-                          "yarn": "mc"
-                        },
-                        {
-                          "stitch": "k",
-                          "yarn": "mc"
-                        },
-                        {
-                          "stitch": "p",
-                          "yarn": "mc"
-                        },
-                        {
-                          "stitch": "p",
                           "yarn": "mc"
                         }
                       ],
@@ -154,8 +110,8 @@
         },
         {
           "type": "pattern",
-          "slug": "body",
-          "label": "Body",
+          "slug": "stockinette",
+          "label": "Stockinette",
           "rows": [
             {
               "repeat": [
@@ -180,49 +136,16 @@
                     {
                       "repeat": [
                         {
-                          "stitch": "p",
+                          "stitch": "k",
                           "yarn": "mc"
                         }
                       ],
-                      "times": {
-                        "untilRemaining": 0
-                      }
-                    }
-                  ],
-                  "short": false
-                }
-              ],
-              "times": {
-                "perSize": {
-                  "s": 2,
-                  "m": 3,
-                  "l": 3
-                }
-              }
-            }
-          ]
-        },
-        {
-          "type": "pattern",
-          "slug": "shaping",
-          "label": "Shaping",
-          "rows": [
-            {
-              "repeat": [
-                {
-                  "operations": [
-                    {
-                      "stitch": "k",
-                      "yarn": "mc"
-                    },
-                    {
-                      "stitch": "ssk",
-                      "yarn": "mc"
+                      "times": 3
                     },
                     {
                       "repeat": [
                         {
-                          "stitch": "k",
+                          "stitch": "p",
                           "yarn": "mc"
                         }
                       ],
@@ -231,22 +154,35 @@
                       }
                     },
                     {
-                      "stitch": "k2tog",
-                      "yarn": "mc"
-                    },
-                    {
-                      "stitch": "k",
-                      "yarn": "mc"
+                      "repeat": [
+                        {
+                          "stitch": "k",
+                          "yarn": "mc"
+                        }
+                      ],
+                      "times": 3
                     }
                   ],
                   "short": false
-                },
+                }
+              ],
+              "times": 25
+            }
+          ]
+        },
+        {
+          "type": "pattern",
+          "slug": "garter-border-top",
+          "label": "Garter border",
+          "rows": [
+            {
+              "repeat": [
                 {
                   "operations": [
                     {
                       "repeat": [
                         {
-                          "stitch": "p",
+                          "stitch": "k",
                           "yarn": "mc"
                         }
                       ],
@@ -258,56 +194,23 @@
                   "short": false
                 },
                 {
-                  "repeat": [
+                  "operations": [
                     {
-                      "operations": [
+                      "repeat": [
                         {
-                          "repeat": [
-                            {
-                              "stitch": "k",
-                              "yarn": "mc"
-                            }
-                          ],
-                          "times": {
-                            "untilRemaining": 0
-                          }
+                          "stitch": "k",
+                          "yarn": "mc"
                         }
                       ],
-                      "short": false
-                    },
-                    {
-                      "operations": [
-                        {
-                          "repeat": [
-                            {
-                              "stitch": "p",
-                              "yarn": "mc"
-                            }
-                          ],
-                          "times": {
-                            "untilRemaining": 0
-                          }
-                        }
-                      ],
-                      "short": false
+                      "times": {
+                        "untilRemaining": 0
+                      }
                     }
                   ],
-                  "times": {
-                    "perSize": {
-                      "s": 1,
-                      "m": 1,
-                      "l": 2
-                    }
-                  }
+                  "short": false
                 }
               ],
-              "times": {
-                "perSize": {
-                  "s": 3,
-                  "m": 5,
-                  "l": 4
-                }
-              }
+              "times": 2
             }
           ]
         },

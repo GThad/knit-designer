@@ -6,10 +6,10 @@ import {
 	read,
 	write,
 } from "../../../src/index.ts";
-import { INDENTS, PATTERNS } from "../data/arbitraries.ts";
-import { withKeysScrambled } from "../data/arbitrary-modifiers.ts";
+import { WRITTEN_FILES } from "../data/arbitraries/files.ts";
+import { withKeysScrambled } from "../data/arbitraries/modifiers.ts";
+import { INDENTS, PATTERNS } from "../data/arbitraries/patterns.ts";
 import { EXAMPLE_FILES, exampleFileBytes } from "../data/example-files.ts";
-import { WRITTEN_FILES } from "../data/files.ts";
 import { bytesOf } from "./bytes.ts";
 import { indentsIn, keysIn, keysOf, levelsIn, textOf } from "./layout.ts";
 import { normalized } from "./normalized.ts";

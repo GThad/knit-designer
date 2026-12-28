@@ -17,8 +17,9 @@ const DECODER = new TextDecoder("utf-8", { fatal: true });
  * Never throws: anything wrong with the file comes back as one issue. Bytes
  * that aren't UTF-8 JSON, a document that isn't an object and a format
  * version other than {@link FORMAT_VERSION} each have their own; any other
- * document that doesn't match the format is reported as one `format/shape`
- * issue for the whole file, which doesn't say where or why. A negative zero
+ * document that doesn't match the format, including one without a version,
+ * is reported as one `format/shape` issue for the whole file, which doesn't
+ * say where or why. A negative zero
  * in the file is read as 0.
  *
  * @param bytes - The file's contents.
@@ -71,8 +72,10 @@ export function read(bytes: Uint8Array): ReadResult {
 			],
 		};
 	}
+	// A file without a version is missing a property, like one missing any
+	// other, so the shape check below reports it.
 	const { version } = value;
-	if (version !== FORMAT_VERSION) {
+	if (Object.hasOwn(value, "version") && version !== FORMAT_VERSION) {
 		return {
 			ok: false,
 			issues: [
