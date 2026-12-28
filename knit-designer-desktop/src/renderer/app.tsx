@@ -25,9 +25,8 @@ export function App() {
 	const workspace = useWindowStore((state) => state.workspace);
 
 	useEffect(() => {
-		globalThis.knit.getDocument().then(useWindowStore.getState().open, () => {
-			// The document is built in, so this can't fail yet.
-		});
+		// A failure is a bug, so it's left unhandled and reported, not hidden.
+		globalThis.knit.getDocument().then(useWindowStore.getState().open);
 		return globalThis.knit.onCommand(carryOut);
 	}, []);
 
