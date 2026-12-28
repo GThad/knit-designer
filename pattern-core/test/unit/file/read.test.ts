@@ -2,7 +2,6 @@ import { fc, it } from "@fast-check/vitest";
 import { describe, expect } from "vitest";
 import {
 	FORMAT_VERSION,
-	type Pattern,
 	type ReadIssue,
 	type ReadResult,
 	read,
@@ -19,6 +18,7 @@ import {
 	withUnknownProperty,
 } from "../data/arbitraries/modifiers.ts";
 import {
+	INDENTS,
 	L_PATTERNS,
 	OTHER_VERSIONS,
 	PATTERNS,
@@ -27,29 +27,7 @@ import { NON_JSON_STRINGS } from "../data/arbitraries/strings.ts";
 import { EXAMPLE_FILE_PATTERNS } from "../data/example-files.ts";
 import { FORMULA } from "../data/values.ts";
 import { bytesOf } from "./bytes.ts";
-
-function zeroed(value: unknown): unknown {
-	if (Object.is(value, -0)) {
-		return 0;
-	}
-	if (Array.isArray(value)) {
-		return value.map(zeroed);
-	}
-	if (typeof value === "object" && value !== null) {
-		return Object.fromEntries(
-			Object.entries(value).map(([key, item]) => [key, zeroed(item)]),
-		);
-	}
-	return value;
-}
-
-/**
- * A pattern as write writes it and read reads it: with every negative zero
- * as 0, and otherwise the same, so still a pattern.
- */
-function normalized(pattern: Pattern): Pattern {
-	return zeroed(pattern) as Pattern;
-}
+import { normalized } from "./normalized.ts";
 
 /** What read returns for a document that isn't a pattern but for its shape. */
 const NOT_A_PATTERN = {
@@ -73,7 +51,7 @@ function issuesOf(result: ReadResult): readonly ReadIssue[] {
 
 describe("read", () => {
 	describe("a pattern of the right shape", () => {
-		it.prop([PATTERNS, fc.integer({ min: 0, max: 10 })], {
+		it.prop([PATTERNS, INDENTS], {
 			// Written with the default indent.
 			examples: EXAMPLE_FILE_PATTERNS.map((pattern) => [pattern, 2]),
 			// Examples take the place of generated inputs, so they come on top of

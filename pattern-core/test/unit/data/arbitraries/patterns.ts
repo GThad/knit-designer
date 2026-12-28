@@ -1,7 +1,9 @@
 import { fc } from "@fast-check/vitest";
 import {
+	INDENTS as ALLOWED_INDENTS,
 	type Expression,
 	FORMAT_VERSION,
+	type Indent,
 	type Operation,
 	type OperationTimes,
 	type Pattern,
@@ -77,6 +79,17 @@ const RECURSIVE_ONEOF_CONSTRAINTS = {
  */
 const ARRAY_CONSTRAINTS = {
 	maxLength: 3,
+} as const satisfies fc.ArrayConstraints;
+
+/**
+ * The constraints of `fc.array` for the lists inside recursive values, a
+ * repeat's and a row's: short, and counting a depth with the recursive
+ * values' `fc.oneof`. Only these count one: the lists a row is in count none,
+ * or a row's operations would start at the depth where every `fc.oneof` gives
+ * its first variant.
+ */
+const RECURSIVE_ARRAY_CONSTRAINTS = {
+	...ARRAY_CONSTRAINTS,
 	depthIdentifier: DEPTH_IDENTIFIER,
 } as const satisfies fc.ArrayConstraints;
 
@@ -129,6 +142,11 @@ function lChoiceOf<Value>(values: readonly Value[]) {
 /** A list of a pattern's, short (`ARRAY_CONSTRAINTS`). */
 function lListOf<Value>(items: fc.Arbitrary<Value>) {
 	return labelled(fc.array(items, ARRAY_CONSTRAINTS), "list");
+}
+
+/** A list inside a recursive value, short (`RECURSIVE_ARRAY_CONSTRAINTS`). */
+function lRecursiveListOf<Value>(items: fc.Arbitrary<Value>) {
+	return labelled(fc.array(items, RECURSIVE_ARRAY_CONSTRAINTS), "list");
 }
 
 /** A record keyed by slugs, with few keys (`DICTIONARY_CONSTRAINTS`). */
@@ -215,9 +233,11 @@ const { expression: L_EXPRESSIONS, rowEntry: L_ROW_ENTRIES } = fc.letrec<
 		),
 		"expression",
 	),
+	// Times, a repeat's or a hold's, contain no times of their own, only
+	// expressions, whose union limits the depth, so the times' variants are
+	// equally likely at any depth. The same goes for a row repeat's times.
 	operationTimes: labelled(
 		fc.oneof(
-			RECURSIVE_ONEOF_CONSTRAINTS,
 			tie("expression"),
 			fc.record({ untilRemaining: tie("expression") }),
 			fc.record({ untilMarker: L_SLUGS, before: tie("expression") }),
@@ -229,7 +249,7 @@ const { expression: L_EXPRESSIONS, rowEntry: L_ROW_ENTRIES } = fc.letrec<
 			RECURSIVE_ONEOF_CONSTRAINTS,
 			L_WORK_STITCHES,
 			fc.record({
-				repeat: lListOf(tie("operation")),
+				repeat: lRecursiveListOf(tie("operation")),
 				times: tie("operationTimes"),
 			}),
 			fc.record({ pm: L_DEFINITIONS }),
@@ -250,9 +270,12 @@ const { expression: L_EXPRESSIONS, rowEntry: L_ROW_ENTRIES } = fc.letrec<
 	rowEntry: labelled(
 		fc.oneof(
 			RECURSIVE_ONEOF_CONSTRAINTS,
-			fc.record({ operations: lListOf(tie("operation")), short: L_FLAGS }),
 			fc.record({
-				repeat: lListOf(tie("rowEntry")),
+				operations: lRecursiveListOf(tie("operation")),
+				short: L_FLAGS,
+			}),
+			fc.record({
+				repeat: lRecursiveListOf(tie("rowEntry")),
 				times: tie("rowTimes"),
 			}),
 			fc.record({ cut: L_SLUGS }),
@@ -261,7 +284,6 @@ const { expression: L_EXPRESSIONS, rowEntry: L_ROW_ENTRIES } = fc.letrec<
 	),
 	rowTimes: labelled(
 		fc.oneof(
-			RECURSIVE_ONEOF_CONSTRAINTS,
 			tie("expression"),
 			fc.record({ untilStitches: tie("expression") }),
 		),
@@ -339,6 +361,11 @@ export const PATTERNS: fc.Arbitrary<Pattern> = L_PATTERNS.map(
 /** Format versions other than this library's: any JSON value but it. */
 export const OTHER_VERSIONS = JSON_VALUES.filter(
 	(value) => value !== FORMAT_VERSION,
+);
+
+/** Any indent write takes: 0 to 10 spaces. */
+export const INDENTS: fc.Arbitrary<Indent> = fc.constantFrom(
+	...ALLOWED_INDENTS,
 );
 
 export { NUMBERS };
