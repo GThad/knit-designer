@@ -49,7 +49,7 @@ const SIZED_PATTERNS: fc.Arbitrary<SizedPattern> = fc.oneof(
 /** Operations with every repeat of a number of times written out that many times. */
 function writtenOutOperations(
 	operations: readonly Evaluated<Operation>[],
-): Evaluated<Operation>[] {
+): readonly Evaluated<Operation>[] {
 	return operations.flatMap((entry) => {
 		if (!("repeat" in entry)) {
 			return [entry];
@@ -65,7 +65,7 @@ function writtenOutOperations(
 /** Row entries with every repeat of a number of times written out that many times. */
 function writtenOutRows(
 	entries: readonly Evaluated<RowEntry>[],
-): Evaluated<RowEntry>[] {
+): readonly Evaluated<RowEntry>[] {
 	return entries.flatMap((entry) => {
 		if ("operations" in entry) {
 			return [{ ...entry, operations: writtenOutOperations(entry.operations) }];
@@ -84,8 +84,8 @@ function writtenOutRows(
 /** Row entries without their cuts, at any depth. */
 function withoutCutsIn(
 	entries: readonly Evaluated<RowEntry>[],
-): Evaluated<RowEntry>[] {
-	return entries.flatMap((entry): Evaluated<RowEntry>[] => {
+): readonly Evaluated<RowEntry>[] {
+	return entries.flatMap((entry): readonly Evaluated<RowEntry>[] => {
 		if ("cut" in entry) {
 			return [];
 		}
@@ -99,7 +99,9 @@ function withoutCutsIn(
 /** A pattern with its rows changed by `change`, in every segment. */
 function withRows(
 	pattern: SizedPattern,
-	change: (entries: readonly Evaluated<RowEntry>[]) => Evaluated<RowEntry>[],
+	change: (
+		entries: readonly Evaluated<RowEntry>[],
+	) => readonly Evaluated<RowEntry>[],
 ): SizedPattern {
 	return {
 		...pattern,

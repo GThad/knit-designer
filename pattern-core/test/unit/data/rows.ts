@@ -30,7 +30,7 @@ export function stitch(name: WorkStitch["stitch"]): WorkStitch {
  * @param operations - What the row works, in order.
  * @returns The row.
  */
-export function row(...operations: Evaluated<Operation>[]): SizedRow {
+export function row(...operations: readonly Evaluated<Operation>[]): SizedRow {
 	return { operations, short: false };
 }
 
@@ -67,7 +67,7 @@ export function knitUntil(
  * @returns The pattern.
  */
 export function patternOf(
-	...pieces: (readonly Evaluated<RowEntry>[])[]
+	...pieces: readonly (readonly Evaluated<RowEntry>[])[]
 ): SizedPattern {
 	return {
 		version: FORMAT_VERSION,
