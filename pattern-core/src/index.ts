@@ -68,5 +68,20 @@ export type {
 	EvaluateRule,
 	SizedPattern,
 	SizedPiece,
+	SizedRow,
+	SizedSegment,
 } from "./resolve/evaluate/model/sized.ts";
 export { EVALUATE_RULES } from "./resolve/evaluate/model/sized.ts";
+export { expand } from "./resolve/expand/expand.ts";
+export type {
+	ExpandedHold,
+	ExpandedOperation,
+	ExpandedPattern,
+	ExpandedPiece,
+	ExpandedRow,
+	ExpandedSegment,
+	ExpandIssue,
+	ExpandResult,
+	ExpandRule,
+} from "./resolve/expand/model/expanded.ts";
+export { EXPAND_RULES } from "./resolve/expand/model/expanded.ts";

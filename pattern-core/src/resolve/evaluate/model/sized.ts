@@ -2,6 +2,8 @@ import type {
 	Expression,
 	Pattern,
 	Piece,
+	Row,
+	Segment,
 	Size,
 } from "../../../model/schema/types.ts";
 
@@ -22,6 +24,12 @@ export type Evaluated<Part> = Part extends Expression
 
 /** A piece in one size, each count a whole number. */
 export type SizedPiece = Evaluated<Piece>;
+
+/** A segment in one size, each count a whole number. */
+export type SizedSegment = Evaluated<Segment>;
+
+/** A row in one size, each count a whole number. */
+export type SizedRow = Evaluated<Row>;
 
 /**
  * A pattern in one size: the pattern itself, with every count worked out.

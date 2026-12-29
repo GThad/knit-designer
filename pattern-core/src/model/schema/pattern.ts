@@ -109,8 +109,11 @@ const DEFINITIONS = {
 	...FINISHING_DEFINITIONS,
 	size: Type.Object(
 		{
+			/** The slug the rest of the pattern refers to it by. */
 			slug: SLUG,
+			/** Its name, for people; empty when it has none. */
 			label: LABEL,
+			/** Its length for each measurement, by the measurement's slug. */
 			measurements: Type.Record(SLUG, Type.Ref("length"), RECORD),
 		},
 		CLOSED,
