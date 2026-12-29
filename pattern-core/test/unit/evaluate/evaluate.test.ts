@@ -1,25 +1,25 @@
 import { it } from "@fast-check/vitest";
 import { describe, expect } from "vitest";
+import { expressionEvaluatorFor } from "../../../src/evaluate/expressions.ts";
 import {
 	type EvaluateResult,
 	type Expression,
 	evaluate,
 	type Pattern,
-} from "../../../../src/index.ts";
-import { expressionEvaluatorFor } from "../../../../src/resolve/evaluate/expressions.ts";
+} from "../../../src/index.ts";
 import {
 	countsOf,
 	L_PATTERNS_IN_A_SIZE,
-} from "../../data/arbitraries/expressions.ts";
-import type { JsonValue } from "../../data/arbitraries/json.ts";
-import { hasNodes } from "../../data/arbitraries/labels.ts";
-import { modified, replacingBy } from "../../data/arbitraries/modifiers.ts";
+} from "../data/arbitraries/expressions.ts";
+import type { JsonValue } from "../data/arbitraries/json.ts";
+import { hasNodes } from "../data/arbitraries/labels.ts";
+import { modified, replacingBy } from "../data/arbitraries/modifiers.ts";
 import {
 	PATTERNS_AND_SIZES_THEY_LACK,
 	valuesAt,
 	withCount,
 	withUnusedFormula,
-} from "../../data/arbitraries/sized-changes.ts";
+} from "../data/arbitraries/sized-changes.ts";
 
 /** What evaluate returns for a pattern it can't evaluate in the size. */
 const INVALID = {

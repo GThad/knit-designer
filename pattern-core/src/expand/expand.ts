@@ -1,3 +1,4 @@
+import type { Evaluated, SizedPattern } from "../evaluate/model/sized.ts";
 import type {
 	Operation,
 	OperationTimes,
@@ -6,10 +7,9 @@ import type {
 	RowEntry,
 	Side,
 	WorkStitch,
-} from "../../model/schema/types.ts";
-import type { Evaluated, SizedPattern } from "../evaluate/model/sized.ts";
-import { Needles } from "../needles.ts";
-import { MOTIONS } from "../stitches.ts";
+} from "../file/model/schema/types.ts";
+import { Needles } from "../resolve/needles.ts";
+import { MOTIONS } from "../resolve/stitches.ts";
 import type {
 	ExpandedOperation,
 	ExpandedPiece,

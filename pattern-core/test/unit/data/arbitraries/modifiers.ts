@@ -2,7 +2,7 @@ import { fc } from "@fast-check/vitest";
 import {
 	MAX_SLUG_LENGTH,
 	SLUG_REGEX,
-} from "../../../../src/model/schema/common.ts";
+} from "../../../../src/file/model/schema/common.ts";
 import { isObject, JSON_VALUES, type JsonValue } from "./json.ts";
 
 // Modifiers of documents, for property-based tests: each takes a

@@ -1,5 +1,5 @@
-import { PATTERN_SCHEMA } from "../model/schema/pattern.ts";
 import type { SchemaNode } from "./model/file.ts";
+import { PATTERN_SCHEMA } from "./model/schema/pattern.ts";
 
 // Every keyword SchemaNode names is optional, so any object can be read as one.
 function isSchemaNode(value: unknown): value is SchemaNode {

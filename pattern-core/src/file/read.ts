@@ -1,12 +1,12 @@
 import { DecodeUnsafe } from "typebox/value";
+import type { ReadResult } from "./model/file.ts";
 import {
 	FORMAT_VERSION,
 	MAX_DEPTH,
 	PATTERN_SCHEMA,
 	PATTERN_VALIDATOR,
-} from "../model/schema/pattern.ts";
-import type { Pattern } from "../model/schema/types.ts";
-import type { ReadResult } from "./model/file.ts";
+} from "./model/schema/pattern.ts";
+import type { Pattern } from "./model/schema/types.ts";
 import { isObject, nestsDeeperThan } from "./utils.ts";
 
 const DECODER = new TextDecoder("utf-8", { fatal: true });

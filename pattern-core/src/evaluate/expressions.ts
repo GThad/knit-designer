@@ -4,7 +4,7 @@ import type {
 	Length,
 	Pattern,
 	Round,
-} from "../../model/schema/types.ts";
+} from "../file/model/schema/types.ts";
 import type { Arithmetic, Quantity } from "./model/expressions.ts";
 
 // Evaluating expressions in one size: references, units and rounding. An

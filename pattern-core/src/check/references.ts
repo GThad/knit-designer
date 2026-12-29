@@ -4,7 +4,7 @@ import type {
 	OperationTimes,
 	Pattern,
 	RowEntry,
-} from "../model/schema/types.ts";
+} from "../file/model/schema/types.ts";
 import type { Reference, ReferredKind } from "./model/references.ts";
 import { operationsIn, rowEntriesIn } from "./utils.ts";
 

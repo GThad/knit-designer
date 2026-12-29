@@ -1,8 +1,8 @@
 import { it } from "@fast-check/vitest";
 import { describe, expect } from "vitest";
-import { type ExpandResult, expand } from "../../../../src/index.ts";
-import { SIZED_PATTERNS } from "../../data/arbitraries/sized-patterns.ts";
-import { BROKEN_ROWS, withPieceOf } from "../../data/broken-rows.ts";
+import { type ExpandResult, expand } from "../../../src/index.ts";
+import { SIZED_PATTERNS } from "../data/arbitraries/sized-patterns.ts";
+import { BROKEN_ROWS, withPieceOf } from "../data/broken-rows.ts";
 
 /** What expand returns for a pattern it can't expand. */
 const INVALID = {

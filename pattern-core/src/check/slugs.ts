@@ -1,4 +1,4 @@
-import type { Pattern, RowEntry } from "../model/schema/types.ts";
+import type { Pattern, RowEntry } from "../file/model/schema/types.ts";
 import { operationsIn, rowEntriesIn } from "./utils.ts";
 
 // Each definition's slug is its own in its scope.

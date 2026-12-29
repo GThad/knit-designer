@@ -1,5 +1,3 @@
-import type { Infer } from "../../../model/schema/pattern.ts";
-import type { Side, WorkStitch } from "../../../model/schema/types.ts";
 import type {
 	Evaluated,
 	SizedPattern,
@@ -7,6 +5,8 @@ import type {
 	SizedRow,
 	SizedSegment,
 } from "../../evaluate/model/sized.ts";
+import type { Infer } from "../../file/model/schema/pattern.ts";
+import type { Side, WorkStitch } from "../../file/model/schema/types.ts";
 
 // A pattern with its repeats written out: what expanding a sized pattern
 // makes of it, and what knitting it starts from. Every row is the operations

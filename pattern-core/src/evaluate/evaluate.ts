@@ -1,12 +1,12 @@
-import type { CheckedPattern } from "../../check/model/check.ts";
-import { MAX_EXPRESSION_NUMBER } from "../../model/schema/expressions.ts";
+import type { CheckedPattern } from "../check/model/check.ts";
+import { MAX_EXPRESSION_NUMBER } from "../file/model/schema/expressions.ts";
 import type {
 	Count,
 	Operation,
 	OperationTimes,
 	Piece,
 	RowEntry,
-} from "../../model/schema/types.ts";
+} from "../file/model/schema/types.ts";
 import { expressionEvaluatorFor } from "./expressions.ts";
 import type { Evaluated, EvaluateResult } from "./model/sized.ts";
 

@@ -18,6 +18,31 @@ export type {
 	CheckRule,
 } from "./check/model/check.ts";
 export { CHECK_RULES } from "./check/model/check.ts";
+export { evaluate } from "./evaluate/evaluate.ts";
+export type {
+	Evaluated,
+	EvaluateIssue,
+	EvaluateResult,
+	EvaluateRule,
+	SizedPattern,
+	SizedPiece,
+	SizedRow,
+	SizedSegment,
+} from "./evaluate/model/sized.ts";
+export { EVALUATE_RULES } from "./evaluate/model/sized.ts";
+export { expand } from "./expand/expand.ts";
+export type {
+	ExpandedHold,
+	ExpandedOperation,
+	ExpandedPattern,
+	ExpandedPiece,
+	ExpandedRow,
+	ExpandedSegment,
+	ExpandIssue,
+	ExpandResult,
+	ExpandRule,
+} from "./expand/model/expanded.ts";
+export { EXPAND_RULES } from "./expand/model/expanded.ts";
 export type {
 	Indent,
 	ReadIssue,
@@ -26,10 +51,8 @@ export type {
 	WriteOptions,
 } from "./file/model/file.ts";
 export { INDENTS, READ_RULES } from "./file/model/file.ts";
-export { read } from "./file/read.ts";
-export { write } from "./file/write.ts";
-export type { DeepReadonly, Infer } from "./model/schema/pattern.ts";
-export { FORMAT_VERSION } from "./model/schema/pattern.ts";
+export type { DeepReadonly, Infer } from "./file/model/schema/pattern.ts";
+export { FORMAT_VERSION } from "./file/model/schema/pattern.ts";
 export type {
 	Add,
 	Count,
@@ -55,33 +78,10 @@ export type {
 	Size,
 	Subtract,
 	WorkStitch,
-} from "./model/schema/types.ts";
-export type { SeamMethod } from "./model/seams.ts";
-export { SEAM_METHODS } from "./model/seams.ts";
-export type { Stitch } from "./model/stitches.ts";
-export { STITCHES } from "./model/stitches.ts";
-export { evaluate } from "./resolve/evaluate/evaluate.ts";
-export type {
-	Evaluated,
-	EvaluateIssue,
-	EvaluateResult,
-	EvaluateRule,
-	SizedPattern,
-	SizedPiece,
-	SizedRow,
-	SizedSegment,
-} from "./resolve/evaluate/model/sized.ts";
-export { EVALUATE_RULES } from "./resolve/evaluate/model/sized.ts";
-export { expand } from "./resolve/expand/expand.ts";
-export type {
-	ExpandedHold,
-	ExpandedOperation,
-	ExpandedPattern,
-	ExpandedPiece,
-	ExpandedRow,
-	ExpandedSegment,
-	ExpandIssue,
-	ExpandResult,
-	ExpandRule,
-} from "./resolve/expand/model/expanded.ts";
-export { EXPAND_RULES } from "./resolve/expand/model/expanded.ts";
+} from "./file/model/schema/types.ts";
+export type { SeamMethod } from "./file/model/seams.ts";
+export { SEAM_METHODS } from "./file/model/seams.ts";
+export type { Stitch } from "./file/model/stitches.ts";
+export { STITCHES } from "./file/model/stitches.ts";
+export { read } from "./file/read.ts";
+export { write } from "./file/write.ts";

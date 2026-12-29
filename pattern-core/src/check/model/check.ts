@@ -1,4 +1,4 @@
-import type { Pattern } from "../../model/schema/types.ts";
+import type { Pattern } from "../../file/model/schema/types.ts";
 
 // The types checking a pattern works with.
 

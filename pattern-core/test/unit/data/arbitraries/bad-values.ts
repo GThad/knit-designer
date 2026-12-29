@@ -1,5 +1,4 @@
 import { fc } from "@fast-check/vitest";
-import { SEAM_METHODS, STITCHES } from "../../../../src/index.ts";
 import {
 	LENGTH_UNITS,
 	MAX_AMOUNT,
@@ -10,22 +9,23 @@ import {
 	MIN_AMOUNT,
 	SIDES,
 	SLUG_REGEX,
-} from "../../../../src/model/schema/common.ts";
+} from "../../../../src/file/model/schema/common.ts";
 import {
 	GAUGE_QUANTITIES,
 	MAX_EXPRESSION_NUMBER,
 	ROUNDING_DIRECTIONS,
-} from "../../../../src/model/schema/expressions.ts";
+} from "../../../../src/file/model/schema/expressions.ts";
 import {
 	EDGES,
 	MAX_SEAM_INSET,
-} from "../../../../src/model/schema/finishing.ts";
+} from "../../../../src/file/model/schema/finishing.ts";
 import {
 	MAX_DESCRIPTION_LENGTH,
 	METRIC_NEEDLE_SIZES,
 	US_NEEDLE_SIZES,
-} from "../../../../src/model/schema/pattern.ts";
-import { SEGMENT_TYPES } from "../../../../src/model/schema/rows.ts";
+} from "../../../../src/file/model/schema/pattern.ts";
+import { SEGMENT_TYPES } from "../../../../src/file/model/schema/rows.ts";
+import { SEAM_METHODS, STITCHES } from "../../../../src/index.ts";
 import { isObject, JSON_VALUES, type JsonValue } from "./json.ts";
 import { type Kind, type LabelledPattern, nodesOf } from "./labels.ts";
 import {

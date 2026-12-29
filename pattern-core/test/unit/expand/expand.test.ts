@@ -7,21 +7,21 @@ import {
 	type Side,
 	type SizedPattern,
 	type SizedPiece,
-} from "../../../../src/index.ts";
+} from "../../../src/index.ts";
 import {
 	outermostStopCount,
 	SIZED_PATTERNS,
 	withoutCuts,
 	withRepeatsWrittenOut,
 	withStopCounted,
-} from "../../data/arbitraries/sized-patterns.ts";
+} from "../data/arbitraries/sized-patterns.ts";
 import {
 	COUNTED_PATTERNS,
 	WORKABLE_PATTERNS,
-} from "../../data/arbitraries/workable.ts";
-import { EXAMPLE_FILES } from "../../data/example-files.ts";
-import { castOn, knitUntil, patternOf, row, stitch } from "../../data/rows.ts";
-import { inSize } from "../../data/sized.ts";
+} from "../data/arbitraries/workable.ts";
+import { EXAMPLE_FILES } from "../data/example-files.ts";
+import { castOn, knitUntil, patternOf, row, stitch } from "../data/rows.ts";
+import { inSize } from "../data/sized.ts";
 
 /** The example files in their one size, for properties to try first. */
 const EXAMPLES = EXAMPLE_FILES.map(({ pattern }): [SizedPattern] => [

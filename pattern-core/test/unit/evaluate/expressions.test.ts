@@ -1,7 +1,7 @@
 import { fc, it } from "@fast-check/vitest";
 import { describe, expect } from "vitest";
-import type { Expression } from "../../../../src/index.ts";
-import { expressionEvaluatorFor } from "../../../../src/resolve/evaluate/expressions.ts";
+import { expressionEvaluatorFor } from "../../../src/evaluate/expressions.ts";
+import type { Expression } from "../../../src/index.ts";
 import {
 	EXPRESSION_NUMBERS,
 	FLOATING_POINT_MULTIPLES,
@@ -11,17 +11,17 @@ import {
 	PATTERNS_WITH_A_PER_SIZE,
 	PATTERNS_WITH_AN_UNDEFINED_SLUG,
 	PATTERNS_WITH_TWO_EXPRESSIONS,
-} from "../../data/arbitraries/expressions.ts";
-import { MULTIPLES, WHOLE_NUMBERS } from "../../data/arbitraries/patterns.ts";
+} from "../data/arbitraries/expressions.ts";
+import { MULTIPLES, WHOLE_NUMBERS } from "../data/arbitraries/patterns.ts";
 import {
 	PATTERNS_WITH_A_LOOP_OF_FORMULAS,
 	PATTERNS_WITH_A_MEASUREMENT_NO_SIZE_GIVES,
 	PATTERNS_WITH_A_MEASUREMENT_THEY_DONT_DEFINE,
-} from "../../data/arbitraries/sized-changes.ts";
+} from "../data/arbitraries/sized-changes.ts";
 import {
 	PATTERNS_WITH_A_LENGTH,
 	PATTERNS_WITH_A_LENGTH_IN_TWO_UNITS,
-} from "../../data/arbitraries/sized-lengths.ts";
+} from "../data/arbitraries/sized-lengths.ts";
 
 /**
  * The largest count a whole multiple is exactly representable near: past it,
