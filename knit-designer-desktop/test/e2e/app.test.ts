@@ -1,20 +1,87 @@
 import { join } from "node:path";
-import { _electron as electron, expect, test as it } from "@playwright/test";
+import process from "node:process";
+import {
+	type ElectronApplication,
+	_electron as electron,
+	expect,
+	test as it,
+	type Page,
+} from "@playwright/test";
 
-const APP_VERSION_PATTERN = /^App version \d/u;
 const APP_DIR = join(import.meta.dirname, "../..");
+const PERCENT = /^\d+%$/u;
+const ACTUAL_SIZE = /^Actual Size/u;
+
+let app: ElectronApplication;
+let window: Page;
+
+it.beforeEach(async () => {
+	app = await electron.launch({ args: [APP_DIR] });
+	window = await app.firstWindow();
+});
+
+it.afterEach(async () => {
+	await app.close();
+});
+
+/**
+ * Presses a key through Electron's input path, which shortcuts handled by the
+ * main process see. Playwright's own key presses go straight to the page.
+ */
+function pressShortcut(keyCode: string) {
+	return app.evaluate(({ BrowserWindow }, key) => {
+		const [first] = BrowserWindow.getAllWindows();
+		const modifiers: ["control"] = ["control"];
+		first?.webContents.sendInputEvent({
+			type: "keyDown",
+			keyCode: key,
+			modifiers,
+		});
+		first?.webContents.sendInputEvent({
+			type: "keyUp",
+			keyCode: key,
+			modifiers,
+		});
+	}, keyCode);
+}
 
 // Tests tagged @smoke make up the smoke suite (`pnpm test:smoke`), which runs on
 // every pull request: tag only fast checks that the app's core paths work.
-it("opens a window showing the pattern format version", {
+it("opens the example pattern, titled by its file", {
 	tag: "@smoke",
 }, async () => {
-	const app = await electron.launch({ args: [APP_DIR] });
-	try {
-		const window = await app.firstWindow();
-		await expect(window.getByText("Pattern format version 1")).toBeVisible();
-		await expect(window.getByText(APP_VERSION_PATTERN)).toBeVisible();
-	} finally {
-		await app.close();
-	}
+	const title = await app.evaluate(
+		({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.getTitle() ?? "",
+	);
+	expect(title).toBe("kerchief-garter-worsted.json");
+	await expect(window.locator(".file-name")).toHaveText(
+		"kerchief-garter-worsted.json",
+	);
+	await expect(window.getByRole("tab", { name: "Example" })).toHaveAttribute(
+		"aria-selected",
+		"true",
+	);
+});
+
+it("shows the chart and the status bar", { tag: "@smoke" }, async () => {
+	await expect(
+		window.getByRole("img", { name: "Knitting chart" }),
+	).toBeVisible();
+	await expect(window.locator(".status-bar")).toContainText("Read-only");
+	await expect(window.locator(".status-zoom")).toHaveText(PERCENT);
+});
+
+it("carries out view commands from the menu and their shortcuts", async () => {
+	// biome-ignore lint/suspicious/noSkippedTests: macOS has no menu in the page, and its shortcuts use Cmd.
+	it.skip(process.platform === "darwin", "macOS uses the native menu bar");
+	const zoom = window.locator(".status-zoom");
+	await expect(zoom).toHaveText(PERCENT);
+	const fitted = await zoom.innerText();
+
+	await window.getByRole("menuitem", { name: "View", exact: true }).click();
+	await window.getByRole("menuitem", { name: ACTUAL_SIZE }).click();
+	await expect(zoom).toHaveText("100%");
+
+	await pressShortcut("0");
+	await expect(zoom).toHaveText(fitted);
 });

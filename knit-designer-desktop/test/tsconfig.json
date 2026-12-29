@@ -5,5 +5,8 @@
 		"types": ["node"]
 	},
 	"include": ["**/*.ts"],
-	"references": [{ "path": "../tsconfig.main.json" }]
+	"references": [
+		{ "path": "../tsconfig.main.json" },
+		{ "path": "../tsconfig.renderer.json" }
+	]
 }

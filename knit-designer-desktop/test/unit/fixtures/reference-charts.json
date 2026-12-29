@@ -1,0 +1,313 @@
+{
+	"cowl-linen-stitch-aran": [
+		[
+			{
+				"width": 145,
+				"lines": 101,
+				"symbols": {
+					"k": 7350,
+					"slf": 7150,
+					"bo": 145
+				},
+				"digest": "551e22a7cf0b4c42"
+			}
+		]
+	],
+	"gauge-swatch-1x1-rib-aran": [
+		[
+			{
+				"width": 35,
+				"lines": 41,
+				"symbols": {
+					"k": 720,
+					"p": 680,
+					"bo": 35
+				},
+				"digest": "61e19bd0a4dca867"
+			}
+		]
+	],
+	"gauge-swatch-1x1-rib-sport": [
+		[
+			{
+				"width": 47,
+				"lines": 49,
+				"symbols": {
+					"k": 1152,
+					"p": 1104,
+					"bo": 47
+				},
+				"digest": "59c5d9732ebe0626"
+			}
+		]
+	],
+	"gauge-swatch-2x2-rib-fingering": [
+		[
+			{
+				"width": 54,
+				"lines": 61,
+				"symbols": {
+					"k": 1680,
+					"p": 1560,
+					"bo": 54
+				},
+				"digest": "674e27028500c20f"
+			}
+		]
+	],
+	"gauge-swatch-2x2-rib-worsted": [
+		[
+			{
+				"width": 38,
+				"lines": 41,
+				"symbols": {
+					"k": 800,
+					"p": 720,
+					"bo": 38
+				},
+				"digest": "7bec8f7cb4a8d585"
+			}
+		]
+	],
+	"gauge-swatch-garter-bulky": [
+		[
+			{
+				"width": 21,
+				"lines": 43,
+				"symbols": {
+					"k": 441,
+					"p": 441,
+					"bo": 21
+				},
+				"digest": "a6c82e8b4000bafe"
+			}
+		]
+	],
+	"gauge-swatch-garter-worsted": [
+		[
+			{
+				"width": 30,
+				"lines": 61,
+				"symbols": {
+					"k": 900,
+					"p": 900,
+					"bo": 30
+				},
+				"digest": "7f275b717eeadc57"
+			}
+		]
+	],
+	"gauge-swatch-moss-aran": [
+		[
+			{
+				"width": 27,
+				"lines": 41,
+				"symbols": {
+					"k": 540,
+					"p": 540,
+					"bo": 27
+				},
+				"digest": "066f880d7c34654e"
+			}
+		]
+	],
+	"gauge-swatch-moss-sport": [
+		[
+			{
+				"width": 37,
+				"lines": 53,
+				"symbols": {
+					"k": 962,
+					"p": 962,
+					"bo": 37
+				},
+				"digest": "2086a85f9a18f053"
+			}
+		]
+	],
+	"gauge-swatch-seed-bulky": [
+		[
+			{
+				"width": 21,
+				"lines": 37,
+				"symbols": {
+					"k": 378,
+					"p": 378,
+					"bo": 21
+				},
+				"digest": "803decd5fabbaf6b"
+			}
+		]
+	],
+	"gauge-swatch-seed-dk": [
+		[
+			{
+				"width": 33,
+				"lines": 55,
+				"symbols": {
+					"k": 891,
+					"p": 891,
+					"bo": 33
+				},
+				"digest": "caab5fb1547178ea"
+			}
+		]
+	],
+	"gauge-swatch-stockinette-dk": [
+		[
+			{
+				"width": 33,
+				"lines": 45,
+				"symbols": {
+					"k": 1212,
+					"p": 240,
+					"bo": 33
+				},
+				"digest": "6a23489a7b6e53df"
+			}
+		]
+	],
+	"gauge-swatch-stockinette-fingering": [
+		[
+			{
+				"width": 42,
+				"lines": 59,
+				"symbols": {
+					"k": 2118,
+					"p": 318,
+					"bo": 42
+				},
+				"digest": "51743f12acbb1958"
+			}
+		]
+	],
+	"kerchief-garter-worsted": [
+		[
+			{
+				"width": 181,
+				"lines": 181,
+				"symbols": {
+					"k": 8458,
+					"m1l": 88,
+					"m1r": 88,
+					"p": 8634,
+					"bo": 181
+				},
+				"digest": "e2ab33aca4dd6497"
+			}
+		]
+	],
+	"scarf-2x2-rib-worsted": [
+		[
+			{
+				"width": 66,
+				"lines": 469,
+				"symbols": {
+					"k": 15912,
+					"p": 14976,
+					"bo": 66
+				},
+				"digest": "518888a4d1c6ba60"
+			}
+		]
+	],
+	"scarf-block-stripes-dk": [
+		[
+			{
+				"width": 51,
+				"lines": 509,
+				"symbols": {
+					"k": 13208,
+					"p": 12700,
+					"bo": 51
+				},
+				"digest": "f909e23bad719672"
+			}
+		]
+	],
+	"scarf-checkerboard-sport": [
+		[
+			{
+				"width": 42,
+				"lines": 445,
+				"symbols": {
+					"k": 17100,
+					"p": 1548,
+					"bo": 42
+				},
+				"digest": "8942cfabaaa898d1"
+			}
+		]
+	],
+	"scarf-garter-bulky": [
+		[
+			{
+				"width": 26,
+				"lines": 449,
+				"symbols": {
+					"k": 5824,
+					"p": 5824,
+					"bo": 26
+				},
+				"digest": "0712a914fdd42c73"
+			}
+		]
+	],
+	"scarf-garter-dk": [
+		[
+			{
+				"width": 44,
+				"lines": 749,
+				"symbols": {
+					"k": 16456,
+					"p": 16456,
+					"bo": 44
+				},
+				"digest": "66cae5ef09898ffb"
+			}
+		]
+	],
+	"scarf-garter-stripes-worsted": [
+		[
+			{
+				"width": 36,
+				"lines": 639,
+				"symbols": {
+					"k": 11484,
+					"p": 11484,
+					"bo": 36
+				},
+				"digest": "809dd225f747abd8"
+			}
+		]
+	],
+	"scarf-mosaic-fingering": [
+		[
+			{
+				"width": 43,
+				"lines": 833,
+				"symbols": {
+					"k": 13562,
+					"p": 13562,
+					"sl": 8652,
+					"bo": 43
+				},
+				"digest": "dd8e588212cd9e50"
+			}
+		]
+	],
+	"scarf-seed-aran": [
+		[
+			{
+				"width": 37,
+				"lines": 449,
+				"symbols": {
+					"k": 8288,
+					"p": 8288,
+					"bo": 37
+				},
+				"digest": "de34d57a6ae04310"
+			}
+		]
+	]
+}

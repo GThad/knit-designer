@@ -1,28 +1,51 @@
-import { FORMAT_VERSION } from "@knit-designer/pattern-core";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
+import type { WindowCommand } from "../shared/ipc.ts";
+import { StatusBar } from "./status-bar.tsx";
+import { useWindowStore } from "./store.ts";
+import { TitleBar } from "./title-bar/title-bar.tsx";
+import { WorkspaceHost } from "./workspace/workspace-host.tsx";
 
 const TEXT = {
-	title: "Knit Designer",
-	formatVersion: "Pattern format version",
-	appVersion: "App version",
-	loading: "…",
-	unknown: "unknown",
+	unreadable: "This pattern can't be read.",
 };
 
+function carryOut(command: WindowCommand): void {
+	const store = useWindowStore.getState();
+	if (command.kind === "select-workspace") {
+		store.selectWorkspace(command.workspace);
+	} else {
+		store.sendViewCommand(command.kind);
+	}
+}
+
+/** The window for one open pattern: title bar, workspace and status bar. */
 export function App() {
-	const [appVersion, setAppVersion] = useState(TEXT.loading);
+	const document = useWindowStore((state) => state.document);
+	const pattern = useWindowStore((state) => state.pattern);
+	const workspace = useWindowStore((state) => state.workspace);
 
 	useEffect(() => {
-		globalThis.knit.getAppVersion().then(setAppVersion, () => {
-			setAppVersion(TEXT.unknown);
-		});
+		// A failure is a bug, so it's left unhandled and reported, not hidden.
+		globalThis.knit.getDocument().then(useWindowStore.getState().open);
+		return globalThis.knit.onCommand(carryOut);
 	}, []);
 
+	useEffect(() => {
+		globalThis.knit.setWindowState({ workspace });
+	}, [workspace]);
+
+	let content: React.ReactNode = <p className="message">{TEXT.unreadable}</p>;
+	if (document === undefined) {
+		content = null;
+	} else if (pattern !== undefined) {
+		content = <WorkspaceHost />;
+	}
+
 	return (
-		<main>
-			<h1>{TEXT.title}</h1>
-			<p>{`${TEXT.formatVersion} ${FORMAT_VERSION}`}</p>
-			<p>{`${TEXT.appVersion} ${appVersion}`}</p>
-		</main>
+		<div className="window">
+			<TitleBar />
+			<main className="workspace">{content}</main>
+			<StatusBar />
+		</div>
 	);
 }
