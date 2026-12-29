@@ -1,4 +1,9 @@
-import type { Expression, Piece, Seam } from "../../../model/schema/types.ts";
+import type {
+	Expression,
+	Pattern,
+	Piece,
+	Size,
+} from "../../../model/schema/types.ts";
 
 // A pattern in one size: what evaluating its counts makes of it, and what
 // expanding its repeats starts from.
@@ -18,12 +23,15 @@ export type Evaluated<Part> = Part extends Expression
 /** A piece in one size, each count a whole number. */
 export type SizedPiece = Evaluated<Piece>;
 
-/** A pattern in one size: its pieces and finishing, with every count worked out. */
-export interface SizedPattern {
+/**
+ * A pattern in one size: the pattern itself, with every count worked out.
+ *
+ * @remarks
+ * The one size takes the place of the pattern's sizes. Its formulas are gone:
+ * each one's result is already in place wherever an expression referred to
+ * it, and a formula for a length has no whole number to keep.
+ */
+export type SizedPattern = Evaluated<Omit<Pattern, "sizes" | "formulas">> & {
 	/** The size, or `undefined` for a pattern without sizes. */
-	readonly size: string | undefined;
-	/** The pattern's pieces, in order, each count a whole number. */
-	readonly pieces: readonly SizedPiece[];
-	/** The pattern's seams, in order. */
-	readonly finishing: readonly Seam[];
-}
+	readonly size: Size | undefined;
+};

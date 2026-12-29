@@ -180,7 +180,7 @@ describe("evaluate", () => {
 	});
 
 	describe("a pattern with a seam", () => {
-		it("keeps its pieces' other values and its finishing as they are", () => {
+		it("keeps everything but its sizes and formulas as it is", () => {
 			const pattern: Pattern = {
 				...EMPTY_PATTERN,
 				pieces: [
@@ -231,10 +231,19 @@ describe("evaluate", () => {
 
 			const sized = evaluate(pattern, undefined);
 
-			expect(sized).toEqual({
-				size: undefined,
-				pieces: pattern.pieces,
-				finishing: pattern.finishing,
+			const { sizes: _, formulas: __, ...rest } = pattern;
+			expect(sized).toEqual({ ...rest, size: undefined });
+		});
+	});
+
+	describe("a pattern in a size", () => {
+		it("keeps that size's definition", () => {
+			const sized = evaluate(SIZED_PATTERN, "m");
+
+			expect(sized.size).toEqual({
+				slug: "m",
+				label: "",
+				measurements: { width: { value: 8, unit: "in" } },
 			});
 		});
 	});

@@ -1,16 +1,13 @@
 import { describe, expect, it } from "vitest";
-import {
-	count,
-	createScope,
-} from "../../../../src/resolve/evaluate/expressions.ts";
+import { counter } from "../../../../src/resolve/evaluate/expressions.ts";
 import { SIZED_PATTERN } from "../../data/values.ts";
 
-describe("count", () => {
+describe("counter", () => {
 	describe("a number", () => {
 		it("counts as itself", () => {
-			const scope = createScope(SIZED_PATTERN, "s");
+			const count = counter(SIZED_PATTERN, "s");
 
-			const counted = count(scope, 7);
+			const counted = count(7);
 
 			expect(counted).toBe(7);
 		});
@@ -21,9 +18,9 @@ describe("count", () => {
 			["s", 3],
 			["m", 5],
 		])("counts as its value for size %s", (size, value) => {
-			const scope = createScope(SIZED_PATTERN, size);
+			const count = counter(SIZED_PATTERN, size);
 
-			const counted = count(scope, { perSize: { s: 3, m: 5 } });
+			const counted = count({ perSize: { s: 3, m: 5 } });
 
 			expect(counted).toBe(value);
 		});
@@ -40,9 +37,9 @@ describe("count", () => {
 		])(
 			"converts units, so a length over a length is a count: size %s casts on %i",
 			(size, stitches) => {
-				const scope = createScope(SIZED_PATTERN, size);
+				const count = counter(SIZED_PATTERN, size);
 
-				const counted = count(scope, { formula: "cast-on" });
+				const counted = count({ formula: "cast-on" });
 
 				expect(counted).toBe(stitches);
 			},
@@ -55,9 +52,9 @@ describe("count", () => {
 			["up", 12],
 			["down", 8],
 		] as const)("rounds 9 to a multiple of 4 %s: %i", (direction, rounded) => {
-			const scope = createScope(SIZED_PATTERN, "s");
+			const count = counter(SIZED_PATTERN, "s");
 
-			const counted = count(scope, { round: 9, to: 4, direction });
+			const counted = count({ round: 9, to: 4, direction });
 
 			expect(counted).toBe(rounded);
 		});
@@ -68,9 +65,9 @@ describe("count", () => {
 		])(
 			"rounds %i, halfway between multiples of 4, up to %i when rounding to the nearest",
 			(value, rounded) => {
-				const scope = createScope(SIZED_PATTERN, "s");
+				const count = counter(SIZED_PATTERN, "s");
 
-				const counted = count(scope, {
+				const counted = count({
 					round: value,
 					to: 4,
 					direction: "nearest",
@@ -81,11 +78,11 @@ describe("count", () => {
 		);
 
 		it("doesn't let floating-point error move an exact multiple", () => {
-			const scope = createScope(SIZED_PATTERN, "s");
+			const count = counter(SIZED_PATTERN, "s");
 			// 0.3 / 0.1 is 2.9999999999999996 in floating point.
 			const tenths = { divide: [0.3, 0.1] } as const;
 
-			const counted = count(scope, {
+			const counted = count({
 				round: tenths,
 				to: 1,
 				direction: "down",
@@ -97,9 +94,9 @@ describe("count", () => {
 
 	describe("a subtraction", () => {
 		it("subtracts the second operand from the first", () => {
-			const scope = createScope(SIZED_PATTERN, "s");
+			const count = counter(SIZED_PATTERN, "s");
 
-			const counted = count(scope, { subtract: [10, 3] });
+			const counted = count({ subtract: [10, 3] });
 
 			expect(counted).toBe(7);
 		});

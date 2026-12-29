@@ -23,16 +23,20 @@ export { write } from "./file/write.ts";
 export type { DeepReadonly, Infer } from "./model/schema/pattern.ts";
 export { FORMAT_VERSION } from "./model/schema/pattern.ts";
 export type {
+	Add,
+	Divide,
 	EdgeName,
 	EdgeStretch,
 	Expression,
 	Formula,
 	Gauge,
 	Length,
+	Multiply,
 	Operation,
 	OperationTimes,
 	Pattern,
 	Piece,
+	Round,
 	Row,
 	RowEntry,
 	Seam,
@@ -40,6 +44,7 @@ export type {
 	SegmentType,
 	Side,
 	Size,
+	Subtract,
 	WorkStitch,
 } from "./model/schema/types.ts";
 export type { SeamMethod } from "./model/seams.ts";

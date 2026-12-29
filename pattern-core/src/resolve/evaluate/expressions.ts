@@ -1,7 +1,14 @@
-import type { Expression, Length, Pattern } from "../../model/schema/types.ts";
-import type { Arithmetic, Quantity, Scope } from "./model/expressions.ts";
+import type {
+	Expression,
+	Gauge,
+	Length,
+	Pattern,
+	Round,
+	Size,
+} from "../../model/schema/types.ts";
+import type { Arithmetic, Quantity } from "./model/expressions.ts";
 
-// Evaluating one expression in one size: references, units and rounding.
+// Evaluating expressions in one size: references, units and rounding.
 
 /** Millimetres per unit. */
 const MILLIMETRES: Readonly<Record<Length["unit"], number>> = {
@@ -22,6 +29,9 @@ const ROUNDING = {
 
 /** How far a quotient may be from a whole number and still count as one. */
 const EPSILON = 1e-9;
+
+/** What a reference that doesn't resolve counts as. */
+const NOTHING: Quantity = { value: 0, dimension: 0 };
 
 function length({ value, unit }: Length): Quantity {
 	return {
@@ -59,13 +69,21 @@ function arithmetic(
 	};
 }
 
+function round({ to, direction }: Round, rounded: Quantity): Quantity {
+	let multiples = rounded.value / to;
+	// Don't let floating-point error push an exact multiple over the edge.
+	if (Math.abs(multiples - Math.round(multiples)) < EPSILON) {
+		multiples = Math.round(multiples);
+	}
+	return { value: ROUNDING[direction](multiples) * to, dimension: 0 };
+}
+
 function gaugeValue(
-	scope: Scope,
-	{ gauge: slug, of }: Extract<Expression, { gauge: string }>,
+	gauge: Gauge | undefined,
+	of: Extract<Expression, { gauge: string }>["of"],
 ): Quantity {
-	const gauge = scope.gauges.get(slug);
 	if (gauge === undefined) {
-		return { value: 0, dimension: 0 };
+		return NOTHING;
 	}
 	if (of === "stitches" || of === "rows") {
 		return { value: gauge[of], dimension: 0 };
@@ -73,79 +91,67 @@ function gaugeValue(
 	return length(gauge[of]);
 }
 
-function measurement(scope: Scope, slug: string): Quantity {
-	const measured = scope.sizeDocument?.measurements[slug];
+function measurement(
+	measurements: Size["measurements"] | undefined,
+	slug: string,
+): Quantity {
+	const measured = measurements?.[slug];
 	if (measured === undefined) {
-		return { value: 0, dimension: 0 };
+		return NOTHING;
 	}
 	return length(measured);
 }
 
-function quantity(scope: Scope, expression: Expression): Quantity {
-	function recurse(inner: Expression) {
-		return quantity(scope, inner);
-	}
-	if (typeof expression === "number") {
-		return { value: expression, dimension: 0 };
-	}
-	if ("perSize" in expression) {
-		return recurse(expression.perSize[scope.size ?? ""] ?? 0);
-	}
-	if ("formula" in expression) {
-		const slug = expression.formula;
-		const result =
-			scope.memo.get(slug) ??
-			recurse(scope.formulas.get(slug)?.expression ?? 0);
-		scope.memo.set(slug, result);
-		return result;
-	}
-	if ("measurement" in expression) {
-		return measurement(scope, expression.measurement);
-	}
-	if ("gauge" in expression) {
-		return gaugeValue(scope, expression);
-	}
-	if ("round" in expression) {
-		let multiples = recurse(expression.round).value / expression.to;
-		// Don't let floating-point error push an exact multiple over the edge.
-		if (Math.abs(multiples - Math.round(multiples)) < EPSILON) {
-			multiples = Math.round(multiples);
-		}
-		return {
-			value: ROUNDING[expression.direction](multiples) * expression.to,
-			dimension: 0,
-		};
-	}
-	return arithmetic(expression, recurse);
-}
-
 /**
- * Makes the scope a pattern's expressions are evaluated in, in one size.
+ * Makes a function that counts a pattern's expressions in one size.
  *
  * @param pattern - The pattern the expressions come from.
  * @param size - One of the pattern's size slugs, or `undefined` for a pattern
  * without sizes.
- * @returns The scope, with no formula evaluated yet.
+ * @returns A function from an expression in a count position to the whole
+ * number it comes to, rounded to the nearest. It evaluates each formula at
+ * most once, however many expressions refer to it.
  */
-export function createScope(pattern: Pattern, size: string | undefined): Scope {
-	return {
-		size,
-		sizeDocument: pattern.sizes.find((entry) => entry.slug === size),
-		formulas: new Map(
-			pattern.formulas.map((formula) => [formula.slug, formula]),
-		),
-		gauges: new Map(pattern.gauges.map((gauge) => [gauge.slug, gauge])),
-		memo: new Map(),
-	};
-}
+export function counter(
+	pattern: Pattern,
+	size: string | undefined,
+): (expression: Expression) => number {
+	const measurements = pattern.sizes.find(
+		(entry) => entry.slug === size,
+	)?.measurements;
+	const formulas = new Map(
+		pattern.formulas.map((entry) => [entry.slug, entry.expression]),
+	);
+	const gauges = new Map(pattern.gauges.map((gauge) => [gauge.slug, gauge]));
+	const results = new Map<string, Quantity>();
 
-/**
- * Evaluates an expression in a count position.
- *
- * @param scope - The scope to evaluate it in; remembers each formula's result.
- * @param expression - The expression.
- * @returns The whole number it comes to, rounded to the nearest.
- */
-export function count(scope: Scope, expression: Expression): number {
-	return Math.round(quantity(scope, expression).value);
+	function formula(slug: string): Quantity {
+		const result = results.get(slug) ?? quantity(formulas.get(slug) ?? 0);
+		results.set(slug, result);
+		return result;
+	}
+
+	function quantity(expression: Expression): Quantity {
+		if (typeof expression === "number") {
+			return { value: expression, dimension: 0 };
+		}
+		if ("perSize" in expression) {
+			return quantity(expression.perSize[size ?? ""] ?? 0);
+		}
+		if ("formula" in expression) {
+			return formula(expression.formula);
+		}
+		if ("measurement" in expression) {
+			return measurement(measurements, expression.measurement);
+		}
+		if ("gauge" in expression) {
+			return gaugeValue(gauges.get(expression.gauge), expression.of);
+		}
+		if ("round" in expression) {
+			return round(expression, quantity(expression.round));
+		}
+		return arithmetic(expression, quantity);
+	}
+
+	return (expression) => Math.round(quantity(expression).value);
 }

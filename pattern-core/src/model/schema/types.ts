@@ -29,11 +29,22 @@ export type Expression =
 	| Infer<"formulaReference">
 	| Infer<"measurementReference">
 	| Infer<"gaugeReference">
-	| Infer<"add">
-	| Infer<"subtract">
-	| Infer<"multiply">
-	| Infer<"divide">
-	| Infer<"round">;
+	| Add
+	| Subtract
+	| Multiply
+	| Divide
+	| Round;
+
+/** The sum of two expressions. */
+export type Add = Infer<"add">;
+/** The first of two expressions less the second. */
+export type Subtract = Infer<"subtract">;
+/** The product of two expressions. */
+export type Multiply = Infer<"multiply">;
+/** The first of two expressions divided by the second. */
+export type Divide = Infer<"divide">;
+/** An expression rounded to a multiple of a number, in a direction. */
+export type Round = Infer<"round">;
 
 /** How many times an operation repeat runs, or how many stitches to hold. */
 export type OperationTimes =
