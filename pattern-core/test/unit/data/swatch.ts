@@ -59,6 +59,23 @@ export const CAST_ON: Segment = {
 	],
 };
 
+/** Casts on 6 stitches, enough to work and bind off a few in one row. */
+export const CAST_ON_6: Segment = {
+	...CAST_ON,
+	rows: [
+		{
+			operations: [
+				{ stitch: "slip-knot", yarn: "mc" },
+				{
+					repeat: [{ stitch: "long-tail-cast-on", yarn: "mc" }],
+					times: 5,
+				},
+			],
+			short: false,
+		},
+	],
+};
+
 /** Two rows of stockinette: a knit row, then a purl row. */
 export const STOCKINETTE: Segment = {
 	type: "pattern",
