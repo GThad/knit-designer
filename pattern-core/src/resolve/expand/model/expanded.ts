@@ -3,6 +3,7 @@ import type {
 	Seam,
 	SegmentType,
 	Side,
+	Size,
 	WorkStitch,
 } from "../../../model/schema/types.ts";
 import type { Evaluated } from "../../evaluate/model/sized.ts";
@@ -74,7 +75,7 @@ export interface ExpandedPiece {
 /** A pattern in one size with its repeats written out. */
 export interface ExpandedPattern {
 	/** The size, or `undefined` for a pattern without sizes. */
-	readonly size: string | undefined;
+	readonly size: Size | undefined;
 	/** The pattern's pieces, in order. */
 	readonly pieces: readonly ExpandedPiece[];
 	/** The pattern's seams, in order. */

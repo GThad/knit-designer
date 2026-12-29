@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { evaluate, expand, type Pattern } from "../../../../src/index.ts";
+import { expand, type Pattern } from "../../../../src/index.ts";
+import { inSize } from "../../data/sized.ts";
 import {
 	BIND_OFF,
 	BO_KWISE,
@@ -19,7 +20,7 @@ import {
 describe("expand", () => {
 	describe("a stockinette swatch", () => {
 		it("writes out every row, its side and the stitches each segment ends with", () => {
-			const sized = evaluate(SWATCH, undefined);
+			const sized = inSize(SWATCH, undefined);
 
 			const expanded = expand(sized);
 
@@ -109,7 +110,7 @@ describe("expand", () => {
 					},
 				],
 			};
-			const sized = evaluate(pattern, undefined);
+			const sized = inSize(pattern, undefined);
 
 			const expanded = expand(sized);
 
@@ -160,7 +161,7 @@ describe("expand", () => {
 					},
 				],
 			};
-			const sized = evaluate(pattern, undefined);
+			const sized = inSize(pattern, undefined);
 
 			const expanded = expand(sized);
 
@@ -206,7 +207,7 @@ describe("expand", () => {
 					},
 				],
 			};
-			const sized = evaluate(pattern, undefined);
+			const sized = inSize(pattern, undefined);
 
 			const expanded = expand(sized);
 
@@ -248,7 +249,7 @@ describe("expand", () => {
 					},
 				],
 			};
-			const sized = evaluate(pattern, undefined);
+			const sized = inSize(pattern, undefined);
 
 			const expanded = expand(sized);
 
@@ -280,7 +281,7 @@ describe("expand", () => {
 					},
 				],
 			};
-			const sized = evaluate(pattern, undefined);
+			const sized = inSize(pattern, undefined);
 
 			const expanded = expand(sized);
 

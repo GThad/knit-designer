@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { evaluate, expand } from "../../../../src/index.ts";
+import { expand } from "../../../../src/index.ts";
 import { EXAMPLE_FILES } from "../../data/example-files.ts";
+import { inSize } from "../../data/sized.ts";
 
 // Each example file's one piece, segment by segment: the rows it works and
 // the stitches it ends with, worked out by hand from the file. Every file
@@ -179,7 +180,7 @@ describe("expand", () => {
 		it.each(EXAMPLE_FILES.map((file) => [file.name, file.pattern] as const))(
 			"work each segment's rows to the stitches it ends with: %s",
 			(name, pattern) => {
-				const sized = evaluate(pattern, undefined);
+				const sized = inSize(pattern, undefined);
 
 				const expanded = expand(sized);
 
@@ -197,7 +198,7 @@ describe("expand", () => {
 		it.each(EXAMPLE_FILES.map((file) => [file.name, file.pattern] as const))(
 			"have no issues: %s",
 			(_, pattern) => {
-				const sized = evaluate(pattern, undefined);
+				const sized = inSize(pattern, undefined);
 
 				const expanded = expand(sized);
 
