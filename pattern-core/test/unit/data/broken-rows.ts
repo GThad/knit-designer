@@ -1,35 +1,20 @@
 import type {
 	Evaluated,
-	Operation,
 	RowEntry,
 	SizedPattern,
 	SizedPiece,
-	WorkStitch,
 } from "../../../src/index.ts";
+import { castOn, row, stitch } from "./rows.ts";
 
 // Rows that can't be worked, each one way, for expanding's tests to add to
-// a workable pattern. Each is worked in a piece of its own, after a row that
-// casts on 3 stitches, so the left needle has 3 loops when it starts.
-
-const YARN = "mc";
-
-function stitch(name: WorkStitch["stitch"]): WorkStitch {
-	return { stitch: name, yarn: YARN };
-}
-
-function row(...operations: Evaluated<Operation>[]): Evaluated<RowEntry> {
-	return { operations, short: false };
-}
+// any pattern. Each is worked in a piece of its own, after a row that casts
+// on 3 stitches, so the left needle has 3 loops when it starts.
 
 /** A marker no row places. */
 const NOWHERE = "nowhere";
 
 /** The row that casts on 3 stitches. */
-const CAST_ON_THREE = row(
-	stitch("slip-knot"),
-	stitch("long-tail-cast-on"),
-	stitch("long-tail-cast-on"),
-);
+const CAST_ON_THREE = castOn(3);
 
 /** A row that places a marker after the first stitch: the left needle has 2 loops before it once turned. */
 const MARKED = row(
@@ -100,23 +85,24 @@ export const BROKEN_ROWS = {
 
 /**
  * The pattern with a piece added that casts on 3 stitches and works `rows`
- * after, in one segment, and then each of `more` in a segment of its own.
+ * after, in one segment.
  */
 export function withPieceOf(
 	pattern: SizedPattern,
 	rows: readonly Evaluated<RowEntry>[],
-	...more: (readonly Evaluated<RowEntry>[])[]
 ): SizedPattern {
 	const piece: SizedPiece = {
 		slug: "broken",
 		label: "",
 		firstRow: "rs",
-		segments: [[CAST_ON_THREE, ...rows], ...more].map((segmentRows, index) => ({
-			type: "pattern",
-			slug: `broken-${index}`,
-			label: "",
-			rows: segmentRows,
-		})),
+		segments: [
+			{
+				type: "pattern",
+				slug: "broken",
+				label: "",
+				rows: [CAST_ON_THREE, ...rows],
+			},
+		],
 	};
 	return { ...pattern, pieces: [...pattern.pieces, piece] };
 }

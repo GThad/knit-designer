@@ -1,20 +1,15 @@
 import type { Side } from "../model/schema/types.ts";
 import type { Motion } from "./model/motions.ts";
 import type {
-	Moved,
 	Movement,
 	NeedleItem,
-	Needles,
 	OnNeedle,
 	Workable,
 } from "./model/needles.ts";
-import type { Stack } from "./model/stack.ts";
-import { inOrder, itemsOf, push, pushAll } from "./stack.ts";
 
 // What each motion and needle operation does to the needles: which loops it
 // takes and where it puts them. Expanding a pattern and knitting it both run
-// these, so a stitch's effect on the needles is described once. None changes
-// the needles it's given: each returns new ones.
+// these, so a stitch's effect on the needles is described once.
 
 /** The mount a lifted strand gets, by the side it is lifted from. */
 const STRAND_MOUNT = { back: "left", front: "right" } as const;
@@ -38,381 +33,322 @@ function isMarker<Loop>(
 	return item?.kind === "marker" && item.slug === slug;
 }
 
-/** The first loop on a needle, from its tip. */
-function firstLoop<Loop>(needle: Stack<NeedleItem<Loop>>): Loop | undefined {
-	for (const item of itemsOf(needle)) {
-		if (isLoop(item)) {
-			return item.loop;
-		}
-	}
-	return undefined;
-}
-
-/**
- * Takes up to `count` loops or strands from the left needle's tip, stopping
- * at a marker.
- */
-function takeWorkable<Loop>(
-	needles: Needles<Loop>,
-	count: number,
-): Moved<Loop, readonly Workable<Loop>[]> {
-	let { left, lastTaken } = needles;
-	let taken: readonly Workable<Loop>[] = [];
-	while (taken.length < count && left !== undefined && isWorkable(left.top)) {
-		const tip = left.top;
-		taken = [...taken, tip];
-		if (isLoop(tip)) {
-			lastTaken = tip.loop;
-		}
-		left = left.rest;
-	}
-	return { needles: { ...needles, left, lastTaken }, result: taken };
-}
-
-/** The needles with a loop made at the right needle's tip. */
-function withMade<Loop>(needles: Needles<Loop>, made: Loop): Needles<Loop> {
-	return {
-		...needles,
-		right: push(needles.right, { kind: "loop", loop: made }),
-	};
-}
-
-/** Moves up to `count` items from the right needle's tip to the left's. */
-function returnToLeft<Loop>(
-	needles: Needles<Loop>,
-	count: number,
-): Needles<Loop> {
-	let { left, right } = needles;
-	for (let moved = 0; moved < count && right !== undefined; moved += 1) {
-		left = push(left, right.top);
-		right = right.rest;
-	}
-	return { ...needles, left, right };
-}
-
-/** Passes the loop behind the right needle's tip over the tip. */
-function passOver<Loop>(needles: Needles<Loop>): Moved<Loop, Movement<Loop>> {
-	const { right } = needles;
-	const behind = right?.rest?.top;
-	if (right === undefined || !isLoop(behind)) {
-		const result = {
-			do: "pass",
-			passed: undefined,
-			over: undefined,
-			short: true,
-		} as const;
-		return { needles, result };
-	}
-	let over: Loop | undefined;
-	if (isLoop(right.top)) {
-		over = right.top.loop;
-	}
-	return {
-		needles: { ...needles, right: push(right.rest?.rest, right.top) },
-		result: { do: "pass", passed: behind.loop, over, short: false },
-	};
-}
-
-/** Takes the right needle's tip off, the yarn's tail drawn through it. */
-function pullThrough<Loop>(
-	needles: Needles<Loop>,
-): Moved<Loop, Movement<Loop>> {
-	const { right } = needles;
-	if (right === undefined || !isLoop(right.top)) {
-		return { needles, result: { do: "fasten", loop: undefined, short: true } };
-	}
-	return {
-		needles: { ...needles, right: right.rest },
-		result: { do: "fasten", loop: right.top.loop, short: false },
-	};
-}
-
-/** Slips the loop at the left needle's tip to the right needle. */
-function slip<Loop>(needles: Needles<Loop>): Moved<Loop, Movement<Loop>> {
-	const { left } = needles;
-	if (left === undefined || !isLoop(left.top)) {
-		return { needles, result: { do: "slip", loop: undefined, short: true } };
-	}
-	return {
-		needles: {
-			...needles,
-			left: left.rest,
-			right: push(needles.right, left.top),
-			lastTaken: left.top.loop,
-		},
-		result: { do: "slip", loop: left.top.loop, short: false },
-	};
-}
-
-/**
- * Makes needles with nothing on them and no holders in use.
- *
- * @returns The needles.
- */
-export function createNeedles<Loop>(): Needles<Loop> {
-	return {
-		left: undefined,
-		right: undefined,
-		holders: new Map(),
-		lastTaken: undefined,
-	};
-}
-
-/**
- * Counts the loops and lifted strands on a needle.
- *
- * @param needle - The needle's items.
- * @returns How many are loops or lifted strands.
- */
-export function countWorkable<Loop>(needle: Stack<NeedleItem<Loop>>): number {
+/** How many of a needle's items are loops or lifted strands. */
+function countWorkable<Loop>(needle: readonly NeedleItem<Loop>[]): number {
 	let count = 0;
-	for (let node = needle; node !== undefined; node = node.rest) {
-		count += Number(isWorkable(node.top));
+	for (const item of needle) {
+		count += Number(isWorkable(item));
 	}
 	return count;
 }
 
-/**
- * Counts the live loops on both needles.
- *
- * @param needles - The needles.
- * @returns How many loops, lifted strands included, are on them.
- */
-export function liveCount<Loop>(needles: Needles<Loop>): number {
-	return countWorkable(needles.left) + countWorkable(needles.right);
+/** A stitch holder, keeping loops off the needles until they're resumed. */
+interface Holder<Loop> {
+	/** The held loops, in the order they were held. */
+	readonly loops: Loop[];
+	/** The side of the row they were last held from. */
+	side: Side;
 }
 
 /**
- * Counts the loops on the left needle before a ring marker.
+ * The two needles and the stitch holders, worked one motion at a time.
  *
- * @param needles - The needles.
- * @param slug - The marker's slug.
- * @returns How many loops or lifted strands come before the marker, or
- * `undefined` when the marker isn't on the left needle.
+ * @remarks
+ * Each needle is a list of what it holds, its tip at the end. The needles
+ * are generic in what a loop is: expanding a pattern only counts loops, and
+ * knitting it makes them, but both move them the same way.
+ *
+ * @typeParam Loop - What a loop is.
  */
-export function countBeforeMarker<Loop>(
-	needles: Needles<Loop>,
-	slug: string,
-): number | undefined {
-	let count = 0;
-	for (let node = needles.left; node !== undefined; node = node.rest) {
-		if (isMarker(node.top, slug)) {
-			return count;
-		}
-		count += Number(isWorkable(node.top));
+export class Needles<Loop> {
+	/** The needle the next stitch is worked from. */
+	#left: NeedleItem<Loop>[] = [];
+	/** The needle new stitches go onto. */
+	#right: NeedleItem<Loop>[] = [];
+	/** The stitch holders in use, by slug. */
+	readonly #holders = new Map<string, Holder<Loop>>();
+	/** The last loop taken from the left needle in this row: the left end of the running strand. */
+	#lastTaken: Loop | undefined;
+
+	/**
+	 * Counts the live loops on both needles.
+	 *
+	 * @returns How many loops, lifted strands included, are on them.
+	 */
+	liveCount(): number {
+		return countWorkable(this.#left) + countWorkable(this.#right);
 	}
-	return undefined;
-}
 
-/**
- * Runs one motion on the needles.
- *
- * @param needles - The needles.
- * @param motion - The motion.
- * @param make - Makes the loop the motion makes, if it makes one.
- * @returns The needles afterwards, and what the motion did.
- */
-export function move<Loop>(
-	needles: Needles<Loop>,
-	motion: Motion,
-	make: (motion: Motion) => Loop,
-): Moved<Loop, Movement<Loop>> {
-	switch (motion.do) {
-		case "knit":
-		case "purl": {
-			const { needles: taken, result: worked } = takeWorkable(
-				needles,
-				motion.loops,
-			);
-			const made = make(motion);
-			return {
-				needles: withMade(taken, made),
-				result: {
+	/**
+	 * Counts the loops left to work on the left needle.
+	 *
+	 * @returns How many loops or lifted strands are on it.
+	 */
+	remainingCount(): number {
+		return countWorkable(this.#left);
+	}
+
+	/**
+	 * Counts the loops on the left needle before a ring marker.
+	 *
+	 * @param slug - The marker's slug.
+	 * @returns How many loops or lifted strands come before the marker, or
+	 * `undefined` when the marker isn't on the left needle.
+	 */
+	countBeforeMarker(slug: string): number | undefined {
+		let count = 0;
+		for (let index = this.#left.length - 1; index >= 0; index -= 1) {
+			const item = this.#left[index];
+			if (isMarker(item, slug)) {
+				return count;
+			}
+			count += Number(isWorkable(item));
+		}
+		return undefined;
+	}
+
+	/**
+	 * Counts the loops on a stitch holder.
+	 *
+	 * @param slug - The holder's slug.
+	 * @returns How many loops it holds: none when it isn't in use.
+	 */
+	heldCount(slug: string): number {
+		return this.#holders.get(slug)?.loops.length ?? 0;
+	}
+
+	/**
+	 * Runs one motion on the needles.
+	 *
+	 * @param motion - The motion.
+	 * @param make - Makes the loop the motion makes, if it makes one.
+	 * @returns What the motion did.
+	 */
+	move(motion: Motion, make: (motion: Motion) => Loop): Movement<Loop> {
+		switch (motion.do) {
+			case "knit":
+			case "purl": {
+				const worked = this.#takeWorkable(motion.loops);
+				const made = make(motion);
+				this.#right.push({ kind: "loop", loop: made });
+				return {
 					do: "work",
 					worked,
 					made,
 					short: worked.length < motion.loops,
-				},
-			};
+				};
+			}
+			case "slip":
+				return this.#slip();
+			case "returnToLeft":
+				this.#returnToLeft(motion.loops);
+				return { do: "other" };
+			case "liftStrand":
+				this.#left.push({
+					kind: "strand",
+					between: [this.#lastTaken, this.#firstLoopOnLeft()],
+					mount: STRAND_MOUNT[motion.from],
+				});
+				return { do: "other" };
+			case "slipKnot":
+			case "knitHeld":
+			case "pickUp":
+			case "yarnOver": {
+				const made = make(motion);
+				this.#right.push({ kind: "loop", loop: made });
+				return { do: "make", made };
+			}
+			case "passOver":
+				return this.#passOver();
+			case "pullThrough":
+				return this.#pullThrough();
+			case "formLoop":
+			case "cutYarn":
+				return { do: "other" };
+			default:
+				return motion satisfies never;
 		}
-		case "slip":
-			return slip(needles);
-		case "returnToLeft":
-			return {
-				needles: returnToLeft(needles, motion.loops),
-				result: { do: "other" },
-			};
-		case "liftStrand": {
-			const strand = {
-				kind: "strand",
-				between: [needles.lastTaken, firstLoop(needles.left)],
-				mount: STRAND_MOUNT[motion.from],
-			} as const;
-			return {
-				needles: { ...needles, left: push(needles.left, strand) },
-				result: { do: "other" },
-			};
+	}
+
+	/**
+	 * Places a ring marker at the right needle's tip.
+	 *
+	 * @param slug - The marker's slug.
+	 */
+	placeMarker(slug: string): void {
+		this.#right.push({ kind: "marker", slug });
+	}
+
+	/**
+	 * Moves a ring marker from the left needle's tip to the right needle.
+	 *
+	 * @param slug - The marker's slug.
+	 * @returns Whether it was moved: not when the left needle's tip isn't that
+	 * marker.
+	 */
+	slipMarker(slug: string): boolean {
+		const tip = this.#left.at(-1);
+		if (tip === undefined || !isMarker(tip, slug)) {
+			return false;
 		}
-		case "slipKnot":
-		case "knitHeld":
-		case "pickUp":
-		case "yarnOver": {
-			const made = make(motion);
-			return { needles: withMade(needles, made), result: { do: "make", made } };
+		this.#left.pop();
+		this.#right.push(tip);
+		return true;
+	}
+
+	/**
+	 * Takes a ring marker off the left needle's tip.
+	 *
+	 * @param slug - The marker's slug.
+	 * @returns Whether it was taken off: not when the left needle's tip isn't
+	 * that marker.
+	 */
+	removeMarker(slug: string): boolean {
+		if (!isMarker(this.#left.at(-1), slug)) {
+			return false;
 		}
-		case "passOver":
-			return passOver(needles);
-		case "pullThrough":
-			return pullThrough(needles);
-		case "formLoop":
-		case "cutYarn":
-			return { needles, result: { do: "other" } };
-		default:
-			return motion satisfies never;
+		this.#left.pop();
+		return true;
 	}
-}
 
-/**
- * Places a ring marker on the right needle.
- *
- * @param needles - The needles.
- * @param slug - The marker's slug.
- * @returns The needles with the marker at the right needle's tip.
- */
-export function placeMarker<Loop>(
-	needles: Needles<Loop>,
-	slug: string,
-): Needles<Loop> {
-	return { ...needles, right: push(needles.right, { kind: "marker", slug }) };
-}
-
-/**
- * Moves a ring marker from the left needle's tip to the right needle.
- *
- * @param needles - The needles.
- * @param slug - The marker's slug.
- * @returns The needles with the marker moved, or `undefined` when the left
- * needle's tip isn't that marker.
- */
-export function slipMarker<Loop>(
-	needles: Needles<Loop>,
-	slug: string,
-): Needles<Loop> | undefined {
-	const { left } = needles;
-	if (left === undefined || !isMarker(left.top, slug)) {
-		return undefined;
+	/**
+	 * Moves the loop at the left needle's tip to a stitch holder.
+	 *
+	 * @param slug - The holder's slug; a holder not in use yet is started.
+	 * @param side - The side of the row the loop is held from.
+	 * @returns The loop, or `undefined` when the left needle's tip isn't a
+	 * loop.
+	 */
+	hold(slug: string, side: Side): Loop | undefined {
+		const tip = this.#left.at(-1);
+		if (!isLoop(tip)) {
+			return undefined;
+		}
+		this.#left.pop();
+		const holder = this.#holders.get(slug);
+		if (holder === undefined) {
+			this.#holders.set(slug, { loops: [tip.loop], side });
+		} else {
+			holder.loops.push(tip.loop);
+			holder.side = side;
+		}
+		return tip.loop;
 	}
-	return { ...needles, left: left.rest, right: push(needles.right, left.top) };
-}
 
-/**
- * Takes a ring marker off the left needle's tip.
- *
- * @param needles - The needles.
- * @param slug - The marker's slug.
- * @returns The needles without the marker, or `undefined` when the left
- * needle's tip isn't that marker.
- */
-export function removeMarker<Loop>(
-	needles: Needles<Loop>,
-	slug: string,
-): Needles<Loop> | undefined {
-	const { left } = needles;
-	if (left === undefined || !isMarker(left.top, slug)) {
-		return undefined;
+	/**
+	 * Puts a stitch holder's loops back on the left needle, ready to work, and
+	 * frees the holder.
+	 *
+	 * @param slug - The holder's slug.
+	 * @param side - The side of the row they're resumed in: on the side they
+	 * were held from they come back in the order held, and on the other side
+	 * reversed.
+	 * @returns The loops, in the order they're on the left needle from its
+	 * tip: none when the holder isn't in use.
+	 */
+	resume(slug: string, side: Side): readonly Loop[] {
+		const holder = this.#holders.get(slug);
+		if (holder === undefined) {
+			return [];
+		}
+		this.#holders.delete(slug);
+		let { loops } = holder;
+		if (holder.side !== side) {
+			loops = loops.toReversed();
+		}
+		for (const loop of loops.toReversed()) {
+			this.#left.push({ kind: "loop", loop });
+		}
+		return loops;
 	}
-	return { ...needles, left: left.rest };
-}
 
-/**
- * Moves the loop at the left needle's tip to a stitch holder.
- *
- * @param needles - The needles.
- * @param slug - The holder's slug; a holder not in use yet is started.
- * @param side - The side of the row the loop is held from.
- * @returns The needles with the loop on the holder, and the loop, or
- * `undefined` when the left needle's tip isn't a loop.
- */
-export function hold<Loop>(
-	needles: Needles<Loop>,
-	slug: string,
-	side: Side,
-): Moved<Loop, Loop> | undefined {
-	const { left } = needles;
-	if (left === undefined || !isLoop(left.top)) {
-		return undefined;
+	/**
+	 * Turns the work at the end of a row: the needles swap hands. A short
+	 * row's unworked loops wait on what is now the right needle.
+	 */
+	turn(): void {
+		[this.#left, this.#right] = [this.#right, this.#left];
+		this.#lastTaken = undefined;
 	}
-	const loops = push(needles.holders.get(slug)?.loops, left.top.loop);
-	const holders = new Map([...needles.holders, [slug, { loops, side }]]);
-	return {
-		needles: { ...needles, left: left.rest, holders },
-		result: left.top.loop,
-	};
-}
 
-/**
- * Puts a stitch holder's loops back on the left needle, ready to work, and
- * frees the holder.
- *
- * @param needles - The needles.
- * @param slug - The holder's slug.
- * @param side - The side of the row they're resumed in: on the side they
- * were held from they come back in the order held, and on the other side
- * reversed.
- * @returns The needles with the loops on the left needle, and the loops, in
- * the order they're on it from its tip: none when the holder isn't in use.
- */
-export function resume<Loop>(
-	needles: Needles<Loop>,
-	slug: string,
-	side: Side,
-): Moved<Loop, readonly Loop[]> {
-	const holder = needles.holders.get(slug);
-	if (holder === undefined) {
-		return { needles, result: [] };
+	/**
+	 * Takes everything off the needles at the end of a piece. Holders stay in
+	 * use, so a later piece can resume them.
+	 */
+	clear(): void {
+		this.#left = [];
+		this.#right = [];
+		this.#lastTaken = undefined;
 	}
-	let loops = inOrder(holder.loops);
-	if (holder.side !== side) {
-		loops = loops.toReversed();
+
+	/** The first loop on the left needle, from its tip. */
+	#firstLoopOnLeft(): Loop | undefined {
+		return this.#left.findLast(isLoop)?.loop;
 	}
-	const holders = new Map(
-		[...needles.holders].filter(([other]) => other !== slug),
-	);
-	const left = pushAll(
-		needles.left,
-		loops.map((loop) => ({ kind: "loop", loop }) as const),
-	);
-	return { needles: { ...needles, left, holders }, result: loops };
-}
 
-/**
- * Turns the work at the end of a row: the needles swap hands. A short row's
- * unworked loops wait on what is now the right needle.
- *
- * @param needles - The needles.
- * @returns The needles turned.
- */
-export function turn<Loop>(needles: Needles<Loop>): Needles<Loop> {
-	return {
-		...needles,
-		left: needles.right,
-		right: needles.left,
-		lastTaken: undefined,
-	};
-}
+	/**
+	 * Takes up to `count` loops or strands from the left needle's tip,
+	 * stopping at a marker.
+	 */
+	#takeWorkable(count: number): readonly Workable<Loop>[] {
+		const taken: Workable<Loop>[] = [];
+		let tip = this.#left.at(-1);
+		while (taken.length < count && isWorkable(tip)) {
+			this.#left.pop();
+			taken.push(tip);
+			if (isLoop(tip)) {
+				this.#lastTaken = tip.loop;
+			}
+			tip = this.#left.at(-1);
+		}
+		return taken;
+	}
 
-/**
- * Takes everything off the needles at the end of a piece. Holders stay in
- * use, so a later piece can resume them.
- *
- * @param needles - The needles.
- * @returns The needles, empty but for the holders.
- */
-export function clearNeedles<Loop>(needles: Needles<Loop>): Needles<Loop> {
-	return {
-		...needles,
-		left: undefined,
-		right: undefined,
-		lastTaken: undefined,
-	};
+	/** Slips the loop at the left needle's tip to the right needle. */
+	#slip(): Movement<Loop> {
+		const tip = this.#left.at(-1);
+		if (!isLoop(tip)) {
+			return { do: "slip", loop: undefined, short: true };
+		}
+		this.#left.pop();
+		this.#right.push(tip);
+		this.#lastTaken = tip.loop;
+		return { do: "slip", loop: tip.loop, short: false };
+	}
+
+	/** Moves up to `count` items from the right needle's tip to the left's. */
+	#returnToLeft(count: number): void {
+		for (let moved = 0; moved < count; moved += 1) {
+			const tip = this.#right.pop();
+			if (tip === undefined) {
+				return;
+			}
+			this.#left.push(tip);
+		}
+	}
+
+	/** Passes the loop behind the right needle's tip over the tip. */
+	#passOver(): Movement<Loop> {
+		const behind = this.#right.at(-2);
+		if (!isLoop(behind)) {
+			return { do: "pass", passed: undefined, over: undefined, short: true };
+		}
+		const tip = this.#right.at(-1);
+		this.#right.splice(-2, 1);
+		let over: Loop | undefined;
+		if (isLoop(tip)) {
+			over = tip.loop;
+		}
+		return { do: "pass", passed: behind.loop, over, short: false };
+	}
+
+	/** Takes the right needle's tip off, the yarn's tail drawn through it. */
+	#pullThrough(): Movement<Loop> {
+		const tip = this.#right.at(-1);
+		if (!isLoop(tip)) {
+			return { do: "fasten", loop: undefined, short: true };
+		}
+		this.#right.pop();
+		return { do: "fasten", loop: tip.loop, short: false };
+	}
 }

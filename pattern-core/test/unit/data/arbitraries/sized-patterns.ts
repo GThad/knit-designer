@@ -39,7 +39,7 @@ const PIECES = lPiecesOf(
  * are anything the format allows, most of which can't be worked.
  */
 const SIZED_PATTERNS: fc.Arbitrary<SizedPattern> = fc.oneof(
-	WORKABLE_PATTERNS.map(({ pattern }) => pattern),
+	WORKABLE_PATTERNS,
 	fc.tuple(PATTERNS, PIECES).map(([base, pieces]) => {
 		const { sizes, formulas: _, pieces: __, ...rest } = base;
 		return { ...rest, size: sizes[0], pieces };
@@ -126,4 +126,79 @@ function withoutCuts(pattern: SizedPattern): SizedPattern {
 	return withRows(pattern, withoutCutsIn);
 }
 
-export { SIZED_PATTERNS, withoutCuts, withRepeatsWrittenOut };
+/**
+ * The pattern with its outermost stops counted as `count` says. A stop is
+ * a repeat that works until a count on the needles, or a hold of stitches
+ * until one; the outermost are those in no repeat. `count` is given each
+ * stop's place among them, in order, and says how many times its repeat or
+ * hold is worked instead, or `undefined` to keep the stop.
+ */
+function withOutermostStops(
+	pattern: SizedPattern,
+	count: (stop: number) => number | undefined,
+): SizedPattern {
+	let stops = 0;
+	function next(): number | undefined {
+		const times = count(stops);
+		stops += 1;
+		return times;
+	}
+	function operation(entry: Evaluated<Operation>): Evaluated<Operation> {
+		if ("repeat" in entry && typeof entry.times !== "number") {
+			const times = next();
+			if (times !== undefined) {
+				return { ...entry, times };
+			}
+		}
+		if ("hold" in entry && typeof entry.stitches !== "number") {
+			const stitches = next();
+			if (stitches !== undefined) {
+				return { ...entry, stitches };
+			}
+		}
+		return entry;
+	}
+	function rowEntry(entry: Evaluated<RowEntry>): Evaluated<RowEntry> {
+		if ("operations" in entry) {
+			return { ...entry, operations: entry.operations.map(operation) };
+		}
+		if ("repeat" in entry && typeof entry.times !== "number") {
+			const times = next();
+			if (times !== undefined) {
+				return { ...entry, times };
+			}
+		}
+		return entry;
+	}
+	return withRows(pattern, (entries) => entries.map(rowEntry));
+}
+
+/** How many outermost stops the pattern has: see {@link withOutermostStops}. */
+function outermostStopCount(pattern: SizedPattern): number {
+	let stops = 0;
+	withOutermostStops(pattern, () => {
+		stops += 1;
+	});
+	return stops;
+}
+
+/**
+ * The pattern with one of its outermost stops (see
+ * {@link withOutermostStops}) replaced by a number of times.
+ */
+function withStopCounted(
+	pattern: SizedPattern,
+	at: number,
+	times: number,
+): SizedPattern {
+	const counts = new Map([[at, times]]);
+	return withOutermostStops(pattern, (stop) => counts.get(stop));
+}
+
+export {
+	outermostStopCount,
+	SIZED_PATTERNS,
+	withoutCuts,
+	withRepeatsWrittenOut,
+	withStopCounted,
+};

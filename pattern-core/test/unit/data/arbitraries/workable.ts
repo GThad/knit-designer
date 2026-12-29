@@ -1,14 +1,9 @@
 import { fc } from "@fast-check/vitest";
 import {
 	type Evaluated,
-	type ExpandedPattern,
-	type ExpandedPiece,
-	type ExpandedRow,
-	type ExpandedSegment,
 	type Operation,
 	type OperationTimes,
 	type RowEntry,
-	type Side,
 	type SizedPattern,
 	type SizedPiece,
 	STITCHES,
@@ -16,59 +11,42 @@ import {
 import { EDGES } from "../../../../src/model/schema/finishing.ts";
 import { SEGMENT_TYPES } from "../../../../src/model/schema/rows.ts";
 import {
-	BARE,
 	beforeMarker,
-	type Knitting,
+	type Count,
+	firstMarker,
 	liveLoops,
 	loopCount,
 	loopsAtTip,
-	type Worked,
-	type WorkedRow,
 	withStitch,
 	workOperation,
 	workRowEntry,
 } from "./knitting.ts";
 import { PATTERNS, SLUGS } from "./patterns.ts";
 
-// Patterns in one size whose every row can be worked, and what expanding each
-// comes to. A pattern is built a step at a time, on a knitter's count of the
-// needles (knitting.ts): each operation or row entry is drawn from those that
-// can be worked from where the needles are, and what it writes out is kept.
-// They aren't realistic, only workable: they reach every operation, every
-// kind of repeat and stop, nested, short rows, and holders resumed in later
-// pieces, so expanding's every way of working a valid pattern is tried.
+// Patterns in one size whose every row can be worked. A pattern is built a
+// step at a time on a knitter's count of the needles (knitting.ts). Each
+// operation or row entry is drawn from those that can be worked from where
+// the count is. The count says only whether something can be worked, not what
+// expanding writes out: that's for the tests to say. The patterns aren't
+// realistic, only workable: they reach every operation, every kind of repeat
+// and stop, nested, short rows, and holders resumed in later pieces.
 
-/** A pattern in one size whose every row can be worked, and what expanding it comes to. */
-interface WorkablePattern {
-	readonly pattern: SizedPattern;
-	readonly expanded: ExpandedPattern;
-}
-
-/** Draws values while a pattern is built. */
-type Draw = fc.GeneratorValue;
-
-/** What a pattern is built with as it goes: what it draws from, and its next fresh slug. */
+/** What a pattern is built with as it goes. */
 interface Building {
-	readonly draw: Draw;
+	/** Draws the pattern's values. */
+	readonly draw: fc.GeneratorValue;
 	/** The yarn every stitch is worked in. */
 	readonly yarn: string;
+	/** Whether repeats and holds may stop by a count on the needles, or only work a number of times. */
+	readonly stops: boolean;
 	/** Makes a slug no other definition in the pattern has. */
 	readonly fresh: () => string;
 }
 
-/** Entries built, and how the needles are after them. */
+/** Entries built, and the count after them. */
 interface Built<Entry> {
 	readonly entries: readonly Entry[];
-	readonly knitting: Knitting;
-}
-
-/** Row entries built, how the needles are after them, and the rows they write out. */
-interface BuiltRows extends Built<Evaluated<RowEntry>>, Worked<WorkedRow> {}
-
-/** How many entries to build: from `min` to `max`. */
-interface Range {
-	readonly min: number;
-	readonly max: number;
+	readonly count: Count;
 }
 
 /** The deepest a repeat is nested in another. */
@@ -76,9 +54,6 @@ const MAX_DEPTH = 2;
 
 /** The most times a repeat is worked here, and the most entries it repeats. */
 const MAX_TIMES = 3;
-
-/** Opposite sides of the fabric. */
-const OPPOSITE: { readonly [S in Side]: Side } = { rs: "ws", ws: "rs" };
 
 /** The kinds of operation, a stitch more often than the rest. */
 const OPERATION_KINDS = [
@@ -110,33 +85,13 @@ function integer({ draw }: Building, min: number, max: number): number {
 	return draw(fc.integer, { min, max });
 }
 
-function oneOf<Item>({ draw }: Building, items: readonly Item[]): Item {
+function oneOf<Choice>({ draw }: Building, items: readonly Choice[]): Choice {
 	return draw(() => fc.constantFrom(...items));
 }
 
-/** The first ring marker on the left needle, if it has one. */
-function firstMarker({ left }: Knitting): string | undefined {
-	for (const item of left) {
-		if (typeof item === "object") {
-			return item.marker;
-		}
-	}
-	return undefined;
-}
-
-/** How many loops are at the left needle's tip, before anything else. */
-function loopsAtLeftTip({ left }: Knitting): number {
-	let count = 0;
-	while (loopsAtTip(left, count + 1)) {
-		count += 1;
-	}
-	return count;
-}
-
-/** The kinds of operation that can be worked from where the needles are. */
-function kindsFor(knitting: Knitting, depth: number) {
-	const [tip] = knitting.left;
-	const atMarker = typeof tip === "object";
+/** The kinds of operation that can be worked from where the count is. */
+function kindsFor(count: Count, depth: number) {
+	const atMarker = typeof count.left[0] === "object";
 	const kinds = OPERATION_KINDS.filter(
 		(kind) =>
 			(kind !== "repeat" || depth < MAX_DEPTH) &&
@@ -150,74 +105,77 @@ function kindsFor(knitting: Knitting, depth: number) {
 	return kinds;
 }
 
-/** A hold that can be worked, of any kind: a number of stitches, or until a stop. */
-function holdFor(building: Building, knitting: Knitting): Evaluated<Operation> {
-	const atTip = loopsAtLeftTip(knitting);
-	const marker = firstMarker(knitting);
-	const slugs = [...knitting.holders.keys(), building.fresh()];
+/** A hold that can be worked: a number of stitches or, with stops, until one. */
+function holdFor(building: Building, count: Count): Evaluated<Operation> {
+	const atTip = loopsAtTip(count.left);
+	const marker = firstMarker(count);
+	const slugs = [...count.holders.keys(), building.fresh()];
 	const hold = { slug: oneOf(building, slugs), label: "" };
-	const kinds = (["untilRemaining", "number", "untilMarker"] as const).filter(
+	const stitches = integer(building, 0, atTip);
+	const kinds = (["number", "untilRemaining", "untilMarker"] as const).filter(
 		(each) =>
-			(each !== "number" || atTip > 0) &&
-			(each !== "untilMarker" || marker !== undefined),
+			each === "number" ||
+			(building.stops && (each !== "untilMarker" || marker !== undefined)),
 	);
 	const kind = oneOf(building, kinds);
-	if (kind === "number") {
-		return { hold, stitches: integer(building, 1, atTip) };
-	}
-	const count = integer(building, 0, atTip);
 	if (kind === "untilMarker" && marker !== undefined) {
-		const before = (beforeMarker(knitting, marker) ?? 0) - count;
+		const before = (beforeMarker(count, marker) ?? 0) - stitches;
 		return { hold, stitches: { untilMarker: marker, before } };
 	}
-	const untilRemaining = loopCount(knitting.left) - count;
-	return { hold, stitches: { untilRemaining } };
+	if (kind === "untilRemaining") {
+		const untilRemaining = loopCount(count.left) - stitches;
+		return { hold, stitches: { untilRemaining } };
+	}
+	return { hold, stitches };
 }
 
-/** A repeat of operations built from where the needles are, worked as it can be. */
+/**
+ * A repeat of operations built from where the count is: a number of times
+ * or, with stops, until where that many passes leave the needles.
+ */
 function repeatFor(
 	building: Building,
-	knitting: Knitting,
+	count: Count,
 	depth: number,
 ): Evaluated<Operation> {
-	const body = operationsFor(building, knitting, depth + 1, {
-		min: 1,
-		max: MAX_TIMES,
-	}).entries;
-	const count = integer(building, 0, MAX_TIMES);
-	const passes = workOperation(knitting, { repeat: body, times: count });
-	const marker = passes && firstMarker(passes.knitting);
-	const kind = oneOf(building, ["number", "untilRemaining", "untilMarker"]);
-	let times: Evaluated<OperationTimes> = count;
-	if (kind === "untilRemaining" && passes !== undefined) {
-		times = { untilRemaining: loopCount(passes.knitting.left) };
+	const body = operationsFor(building, count, depth + 1, MAX_TIMES).entries;
+	const passes = integer(building, 0, MAX_TIMES);
+	const after = workOperation(count, { repeat: body, times: passes });
+	const marker = after && firstMarker(after);
+	let kinds: readonly ("number" | "untilRemaining" | "untilMarker")[] = [
+		"number",
+	];
+	if (building.stops) {
+		kinds = ["number", "untilRemaining", "untilMarker"];
 	}
-	if (kind === "untilMarker" && passes !== undefined && marker !== undefined) {
-		const before = beforeMarker(passes.knitting, marker) ?? 0;
-		times = { untilMarker: marker, before };
+	const kind = oneOf(building, kinds);
+	let times: Evaluated<OperationTimes> = passes;
+	if (kind === "untilRemaining" && after !== undefined) {
+		times = { untilRemaining: loopCount(after.left) };
+	}
+	if (kind === "untilMarker" && after !== undefined && marker !== undefined) {
+		times = { untilMarker: marker, before: beforeMarker(after, marker) ?? 0 };
 	}
 	const entry = { repeat: body, times };
-	if (workOperation(knitting, entry) === undefined) {
+	if (workOperation(count, entry) === undefined) {
 		// The body worked once, as it was built: always workable.
 		return { repeat: body, times: 1 };
 	}
 	return entry;
 }
 
-/** An operation that can be worked from where the needles are. */
+/** An operation that can be worked from where the count is. */
 function operationFor(
 	building: Building,
-	knitting: Knitting,
+	count: Count,
 	depth: number,
 ): Evaluated<Operation> {
 	const { yarn } = building;
-	const kind = oneOf(building, kindsFor(knitting, depth));
-	const [tip] = knitting.left;
+	const kind = oneOf(building, kindsFor(count, depth));
+	const [tip] = count.left;
 	switch (kind) {
 		case "stitch": {
-			const stitches = STITCHES.filter((stitch) =>
-				withStitch(knitting, stitch),
-			);
+			const stitches = STITCHES.filter((stitch) => withStitch(count, stitch));
 			return { stitch: oneOf(building, stitches), yarn };
 		}
 		case "pm":
@@ -236,10 +194,10 @@ function operationFor(
 		case "catch":
 			return { catch: yarn };
 		case "hold":
-			return holdFor(building, knitting);
+			return holdFor(building, count);
 		case "resume":
 			return {
-				resume: oneOf(building, [...knitting.holders.keys(), building.fresh()]),
+				resume: oneOf(building, [...count.holders.keys(), building.fresh()]),
 			};
 		case "pickUp":
 			return {
@@ -254,207 +212,178 @@ function operationFor(
 				stitches: integer(building, 1, MAX_TIMES),
 			};
 		case "repeat":
-			return repeatFor(building, knitting, depth);
+			return repeatFor(building, count, depth);
 		default:
 			return kind satisfies never;
 	}
 }
 
-/** Operations built one after another, each workable after the ones before. */
+/** Up to `most` operations built one after another, each workable after the ones before. */
 function operationsFor(
 	building: Building,
-	knitting: Knitting,
+	count: Count,
 	depth: number,
-	{ min, max }: Range,
+	most: number,
 ): Built<Evaluated<Operation>> {
-	const count = integer(building, min, max);
-	let built: Built<Evaluated<Operation>> = { entries: [], knitting };
-	for (let index = 0; index < count; index += 1) {
-		const entry = operationFor(building, built.knitting, depth);
-		const worked = workOperation(built.knitting, entry);
-		if (worked !== undefined) {
-			built = { entries: [...built.entries, entry], knitting: worked.knitting };
+	// A repeat's body works something; a row or segment may work nothing.
+	let least = 1;
+	if (depth === 0) {
+		least = 0;
+	}
+	const length = integer(building, least, most);
+	let built: Built<Evaluated<Operation>> = { entries: [], count };
+	for (let index = 0; index < length; index += 1) {
+		const entry = operationFor(building, built.count, depth);
+		const after = workOperation(built.count, entry);
+		if (after !== undefined) {
+			built = { entries: [...built.entries, entry], count: after };
 		}
 	}
 	return built;
 }
 
 /**
- * A row built from where the needles are: operations, and as often as not a
- * repeat that works every loop up to the first marker, or the needle's end.
+ * A row built from where the count is: operations, and as often as not a
+ * repeat that knits every loop up to the first marker, or the needle's end.
  */
-function rowFor(building: Building, knitting: Knitting): Evaluated<RowEntry> {
-	const built = operationsFor(building, knitting, 0, { min: 0, max: 6 });
-	const marker = firstMarker(built.knitting);
-	let times: Evaluated<OperationTimes> = { untilRemaining: 0 };
-	if (marker !== undefined) {
+function rowFor(building: Building, count: Count): Evaluated<RowEntry> {
+	const built = operationsFor(building, count, 0, 6);
+	const marker = firstMarker(built.count);
+	let times: Evaluated<OperationTimes> = loopsAtTip(built.count.left);
+	if (building.stops && marker !== undefined) {
 		times = { untilMarker: marker, before: 0 };
+	} else if (building.stops) {
+		times = { untilRemaining: 0 };
 	}
-	const across = {
+	const across: Evaluated<Operation> = {
 		repeat: [{ stitch: "k", yarn: building.yarn }],
 		times,
-	} as const;
-	const knitAcross = workOperation(built.knitting, across);
-	if (oneOf(building, [false, true]) && knitAcross !== undefined) {
-		const operations = [...built.entries, across];
-		return { operations, short: knitAcross.knitting.left.length > 0 };
-	}
-	// A row turned with loops left to work on the needle is a short row.
-	return {
-		operations: built.entries,
-		short: built.knitting.left.length > 0,
 	};
-}
-
-/** A repeat of rows built from where the needles are, worked as it can be. */
-function rowRepeatFor(
-	building: Building,
-	knitting: Knitting,
-	depth: number,
-): Evaluated<RowEntry> {
-	const body = rowEntriesFor(building, knitting, depth + 1, {
-		min: 1,
-		max: 2,
-	}).entries;
-	const count = integer(building, 0, MAX_TIMES);
-	const passes = workRowEntry(knitting, { repeat: body, times: count });
-	let entry: Evaluated<RowEntry> = { repeat: body, times: count };
-	if (oneOf(building, [false, true]) && passes !== undefined) {
-		entry = {
-			repeat: body,
-			times: { untilStitches: liveLoops(passes.knitting) },
+	const knitAcross = workOperation(built.count, across);
+	if (oneOf(building, [false, true]) && knitAcross !== undefined) {
+		return {
+			operations: [...built.entries, across],
+			short: knitAcross.left.length > 0,
 		};
 	}
-	if (workRowEntry(knitting, entry) === undefined) {
+	// A row turned with loops left to work on the needle is a short row.
+	return { operations: built.entries, short: built.count.left.length > 0 };
+}
+
+/**
+ * A repeat of rows built from where the count is: a number of times or,
+ * with stops, until as many stitches as that many passes leave.
+ */
+function rowRepeatFor(
+	building: Building,
+	count: Count,
+	depth: number,
+): Evaluated<RowEntry> {
+	const body = rowEntriesFor(building, count, depth + 1, 2).entries;
+	const passes = integer(building, 0, MAX_TIMES);
+	const after = workRowEntry(count, { repeat: body, times: passes });
+	let entry: Evaluated<RowEntry> = { repeat: body, times: passes };
+	if (building.stops && oneOf(building, [false, true]) && after) {
+		entry = { repeat: body, times: { untilStitches: liveLoops(after) } };
+	}
+	if (workRowEntry(count, entry) === undefined) {
 		return { repeat: body, times: 1 };
 	}
 	return entry;
 }
 
-/** Row entries built one after another, each workable after the ones before. */
+/** Up to `most` row entries built one after another, each workable after the ones before. */
 function rowEntriesFor(
 	building: Building,
-	knitting: Knitting,
+	count: Count,
 	depth: number,
-	{ min, max }: Range,
-): BuiltRows {
-	const count = integer(building, min, max);
-	let built: BuiltRows = {
-		entries: [],
-		knitting,
-		written: [],
-	};
-	for (let index = 0; index < count; index += 1) {
+	most: number,
+): Built<Evaluated<RowEntry>> {
+	// A repeat's body works something; a row or segment may work nothing.
+	let least = 1;
+	if (depth === 0) {
+		least = 0;
+	}
+	const length = integer(building, least, most);
+	let built: Built<Evaluated<RowEntry>> = { entries: [], count };
+	for (let index = 0; index < length; index += 1) {
 		const kind = oneOf(building, ["row", "row", "row", "cut", "repeat"]);
-		let entry = rowFor(building, built.knitting);
+		let entry = rowFor(building, built.count);
 		if (kind === "cut") {
 			entry = { cut: building.yarn };
 		}
 		if (kind === "repeat" && depth < MAX_DEPTH) {
-			entry = rowRepeatFor(building, built.knitting, depth);
+			entry = rowRepeatFor(building, built.count, depth);
 		}
-		const worked = workRowEntry(built.knitting, entry);
-		if (worked !== undefined) {
-			built = {
-				entries: [...built.entries, entry],
-				knitting: worked.knitting,
-				written: [...built.written, ...worked.written],
-			};
+		const after = workRowEntry(built.count, entry);
+		if (after !== undefined) {
+			built = { entries: [...built.entries, entry], count: after };
 		}
 	}
 	return built;
 }
 
-/** A piece built, what expanding it comes to, and the holders' loops after it. */
-interface BuiltPiece {
-	readonly piece: SizedPiece;
-	readonly expanded: ExpandedPiece;
-	readonly holders: Knitting["holders"];
-}
-
-/** The side a piece's row is worked on: its cast on row the opposite of its first row, then alternately. */
-function sideOf(firstRow: Side, row: number): Side {
-	if (row % 2 === 0) {
-		return OPPOSITE[firstRow];
-	}
-	return firstRow;
-}
-
 /** A piece built on needles that start bare, the holders keeping their loops from before. */
 function pieceFor(
 	building: Building,
-	holders: Knitting["holders"],
-): BuiltPiece {
-	const firstRow = oneOf(building, ["rs", "ws"] as const);
-	const segmentCount = integer(building, 1, MAX_TIMES);
-	let knitting: Knitting = { ...BARE, holders };
-	let rowsWorked = 0;
+	holders: Count["holders"],
+): Built<SizedPiece> {
+	let count: Count = { left: [], right: [], holders };
 	let segments: readonly SizedPiece["segments"][number][] = [];
-	let expanded: readonly ExpandedSegment[] = [];
+	const segmentCount = integer(building, 1, MAX_TIMES);
 	for (let index = 0; index < segmentCount; index += 1) {
-		const built = rowEntriesFor(building, knitting, 0, { min: 0, max: 4 });
+		const built = rowEntriesFor(building, count, 0, 4);
 		const segment = {
 			type: oneOf(building, SEGMENT_TYPES),
 			slug: building.fresh(),
 			label: "",
+			rows: built.entries,
 		};
-		const before = rowsWorked;
-		const rows = built.written.map(
-			(row, at): ExpandedRow => ({
-				side: sideOf(firstRow, before + at),
-				...row,
-			}),
-		);
-		segments = [...segments, { ...segment, rows: built.entries }];
-		expanded = [
-			...expanded,
-			{ ...segment, rows, stitches: liveLoops(built.knitting) },
-		];
-		rowsWorked += rows.length;
-		({ knitting } = built);
+		segments = [...segments, segment];
+		({ count } = built);
 	}
-	const piece = { slug: building.fresh(), label: "", firstRow };
-	return {
-		piece: { ...piece, segments },
-		expanded: { ...piece, segments: expanded },
-		holders: knitting.holders,
+	const piece: SizedPiece = {
+		slug: building.fresh(),
+		label: "",
+		firstRow: oneOf(building, ["rs", "ws"] as const),
+		segments,
 	};
+	return { entries: [piece], count };
 }
 
-/** Patterns in one size whose every row can be worked, and what expanding each comes to. */
-const WORKABLE_PATTERNS: fc.Arbitrary<WorkablePattern> = fc
-	.tuple(fc.gen(), PATTERNS, SLUGS)
-	.map(([draw, base, yarn]) => {
+/** Workable patterns, their repeats and holds stopping by a count on the needles or not, as `stops` says. */
+function workablePatterns(stops: boolean): fc.Arbitrary<SizedPattern> {
+	return fc.tuple(fc.gen(), PATTERNS, SLUGS).map(([draw, base, yarn]) => {
 		let slugs = 0;
 		const building: Building = {
 			draw,
 			yarn,
+			stops,
 			fresh: () => {
 				slugs += 1;
 				return `slug-${slugs}`;
 			},
 		};
 		const { sizes, formulas: _, pieces: __, ...rest } = base;
-		const [size] = sizes;
-		const pieceCount = integer(building, 1, 2);
-		let holders: Knitting["holders"] = new Map();
+		let holders: Count["holders"] = new Map();
 		let pieces: readonly SizedPiece[] = [];
-		let expandedPieces: readonly ExpandedPiece[] = [];
+		const pieceCount = integer(building, 1, 2);
 		for (let index = 0; index < pieceCount; index += 1) {
 			const built = pieceFor(building, holders);
-			pieces = [...pieces, built.piece];
-			expandedPieces = [...expandedPieces, built.expanded];
-			({ holders } = built);
+			pieces = [...pieces, ...built.entries];
+			({ holders } = built.count);
 		}
-		return {
-			pattern: { ...rest, size, pieces },
-			expanded: {
-				size,
-				pieces: expandedPieces,
-				finishing: rest.finishing,
-				issues: [],
-			},
-		};
+		return { ...rest, size: sizes[0], pieces };
 	});
+}
 
-export { WORKABLE_PATTERNS };
+/** Patterns in one size whose every row can be worked. */
+const WORKABLE_PATTERNS = workablePatterns(true);
+
+/**
+ * Patterns in one size whose every row can be worked, every repeat and hold
+ * in them a number of times.
+ */
+const COUNTED_PATTERNS = workablePatterns(false);
+
+export { COUNTED_PATTERNS, WORKABLE_PATTERNS };

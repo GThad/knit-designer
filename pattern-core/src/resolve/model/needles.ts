@@ -1,10 +1,8 @@
-import type { Side } from "../../model/schema/types.ts";
 import type { Mount } from "./motions.ts";
-import type { Stack } from "./stack.ts";
 
-// The two needles and what they hold. They are generic in what a loop is:
-// expanding a pattern only counts loops, and knitting it makes them, but both
-// move them the same way. Needles never change: each motion makes new ones.
+// What the needles hold, and what a motion does on them. They are generic in
+// what a loop is: expanding a pattern only counts loops, and knitting it
+// makes them, but both move them the same way.
 
 /** A ring marker on a needle, between two loops. */
 interface RingMarker {
@@ -22,14 +20,6 @@ interface Strand<Loop> {
 	readonly mount: Mount;
 }
 
-/** A stitch holder, keeping loops off the needles until they're resumed. */
-interface Holder<Loop> {
-	/** The held loops, the last taken at the top. */
-	readonly loops: Stack<Loop>;
-	/** The side of the row they were last held from. */
-	readonly side: Side;
-}
-
 /** A loop on a needle. */
 export interface OnNeedle<Loop> {
 	readonly kind: "loop";
@@ -42,26 +32,6 @@ export type NeedleItem<Loop> = OnNeedle<Loop> | RingMarker | Strand<Loop>;
 
 /** What a stitch can work: a loop, or a lifted strand. */
 export type Workable<Loop> = OnNeedle<Loop> | Strand<Loop>;
-
-/** The two needles and the stitch holders, as they are between motions. */
-export interface Needles<Loop> {
-	/** The needle the next stitch is worked from, its tip at the top. */
-	readonly left: Stack<NeedleItem<Loop>>;
-	/** The needle new stitches go onto, its tip at the top. */
-	readonly right: Stack<NeedleItem<Loop>>;
-	/** The stitch holders in use, by slug. */
-	readonly holders: ReadonlyMap<string, Holder<Loop>>;
-	/** The last loop taken from the left needle in this row: the left end of the running strand. */
-	readonly lastTaken: Loop | undefined;
-}
-
-/** Needles after a motion or operation, and what it gave back. */
-export interface Moved<Loop, Result> {
-	/** The needles afterwards. */
-	readonly needles: Needles<Loop>;
-	/** What the motion or operation gave back. */
-	readonly result: Result;
-}
 
 /** What one motion did on the needles. */
 export type Movement<Loop> =

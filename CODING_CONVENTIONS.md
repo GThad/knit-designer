@@ -586,7 +586,9 @@ Config: // Flat functions with several cases run past the default of 50 lines
   kebab-case.
 - A vocabulary is an `as const` array, its type `(typeof NAMES)[number]`, and tables over it
   `{ readonly [N in Name]: … }`.
-- Models are `readonly` everywhere.
+- Models, and whatever a function takes or returns, are `readonly` everywhere. Inside, a function
+  may keep mutable state, as long as its caller can't see it: it changes nothing it's given and
+  returns nothing it goes on changing.
 - Doc comments use TSDoc tags: `@param name -`, `@returns`, `@remarks`, `@typeParam`,
   `@defaultValue`, `{@link}` and `@packageDocumentation`. A module's overview is a `//` comment.
 

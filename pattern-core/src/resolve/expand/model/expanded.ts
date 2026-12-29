@@ -1,13 +1,12 @@
 import type { Infer } from "../../../model/schema/pattern.ts";
+import type { Side, WorkStitch } from "../../../model/schema/types.ts";
 import type {
-	Seam,
-	SegmentType,
-	Side,
-	Size,
-	WorkStitch,
-} from "../../../model/schema/types.ts";
-import type { Evaluated } from "../../evaluate/model/sized.ts";
-import type { ResolveIssue } from "../../model/issue.ts";
+	Evaluated,
+	SizedPattern,
+	SizedPiece,
+	SizedRow,
+	SizedSegment,
+} from "../../evaluate/model/sized.ts";
 
 // A pattern with its repeats written out: what expanding a sized pattern
 // makes of it, and what knitting it starts from. Every row is the operations
@@ -36,50 +35,84 @@ export type ExpandedOperation =
 	| Evaluated<Infer<"pickUp">>
 	| Infer<"catch">;
 
-/** One row, as worked. */
-export interface ExpandedRow {
+/**
+ * One row, as worked: the row in one size, with its operations written out
+ * and the side it's worked on.
+ */
+export type ExpandedRow = Omit<SizedRow, "operations"> & {
 	/** The side of the fabric facing the knitter as the row is worked. */
 	readonly side: Side;
-	/** Turned before the end of the needle: a short row. */
-	readonly short: boolean;
-	/** The operations worked, in order. */
+	/** The operations worked, in order: repeats written out. */
 	readonly operations: readonly ExpandedOperation[];
-}
+};
 
-/** One segment, as worked. */
-export interface ExpandedSegment {
-	/** The kind of segment. */
-	readonly type: SegmentType;
-	/** The segment's slug. */
-	readonly slug: string;
-	/** The segment's name; empty when it has none. */
-	readonly label: string;
+/**
+ * One segment, as worked: the segment in one size, with every row it works
+ * written out and the stitches it ends with.
+ */
+export type ExpandedSegment = Omit<SizedSegment, "rows"> & {
 	/** Every row worked in the segment, in order: row repeats written out. */
 	readonly rows: readonly ExpandedRow[];
 	/** How many live stitches are on the needles at the end of the segment. */
 	readonly stitches: number;
-}
+};
 
-/** One piece, as worked. */
-export interface ExpandedPiece {
-	/** The piece's slug. */
-	readonly slug: string;
-	/** The piece's name; empty when it has none. */
-	readonly label: string;
-	/** The side the piece's first pattern row is worked on. */
-	readonly firstRow: Side;
+/** One piece, as worked: the piece in one size, with its segments as worked. */
+export type ExpandedPiece = Omit<SizedPiece, "segments"> & {
 	/** The piece's segments, in order. */
 	readonly segments: readonly ExpandedSegment[];
-}
+};
 
-/** A pattern in one size with its repeats written out. */
-export interface ExpandedPattern {
-	/** The size, or `undefined` for a pattern without sizes. */
-	readonly size: Size | undefined;
+/**
+ * A pattern in one size with its repeats written out: the pattern in that
+ * size, with its pieces as worked.
+ */
+export type ExpandedPattern = Omit<SizedPattern, "pieces"> & {
 	/** The pattern's pieces, in order. */
 	readonly pieces: readonly ExpandedPiece[];
-	/** The pattern's seams, in order. */
-	readonly finishing: readonly Seam[];
-	/** Problems found expanding the pattern, in the order found. */
-	readonly issues: readonly ResolveIssue[];
+};
+
+/** The rules {@link expand} checks a pattern by, each named `category/rule`. */
+export const EXPAND_RULES = [
+	// A row can't be worked: a stitch works loops that aren't on the needle,
+	// a repeat never comes to its stop or goes past it, or a marker isn't
+	// where it's slipped, removed or worked to.
+	"expansion/invalid",
+] as const;
+
+/** One of the {@link EXPAND_RULES}. */
+export type ExpandRule = (typeof EXPAND_RULES)[number];
+
+/**
+ * A reason a pattern can't be expanded.
+ *
+ * @remarks
+ * Every expand issue stops the pattern being expanded, so none has a
+ * severity.
+ */
+export interface ExpandIssue {
+	/** The rule the pattern breaks. */
+	readonly rule: ExpandRule;
+	/** What is wrong, for people. */
+	readonly message: string;
+	/** Where it is, as a JSON Pointer into the pattern; the empty string is the whole pattern. */
+	readonly path: string;
 }
+
+/**
+ * The result of expanding a pattern: the pattern with its rows written out,
+ * or the issues that say why it can't be.
+ */
+export type ExpandResult =
+	| {
+			/** True: the pattern was expanded. */
+			readonly ok: true;
+			/** The pattern with every row written out. */
+			readonly pattern: ExpandedPattern;
+	  }
+	| {
+			/** False: the pattern can't be expanded. */
+			readonly ok: false;
+			/** Why not. */
+			readonly issues: readonly ExpandIssue[];
+	  };
