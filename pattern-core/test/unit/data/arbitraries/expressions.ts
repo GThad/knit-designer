@@ -1,5 +1,6 @@
 import { fc } from "@fast-check/vitest";
-import type { Expression, Pattern } from "../../../../src/index.ts";
+import type { Expression, Length, Pattern } from "../../../../src/index.ts";
+import { LENGTH_UNITS } from "../../../../src/model/schema/common.ts";
 import {
 	hasNodes,
 	type LabelledPattern,
@@ -280,15 +281,115 @@ const PATTERNS_WITH_A_FORMULA = PATTERNS_IN_A_SIZE.filter(
 	}),
 );
 
-/** A pattern in one of its sizes, and one of the measurements its sizes define. */
-const PATTERNS_WITH_A_MEASUREMENT = PATTERNS_IN_A_SIZE.filter(
-	({ pattern }) => pattern.measurements.length > 0,
-).chain((given) =>
-	fc.record({
-		given: fc.constant(given),
-		measurement: fc.constantFrom(...given.pattern.measurements),
-	}),
-);
+/** Millimetres in each unit: 1 in is 25.4 mm by definition. */
+const MILLIMETRES: Readonly<Record<Length["unit"], number>> = {
+	mm: 1,
+	cm: 10,
+	in: 25.4,
+};
+
+/** A pattern in one of its sizes, and two references to the same length in it. */
+interface LengthInTwoUnits {
+	readonly given: SizedGiven;
+	/** A reference to one of the lengths the pattern had. */
+	readonly length: Expression;
+	/** A reference to a measurement of the same length, in another unit. */
+	readonly sameLength: Expression;
+}
+
+/** A length, as an expression that refers to it, and the length itself. */
+interface LengthReference {
+	readonly expression: Expression;
+	readonly length: Length;
+}
+
+/** The lengths a pattern's expressions can refer to in one of its sizes. */
+function lengthsIn({ pattern, size }: SizedGiven): LengthReference[] {
+	const measured = pattern.sizes.find(
+		({ slug }) => slug === size,
+	)?.measurements;
+	return [
+		...Object.entries(measured ?? {}).map(([slug, length]) => ({
+			expression: { measurement: slug },
+			length,
+		})),
+		...pattern.gauges.flatMap((gauge) => [
+			{
+				expression: { gauge: gauge.slug, of: "width" as const },
+				length: gauge.width,
+			},
+			{
+				expression: { gauge: gauge.slug, of: "height" as const },
+				length: gauge.height,
+			},
+		]),
+	];
+}
+
+/** The same length, written in each of the other units. */
+function inAnotherUnit({ value, unit }: Length): fc.Arbitrary<Length> {
+	return fc
+		.constantFrom(...LENGTH_UNITS.filter((other) => other !== unit))
+		.map((other) => ({
+			value: (value * MILLIMETRES[unit]) / MILLIMETRES[other],
+			unit: other,
+		}));
+}
+
+/**
+ * A pattern with a measurement added: `inSize` in the given size, and
+ * `elsewhere` in its other sizes.
+ */
+function withMeasurement(
+	{ pattern, size }: SizedGiven,
+	slug: string,
+	inSize: Length,
+	elsewhere: Length,
+): Pattern {
+	return {
+		...pattern,
+		sizes: pattern.sizes.map((entry) => {
+			if (entry.slug === size) {
+				return {
+					...entry,
+					measurements: { ...entry.measurements, [slug]: inSize },
+				};
+			}
+			return {
+				...entry,
+				measurements: { ...entry.measurements, [slug]: elsewhere },
+			};
+		}),
+		measurements: [...pattern.measurements, { slug, label: "" }],
+	};
+}
+
+/**
+ * A pattern in one of its sizes, one of the lengths it has, and a measurement
+ * added to it that is the same length in another unit in that size, and any
+ * length in its other sizes.
+ */
+const PATTERNS_WITH_A_LENGTH_IN_TWO_UNITS: fc.Arbitrary<LengthInTwoUnits> =
+	PATTERNS_IN_A_SIZE.filter(
+		(given) => given.size !== undefined && lengthsIn(given).length > 0,
+	).chain((given) =>
+		fc
+			.record({
+				reference: fc.constantFrom(...lengthsIn(given)),
+				slug: slugsOutside(given.pattern.measurements.map(({ slug }) => slug)),
+				otherSizes: LENGTHS,
+			})
+			.chain(({ reference, slug, otherSizes }) =>
+				inAnotherUnit(reference.length).map((sameLength) => ({
+					given: {
+						...given,
+						pattern: withMeasurement(given, slug, sameLength, otherSizes),
+					},
+					length: reference.expression,
+					sameLength: { measurement: slug },
+				})),
+			),
+	);
 
 /** A pattern in one of its sizes, and one of its gauges. */
 const PATTERNS_WITH_A_GAUGE = PATTERNS_IN_A_SIZE.filter(
@@ -332,7 +433,7 @@ export {
 	PATTERNS_IN_A_SIZE,
 	PATTERNS_WITH_A_FORMULA,
 	PATTERNS_WITH_A_GAUGE,
-	PATTERNS_WITH_A_MEASUREMENT,
+	PATTERNS_WITH_A_LENGTH_IN_TWO_UNITS,
 	PATTERNS_WITH_A_PER_SIZE,
 	PATTERNS_WITH_AN_UNDEFINED_SLUG,
 	PATTERNS_WITH_TWO_EXPRESSIONS,

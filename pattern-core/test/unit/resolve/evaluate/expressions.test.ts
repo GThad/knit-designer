@@ -1,6 +1,6 @@
 import { fc, it } from "@fast-check/vitest";
 import { describe, expect } from "vitest";
-import type { Expression, Length } from "../../../../src/index.ts";
+import type { Expression } from "../../../../src/index.ts";
 import { expressionEvaluatorFor } from "../../../../src/resolve/evaluate/expressions.ts";
 import {
 	EXPRESSION_NUMBERS,
@@ -8,7 +8,7 @@ import {
 	PATTERNS_IN_A_SIZE,
 	PATTERNS_WITH_A_FORMULA,
 	PATTERNS_WITH_A_GAUGE,
-	PATTERNS_WITH_A_MEASUREMENT,
+	PATTERNS_WITH_A_LENGTH_IN_TWO_UNITS,
 	PATTERNS_WITH_A_PER_SIZE,
 	PATTERNS_WITH_AN_UNDEFINED_SLUG,
 	PATTERNS_WITH_TWO_EXPRESSIONS,
@@ -18,23 +18,11 @@ import {
 	WHOLE_NUMBERS,
 } from "../../data/arbitraries/patterns.ts";
 
-/** Millimetres in each unit: 1 in is 25.4 mm by definition. */
-const MILLIMETRES: Readonly<Record<Length["unit"], number>> = {
-	mm: 1,
-	cm: 10,
-	in: 25.4,
-};
-
 /**
  * The largest count a whole multiple is exactly representable near: past it,
  * doubles are further apart than the multiples.
  */
 const LARGEST_EXACT = 2 ** 36;
-
-/** A length, as the number of millimetres it is. */
-function millimetres({ value, unit }: Length): number {
-	return value * MILLIMETRES[unit];
-}
 
 /** What an expression counts as rounded to a multiple of `to` each way. */
 function roundedEachWay(
@@ -106,39 +94,35 @@ describe("expressionEvaluatorFor", () => {
 		);
 	});
 
-	describe("a reference to a measurement", () => {
-		it.prop([PATTERNS_WITH_A_MEASUREMENT])(
-			"counts as the size's measurement in millimetres",
-			({ given: { pattern, size }, measurement: { slug } }) => {
+	describe("a length over the same length in another unit, times a whole number", () => {
+		it.prop([PATTERNS_WITH_A_LENGTH_IN_TWO_UNITS, WHOLE_NUMBERS])(
+			"counts as the whole number",
+			({ given: { pattern, size }, length, sameLength }, number) => {
 				const evaluateExpression = expressionEvaluatorFor(pattern, size);
-				const measured = pattern.sizes.find((entry) => entry.slug === size)
-					?.measurements[slug] ?? { value: Number.NaN, unit: "mm" };
 
-				const counted = evaluateExpression({ measurement: slug });
+				const counted = evaluateExpression({
+					multiply: [number, { divide: [length, sameLength] }],
+				});
 
-				expect(counted).toBe(evaluateExpression(millimetres(measured)));
+				expect(counted).toBe(number);
 			},
 		);
 	});
 
 	describe("a reference to a gauge", () => {
 		it.prop([PATTERNS_WITH_A_GAUGE])(
-			"counts its stitches and rows as they are, and its width and height in millimetres",
+			"counts its stitches and rows as they are",
 			({ given: { pattern, size }, gauge }) => {
 				const evaluateExpression = expressionEvaluatorFor(pattern, size);
 
 				const counted = {
 					stitches: evaluateExpression({ gauge: gauge.slug, of: "stitches" }),
-					width: evaluateExpression({ gauge: gauge.slug, of: "width" }),
 					rows: evaluateExpression({ gauge: gauge.slug, of: "rows" }),
-					height: evaluateExpression({ gauge: gauge.slug, of: "height" }),
 				};
 
 				expect(counted).toEqual({
 					stitches: evaluateExpression(gauge.stitches),
-					width: evaluateExpression(millimetres(gauge.width)),
 					rows: evaluateExpression(gauge.rows),
-					height: evaluateExpression(millimetres(gauge.height)),
 				});
 			},
 		);
