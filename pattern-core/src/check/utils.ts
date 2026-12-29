@@ -1,12 +1,7 @@
 import type { Operation, RowEntry } from "../model/schema/types.ts";
+import type { Located } from "./model/located.ts";
 
 // Walking a piece's rows, for the checks that look at what is in them.
-
-/** A part of a pattern, and where it is, as a JSON Pointer. */
-export interface Located<Value> {
-	readonly value: Value;
-	readonly path: string;
-}
 
 /**
  * Every operation in `operations`, at `path`, in document order: those in an

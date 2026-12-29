@@ -6,7 +6,8 @@ import type {
 	RowEntry,
 } from "../model/schema/types.ts";
 import type { CheckIssue } from "./model/check.ts";
-import { type Located, operationsIn, rowEntriesIn } from "./utils.ts";
+import type { Located } from "./model/located.ts";
+import { operationsIn, rowEntriesIn } from "./utils.ts";
 
 // Each reference leads to something the pattern defines: the formulas,
 // measurements and gauges expressions refer to, the sizes a perSize has
