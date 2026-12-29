@@ -60,7 +60,7 @@ export function knitUntil(
 }
 
 /**
- * A pattern in no size, of pieces that each work their rows in one segment,
+ * A pattern in one size, of pieces that each work their rows in one segment,
  * their first row on the right side.
  *
  * @param pieces - Each piece's rows, in order.
@@ -74,7 +74,7 @@ export function patternOf(
 		slug: "rows",
 		label: "",
 		description: "",
-		size: undefined,
+		size: { slug: "one-size", label: "One size", measurements: {} },
 		gauges: [],
 		measurements: [],
 		construction: "flat",

@@ -10,10 +10,7 @@ import { checked } from "./arbitraries/expressions.ts";
  * makes it in that size: test data that doesn't is a mistake in the test
  * data.
  */
-export function inSize(
-	pattern: Pattern,
-	size: string | undefined,
-): SizedPattern {
+export function inSize(pattern: Pattern, size: string): SizedPattern {
 	const result = evaluate(checked(pattern), size);
 	if (!result.ok) {
 		throw new Error(

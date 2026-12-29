@@ -25,7 +25,7 @@ import { inSize } from "../../data/sized.ts";
 
 /** The example files in their one size, for properties to try first. */
 const EXAMPLES = EXAMPLE_FILES.map(({ pattern }): [SizedPattern] => [
-	inSize(pattern, undefined),
+	inSize(pattern, pattern.sizes[0].slug),
 ]);
 
 /** Properties that try the example files try 50 generated patterns too. */
