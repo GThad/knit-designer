@@ -123,7 +123,7 @@ describe("write", () => {
 		it("writes those keys first, in ascending order, then the rest in the file's order", () => {
 			const result = read(
 				bytesOf(
-					'{"version":1,"slug":"scarf","label":"","description":"","sizes":[],"gauges":[],"measurements":[],"formulas":[{"slug":"cast-on","label":"","expression":{"perSize":{"m":1,"36":2,"s":3,"2":4}}}],"construction":"flat","yarns":[],"pieces":[],"finishing":[]}',
+					'{"version":1,"slug":"scarf","label":"","description":"","sizes":[{"slug":"one-size","label":"","measurements":{}}],"gauges":[],"measurements":[],"formulas":[{"slug":"cast-on","label":"","expression":{"perSize":{"m":1,"36":2,"s":3,"2":4}}}],"construction":"flat","yarns":[],"pieces":[],"finishing":[]}',
 				),
 			);
 			if (!result.ok) {
@@ -138,6 +138,9 @@ describe("write", () => {
 				"label",
 				"description",
 				"sizes",
+				"slug",
+				"label",
+				"measurements",
 				"gauges",
 				"measurements",
 				"formulas",

@@ -10,6 +10,39 @@
  * @packageDocumentation
  */
 
+export { check } from "./check/check.ts";
+export type {
+	CheckedPattern,
+	CheckIssue,
+	CheckResult,
+	CheckRule,
+} from "./check/model/check.ts";
+export { CHECK_RULES } from "./check/model/check.ts";
+export { evaluate } from "./evaluate/evaluate.ts";
+export type {
+	Evaluated,
+	EvaluateIssue,
+	EvaluateResult,
+	EvaluateRule,
+	SizedPattern,
+	SizedPiece,
+	SizedRow,
+	SizedSegment,
+} from "./evaluate/model/sized.ts";
+export { EVALUATE_RULES } from "./evaluate/model/sized.ts";
+export { expand } from "./expand/expand.ts";
+export type {
+	ExpandedHold,
+	ExpandedOperation,
+	ExpandedPattern,
+	ExpandedPiece,
+	ExpandedRow,
+	ExpandedSegment,
+	ExpandIssue,
+	ExpandResult,
+	ExpandRule,
+} from "./expand/model/expanded.ts";
+export { EXPAND_RULES } from "./expand/model/expanded.ts";
 export type {
 	Indent,
 	ReadIssue,
@@ -18,21 +51,24 @@ export type {
 	WriteOptions,
 } from "./file/model/file.ts";
 export { INDENTS, READ_RULES } from "./file/model/file.ts";
-export { read } from "./file/read.ts";
-export { write } from "./file/write.ts";
-export type { DeepReadonly, Infer } from "./model/schema/pattern.ts";
-export { FORMAT_VERSION } from "./model/schema/pattern.ts";
+export type { DeepReadonly, Infer } from "./file/model/schema/pattern.ts";
+export { FORMAT_VERSION } from "./file/model/schema/pattern.ts";
 export type {
+	Add,
+	Count,
+	Divide,
 	EdgeName,
 	EdgeStretch,
 	Expression,
 	Formula,
 	Gauge,
 	Length,
+	Multiply,
 	Operation,
 	OperationTimes,
 	Pattern,
 	Piece,
+	Round,
 	Row,
 	RowEntry,
 	Seam,
@@ -40,49 +76,12 @@ export type {
 	SegmentType,
 	Side,
 	Size,
+	Subtract,
 	WorkStitch,
-} from "./model/schema/types.ts";
-export type { SeamMethod } from "./model/seams.ts";
-export { SEAM_METHODS } from "./model/seams.ts";
-export type { Stitch } from "./model/stitches.ts";
-export { STITCHES } from "./model/stitches.ts";
-export { evaluate } from "./resolve/evaluate/evaluate.ts";
-export type {
-	Evaluated,
-	SizedPattern,
-	SizedPiece,
-} from "./resolve/evaluate/model/sized.ts";
-export { expand } from "./resolve/expand/expand.ts";
-export type {
-	ExpandedHold,
-	ExpandedOperation,
-	ExpandedPattern,
-	ExpandedPiece,
-	ExpandedRow,
-	ExpandedSegment,
-} from "./resolve/expand/model/expanded.ts";
-export { knit } from "./resolve/knit/knit.ts";
-export type {
-	Clip,
-	Connection,
-	Fabric,
-	FabricPiece,
-	FabricRow,
-	Face,
-	Loop,
-	LoopKind,
-	Through,
-} from "./resolve/knit/model/fabric.ts";
-export type {
-	Knitted,
-	Trace,
-	TracedRow,
-	TraceEvent,
-} from "./resolve/knit/model/trace.ts";
-export type {
-	ResolveIssue,
-	ResolveRule,
-	Severity,
-} from "./resolve/model/issue.ts";
-export { RESOLVE_RULES } from "./resolve/model/issue.ts";
-export type { Mount } from "./resolve/model/motions.ts";
+} from "./file/model/schema/types.ts";
+export type { SeamMethod } from "./file/model/seams.ts";
+export { SEAM_METHODS } from "./file/model/seams.ts";
+export type { Stitch } from "./file/model/stitches.ts";
+export { STITCHES } from "./file/model/stitches.ts";
+export { read } from "./file/read.ts";
+export { write } from "./file/write.ts";

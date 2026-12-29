@@ -3,7 +3,13 @@
   "slug": "gauge-swatch-seed-dk",
   "label": "Seed stitch gauge swatch in DK yarn",
   "description": "A 15 cm square of seed stitch, to measure gauge in DK yarn. Cast on an odd number of stitches, 33, and work k1, *p1, k1* on every row for 54 rows, so knits and purls alternate up each column, then bind off in pattern.",
-  "sizes": [],
+  "sizes": [
+    {
+      "slug": "one-size",
+      "label": "One size",
+      "measurements": {}
+    }
+  ],
   "gauges": [
     {
       "slug": "seed",

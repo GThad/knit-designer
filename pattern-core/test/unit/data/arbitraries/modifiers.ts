@@ -2,7 +2,7 @@ import { fc } from "@fast-check/vitest";
 import {
 	MAX_SLUG_LENGTH,
 	SLUG_REGEX,
-} from "../../../../src/model/schema/common.ts";
+} from "../../../../src/file/model/schema/common.ts";
 import { isObject, JSON_VALUES, type JsonValue } from "./json.ts";
 
 // Modifiers of documents, for property-based tests: each takes a
@@ -210,14 +210,6 @@ function objectsIn(document: JsonValue): Node[] {
 }
 
 /**
- * Whether a document has a record, which {@link withNonSlugKey} needs: a
- * pattern has one only with sizes or perSize expressions.
- */
-function hasRecords(document: JsonValue): boolean {
-	return nodesIn(document).some((node) => node.record);
-}
-
-/**
  * The document with its objects' keys in any order, except a record's,
  * whose order is data. Moving keys changes no value, so the document keeps
  * its type.
@@ -243,8 +235,8 @@ function withUnknownProperty(document: JsonValue): fc.Arbitrary<Modified> {
 
 /**
  * The document with an entry of any value added to one of its records,
- * under a key that isn't a slug. The document must have a record
- * ({@link hasRecords}).
+ * under a key that isn't a slug. The document must have a record, as every
+ * pattern does: each size's measurements.
  */
 function withNonSlugKey(document: JsonValue): fc.Arbitrary<Modified> {
 	return modifiedAt(
@@ -281,12 +273,25 @@ function withAnyValue(document: JsonValue): fc.Arbitrary<Modified> {
 	);
 }
 
+/** The value at `path` in `value`. */
+function valueAt(value: JsonValue, path: Path): JsonValue {
+	let current: JsonValue = value;
+	for (const key of path) {
+		// A path in a document only goes through its arrays and objects.
+		current = (current as Record<string | number, JsonValue>)[key] as JsonValue;
+	}
+	return current;
+}
+
 export type { Modified, Path };
+
 export {
-	hasRecords,
+	isRecordAt,
+	modified,
 	modifiedAt,
 	replacingBy,
 	UNKNOWN_KEYS,
+	valueAt,
 	withAnyValue,
 	withKeysScrambled,
 	withNonSlugKey,

@@ -1,12 +1,12 @@
 import { DecodeUnsafe } from "typebox/value";
+import type { ReadResult } from "./model/file.ts";
 import {
 	FORMAT_VERSION,
 	MAX_DEPTH,
 	PATTERN_SCHEMA,
 	PATTERN_VALIDATOR,
-} from "../model/schema/pattern.ts";
-import type { Pattern } from "../model/schema/types.ts";
-import type { ReadResult } from "./model/file.ts";
+} from "./model/schema/pattern.ts";
+import type { Pattern } from "./model/schema/types.ts";
 import { isObject, nestsDeeperThan } from "./utils.ts";
 
 const DECODER = new TextDecoder("utf-8", { fatal: true });
@@ -21,8 +21,9 @@ const DECODER = new TextDecoder("utf-8", { fatal: true });
  * document that doesn't match the format, including one without a version,
  * is reported as one `format/shape` issue for the whole file, which doesn't
  * say where or why. That includes a value outside the format's bounds, such
- * as a length of 0 or a label too long, and a document that nests arrays
- * and objects too deeply. A negative zero in the file is read as 0.
+ * as a length of 0 or a label too long, a pattern without sizes, and a
+ * document that nests arrays and objects too deeply. A negative zero in the
+ * file is read as 0.
  *
  * @param bytes - The file's contents.
  * @returns The pattern, or the issue saying why the file isn't one this
