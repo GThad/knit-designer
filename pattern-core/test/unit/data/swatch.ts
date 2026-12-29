@@ -5,7 +5,7 @@ import type {
 	Segment,
 	WorkStitch,
 } from "../../../src/index.ts";
-import { EMPTY_PATTERN } from "./values.ts";
+import { EMPTY_PATTERN, PIECE, SIZED_PATTERN } from "./values.ts";
 
 // Parts of a small swatch, for resolving's tests to build givens from: one
 // yarn, 4 stitches cast on, rows of stockinette and a bind off.
@@ -64,13 +64,7 @@ export const CAST_ON_6: Segment = {
 	...CAST_ON,
 	rows: [
 		{
-			operations: [
-				{ stitch: "slip-knot", yarn: "mc" },
-				{
-					repeat: [{ stitch: "long-tail-cast-on", yarn: "mc" }],
-					times: 5,
-				},
-			],
+			operations: [SLIP_KNOT, { repeat: [LONG_TAIL_CAST_ON], times: 5 }],
 			short: false,
 		},
 	],
@@ -117,4 +111,34 @@ export const SWATCH: Pattern = {
 	...EMPTY_PATTERN,
 	yarns: [MC],
 	pieces: [SWATCH_PIECE],
+};
+
+/** The swatch in `SIZED_PATTERN`'s sizes, cast on to its `cast-on` formula. */
+export const SIZED_SWATCH: Pattern = {
+	...SIZED_PATTERN,
+	yarns: [MC],
+	pieces: [
+		{
+			...PIECE,
+			segments: [
+				{
+					...CAST_ON,
+					rows: [
+						{
+							operations: [
+								SLIP_KNOT,
+								{
+									repeat: [LONG_TAIL_CAST_ON],
+									times: { subtract: [{ formula: "cast-on" }, 1] },
+								},
+							],
+							short: false,
+						},
+					],
+				},
+				STOCKINETTE,
+				BIND_OFF,
+			],
+		},
+	],
 };

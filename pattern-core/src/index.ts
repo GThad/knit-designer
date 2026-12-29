@@ -114,3 +114,5 @@ export type {
 } from "./resolve/model/issue.ts";
 export { RESOLVE_RULES } from "./resolve/model/issue.ts";
 export type { Mount } from "./resolve/model/motions.ts";
+export type { ResolvedPattern } from "./resolve/model/resolved.ts";
+export { resolve } from "./resolve/resolve.ts";
