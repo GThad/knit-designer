@@ -132,11 +132,11 @@ const PATTERNS_AND_SIZES_THEY_LACK: fc.Arbitrary<{
 });
 
 /**
- * The counts in a pattern's pieces labelled one of `kinds`, and, if `parent`
+ * The values in a pattern's pieces labelled one of `kinds`, and, if `parent`
  * is given, in an object with that key: a `hold`'s or a `pickUp`'s stitches,
  * or an `untilStitches`.
  */
-function countsAt(
+function valuesAt(
 	given: SizedGiven,
 	kinds: readonly Kind[],
 	parent?: string,
@@ -153,12 +153,12 @@ function countsAt(
 }
 
 /**
- * Patterns in one of their sizes from `given`, with one of their counts
- * {@link countsAt} finds replaced by `count`; they must have one.
+ * Patterns in one of their sizes from `given`, with one of the values
+ * {@link valuesAt} finds replaced by `count`; they must have one.
  */
 function withCount(count: Count, kinds: readonly Kind[], parent?: string) {
 	return (given: SizedGiven): fc.Arbitrary<SizedGiven> =>
-		modifiedAt(given.pattern, countsAt(given, kinds, parent), () =>
+		modifiedAt(given.pattern, valuesAt(given, kinds, parent), () =>
 			fc.constant(replacingBy(count as JsonValue)),
 		).map(({ document }) => ({
 			...given,
@@ -168,11 +168,11 @@ function withCount(count: Count, kinds: readonly Kind[], parent?: string) {
 }
 
 export {
-	countsAt,
 	PATTERNS_AND_SIZES_THEY_LACK,
 	PATTERNS_WITH_A_LOOP_OF_FORMULAS,
 	PATTERNS_WITH_A_MEASUREMENT_NO_SIZE_GIVES,
 	PATTERNS_WITH_A_MEASUREMENT_THEY_DONT_DEFINE,
+	valuesAt,
 	withCount,
 	withUnusedFormula,
 };
