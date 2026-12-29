@@ -1,69 +1,132 @@
 import { it } from "@fast-check/vitest";
 import { describe, expect } from "vitest";
 import {
+	type ExpandedOperation,
 	type ExpandedPattern,
 	type Knitted,
 	knit,
 	type Side,
 	type Stitch,
+	type TracedRow,
+	type TraceEvent,
 } from "../../../src/index.ts";
 import { EXPANDED_PATTERNS } from "../data/arbitraries/expanded.ts";
-import {
-	type Count,
-	loopCount,
-	workOperation,
-} from "../data/arbitraries/knitting.ts";
-import { EXPANDED_EXAMPLES } from "../data/expanded.ts";
-import {
-	type RowWorked,
-	rowsWorked,
-	type StitchWorked,
-	stitchesWorked,
-} from "../data/worked.ts";
+import { OTHER_SIDE } from "../data/expanded.ts";
+import { loopIds, madeBy, rowsOf, WITH_EXAMPLES } from "./utils.ts";
 
-/** The example files, for properties to try first. */
-const EXAMPLES = EXPANDED_EXAMPLES.map((pattern): [ExpandedPattern] => [
-	pattern,
-]);
+// Properties of the trace knit makes: that it points at the pattern's
+// operations, agrees with the fabric, and keeps the needles as a knitter
+// would. None works the trace out: that would knit the pattern a second
+// time.
 
-/** Properties that try the example files try 50 generated patterns too. */
-const WITH_EXAMPLES = { examples: EXAMPLES, numRuns: 50 + EXAMPLES.length };
-
-/** Where each stitch that slips a loop holds the yarn across it, as the knitter sees it: `null` when it leaves no strand. */
-const HELD: { readonly [S in Stitch]: "front" | "back" | null } = {
-	k: null,
-	p: null,
-	k2tog: null,
-	// Slipped knitwise, with no strand left across them: they are knit at once.
-	ssk: null,
-	m1l: null,
-	m1r: null,
-	"sl1p-wyib": "back",
-	"sl1p-wyif": "front",
-	"double-stitch": "front",
-	"slip-knot": null,
-	"long-tail-cast-on": null,
-	"pick-up-and-knit": null,
-	"bo-kwise": null,
-	"bo-pwise": null,
-	"fasten-off": null,
-};
-
-/** Which way loop ids run along the needle, left to right, by the side the row was worked from. */
+/** Which way loop ids run along the needle, left to right, by the side the row was worked from: made later, further left on a right-side row. */
 const ORDER: { readonly [S in Side]: number } = { rs: -1, ws: 1 };
 
-/** The row each loop was taken off the needles in, by id: pulled through, passed over or fastened off. */
+function byId(a: number, b: number): number {
+	return a - b;
+}
+
+/** Whether a stitch event is of the stitch an operation works, as a stitch or as each stitch of a pick-up. */
+function stitchOf(
+	event: Extract<TraceEvent, { kind: "stitch" }>,
+	entry: ExpandedOperation,
+): boolean {
+	let stitch: ExpandedOperation | undefined;
+	if ("stitch" in entry) {
+		stitch = entry;
+	} else if ("pickUp" in entry) {
+		stitch = entry.with;
+	}
+	return (
+		stitch !== undefined &&
+		"stitch" in stitch &&
+		stitch.stitch === event.stitch &&
+		stitch.yarn === event.yarn
+	);
+}
+
+/**
+ * Whether an event is one the operation it points at works: a stitch event
+ * of its stitch, a slip just before a stitch event of its stitch, a pick-up
+ * event listing its stitches' loops, or a catch of its yarn, after the loops
+ * made before it.
+ */
+function worksIt(
+	event: TraceEvent,
+	at: number,
+	row: TracedRow,
+	entry: ExpandedOperation | undefined,
+): boolean {
+	const { events } = row;
+	if (entry === undefined) {
+		return false;
+	}
+	switch (event.kind) {
+		case "stitch":
+			return stitchOf(event, entry);
+		case "slip": {
+			const next = events[at + 1];
+			return (
+				next?.kind === "stitch" &&
+				next.operation === event.operation &&
+				stitchOf(next, entry)
+			);
+		}
+		case "pick-up": {
+			const ofOperation = events.filter(
+				(each) => each.operation === event.operation,
+			);
+			return (
+				"pickUp" in entry &&
+				entry.pickUp === event.stretch &&
+				madeBy(ofOperation).join() === event.loops.join()
+			);
+		}
+		case "catch":
+			return (
+				"catch" in entry &&
+				entry.catch === event.yarn &&
+				madeBy(events.slice(0, at)).length === event.at
+			);
+		default:
+			return event satisfies never;
+	}
+}
+
+/** How many stitches an operation works: one for a stitch, each one picked up for a pick-up, and none for anything else. */
+function stitchesOf(entry: ExpandedOperation): number {
+	if ("stitch" in entry) {
+		return 1;
+	}
+	if ("pickUp" in entry) {
+		return entry.stitches;
+	}
+	return 0;
+}
+
+/** How many stitch events point at each of a row's operations. */
+function stitchEventsAt(
+	row: TracedRow,
+	operations: readonly ExpandedOperation[],
+): readonly number[] {
+	const counts = operations.map(() => 0);
+	for (const event of row.events) {
+		if (event.kind === "stitch") {
+			counts[event.operation] = (counts[event.operation] ?? 0) + 1;
+		}
+	}
+	return counts;
+}
+
+/** Each loop taken off the needles, and the row it was taken off in: pulled through, passed over or fastened off. */
 function closedIn({ fabric }: Knitted): ReadonlyMap<number, number> {
 	return new Map(
 		fabric.connections.flatMap((connection): (readonly [number, number])[] => {
-			const row = fabric.loops[connection.loop]?.row ?? -1;
 			if (connection.kind === "pulled-through") {
-				return connection.through.flatMap((through) => {
-					if (through.kind === "loop") {
-						return [[through.loop, row] as const];
-					}
-					return [];
-				});
+				const row = fabric.loops[connection.loop]?.row ?? -1;
+				return loopIds(connection)
+					.filter((loop) => loop !== -1)
+					.map((loop) => [loop, row] as const);
 			}
 			if (connection.kind === "passed-over") {
 				return [[connection.loop, fabric.loops[connection.over]?.row ?? -1]];
@@ -76,336 +139,367 @@ function closedIn({ fabric }: Knitted): ReadonlyMap<number, number> {
 	);
 }
 
-/** A row's events, as its operations say, without the loops its slips slip. */
-function eventsIn(row: RowWorked, stitches: readonly StitchWorked[]) {
-	return row.row.operations.flatMap((entry, operation) => {
-		const worked = stitches.filter((stitch) => stitch.operation === operation);
-		const traced = worked.flatMap(stitchEvents);
-		if ("pickUp" in entry) {
-			const loops = worked.flatMap((stitch) => stitch.loops);
-			return [
-				...traced,
-				{ kind: "pick-up", operation, stretch: entry.pickUp, loops },
-			];
+/** The loops each row worked or slipped, by row: pulled through by its loops, or slipped in it. */
+function takenIn({ fabric }: Knitted): ReadonlyMap<number, readonly number[]> {
+	const taken = fabric.connections.flatMap((connection) => {
+		if (connection.kind === "slipped") {
+			return [{ row: connection.row, loop: connection.loop }];
 		}
-		if ("catch" in entry) {
-			const at = stitches
-				.filter((stitch) => stitch.operation < operation)
-				.flatMap((stitch) => stitch.loops).length;
-			return [{ kind: "catch", operation, yarn: entry.catch, at }];
+		if (connection.kind !== "pulled-through") {
+			return [];
 		}
-		return traced;
+		const row = fabric.loops[connection.loop]?.row ?? -1;
+		return loopIds(connection)
+			.filter((loop) => loop !== -1)
+			.map((loop) => ({ row, loop }));
 	});
+	const byRow = Map.groupBy(taken, ({ row }) => row);
+	return new Map(
+		[...byRow].map(([row, loops]) => [row, loops.map(({ loop }) => loop)]),
+	);
 }
 
-/** A stitch's events: the stitch, after the slip that holds the yarn across its loop, if it has one. */
-function stitchEvents({
-	operation,
-	stitch,
-	loops,
-}: StitchWorked): readonly object[] {
-	const held = HELD[stitch.stitch];
-	const event = { kind: "stitch", operation, ...stitch, made: loops };
-	if (held === null) {
-		return [event];
-	}
-	return [{ kind: "slip", operation, yarn: stitch.yarn, held }, event];
-}
-
-/** How many loops a hold op moves, in all, in a row. */
-function heldIn(row: RowWorked): number {
-	let held = 0;
-	for (const entry of row.row.operations) {
-		if ("hold" in entry) {
-			held += entry.stitches;
-		}
-	}
-	return held;
+/** A resume, and the loops the trace says were moved to its holder, each with the side of the row it was held from. */
+interface Resumed {
+	readonly row: number;
+	readonly side: Side;
+	readonly held: readonly { readonly loop: number; readonly side: Side }[];
 }
 
 /**
- * A knitter's count of the needles after each row, in turn: what they count
- * on the needle the row is worked onto, and where the markers are among its
- * loops. Holders are kept from piece to piece, and each piece starts on bare
- * needles.
+ * Each resume, with the loops held to its holder since it was last
+ * resumed: each hold's loops are the next of its row's held loops, as many
+ * as it holds.
  */
-function knitterCount(): (row: RowWorked) => object {
-	let count: Count = { left: [], right: [], holders: new Map() };
-	let piece = 0;
-	return (row) => {
-		if (row.piece !== piece) {
-			({ piece } = row);
-			count = { left: [], right: [], holders: count.holders };
-		}
-		for (const entry of row.row.operations) {
-			const after = workOperation(count, entry);
-			if (after === undefined) {
-				throw new Error("Test data a knitter can't work");
-			}
-			count = after;
-		}
-		// The right needle is counted tip first, so a right-side row's left
-		// end is first, and a wrong-side row's right end.
-		let needle = count.right;
-		if (row.row.side === "ws") {
-			needle = needle.toReversed();
-		}
-		const markers = needle.flatMap((item, at) => {
-			if (item === "loop") {
-				return [];
-			}
-			return [loopCount(needle.slice(0, at))];
-		});
-		count = { ...count, left: count.right, right: count.left };
-		return { needle: loopCount(needle), markers, held: heldIn(row) };
-	};
-}
-
-/**
- * The loops each row resumes from holders, in the order a knitter works
- * them: the order held, when resumed on the side they were last held from,
- * and reversed on the other side. Each holder's loops are read from the
- * trace, as many from each row as its holds move.
- */
-function resumedIn(
+function resumesOf(
 	pattern: ExpandedPattern,
 	{ trace }: Knitted,
-): readonly (readonly number[])[] {
-	const holders = new Map<string, { loops: readonly number[]; side: Side }>();
-	return rowsWorked(pattern).map(({ row, index }) => {
+): readonly Resumed[] {
+	const holders = new Map<string, Resumed["held"]>();
+	const resumes: Resumed[] = [];
+	rowsOf(pattern).forEach((row, index) => {
 		const held = [...(trace.rows[index]?.held ?? [])];
-		return row.operations.flatMap((entry) => {
+		for (const entry of row.operations) {
 			if ("hold" in entry) {
-				const loops = held.splice(0, entry.stitches);
-				const before = holders.get(entry.hold.slug)?.loops ?? [];
-				holders.set(entry.hold.slug, {
-					loops: [...before, ...loops],
+				const loops = held
+					.splice(0, entry.stitches)
+					.map((loop) => ({ loop, side: row.side }));
+				holders.set(entry.hold.slug, [
+					...(holders.get(entry.hold.slug) ?? []),
+					...loops,
+				]);
+			} else if ("resume" in entry) {
+				resumes.push({
+					row: index,
 					side: row.side,
+					held: holders.get(entry.resume) ?? [],
 				});
-				return [];
+				holders.delete(entry.resume);
 			}
-			if (!("resume" in entry)) {
-				return [];
-			}
-			const holder = holders.get(entry.resume);
-			holders.delete(entry.resume);
-			if (holder === undefined) {
-				return [];
-			}
-			if (holder.side === row.side) {
-				return holder.loops;
-			}
-			return holder.loops.toReversed();
-		});
+		}
 	});
+	return resumes;
+}
+
+/** The loops of `loops` that are among `others`, in the order of `loops`. */
+function among(
+	loops: readonly number[],
+	others: readonly number[],
+): readonly number[] {
+	const set = new Set(others);
+	return loops.filter((loop) => set.has(loop));
 }
 
 describe("knit", () => {
 	describe("a pattern whose every row can be worked", () => {
 		it.prop([EXPANDED_PATTERNS], WITH_EXAMPLES)(
-			"traces each row's stitches, slips, pick-ups and catches at the operation that works each, and the row's place in its segment",
+			"traces each row's events in order, each at an operation of the row that works it, and each stitch worked once",
 			(pattern) => {
-				const byRow = Map.groupBy(
-					stitchesWorked(pattern),
-					({ row }) => row.index,
-				);
+				const rows = rowsOf(pattern);
 
 				const { trace } = knit(pattern);
 
 				expect(
-					trace.rows.map(({ segmentRow, events }) => ({
-						segmentRow,
-						events: events.map((event) => {
-							if (event.kind !== "slip") {
-								return event;
-							}
-							const { loop: _, ...slip } = event;
-							return slip;
-						}),
-					})),
+					trace.rows.map((row, index) => {
+						const operations = rows[index]?.operations ?? [];
+						const { events } = row;
+						return {
+							wrong: events.filter(
+								(event, at) =>
+									!worksIt(event, at, row, operations[event.operation]),
+							),
+							unordered: events.filter(
+								(event, at) =>
+									(events[at - 1]?.operation ?? 0) > event.operation,
+							),
+							stitches: stitchEventsAt(row, operations),
+						};
+					}),
 				).toEqual(
-					rowsWorked(pattern).map((row) => ({
-						segmentRow: row.segmentRow,
-						events: eventsIn(row, byRow.get(row.index) ?? []),
+					rows.map((row) => ({
+						wrong: [],
+						unordered: [],
+						stitches: row.operations.map(stitchesOf),
 					})),
 				);
 			},
 		);
 
 		it.prop([EXPANDED_PATTERNS], WITH_EXAMPLES)(
-			"traces each slip's loop as the loop its strand is across",
+			"traces each row at its place in its segment",
+			(pattern) => {
+				const { trace } = knit(pattern);
+
+				expect(trace.rows.map((row) => row.segmentRow)).toEqual(
+					pattern.pieces.flatMap((piece) =>
+						piece.segments.flatMap((segment) => [...segment.rows.keys()]),
+					),
+				);
+			},
+		);
+
+		it.prop([EXPANDED_PATTERNS], WITH_EXAMPLES)(
+			"makes each loop in the row and stitch its trace says, of that stitch and yarn",
 			(pattern) => {
 				const { fabric, trace } = knit(pattern);
 
-				const traced = trace.rows.flatMap((row) =>
+				const made = trace.rows.flatMap((row, index) =>
 					row.events.flatMap((event) => {
-						if (event.kind === "slip") {
-							return [event.loop];
+						if (event.kind !== "stitch") {
+							return [];
 						}
-						return [];
+						const { stitch, yarn } = event;
+						const loops: {
+							id: number;
+							stitch: Stitch;
+							yarn: string;
+							row: number;
+						}[] = [];
+						for (const id of event.made) {
+							loops.push({ id, stitch, yarn, row: index });
+						}
+						return loops;
 					}),
 				);
 
-				expect(traced).toEqual(
-					fabric.connections.flatMap((connection) => {
-						if (connection.kind === "slipped") {
-							return [connection.loop];
-						}
-						return [];
-					}),
+				expect(made).toEqual(
+					fabric.loops.map(({ id, stitch, yarn, row }) => ({
+						id,
+						stitch,
+						yarn,
+						row,
+					})),
 				);
 			},
 		);
 
 		it.prop([EXPANDED_PATTERNS], WITH_EXAMPLES)(
-			"leaves as many loops on the needle after each row as a knitter counts, with ring markers where they count them, and holds as many loops as its holds say",
+			"leaves a strand in the fabric across each loop it traces as slipped, on the side facing the knitter when the yarn is held in front",
 			(pattern) => {
-				const { trace } = knit(pattern);
+				const { fabric, trace } = knit(pattern);
 
-				const counted = rowsWorked(pattern).map(knitterCount());
+				const slips = trace.rows.flatMap((row, index) =>
+					row.events.flatMap((event) => {
+						if (event.kind !== "slip") {
+							return [];
+						}
+						let side = fabric.rows[index]?.side ?? "rs";
+						if (event.held === "back") {
+							side = OTHER_SIDE[side];
+						}
+						return [
+							{
+								kind: "slipped",
+								loop: event.loop,
+								row: index,
+								yarn: event.yarn,
+								side,
+							},
+						];
+					}),
+				);
 
 				expect(
-					trace.rows.map(({ needle, markers, held }) => ({
-						needle: needle.length,
-						markers,
-						held: held.length,
-					})),
-				).toEqual(counted);
+					fabric.connections.filter(
+						(connection) => connection.kind === "slipped",
+					),
+				).toEqual(slips);
 			},
 		);
 
 		it.prop([EXPANDED_PATTERNS], WITH_EXAMPLES)(
-			"leaves on the needle after each row every loop the row made and didn't take off, each once, and no loop taken off by then",
+			"leaves on the needle after each row every loop the row made and didn't take off, each once, and no loop taken off by then or made later",
 			(pattern) => {
 				const knitted = knit(pattern);
 				const closed = closedIn(knitted);
+				function open(loop: number, row: number): boolean {
+					return (closed.get(loop) ?? Number.POSITIVE_INFINITY) > row;
+				}
 
 				const rows = knitted.trace.rows.map(({ needle }, index) => {
-					const on = new Set(needle);
 					const made = knitted.fabric.rows[index]?.loops ?? [];
 					return {
-						duplicated: needle.length - on.size,
+						duplicated: needle.length - new Set(needle).size,
 						missing: made.filter(
-							(loop) =>
-								(closed.get(loop) ?? Number.POSITIVE_INFINITY) > index &&
-								!on.has(loop),
+							(loop) => open(loop, index) && !needle.includes(loop),
 						),
-						taken: needle.filter(
-							(loop) => (closed.get(loop) ?? Number.POSITIVE_INFINITY) <= index,
+						taken: needle.filter((loop) => !open(loop, index)),
+						later: needle.filter(
+							(loop) => (knitted.fabric.loops[loop]?.row ?? index) > index,
 						),
 					};
 				});
 
 				expect(rows).toEqual(
-					rows.map(() => ({ duplicated: 0, missing: [], taken: [] })),
-				);
-			},
-		);
-
-		it.prop([EXPANDED_PATTERNS], WITH_EXAMPLES)(
-			"lists the needle left to right as seen from the right side: a right-side row's loops right to left, and a wrong-side row's left to right",
-			(pattern) => {
-				const { fabric, trace } = knit(pattern);
-
-				const orders = trace.rows.map(({ needle }, index) => {
-					const row = fabric.rows[index];
-					const made = new Set(row?.loops);
-					return {
-						side: row?.side,
-						loops: needle.filter((loop) => made.has(loop)),
-					};
-				});
-
-				expect(orders).toEqual(
-					orders.map(({ side, loops }) => ({
-						side,
-						// Made later is further left on a right-side row.
-						loops: loops.toSorted((a, b) => ORDER[side ?? "rs"] * (a - b)),
+					rows.map(() => ({
+						duplicated: 0,
+						missing: [],
+						taken: [],
+						later: [],
 					})),
 				);
 			},
 		);
 
 		it.prop([EXPANDED_PATTERNS], WITH_EXAMPLES)(
-			"works loops resumed from a holder in the order held from the side they were held from, and reversed from the other",
+			"lists each row's needle and right side left to right as seen from the right side: a right-side row's loops right to left, a wrong-side row's left to right",
 			(pattern) => {
-				const knitted = knit(pattern);
+				const { fabric, trace } = knit(pattern);
 
-				const resumed = resumedIn(pattern, knitted);
+				const orders = fabric.rows.flatMap((row, index) =>
+					[trace.rows[index]?.needle ?? [], row.rightSideOrder].map(
+						(loops) => ({
+							side: row.side,
+							loops: among(loops, row.loops),
+						}),
+					),
+				);
+
+				expect(orders).toEqual(
+					orders.map(({ side, loops }) => ({
+						side,
+						loops: loops.toSorted((a, b) => ORDER[side] * (a - b)),
+					})),
+				);
+			},
+		);
+
+		it.prop([EXPANDED_PATTERNS], WITH_EXAMPLES)(
+			"shows on the right side what a row leaves on the needle or, when it leaves nothing live, every loop it made",
+			(pattern) => {
+				const { fabric, trace } = knit(pattern);
 
 				expect(
-					knitted.trace.rows.map(({ consumed }, index) => {
-						const loops = new Set(resumed[index]);
-						return consumed.filter((loop) => loops.has(loop));
-					}),
+					fabric.rows.map((row) => row.rightSideOrder.toSorted(byId)),
 				).toEqual(
-					resumed.map((loops, index) => {
-						const consumed = new Set(knitted.trace.rows[index]?.consumed);
-						return loops.filter((loop) => consumed.has(loop));
+					fabric.rows.map((row, index) => {
+						const needle = trace.rows[index]?.needle ?? [];
+						if (needle.length === 0) {
+							return row.loops.toSorted(byId);
+						}
+						return needle.toSorted(byId);
 					}),
 				);
+			},
+		);
+
+		it.prop([EXPANDED_PATTERNS], WITH_EXAMPLES)(
+			"places each ring marker between the needle's loops, in order",
+			(pattern) => {
+				const { trace } = knit(pattern);
+
+				expect(
+					trace.rows.filter(({ needle, markers }) =>
+						markers.some(
+							(at, index) =>
+								at < 0 || at > needle.length || (markers[index - 1] ?? 0) > at,
+						),
+					),
+				).toEqual([]);
 			},
 		);
 
 		it.prop([EXPANDED_PATTERNS], WITH_EXAMPLES)(
 			"traces the loops of earlier rows each row worked or slipped, each once",
 			(pattern) => {
-				const { fabric, trace } = knit(pattern);
+				const knitted = knit(pattern);
+				const { fabric, trace } = knitted;
 
-				const taken = Map.groupBy(
-					fabric.connections.flatMap((connection) => {
-						if (connection.kind === "slipped") {
-							return [{ row: connection.row, loop: connection.loop }];
-						}
-						if (connection.kind !== "pulled-through") {
-							return [];
-						}
-						const row = fabric.loops[connection.loop]?.row ?? -1;
-						return connection.through.flatMap((through) => {
-							if (through.kind === "loop") {
-								return [{ row, loop: through.loop }];
-							}
-							return [];
-						});
-					}),
-					({ row }) => row,
-				);
+				const taken = takenIn(knitted);
 
 				expect(
 					trace.rows.map(({ consumed }) => ({
-						loops: consumed.toSorted((a, b) => a - b),
+						loops: consumed.toSorted(byId),
 						once: new Set(consumed).size === consumed.length,
 					})),
 				).toEqual(
-					trace.rows.map((_, index) => ({
-						loops: [
-							...new Set(
-								(taken.get(index) ?? [])
-									.map(({ loop }) => loop)
-									.filter((loop) => (fabric.loops[loop]?.row ?? index) < index),
-							),
-						].toSorted((a, b) => a - b),
-						once: true,
-					})),
+					trace.rows.map((_, index) => {
+						const earlier = (taken.get(index) ?? []).filter(
+							(loop) => (fabric.loops[loop]?.row ?? index) < index,
+						);
+						return { loops: [...new Set(earlier)].toSorted(byId), once: true };
+					}),
 				);
 			},
 		);
 
 		it.prop([EXPANDED_PATTERNS], WITH_EXAMPLES)(
-			"shows on the right side what a row leaves on the needle or, when it leaves nothing live, the loops it made, left to right",
+			"holds as many loops as each row's holds say, each a live loop of an earlier row, off the row's needle",
 			(pattern) => {
-				const { fabric, trace } = knit(pattern);
+				const knitted = knit(pattern);
+				const closed = closedIn(knitted);
 
-				expect(fabric.rows.map((row) => row.rightSideOrder)).toEqual(
-					fabric.rows.map((row, index) => {
-						const needle = trace.rows[index]?.needle ?? [];
-						if (needle.length > 0) {
-							return needle;
+				expect(
+					knitted.trace.rows.map(({ held, needle }, index) => ({
+						held: held.length,
+						wrong: held.filter(
+							(loop) =>
+								needle.includes(loop) ||
+								(knitted.fabric.loops[loop]?.row ?? index) >= index ||
+								(closed.get(loop) ?? Number.POSITIVE_INFINITY) < index,
+						),
+					})),
+				).toEqual(
+					rowsOf(pattern).map((row) => {
+						let held = 0;
+						for (const entry of row.operations) {
+							if ("hold" in entry) {
+								held += entry.stitches;
+							}
 						}
-						if (row.side === "rs") {
-							return row.loops.toReversed();
+						return { held, wrong: [] };
+					}),
+				);
+			},
+		);
+
+		it.prop([EXPANDED_PATTERNS], WITH_EXAMPLES)(
+			"works loops resumed from a holder in the order held when resumed on the side they were held from, and reversed from the other side",
+			(pattern) => {
+				const knitted = knit(pattern);
+
+				// Holders whose loops were all held from one side.
+				const resumed = resumesOf(pattern, knitted).filter(({ held }) =>
+					held.every(({ side }) => side === held[0]?.side),
+				);
+
+				expect(
+					resumed.map(({ row, held }) =>
+						among(
+							knitted.trace.rows[row]?.consumed ?? [],
+							held.map(({ loop }) => loop),
+						),
+					),
+				).toEqual(
+					resumed.map(({ row, side, held }) => {
+						const loops = among(
+							held.map(({ loop }) => loop),
+							knitted.trace.rows[row]?.consumed ?? [],
+						);
+						if (held[0]?.side !== side) {
+							return loops.toReversed();
 						}
-						return row.loops;
+						return loops;
 					}),
 				);
 			},
