@@ -97,7 +97,15 @@ export const MAX_AMOUNT = 100_000;
 
 /** The definitions every part of the format uses: a named definition and a length. */
 export const COMMON_DEFINITIONS = {
-	definition: Type.Object({ slug: SLUG, label: LABEL }, CLOSED),
+	definition: Type.Object(
+		{
+			/** The slug the rest of the pattern refers to it by. */
+			slug: SLUG,
+			/** Its name, for people; empty when it has none. */
+			label: LABEL,
+		},
+		CLOSED,
+	),
 	length: Type.Object(
 		{
 			value: Type.Number({ minimum: MIN_AMOUNT, maximum: MAX_AMOUNT }),

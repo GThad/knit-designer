@@ -31,17 +31,21 @@ export { write } from "./file/write.ts";
 export type { DeepReadonly, Infer } from "./model/schema/pattern.ts";
 export { FORMAT_VERSION } from "./model/schema/pattern.ts";
 export type {
+	Add,
 	Count,
+	Divide,
 	EdgeName,
 	EdgeStretch,
 	Expression,
 	Formula,
 	Gauge,
 	Length,
+	Multiply,
 	Operation,
 	OperationTimes,
 	Pattern,
 	Piece,
+	Round,
 	Row,
 	RowEntry,
 	Seam,
@@ -49,9 +53,20 @@ export type {
 	SegmentType,
 	Side,
 	Size,
+	Subtract,
 	WorkStitch,
 } from "./model/schema/types.ts";
 export type { SeamMethod } from "./model/seams.ts";
 export { SEAM_METHODS } from "./model/seams.ts";
 export type { Stitch } from "./model/stitches.ts";
 export { STITCHES } from "./model/stitches.ts";
+export { evaluate } from "./resolve/evaluate/evaluate.ts";
+export type {
+	Evaluated,
+	EvaluateIssue,
+	EvaluateResult,
+	EvaluateRule,
+	SizedPattern,
+	SizedPiece,
+} from "./resolve/evaluate/model/sized.ts";
+export { EVALUATE_RULES } from "./resolve/evaluate/model/sized.ts";

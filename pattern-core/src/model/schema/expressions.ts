@@ -180,9 +180,29 @@ export const EXPRESSION_DEFINITIONS = {
 		},
 		CLOSED,
 	),
-	untilRemaining: Type.Object({ untilRemaining: COUNT }, CLOSED),
-	untilMarker: Type.Object({ untilMarker: SLUG, before: COUNT }, CLOSED),
-	untilStitches: Type.Object({ untilStitches: POSITIVE_COUNT }, CLOSED),
+	untilRemaining: Type.Object(
+		{
+			/** How many stitches are left on the left needle when the repeat stops. */
+			untilRemaining: COUNT,
+		},
+		CLOSED,
+	),
+	untilMarker: Type.Object(
+		{
+			/** The slug of the ring marker the repeat works toward. */
+			untilMarker: SLUG,
+			/** How many stitches are left before the marker when the repeat stops. */
+			before: COUNT,
+		},
+		CLOSED,
+	),
+	untilStitches: Type.Object(
+		{
+			/** How many live stitches there are when the repeat stops. */
+			untilStitches: POSITIVE_COUNT,
+		},
+		CLOSED,
+	),
 };
 
 export { MAX_EXPRESSION_NUMBER };
