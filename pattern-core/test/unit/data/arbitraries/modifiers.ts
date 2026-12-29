@@ -281,12 +281,25 @@ function withAnyValue(document: JsonValue): fc.Arbitrary<Modified> {
 	);
 }
 
+/** The value at `path` in `value`. */
+function valueAt(value: JsonValue, path: Path): JsonValue {
+	let current: JsonValue = value;
+	for (const key of path) {
+		// A path in a document only goes through its arrays and objects.
+		current = (current as Record<string | number, JsonValue>)[key] as JsonValue;
+	}
+	return current;
+}
+
 export type { Modified, Path };
+
 export {
 	hasRecords,
+	modified,
 	modifiedAt,
 	replacingBy,
 	UNKNOWN_KEYS,
+	valueAt,
 	withAnyValue,
 	withKeysScrambled,
 	withNonSlugKey,

@@ -1,8 +1,8 @@
 import type {
-	Expression,
-	Formula,
-	Gauge,
-	Size,
+	Add,
+	Divide,
+	Multiply,
+	Subtract,
 } from "../../../model/schema/types.ts";
 
 // The types evaluating expressions works with.
@@ -20,24 +20,4 @@ export interface Quantity {
 }
 
 /** The expressions that combine two others arithmetically. */
-export type Arithmetic = Extract<
-	Expression,
-	| { add: unknown }
-	| { subtract: unknown }
-	| { multiply: unknown }
-	| { divide: unknown }
->;
-
-/** What evaluating expressions in one size needs. */
-export interface Scope {
-	/** The size's slug, or `undefined` for a pattern without sizes. */
-	readonly size: string | undefined;
-	/** The size's definition, whose measurements expressions refer to. */
-	readonly sizeDocument: Size | undefined;
-	/** The pattern's formulas, by slug. */
-	readonly formulas: ReadonlyMap<string, Formula>;
-	/** The pattern's gauges, by slug. */
-	readonly gauges: ReadonlyMap<string, Gauge>;
-	/** Formula results so far, by slug, so each formula is evaluated once. */
-	readonly memo: Map<string, Quantity>;
-}
+export type Arithmetic = Add | Subtract | Multiply | Divide;

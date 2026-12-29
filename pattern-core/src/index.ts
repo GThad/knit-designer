@@ -10,6 +10,14 @@
  * @packageDocumentation
  */
 
+export { check } from "./check/check.ts";
+export type {
+	CheckedPattern,
+	CheckIssue,
+	CheckResult,
+	CheckRule,
+} from "./check/model/check.ts";
+export { CHECK_RULES } from "./check/model/check.ts";
 export type {
 	Indent,
 	ReadIssue,
@@ -23,16 +31,21 @@ export { write } from "./file/write.ts";
 export type { DeepReadonly, Infer } from "./model/schema/pattern.ts";
 export { FORMAT_VERSION } from "./model/schema/pattern.ts";
 export type {
+	Add,
+	Count,
+	Divide,
 	EdgeName,
 	EdgeStretch,
 	Expression,
 	Formula,
 	Gauge,
 	Length,
+	Multiply,
 	Operation,
 	OperationTimes,
 	Pattern,
 	Piece,
+	Round,
 	Row,
 	RowEntry,
 	Seam,
@@ -40,6 +53,7 @@ export type {
 	SegmentType,
 	Side,
 	Size,
+	Subtract,
 	WorkStitch,
 } from "./model/schema/types.ts";
 export type { SeamMethod } from "./model/seams.ts";
@@ -49,9 +63,13 @@ export { STITCHES } from "./model/stitches.ts";
 export { evaluate } from "./resolve/evaluate/evaluate.ts";
 export type {
 	Evaluated,
+	EvaluateIssue,
+	EvaluateResult,
+	EvaluateRule,
 	SizedPattern,
 	SizedPiece,
 } from "./resolve/evaluate/model/sized.ts";
+export { EVALUATE_RULES } from "./resolve/evaluate/model/sized.ts";
 export { expand } from "./resolve/expand/expand.ts";
 export type {
 	ExpandedHold,

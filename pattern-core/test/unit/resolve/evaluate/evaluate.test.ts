@@ -1,241 +1,157 @@
-import { describe, expect, it } from "vitest";
+import { it } from "@fast-check/vitest";
+import { describe, expect } from "vitest";
 import {
-	type Evaluated,
+	type EvaluateResult,
+	type Expression,
 	evaluate,
 	type Pattern,
-	type RowEntry,
 } from "../../../../src/index.ts";
-import { K } from "../../data/swatch.ts";
+import { expressionEvaluatorFor } from "../../../../src/resolve/evaluate/expressions.ts";
 import {
-	EMPTY_PATTERN,
-	PATTERN_SEGMENT,
-	PIECE,
-	SIZED_PATTERN,
-} from "../../data/values.ts";
+	countsOf,
+	L_PATTERNS_IN_A_SIZE,
+} from "../../data/arbitraries/expressions.ts";
+import type { JsonValue } from "../../data/arbitraries/json.ts";
+import { hasNodes } from "../../data/arbitraries/labels.ts";
+import { modified, replacingBy } from "../../data/arbitraries/modifiers.ts";
+import {
+	countsAt,
+	PATTERNS_AND_SIZES_THEY_LACK,
+	withCount,
+	withUnusedFormula,
+} from "../../data/arbitraries/sized-changes.ts";
 
-/** Three stitches in size `s`, five in size `m`. */
-const THREE = { perSize: { s: 3, m: 5 } } as const;
+/** What evaluate returns for a pattern it can't evaluate in the size. */
+const INVALID = {
+	ok: false,
+	issues: [
+		{
+			rule: "evaluation/invalid",
+			message: "The pattern can't be worked out in this size.",
+			path: "",
+		},
+	],
+} as const satisfies EvaluateResult;
 
 describe("evaluate", () => {
-	describe("a count in each place a row entry has one", () => {
-		it.each<[string, RowEntry, Evaluated<RowEntry>]>([
-			[
-				"an operation repeat's times",
-				{ operations: [{ repeat: [K], times: THREE }], short: false },
-				{ operations: [{ repeat: [K], times: 3 }], short: false },
-			],
-			[
-				"an operation repeat until a number of stitches remain",
-				{
-					operations: [{ repeat: [K], times: { untilRemaining: THREE } }],
-					short: false,
-				},
-				{
-					operations: [{ repeat: [K], times: { untilRemaining: 3 } }],
-					short: false,
-				},
-			],
-			[
-				"an operation repeat until a number of stitches before a marker",
-				{
-					operations: [
-						{
-							repeat: [K],
-							times: { untilMarker: "side", before: THREE },
-						},
-					],
-					short: false,
-				},
-				{
-					operations: [
-						{ repeat: [K], times: { untilMarker: "side", before: 3 } },
-					],
-					short: false,
-				},
-			],
-			[
-				"an operation repeat inside another",
-				{
-					operations: [{ repeat: [{ repeat: [K], times: THREE }], times: 2 }],
-					short: false,
-				},
-				{
-					operations: [{ repeat: [{ repeat: [K], times: 3 }], times: 2 }],
-					short: false,
-				},
-			],
-			[
-				"the stitches a hold takes",
-				{
-					operations: [{ hold: { slug: "rest", label: "" }, stitches: THREE }],
-					short: false,
-				},
-				{
-					operations: [{ hold: { slug: "rest", label: "" }, stitches: 3 }],
-					short: false,
-				},
-			],
-			[
-				"the stitches a pick-up makes",
-				{
-					operations: [
-						{
-							pickUp: {
-								piece: "back",
-								edge: "top",
-								from: null,
-								to: null,
-								reversed: false,
-							},
-							with: { stitch: "pick-up-and-knit", yarn: "mc" },
-							stitches: THREE,
-						},
-					],
-					short: false,
-				},
-				{
-					operations: [
-						{
-							pickUp: {
-								piece: "back",
-								edge: "top",
-								from: null,
-								to: null,
-								reversed: false,
-							},
-							with: { stitch: "pick-up-and-knit", yarn: "mc" },
-							stitches: 3,
-						},
-					],
-					short: false,
-				},
-			],
-			[
-				"a row repeat's times",
-				{ repeat: [{ operations: [K], short: false }], times: THREE },
-				{ repeat: [{ operations: [K], short: false }], times: 3 },
-			],
-			[
-				"a row repeat until a number of stitches",
-				{
-					repeat: [{ operations: [K], short: false }],
-					times: { untilStitches: THREE },
-				},
-				{
-					repeat: [{ operations: [K], short: false }],
-					times: { untilStitches: 3 },
-				},
-			],
-		])("works out %s", (_, entry, expected) => {
-			const pattern: Pattern = {
-				...SIZED_PATTERN,
-				pieces: [
-					{ ...PIECE, segments: [{ ...PATTERN_SEGMENT, rows: [entry] }] },
-				],
-			};
+	describe("a pattern in one of its sizes", () => {
+		it.prop([L_PATTERNS_IN_A_SIZE])(
+			"replaces each count in its pieces with the number it comes to, keeps the rest of the pattern but its sizes and formulas, and gives the size's definition",
+			(given) => {
+				const { pattern, size } = given;
+				const evaluateExpression = expressionEvaluatorFor(pattern, size);
+				const counted = countsOf(given).reduce<JsonValue>(
+					(document, { path, value }) =>
+						modified(
+							document,
+							path,
+							// The labelled values are the pattern's counts, each one that
+							// comes to a number.
+							replacingBy(
+								evaluateExpression(value as Expression)?.value ?? Number.NaN,
+							),
+						),
+					pattern,
+				);
+				const { sizes, formulas: _, pieces: __, ...rest } = pattern;
 
-			const sized = evaluate(pattern, "s");
+				const result = evaluate(pattern, size);
 
-			expect(sized.pieces[0]?.segments[0]?.rows[0]).toEqual(expected);
-		});
+				expect(result).toEqual({
+					ok: true,
+					pattern: {
+						...rest,
+						size: sizes.find(({ slug }) => slug === size),
+						// Replacing values in a pattern with numbers leaves a pattern.
+						pieces: (counted as Pattern).pieces,
+					},
+				});
+			},
+		);
 	});
 
-	describe("a count from a formula", () => {
-		it.each([
-			// 18 cm at 22 stitches per 4 in is 38.98 stitches, rounded to 40,
-			// plus 2.
-			["s", 42],
-			// 8 in at 22 stitches per 4 in is exactly 44 stitches, plus 2.
-			["m", 46],
-		])("works it out in size %s: %i", (size, stitches) => {
-			const pattern: Pattern = {
-				...SIZED_PATTERN,
-				pieces: [
-					{
-						...PIECE,
-						segments: [
-							{
-								...PATTERN_SEGMENT,
-								rows: [
-									{
-										operations: [
-											{ repeat: [K], times: { formula: "cast-on" } },
-										],
-										short: false,
-									},
-								],
-							},
-						],
-					},
-				],
-			};
+	describe("a pattern with a formula that can't be evaluated, which nothing refers to", () => {
+		it.prop([
+			L_PATTERNS_IN_A_SIZE.chain(withUnusedFormula({ divide: [1, 0] })),
+		])(
+			"evaluates it as it would without the formula",
+			({ given: { pattern, size }, added }) => {
+				const result = evaluate(added, size);
 
-			const sized = evaluate(pattern, size);
-
-			expect(sized.pieces[0]?.segments[0]?.rows[0]).toEqual({
-				operations: [{ repeat: [K], times: stitches }],
-				short: false,
-			});
-		});
+				expect(result).toEqual(evaluate(pattern, size));
+			},
+		);
 	});
 
-	describe("a pattern with a seam", () => {
-		it("keeps its pieces' other values and its finishing as they are", () => {
-			const pattern: Pattern = {
-				...EMPTY_PATTERN,
-				pieces: [
-					{
-						slug: "front",
-						label: "Front",
-						firstRow: "ws",
-						segments: [
-							{
-								type: "castOn",
-								slug: "cast-on",
-								label: "Cast on",
-								rows: [
-									{
-										operations: [{ stitch: "slip-knot", yarn: "mc" }],
-										short: false,
-									},
-									{ cut: "mc" },
-								],
-							},
-						],
-					},
-				],
-				finishing: [
-					{
-						seam: [
-							{
-								piece: "front",
-								edge: "left",
-								from: null,
-								to: null,
-								reversed: false,
-							},
-							{
-								piece: "front",
-								edge: "right",
-								from: null,
-								to: null,
-								reversed: true,
-							},
-						],
-						yarn: "mc",
-						method: "mattress-stitch",
-						inset: 1,
-					},
-				],
-			};
+	describe("a pattern in a size it doesn't have", () => {
+		it.prop([PATTERNS_AND_SIZES_THEY_LACK])(
+			"reports that it can't be evaluated, for the whole pattern",
+			({ pattern, size }) => {
+				const result = evaluate(pattern, size);
 
-			const sized = evaluate(pattern, undefined);
+				expect(result).toEqual(INVALID);
+			},
+		);
+	});
 
-			expect(sized).toEqual({
-				size: undefined,
-				pieces: pattern.pieces,
-				finishing: pattern.finishing,
-			});
+	// One property for each way a count can be wrong, at any count in the
+	// pieces.
+	describe.each([
+		[
+			"that can't be worked out",
+			{ round: { divide: [1, 0] }, to: 1, direction: "nearest" },
+		],
+		["of less than 0", { subtract: [1, 2] }],
+		["of more than 1,000,000", { multiply: [1000, 1001] }],
+	] as const)("a pattern with a count %s", (_, count) => {
+		it.prop([
+			L_PATTERNS_IN_A_SIZE.chain(withCount(count, ["count", "positive-count"])),
+		])(
+			"reports that it can't be evaluated, for the whole pattern",
+			({ pattern, size }) => {
+				const result = evaluate(pattern, size);
+
+				expect(result).toEqual(INVALID);
+			},
+		);
+	});
+
+	// One property for each place a count is at least 1, so each is tried on
+	// every run.
+	describe.each([
+		["stitches held", "hold"],
+		["stitches picked up", "pickUp"],
+		["an untilStitches", "untilStitches"],
+	] as const)("a pattern with a count of 0 for %s", (_, parent) => {
+		it.prop([
+			L_PATTERNS_IN_A_SIZE.filter(
+				(given) => countsAt(given, ["positive-count"], parent).length > 0,
+			).chain(withCount({ subtract: [1, 1] }, ["positive-count"], parent)),
+		])(
+			"reports that it can't be evaluated, for the whole pattern",
+			({ pattern, size }) => {
+				const result = evaluate(pattern, size);
+
+				expect(result).toEqual(INVALID);
+			},
+		);
+	});
+
+	// The bounds a count can be at: 0 where it can be 0, 1 where it's at least
+	// 1, and 1,000,000 anywhere.
+	describe.each([
+		["0, where it can be 0", 0, ["count"]],
+		["1, where it's at least 1", 1, ["positive-count"]],
+		["1,000,000", 1_000_000, ["count", "positive-count"]],
+	] as const)("a pattern with a count of %s", (_, count, kinds) => {
+		it.prop([
+			L_PATTERNS_IN_A_SIZE.filter((given) =>
+				kinds.some((kind) => hasNodes(kind)(given)),
+			).chain(withCount(count, kinds)),
+		])("evaluates it", ({ pattern, size }) => {
+			const result = evaluate(pattern, size);
+
+			expect(result.ok).toBe(true);
 		});
 	});
 });

@@ -3,9 +3,7 @@ import {
 	type Formula,
 	type Operation,
 	type Pattern,
-	type Piece,
 	type RowEntry,
-	type Segment,
 } from "../../../src/index.ts";
 
 // Fixed values: hardcoded parts of a pattern that tests build givens from,
@@ -77,8 +75,10 @@ const EMPTY_PATTERN: Pattern = {
 
 /**
  * A pattern with one of every object, each value in it at its least: slugs
- * of one character, empty text, empty records and lists inside them, amounts
- * of 0.01, an inset of 1 and an expression number of -1,000,000.
+ * of one character, empty text, empty records and lists inside them, lengths
+ * of 0.01, gauge stitches and rows of 1, a multiple to round to of 1, counts
+ * of 0 and, where they can't be 0, 1, an inset of 1 and an expression number
+ * of -1,000,000.
  */
 const LEAST_PATTERN: Pattern = {
 	version: FORMAT_VERSION,
@@ -91,9 +91,9 @@ const LEAST_PATTERN: Pattern = {
 			slug: "a",
 			label: "",
 			needle: { us: "0000" },
-			stitches: 0.01,
+			stitches: 1,
 			width: { value: 0.01, unit: "mm" },
-			rows: 0.01,
+			rows: 1,
 			height: { value: 0.01, unit: "mm" },
 		},
 	],
@@ -104,7 +104,7 @@ const LEAST_PATTERN: Pattern = {
 			label: "",
 			expression: {
 				round: { perSize: {} },
-				to: 0.01,
+				to: 1,
 				direction: "down",
 			},
 		},
@@ -124,8 +124,26 @@ const LEAST_PATTERN: Pattern = {
 					label: "",
 					rows: [
 						{ operations: [], short: false },
-						{ operations: [{ repeat: [], times: 1 }], short: false },
-						{ repeat: [], times: 1 },
+						{
+							operations: [
+								{ repeat: [], times: 0 },
+								{ hold: { slug: "a", label: "" }, stitches: 1 },
+								{
+									pickUp: {
+										piece: "a",
+										edge: "left",
+										from: null,
+										to: null,
+										reversed: false,
+									},
+									with: { stitch: "k", yarn: "a" },
+									stitches: 1,
+								},
+							],
+							short: false,
+						},
+						{ repeat: [], times: 0 },
+						{ repeat: [], times: { untilStitches: 1 } },
 					],
 				},
 			],
@@ -146,8 +164,9 @@ const LEAST_PATTERN: Pattern = {
 
 /**
  * A pattern with every value at its most: slugs, labels and the description
- * as long as they can be, amounts of 100,000, an inset of 1,000 and
- * expression numbers of 1,000,000, and every list and record as long as it
+ * as long as they can be, lengths, gauge stitches and rows and a multiple
+ * to round to of 100,000, an inset of 1,000, and expression numbers and
+ * counts of 1,000,000, and every list and record as long as it
  * can be. Each list's first item holds the longest lists and text inside
  * it; the rest are as small as they can be, to keep the pattern small enough
  * to read quickly.
@@ -236,12 +255,20 @@ const MOST_PATTERN: Pattern = {
 									{
 										operations: filledTo<Operation>(
 											10_000,
-											[{ repeat: filledTo(10_000, [], KNIT), times: 1 }],
+											[
+												{
+													repeat: filledTo(10_000, [], KNIT),
+													times: 1_000_000,
+												},
+											],
 											KNIT,
 										),
 										short: false,
 									},
-									{ repeat: filledTo(10_000, [], EMPTY_ROW), times: 1 },
+									{
+										repeat: filledTo(10_000, [], EMPTY_ROW),
+										times: 1_000_000,
+									},
 								],
 								EMPTY_ROW,
 							),
@@ -353,86 +380,3 @@ export const BOUNDARY_PATTERNS: readonly Pattern[] = [
 	MOST_PATTERN,
 	patternNestedTo(50),
 ];
-
-/**
- * A pattern in two sizes, for evaluating counts: a width of 18 cm in size `s`
- * and 8 in in size `m`, a stockinette gauge of 22 stitches to 4 in, and two
- * formulas. `width-stitches` is the width's stitches at the gauge;
- * `cast-on` rounds that to the nearest multiple of 4 and adds 2.
- */
-export const SIZED_PATTERN: Pattern = {
-	...EMPTY_PATTERN,
-	sizes: [
-		{
-			slug: "s",
-			label: "",
-			measurements: { width: { value: 18, unit: "cm" } },
-		},
-		{
-			slug: "m",
-			label: "",
-			measurements: { width: { value: 8, unit: "in" } },
-		},
-	],
-	gauges: [
-		{
-			slug: "stockinette",
-			label: "",
-			needle: { us: "6" },
-			stitches: 22,
-			width: { value: 4, unit: "in" },
-			rows: 30,
-			height: { value: 4, unit: "in" },
-		},
-	],
-	measurements: [{ slug: "width", label: "" }],
-	formulas: [
-		{
-			slug: "width-stitches",
-			label: "",
-			expression: {
-				divide: [
-					{
-						multiply: [
-							{ measurement: "width" },
-							{ gauge: "stockinette", of: "stitches" },
-						],
-					},
-					{ gauge: "stockinette", of: "width" },
-				],
-			},
-		},
-		{
-			slug: "cast-on",
-			label: "",
-			expression: {
-				add: [
-					{
-						round: { formula: "width-stitches" },
-						to: 4,
-						direction: "nearest",
-					},
-					2,
-				],
-			},
-		},
-	],
-};
-
-/** A piece worked from the right side, with no segments. */
-export const PIECE: Piece = {
-	slug: "swatch",
-	label: "",
-	firstRow: "rs",
-	segments: [],
-};
-
-/** A pattern segment with no rows. */
-export const PATTERN_SEGMENT: Segment = {
-	type: "pattern",
-	slug: "pattern",
-	label: "",
-	rows: [],
-};
-
-export { EMPTY_PATTERN };

@@ -1,7 +1,11 @@
 import Type from "typebox";
 import { STITCHES } from "../stitches.ts";
 import { CLOSED, INSTRUCTION_LIST, SLUG } from "./common.ts";
-import { EXPRESSION, OPERATION_TIMES } from "./expressions.ts";
+import {
+	HELD_STITCHES,
+	OPERATION_TIMES,
+	POSITIVE_COUNT,
+} from "./expressions.ts";
 
 /**
  * An operation: one action in a row, worked in order. Working a stitch is
@@ -74,7 +78,7 @@ export const OPERATION_DEFINITIONS = {
 			/** The stitch holder the stitches are moved to. */
 			hold: Type.Ref("definition"),
 			/** How many stitches are moved, or what stops the moving. */
-			stitches: OPERATION_TIMES,
+			stitches: HELD_STITCHES,
 		},
 		CLOSED,
 	),
@@ -92,7 +96,7 @@ export const OPERATION_DEFINITIONS = {
 			/** The stitch each stitch is picked up with, and its yarn. */
 			with: Type.Ref("workStitch"),
 			/** How many stitches are picked up. */
-			stitches: EXPRESSION,
+			stitches: POSITIVE_COUNT,
 		},
 		CLOSED,
 	),

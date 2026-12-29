@@ -84,17 +84,16 @@ export const MAX_LABEL_LENGTH = 2000;
 export const LABEL = Type.String({ maxLength: MAX_LABEL_LENGTH });
 
 /**
- * The least a positive amount can be: a length, the stitches or rows of a
- * gauge, or the multiple a value is rounded to. A smaller one is no use to
- * a knitter, so is a mistake.
+ * The least a length can be. A shorter one is no use to a knitter, so is a
+ * mistake.
  */
 export const MIN_AMOUNT = 0.01;
 
-/** The most a positive amount can be. */
+/**
+ * The most a positive amount can be: a length, the stitches or rows of a
+ * gauge, or the multiple a value is rounded to.
+ */
 export const MAX_AMOUNT = 100_000;
-
-/** A positive amount, from {@link MIN_AMOUNT} to {@link MAX_AMOUNT}. */
-export const AMOUNT = Type.Number({ minimum: MIN_AMOUNT, maximum: MAX_AMOUNT });
 
 /** The definitions every part of the format uses: a named definition and a length. */
 export const COMMON_DEFINITIONS = {
@@ -109,7 +108,7 @@ export const COMMON_DEFINITIONS = {
 	),
 	length: Type.Object(
 		{
-			value: AMOUNT,
+			value: Type.Number({ minimum: MIN_AMOUNT, maximum: MAX_AMOUNT }),
 			unit: Type.Enum(LENGTH_UNITS),
 		},
 		CLOSED,
