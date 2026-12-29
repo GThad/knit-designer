@@ -8,8 +8,8 @@ import type {
 	Side,
 	WorkStitch,
 } from "../file/model/schema/types.ts";
-import { Needles } from "../resolve/needles.ts";
-import { MOTIONS } from "../resolve/stitches.ts";
+import { Needles } from "../needles/needles.ts";
+import { MOTIONS } from "../needles/stitches.ts";
 import type {
 	ExpandedOperation,
 	ExpandedPiece,
