@@ -10,6 +10,14 @@
  * @packageDocumentation
  */
 
+export { check } from "./check/check.ts";
+export type {
+	CheckedPattern,
+	CheckIssue,
+	CheckResult,
+	CheckRule,
+} from "./check/model/check.ts";
+export { CHECK_RULES } from "./check/model/check.ts";
 export type {
 	Indent,
 	ReadIssue,
