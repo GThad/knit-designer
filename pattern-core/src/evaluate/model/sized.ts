@@ -5,7 +5,7 @@ import type {
 	Row,
 	Segment,
 	Size,
-} from "../../../model/schema/types.ts";
+} from "../../file/model/schema/types.ts";
 
 // A pattern in one size: what evaluating its counts makes of it, and what
 // expanding its repeats starts from.

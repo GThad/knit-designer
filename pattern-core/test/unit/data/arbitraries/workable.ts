@@ -1,4 +1,6 @@
 import { fc } from "@fast-check/vitest";
+import { EDGES } from "../../../../src/file/model/schema/finishing.ts";
+import { SEGMENT_TYPES } from "../../../../src/file/model/schema/rows.ts";
 import {
 	type Evaluated,
 	type Operation,
@@ -8,8 +10,6 @@ import {
 	type SizedPiece,
 	STITCHES,
 } from "../../../../src/index.ts";
-import { EDGES } from "../../../../src/model/schema/finishing.ts";
-import { SEGMENT_TYPES } from "../../../../src/model/schema/rows.ts";
 import {
 	beforeMarker,
 	type Count,

@@ -1,6 +1,6 @@
-// The hand motions stitches are made of. They are how resolve simulates a
-// stitch on the needles, not part of the file format: a pattern names
-// stitches, and resolve looks up their motions.
+// The hand motions stitches are made of. They are how the pipeline simulates
+// a stitch on the needles, not part of the file format: a pattern names
+// stitches, and the steps that work them look up their motions.
 
 /** A face of the fabric as the knitter sees it, or a leg of a loop. */
 type Face = "front" | "back";

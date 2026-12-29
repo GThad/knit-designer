@@ -1,6 +1,6 @@
 import { fc } from "@fast-check/vitest";
+import { MAX_SLUG_LENGTH } from "../../../../src/file/model/schema/common.ts";
 import type { Pattern } from "../../../../src/index.ts";
-import { MAX_SLUG_LENGTH } from "../../../../src/model/schema/common.ts";
 import { isObject, type JsonValue } from "./json.ts";
 import {
 	isRecordAt,

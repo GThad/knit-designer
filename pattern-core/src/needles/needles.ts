@@ -1,4 +1,4 @@
-import type { Side } from "../model/schema/types.ts";
+import type { Side } from "../file/model/schema/types.ts";
 import type { Motion } from "./model/motions.ts";
 import type {
 	Movement,

@@ -1,6 +1,6 @@
 import { fc } from "@fast-check/vitest";
+import { LENGTH_UNITS } from "../../../../src/file/model/schema/common.ts";
 import type { Expression, Length, Pattern } from "../../../../src/index.ts";
-import { LENGTH_UNITS } from "../../../../src/model/schema/common.ts";
 import {
 	checked,
 	L_PATTERNS_IN_A_SIZE,

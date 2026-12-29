@@ -1,4 +1,4 @@
-import type { Pattern } from "../model/schema/types.ts";
+import type { Pattern } from "../file/model/schema/types.ts";
 import type { CheckedPattern, CheckResult } from "./model/check.ts";
 import { hasBrokenReference } from "./references.ts";
 import { hasDuplicateSlug } from "./slugs.ts";

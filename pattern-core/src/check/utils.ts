@@ -1,4 +1,4 @@
-import type { Operation, RowEntry } from "../model/schema/types.ts";
+import type { Operation, RowEntry } from "../file/model/schema/types.ts";
 
 // Walking a piece's rows, for the checks that look at what is in them.
 

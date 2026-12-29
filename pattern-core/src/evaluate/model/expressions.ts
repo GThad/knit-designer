@@ -3,7 +3,7 @@ import type {
 	Divide,
 	Multiply,
 	Subtract,
-} from "../../../model/schema/types.ts";
+} from "../../file/model/schema/types.ts";
 
 // The types evaluating expressions works with.
 

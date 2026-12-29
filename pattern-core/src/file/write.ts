@@ -1,6 +1,6 @@
-import { PATTERN_SCHEMA } from "../model/schema/pattern.ts";
-import type { Pattern } from "../model/schema/types.ts";
 import type { SchemaNode, WriteOptions } from "./model/file.ts";
+import { PATTERN_SCHEMA } from "./model/schema/pattern.ts";
+import type { Pattern } from "./model/schema/types.ts";
 import { ANYTHING, dereference, isObject, itemSchema } from "./utils.ts";
 
 const DEFAULT_INDENT = 2;

@@ -151,7 +151,7 @@ describe("the repository's CODEOWNERS", () => {
 				"knit-designer-desktop/src/shared/ipc.ts",
 				"knit-designer-desktop/test/unit/ipc.test.ts",
 				"pattern-core/src/file/read.ts",
-				"pattern-core/src/model/schema/pattern.ts",
+				"pattern-core/src/file/model/schema/pattern.ts",
 				"pattern-core/test/unit/file/read.test.ts",
 				"pattern-core/test/unit/data/example-files/stockinette.json",
 				"pattern-core/src/.hidden-helper.ts",

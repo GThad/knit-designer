@@ -1,5 +1,29 @@
 import { fc } from "@fast-check/vitest";
 import {
+	LENGTH_UNITS,
+	MAX_AMOUNT,
+	MAX_LABEL_LENGTH,
+	MAX_SLUG_LENGTH,
+	MIN_AMOUNT,
+	SIDES,
+	SLUG_REGEX,
+} from "../../../../src/file/model/schema/common.ts";
+import {
+	GAUGE_QUANTITIES,
+	MAX_EXPRESSION_NUMBER,
+	ROUNDING_DIRECTIONS,
+} from "../../../../src/file/model/schema/expressions.ts";
+import {
+	EDGES,
+	MAX_SEAM_INSET,
+} from "../../../../src/file/model/schema/finishing.ts";
+import {
+	MAX_DESCRIPTION_LENGTH,
+	METRIC_NEEDLE_SIZES,
+	US_NEEDLE_SIZES,
+} from "../../../../src/file/model/schema/pattern.ts";
+import { SEGMENT_TYPES } from "../../../../src/file/model/schema/rows.ts";
+import {
 	INDENTS as ALLOWED_INDENTS,
 	type Count,
 	type Expression,
@@ -14,30 +38,6 @@ import {
 	SEAM_METHODS,
 	STITCHES,
 } from "../../../../src/index.ts";
-import {
-	LENGTH_UNITS,
-	MAX_AMOUNT,
-	MAX_LABEL_LENGTH,
-	MAX_SLUG_LENGTH,
-	MIN_AMOUNT,
-	SIDES,
-	SLUG_REGEX,
-} from "../../../../src/model/schema/common.ts";
-import {
-	GAUGE_QUANTITIES,
-	MAX_EXPRESSION_NUMBER,
-	ROUNDING_DIRECTIONS,
-} from "../../../../src/model/schema/expressions.ts";
-import {
-	EDGES,
-	MAX_SEAM_INSET,
-} from "../../../../src/model/schema/finishing.ts";
-import {
-	MAX_DESCRIPTION_LENGTH,
-	METRIC_NEEDLE_SIZES,
-	US_NEEDLE_SIZES,
-} from "../../../../src/model/schema/pattern.ts";
-import { SEGMENT_TYPES } from "../../../../src/model/schema/rows.ts";
 import { JSON_VALUES } from "./json.ts";
 import {
 	type Labelled,

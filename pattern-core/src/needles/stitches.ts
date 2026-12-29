@@ -1,4 +1,4 @@
-import type { Stitch } from "../model/stitches.ts";
+import type { Stitch } from "../file/model/stitches.ts";
 import type { Motion } from "./model/motions.ts";
 
 const SLIP_KNITWISE: Motion = { do: "slip", as: "knitwise", yarnHeld: null };
