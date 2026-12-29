@@ -3,10 +3,7 @@ import {
 	type Formula,
 	type Operation,
 	type Pattern,
-	type Piece,
 	type RowEntry,
-	type Segment,
-	type WorkStitch,
 } from "../../../src/index.ts";
 
 // Fixed values: hardcoded parts of a pattern that tests build givens from,
@@ -354,89 +351,3 @@ export const BOUNDARY_PATTERNS: readonly Pattern[] = [
 	MOST_PATTERN,
 	patternNestedTo(50),
 ];
-
-/**
- * A pattern in two sizes, for evaluating counts: a width of 18 cm in size `s`
- * and 8 in in size `m`, a stockinette gauge of 22 stitches to 4 in, and two
- * formulas. `width-stitches` is the width's stitches at the gauge;
- * `cast-on` rounds that to the nearest multiple of 4 and adds 2.
- */
-export const SIZED_PATTERN: Pattern = {
-	...EMPTY_PATTERN,
-	sizes: [
-		{
-			slug: "s",
-			label: "",
-			measurements: { width: { value: 18, unit: "cm" } },
-		},
-		{
-			slug: "m",
-			label: "",
-			measurements: { width: { value: 8, unit: "in" } },
-		},
-	],
-	gauges: [
-		{
-			slug: "stockinette",
-			label: "",
-			needle: { us: "6" },
-			stitches: 22,
-			width: { value: 4, unit: "in" },
-			rows: 30,
-			height: { value: 4, unit: "in" },
-		},
-	],
-	measurements: [{ slug: "width", label: "" }],
-	formulas: [
-		{
-			slug: "width-stitches",
-			label: "",
-			expression: {
-				divide: [
-					{
-						multiply: [
-							{ measurement: "width" },
-							{ gauge: "stockinette", of: "stitches" },
-						],
-					},
-					{ gauge: "stockinette", of: "width" },
-				],
-			},
-		},
-		{
-			slug: "cast-on",
-			label: "",
-			expression: {
-				add: [
-					{
-						round: { formula: "width-stitches" },
-						to: 4,
-						direction: "nearest",
-					},
-					2,
-				],
-			},
-		},
-	],
-};
-
-/** A knit stitch in the main color. */
-export const K: WorkStitch = { stitch: "k", yarn: "mc" };
-
-/** A piece worked from the right side, with no segments. */
-export const PIECE: Piece = {
-	slug: "swatch",
-	label: "",
-	firstRow: "rs",
-	segments: [],
-};
-
-/** A pattern segment with no rows. */
-export const PATTERN_SEGMENT: Segment = {
-	type: "pattern",
-	slug: "pattern",
-	label: "",
-	rows: [],
-};
-
-export { EMPTY_PATTERN };

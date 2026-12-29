@@ -244,87 +244,126 @@ const L_WORK_STITCHES = lObjectOf({
 	yarn: L_SLUGS,
 });
 
-// letrec types its arbitraries only for a type with an index signature.
-const { expression: L_EXPRESSIONS, rowEntry: L_ROW_ENTRIES } = fc.letrec<
-	Recursive & Record<string, unknown>
->((tie) => ({
-	expression: labelled(
-		fc.oneof(
-			RECURSIVE_ONEOF_CONSTRAINTS,
-			NUMBERS,
-			fc.record({ perSize: lRecordOf(tie("expression")) }),
-			fc.record({ formula: L_SLUGS }),
-			fc.record({ measurement: L_SLUGS }),
-			fc.record({ gauge: L_SLUGS, of: lChoiceOf(GAUGE_QUANTITIES) }),
-			fc.record({ add: lPairOf(tie("expression")) }),
-			fc.record({ subtract: lPairOf(tie("expression")) }),
-			fc.record({ multiply: lPairOf(tie("expression")) }),
-			fc.record({ divide: lPairOf(tie("expression")) }),
-			fc.record({
-				round: tie("expression"),
-				to: L_AMOUNTS,
-				direction: lChoiceOf(ROUNDING_DIRECTIONS),
-			}),
+/** The `tie` of the recursive arbitraries' letrec, which refers to one of them by name. */
+type Tie = fc.LetrecTypedTie<Recursive & Record<string, unknown>>;
+
+/**
+ * The recursive arbitraries, the instructions of a piece's rows, with the
+ * expressions in them from `lExpressionsFrom`.
+ *
+ * @param lExpressionsFrom - Makes the labelled expressions, from `tie` for
+ * expressions that contain expressions.
+ * @returns The recursive arbitraries, by name.
+ */
+function lInstructionsWith(
+	lExpressionsFrom: (tie: Tie) => fc.Arbitrary<Labelled<Expression>>,
+) {
+	// letrec types its arbitraries only for a type with an index signature.
+	return fc.letrec<Recursive & Record<string, unknown>>((tie) => ({
+		expression: lExpressionsFrom(tie),
+		// Times, a repeat's or a hold's, contain no times of their own, only
+		// expressions, whose union limits the depth, so the times' variants are
+		// equally likely at any depth. The same goes for a row repeat's times.
+		operationTimes: labelled(
+			fc.oneof(
+				tie("expression"),
+				fc.record({ untilRemaining: tie("expression") }),
+				fc.record({ untilMarker: L_SLUGS, before: tie("expression") }),
+			),
+			"times",
 		),
-		"expression",
-	),
-	// Times, a repeat's or a hold's, contain no times of their own, only
-	// expressions, whose union limits the depth, so the times' variants are
-	// equally likely at any depth. The same goes for a row repeat's times.
-	operationTimes: labelled(
-		fc.oneof(
-			tie("expression"),
-			fc.record({ untilRemaining: tie("expression") }),
-			fc.record({ untilMarker: L_SLUGS, before: tie("expression") }),
+		operation: labelled(
+			fc.oneof(
+				RECURSIVE_ONEOF_CONSTRAINTS,
+				L_WORK_STITCHES,
+				fc.record({
+					repeat: lRecursiveInstructionListOf(tie("operation")),
+					times: tie("operationTimes"),
+				}),
+				fc.record({ pm: L_DEFINITIONS }),
+				fc.record({ sm: L_SLUGS }),
+				fc.record({ rm: L_SLUGS }),
+				fc.record({ clip: L_DEFINITIONS }),
+				fc.record({ hold: L_DEFINITIONS, stitches: tie("operationTimes") }),
+				fc.record({ resume: L_SLUGS }),
+				fc.record({
+					pickUp: L_EDGE_STRETCHES,
+					with: L_WORK_STITCHES,
+					stitches: tie("expression"),
+				}),
+				fc.record({ catch: L_SLUGS }),
+			),
+			"operation",
 		),
-		"times",
-	),
-	operation: labelled(
-		fc.oneof(
-			RECURSIVE_ONEOF_CONSTRAINTS,
-			L_WORK_STITCHES,
-			fc.record({
-				repeat: lRecursiveInstructionListOf(tie("operation")),
-				times: tie("operationTimes"),
-			}),
-			fc.record({ pm: L_DEFINITIONS }),
-			fc.record({ sm: L_SLUGS }),
-			fc.record({ rm: L_SLUGS }),
-			fc.record({ clip: L_DEFINITIONS }),
-			fc.record({ hold: L_DEFINITIONS, stitches: tie("operationTimes") }),
-			fc.record({ resume: L_SLUGS }),
-			fc.record({
-				pickUp: L_EDGE_STRETCHES,
-				with: L_WORK_STITCHES,
-				stitches: tie("expression"),
-			}),
-			fc.record({ catch: L_SLUGS }),
+		rowEntry: labelled(
+			fc.oneof(
+				RECURSIVE_ONEOF_CONSTRAINTS,
+				fc.record({
+					operations: lRecursiveInstructionListOf(tie("operation")),
+					short: L_FLAGS,
+				}),
+				fc.record({
+					repeat: lRecursiveInstructionListOf(tie("rowEntry")),
+					times: tie("rowTimes"),
+				}),
+				fc.record({ cut: L_SLUGS }),
+			),
+			"row-entry",
 		),
-		"operation",
-	),
-	rowEntry: labelled(
-		fc.oneof(
-			RECURSIVE_ONEOF_CONSTRAINTS,
-			fc.record({
-				operations: lRecursiveInstructionListOf(tie("operation")),
-				short: L_FLAGS,
-			}),
-			fc.record({
-				repeat: lRecursiveInstructionListOf(tie("rowEntry")),
-				times: tie("rowTimes"),
-			}),
-			fc.record({ cut: L_SLUGS }),
+		rowTimes: labelled(
+			fc.oneof(
+				tie("expression"),
+				fc.record({ untilStitches: tie("expression") }),
+			),
+			"times",
 		),
-		"row-entry",
-	),
-	rowTimes: labelled(
-		fc.oneof(
-			tie("expression"),
-			fc.record({ untilStitches: tie("expression") }),
+	}));
+}
+
+const { expression: L_EXPRESSIONS, rowEntry: L_ROW_ENTRIES } =
+	lInstructionsWith((tie) =>
+		labelled(
+			fc.oneof(
+				RECURSIVE_ONEOF_CONSTRAINTS,
+				NUMBERS,
+				fc.record({ perSize: lRecordOf(tie("expression")) }),
+				fc.record({ formula: L_SLUGS }),
+				fc.record({ measurement: L_SLUGS }),
+				fc.record({ gauge: L_SLUGS, of: lChoiceOf(GAUGE_QUANTITIES) }),
+				fc.record({ add: lPairOf(tie("expression")) }),
+				fc.record({ subtract: lPairOf(tie("expression")) }),
+				fc.record({ multiply: lPairOf(tie("expression")) }),
+				fc.record({ divide: lPairOf(tie("expression")) }),
+				fc.record({
+					round: tie("expression"),
+					to: L_AMOUNTS,
+					direction: lChoiceOf(ROUNDING_DIRECTIONS),
+				}),
+			),
+			"expression",
 		),
-		"times",
-	),
-}));
+	);
+
+/** A pattern's pieces, their rows' entries from `lRowEntries`. */
+function lPiecesOf(
+	lRowEntries: fc.Arbitrary<Labelled<RowEntry>>,
+): fc.Arbitrary<Labelled<Pattern["pieces"]>> {
+	return lListOf(
+		lObjectOf({
+			slug: L_SLUGS,
+			label: L_LABELS,
+			firstRow: lChoiceOf(SIDES),
+			segments: lListOf(
+				lObjectOf({
+					type: lChoiceOf(SEGMENT_TYPES),
+					slug: L_SLUGS,
+					label: L_LABELS,
+					rows: lInstructionListOf(lRowEntries),
+				}),
+			),
+		}),
+	);
+}
 
 /**
  * Any pattern the format allows, with its values labelled, and where in it
@@ -362,21 +401,7 @@ export const L_PATTERNS: fc.Arbitrary<LabelledPattern> = fc
 		yarns: lListOf(
 			lObjectOf({ slug: L_SLUGS, label: L_LABELS, color: L_LABELS }),
 		),
-		pieces: lListOf(
-			lObjectOf({
-				slug: L_SLUGS,
-				label: L_LABELS,
-				firstRow: lChoiceOf(SIDES),
-				segments: lListOf(
-					lObjectOf({
-						type: lChoiceOf(SEGMENT_TYPES),
-						slug: L_SLUGS,
-						label: L_LABELS,
-						rows: lInstructionListOf(L_ROW_ENTRIES),
-					}),
-				),
-			}),
-		),
+		pieces: lPiecesOf(L_ROW_ENTRIES),
 		finishing: lListOf(
 			lObjectOf({
 				seam: lPairOf(L_EDGE_STRETCHES),
@@ -403,4 +428,4 @@ export const INDENTS: fc.Arbitrary<Indent> = fc.constantFrom(
 	...ALLOWED_INDENTS,
 );
 
-export { NUMBERS };
+export { AMOUNTS, LABELS, lInstructionsWith, lPiecesOf, NUMBERS, SLUGS };
