@@ -7,6 +7,7 @@ import {
 	LENGTHS,
 	type SizedGiven,
 	slugsOutside,
+	withEachSize,
 } from "./expressions.ts";
 import { slugsIn } from "./slugs.ts";
 
@@ -81,7 +82,7 @@ function withMeasurement(
 ): Pattern {
 	return {
 		...pattern,
-		sizes: pattern.sizes.map((entry) => {
+		sizes: withEachSize(pattern.sizes, (entry) => {
 			if (entry.slug === size) {
 				return {
 					...entry,
@@ -103,27 +104,26 @@ function withMeasurement(
  * length in its other sizes.
  */
 const PATTERNS_WITH_A_LENGTH_IN_TWO_UNITS: fc.Arbitrary<LengthInTwoUnits> =
-	L_PATTERNS_IN_A_SIZE.filter(
-		(given) => given.size !== undefined && lengthsIn(given).length > 0,
-	).chain((given) =>
-		fc
-			.record({
-				reference: fc.constantFrom(...lengthsIn(given)),
-				slug: slugsOutside([...slugsIn(given.pattern)]),
-				otherSizes: LENGTHS,
-			})
-			.chain(({ reference, slug, otherSizes }) =>
-				inAnotherUnit(reference.length).map((sameLength) => ({
-					given: {
-						...given,
-						pattern: checked(
-							withMeasurement(given, slug, sameLength, otherSizes),
-						),
-					},
-					length: reference.expression,
-					sameLength: { measurement: slug },
-				})),
-			),
+	L_PATTERNS_IN_A_SIZE.filter((given) => lengthsIn(given).length > 0).chain(
+		(given) =>
+			fc
+				.record({
+					reference: fc.constantFrom(...lengthsIn(given)),
+					slug: slugsOutside([...slugsIn(given.pattern)]),
+					otherSizes: LENGTHS,
+				})
+				.chain(({ reference, slug, otherSizes }) =>
+					inAnotherUnit(reference.length).map((sameLength) => ({
+						given: {
+							...given,
+							pattern: checked(
+								withMeasurement(given, slug, sameLength, otherSizes),
+							),
+						},
+						length: reference.expression,
+						sameLength: { measurement: slug },
+					})),
+				),
 	);
 
 /** A pattern in one of its sizes, and a reference to a length it has. */

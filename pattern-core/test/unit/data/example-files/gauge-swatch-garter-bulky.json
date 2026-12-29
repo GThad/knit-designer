@@ -3,7 +3,13 @@
   "slug": "gauge-swatch-garter-bulky",
   "label": "Garter gauge swatch in bulky yarn",
   "description": "A 15 cm square of garter stitch, to measure gauge in bulky yarn. Cast on 21 stitches, knit every row for 42 rows (21 ridges), then bind off.",
-  "sizes": [],
+  "sizes": [
+    {
+      "slug": "one-size",
+      "label": "One size",
+      "measurements": {}
+    }
+  ],
   "gauges": [
     {
       "slug": "garter",

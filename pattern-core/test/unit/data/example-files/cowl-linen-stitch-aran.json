@@ -3,7 +3,13 @@
   "slug": "cowl-linen-stitch-aran",
   "label": "Linen stitch cowl in aran yarn",
   "description": "A linen stitch cowl in aran yarn, about 24 in around and 10 in tall. Worked flat as a rectangle, with one stockinette stitch at each edge for seaming, then the side edges are joined with mattress stitch into a tube.",
-  "sizes": [],
+  "sizes": [
+    {
+      "slug": "one-size",
+      "label": "One size",
+      "measurements": {}
+    }
+  ],
   "gauges": [
     {
       "slug": "linen",

@@ -7,6 +7,7 @@ import {
 	type Gauge,
 	type Length,
 	type Pattern,
+	type Size,
 } from "../../../../src/index.ts";
 import {
 	type LabelledPattern,
@@ -38,8 +39,8 @@ import { slugsIn, withUniqueSlugs } from "./slugs.ts";
 // Every reference in their expressions resolves: to one of the pattern's
 // sizes, measurements, gauges or formulas, and each size gives every
 // measurement. A formula refers only to formulas made before it, so none
-// refers back to itself, though the pattern lists them in any order. A
-// pattern without sizes has no measurements. They aren't realistic:
+// refers back to itself, though the pattern lists them in any order. Each
+// has at least one size, as every pattern does. They aren't realistic:
 // counts and lengths mix freely, and numbers are anything the format allows,
 // so they reach every kind of expression evaluating has, at any depth, and
 // an expression can come to a quantity no count can be. The counts in their
@@ -59,8 +60,8 @@ interface References {
 /** A pattern, with its counts labelled, and one of its sizes. */
 interface SizedGiven extends LabelledPattern {
 	readonly pattern: CheckedPattern;
-	/** One of the pattern's size slugs, or `undefined` if it has none. */
-	readonly size: string | undefined;
+	/** One of the pattern's size slugs. */
+	readonly size: string;
 }
 
 /**
@@ -91,32 +92,26 @@ const GAUGES = L_GAUGES.map((gauge) => withoutLabels<Gauge>(gauge));
 
 /**
  * Slugs for a pattern's expressions to refer to, none the same, as a
- * pattern's definitions' slugs can't be. A pattern without sizes has no
- * measurements, since only a size defines them.
+ * pattern's definitions' slugs can't be, with at least one size.
  */
 const REFERENCES: fc.Arbitrary<References> = fc
-	.uniqueArray(SLUGS, { maxLength: 11 })
+	.uniqueArray(SLUGS, { minLength: 1, maxLength: 11 })
 	.chain((slugs) =>
 		fc
 			.tuple(
-				fc.nat({ max: Math.min(3, slugs.length) }),
+				fc.integer({ min: 1, max: Math.min(3, slugs.length) }),
 				fc.nat({ max: 3 }),
 				fc.nat({ max: 2 }),
 			)
 			.map(([sizes, measurements, gauges]) => {
-				const sizeSlugs = slugs.slice(0, sizes);
-				let measurementCount = 0;
-				if (sizes > 0) {
-					measurementCount = measurements;
-				}
 				const rest = slugs.slice(sizes);
 				return {
-					sizes: sizeSlugs,
-					measurements: rest.slice(0, measurementCount),
-					gauges: rest.slice(measurementCount, measurementCount + gauges),
+					sizes: slugs.slice(0, sizes),
+					measurements: rest.slice(0, measurements),
+					gauges: rest.slice(measurements, measurements + gauges),
 					formulas: rest.slice(
-						measurementCount + gauges,
-						measurementCount + gauges + 3,
+						measurements + gauges,
+						measurements + gauges + 3,
 					),
 				};
 			}),
@@ -134,6 +129,21 @@ function checked(pattern: Pattern): CheckedPattern {
 		);
 	}
 	return result.pattern;
+}
+
+/**
+ * A pattern's sizes, each changed by `change`, which is given its index too:
+ * as many as before, so still at least one.
+ */
+function withEachSize(
+	sizes: Pattern["sizes"],
+	change: (size: Size, index: number) => Size,
+): Pattern["sizes"] {
+	const [first, ...rest] = sizes;
+	return [
+		change(first, 0),
+		...rest.map((size, index) => change(size, index + 1)),
+	];
 }
 
 /**
@@ -177,18 +187,14 @@ function expressionsOver({
 	return fc.letrec<{ expression: Expression } & Record<string, unknown>>(
 		(tie) => {
 			const pairs = fc.tuple(tie("expression"), tie("expression"));
-			const branches: fc.Arbitrary<Expression>[] = [];
-			if (sizes.length > 0) {
-				const perSize = fc.record(
-					Object.fromEntries(sizes.map((size) => [size, tie("expression")])),
-				);
-				branches.push(fc.record({ perSize }));
-			}
+			const perSize = fc.record(
+				Object.fromEntries(sizes.map((size) => [size, tie("expression")])),
+			);
 			return {
 				expression: fc.oneof(
 					EXPRESSION_ONEOF_CONSTRAINTS,
 					fc.oneof(...leaves),
-					...branches,
+					fc.record({ perSize }),
 					fc.record({ add: pairs }),
 					fc.record({ subtract: pairs }),
 					fc.record({ multiply: pairs }),
@@ -215,26 +221,19 @@ function countsOver(
 ): fc.Arbitrary<Count> {
 	// letrec types its arbitraries only for a type with an index signature.
 	return fc.letrec<{ count: Count } & Record<string, unknown>>((tie) => {
-		const branches: fc.Arbitrary<Count>[] = [
-			fc.record({
-				round: tie("count"),
-				to: fc.constant(1),
-				direction: DIRECTIONS,
-			}),
-		];
-		if (references.sizes.length > 0) {
-			const perSize = fc.record(
-				Object.fromEntries(
-					references.sizes.map((size) => [size, tie("count")]),
-				),
-			);
-			branches.push(fc.record({ perSize }));
-		}
+		const perSize = fc.record(
+			Object.fromEntries(references.sizes.map((size) => [size, tie("count")])),
+		);
 		return {
 			count: fc.oneof(
 				COUNT_ONEOF_CONSTRAINTS,
 				wholeNumbersFrom(least),
-				...branches,
+				fc.record({
+					round: tie("count"),
+					to: fc.constant(1),
+					direction: DIRECTIONS,
+				}),
+				fc.record({ perSize }),
 			),
 		};
 	}).count;
@@ -308,14 +307,6 @@ function expressionsIn(pattern: Pattern): fc.Arbitrary<Expression> {
 	});
 }
 
-/** One of the sizes, or `undefined` if there are none. */
-function sizeOf({ sizes }: References): fc.Arbitrary<string | undefined> {
-	if (sizes.length === 0) {
-		return fc.constant(undefined);
-	}
-	return fc.constantFrom(...sizes);
-}
-
 /**
  * `perSize` expressions with an entry for each of a pattern's sizes, each an
  * expression its references resolve in.
@@ -366,7 +357,7 @@ function lPatternsWithCounts(counts: CountsOver): fc.Arbitrary<SizedGiven> {
 				fc
 					.record({
 						definitions: definitionsOf(references),
-						size: sizeOf(references),
+						size: fc.constantFrom(...references.sizes),
 						pieces: lPiecesOf(
 							lInstructionsWith({
 								expression: () =>
@@ -410,9 +401,7 @@ const PATTERNS_WITH_TWO_EXPRESSIONS = L_PATTERNS_IN_A_SIZE.chain((given) =>
 );
 
 /** A pattern in one of its sizes, and a `perSize` with an entry for each size. */
-const PATTERNS_WITH_A_PER_SIZE = L_PATTERNS_IN_A_SIZE.filter(
-	({ size }) => size !== undefined,
-).chain((given) =>
+const PATTERNS_WITH_A_PER_SIZE = L_PATTERNS_IN_A_SIZE.chain((given) =>
 	fc.record({
 		given: fc.constant(given),
 		expression: perSizesIn(given.pattern),
@@ -483,4 +472,5 @@ export {
 	PATTERNS_WITH_AN_UNDEFINED_SLUG,
 	PATTERNS_WITH_TWO_EXPRESSIONS,
 	slugsOutside,
+	withEachSize,
 };

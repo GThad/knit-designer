@@ -3,7 +3,13 @@
   "slug": "scarf-mosaic-fingering",
   "label": "Garter mosaic scarf in fingering yarn",
   "description": "A garter-based mosaic scarf in fingering yarn, about 6 in wide and 64 in long. Each color works two rows while the other's stitches are slipped, making offset bricks. Both yarns are carried up the edge. Over a multiple of 4 plus 3 stitches, with 4 rows of garter in the main color at each end.",
-  "sizes": [],
+  "sizes": [
+    {
+      "slug": "one-size",
+      "label": "One size",
+      "measurements": {}
+    }
+  ],
   "gauges": [
     {
       "slug": "mosaic",

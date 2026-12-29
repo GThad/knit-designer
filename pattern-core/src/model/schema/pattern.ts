@@ -150,7 +150,8 @@ const DEFINITIONS = {
 			slug: SLUG,
 			label: LABEL,
 			description: Type.String({ maxLength: MAX_DESCRIPTION_LENGTH }),
-			sizes: Type.Array(Type.Ref("size"), LIST),
+			// At least one: a pattern made in one size has that one size.
+			sizes: Type.Array(Type.Ref("size"), { ...LIST, minItems: 1 }),
 			gauges: Type.Array(Type.Ref("gauge"), LIST),
 			measurements: Type.Array(Type.Ref("definition"), LIST),
 			formulas: Type.Array(Type.Ref("formula"), LIST),

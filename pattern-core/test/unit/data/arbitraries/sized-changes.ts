@@ -12,6 +12,7 @@ import {
 	LENGTHS,
 	type SizedGiven,
 	slugsOutside,
+	withEachSize,
 } from "./expressions.ts";
 import { isObject, type JsonValue } from "./json.ts";
 import { type Kind, type Node, nodesOf } from "./labels.ts";
@@ -27,8 +28,8 @@ import { modifiedAt, replacingBy, valueAt } from "./modifiers.ts";
 /** A pattern, which check need not pass, in one of its sizes. */
 interface UncheckedGiven {
 	readonly pattern: Pattern;
-	/** One of the pattern's size slugs, or `undefined` if it has none. */
-	readonly size: string | undefined;
+	/** One of the pattern's size slugs. */
+	readonly size: string;
 }
 
 /**
@@ -64,7 +65,7 @@ const PATTERNS_WITH_A_MEASUREMENT_THEY_DONT_DEFINE: fc.Arbitrary<{
 			...given,
 			pattern: {
 				...given.pattern,
-				sizes: given.pattern.sizes.map((entry) => ({
+				sizes: withEachSize(given.pattern.sizes, (entry) => ({
 					...entry,
 					measurements: { ...entry.measurements, [slug]: length },
 				})),
@@ -126,21 +127,16 @@ function withUnusedFormula(expression: Expression) {
 		}));
 }
 
-/**
- * A pattern and a size it doesn't have: a slug none of its sizes has, or,
- * for a pattern with sizes, `undefined`.
- */
+/** A pattern and a size it doesn't have: a slug none of its sizes has. */
 const PATTERNS_AND_SIZES_THEY_LACK: fc.Arbitrary<{
 	readonly pattern: CheckedPattern;
-	readonly size: string | undefined;
-}> = L_PATTERNS_IN_A_SIZE.chain((given) => {
-	const others = slugsOutside(given.pattern.sizes.map(({ slug }) => slug));
-	let sizes: fc.Arbitrary<string | undefined> = others;
-	if (given.pattern.sizes.length > 0) {
-		sizes = fc.option(others, { nil: undefined });
-	}
-	return fc.record({ pattern: fc.constant(given.pattern), size: sizes });
-});
+	readonly size: string;
+}> = L_PATTERNS_IN_A_SIZE.chain((given) =>
+	fc.record({
+		pattern: fc.constant(given.pattern),
+		size: slugsOutside(given.pattern.sizes.map(({ slug }) => slug)),
+	}),
+);
 
 /**
  * The values in a pattern's pieces labelled one of `kinds`, and, if `parent`

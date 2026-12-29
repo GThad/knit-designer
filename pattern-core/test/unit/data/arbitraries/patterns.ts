@@ -484,13 +484,14 @@ export const L_PATTERNS: fc.Arbitrary<LabelledPattern> = fc
 		slug: L_SLUGS,
 		label: L_LABELS,
 		description: L_DESCRIPTIONS,
+		// At least one size, as the format requires.
 		sizes: lListOf(
 			lObjectOf({
 				slug: L_SLUGS,
 				label: L_LABELS,
 				measurements: lRecordOf(L_LENGTHS),
 			}),
-		),
+		).filter(({ value }) => value.length > 0),
 		gauges: lListOf(L_GAUGES),
 		measurements: lListOf(L_DEFINITIONS),
 		formulas: lListOf(

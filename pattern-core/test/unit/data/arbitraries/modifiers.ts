@@ -210,14 +210,6 @@ function objectsIn(document: JsonValue): Node[] {
 }
 
 /**
- * Whether a document has a record, which {@link withNonSlugKey} needs: a
- * pattern has one only with sizes or perSize expressions.
- */
-function hasRecords(document: JsonValue): boolean {
-	return nodesIn(document).some((node) => node.record);
-}
-
-/**
  * The document with its objects' keys in any order, except a record's,
  * whose order is data. Moving keys changes no value, so the document keeps
  * its type.
@@ -243,8 +235,8 @@ function withUnknownProperty(document: JsonValue): fc.Arbitrary<Modified> {
 
 /**
  * The document with an entry of any value added to one of its records,
- * under a key that isn't a slug. The document must have a record
- * ({@link hasRecords}).
+ * under a key that isn't a slug. The document must have a record, as every
+ * pattern does: each size's measurements.
  */
 function withNonSlugKey(document: JsonValue): fc.Arbitrary<Modified> {
 	return modifiedAt(
@@ -294,7 +286,6 @@ function valueAt(value: JsonValue, path: Path): JsonValue {
 export type { Modified, Path };
 
 export {
-	hasRecords,
 	isRecordAt,
 	modified,
 	modifiedAt,
