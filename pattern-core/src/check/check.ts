@@ -13,64 +13,55 @@ const TOP_LEVEL_LISTS = [
 	"yarns",
 ] as const;
 
-/**
- * A definition's slug, the set of slugs it must be unique in, and where it
- * is, as a JSON Pointer.
- */
+/** A definition's slug and the set of slugs it must be unique in. */
 interface Definition {
 	readonly slug: string;
 	readonly scope: string;
-	readonly path: string;
 }
 
 /**
- * The ring markers, clips and stitch holders that `operations` place, at
- * `path`, in order, with those in operation repeats where they are.
+ * The ring markers, clips and stitch holders that `operations` place, in
+ * order, with those in operation repeats where they are.
  */
 function placementsIn(
 	operations: readonly Operation[],
-	path: string,
 	scope: string,
 ): Definition[] {
-	return operations.flatMap((operation, index): Definition[] => {
-		const at = `${path}/${index}`;
+	return operations.flatMap((operation): Definition[] => {
 		if ("pm" in operation) {
-			return [{ slug: operation.pm.slug, scope, path: `${at}/pm/slug` }];
+			return [{ slug: operation.pm.slug, scope }];
 		}
 		if ("clip" in operation) {
-			return [{ slug: operation.clip.slug, scope, path: `${at}/clip/slug` }];
+			return [{ slug: operation.clip.slug, scope }];
 		}
 		if ("hold" in operation) {
-			return [{ slug: operation.hold.slug, scope, path: `${at}/hold/slug` }];
+			return [{ slug: operation.hold.slug, scope }];
 		}
 		if ("repeat" in operation) {
-			return placementsIn(operation.repeat, `${at}/repeat`, scope);
+			return placementsIn(operation.repeat, scope);
 		}
 		return [];
 	});
 }
 
-/** The placements in the rows of `entries`, at `path`, in order. */
+/** The placements in the rows of `entries`, in order. */
 function placementsInRows(
 	entries: readonly RowEntry[],
-	path: string,
 	scope: string,
 ): Definition[] {
-	return entries.flatMap((entry, index) => {
-		const at = `${path}/${index}`;
+	return entries.flatMap((entry) => {
 		if ("operations" in entry) {
-			return placementsIn(entry.operations, `${at}/operations`, scope);
+			return placementsIn(entry.operations, scope);
 		}
 		if ("repeat" in entry) {
-			return placementsInRows(entry.repeat, `${at}/repeat`, scope);
+			return placementsInRows(entry.repeat, scope);
 		}
 		return [];
 	});
 }
 
 /**
- * A pattern's definitions that are referred to by slug, in the schema's
- * order of the pattern's properties, whatever order the file has them in.
+ * A pattern's definitions that are referred to by slug.
  *
  * @remarks
  * The pattern, its sizes, gauges, measurements, formulas, yarns and pieces
@@ -81,50 +72,35 @@ function placementsInRows(
  */
 function definitionsIn(pattern: Pattern): Definition[] {
 	return [
-		{ slug: pattern.slug, scope: "pattern", path: "/slug" },
+		{ slug: pattern.slug, scope: "pattern" },
 		...TOP_LEVEL_LISTS.flatMap((list) =>
-			pattern[list].map(({ slug }, index) => ({
-				slug,
-				scope: "pattern",
-				path: `/${list}/${index}/slug`,
-			})),
+			pattern[list].map(({ slug }) => ({ slug, scope: "pattern" })),
 		),
 		...pattern.pieces.flatMap((piece, index) => [
-			{ slug: piece.slug, scope: "pattern", path: `/pieces/${index}/slug` },
-			...piece.segments.flatMap((segment, segmentIndex) => {
-				const at = `/pieces/${index}/segments/${segmentIndex}`;
-				return [
-					{
-						slug: segment.slug,
-						scope: `segments ${index}`,
-						path: `${at}/slug`,
-					},
-					...placementsInRows(
-						segment.rows,
-						`${at}/rows`,
-						`placements ${index}`,
-					),
-				];
-			}),
+			{ slug: piece.slug, scope: "pattern" },
+			...piece.segments.flatMap((segment) => [
+				{ slug: segment.slug, scope: `segments ${index}` },
+				...placementsInRows(segment.rows, `placements ${index}`),
+			]),
 		]),
 	];
 }
 
 /**
- * Where the first slug in `pattern` already taken in its scope is, as a JSON
- * Pointer, or undefined when every slug is its own ({@link definitionsIn}).
+ * Whether a slug in `pattern` is taken twice in its scope
+ * ({@link definitionsIn}).
  */
-function duplicateSlugIn(pattern: Pattern): string | undefined {
+function hasDuplicateSlug(pattern: Pattern): boolean {
 	const taken = new Set<string>();
-	for (const { slug, scope, path } of definitionsIn(pattern)) {
+	for (const { slug, scope } of definitionsIn(pattern)) {
 		// A space can't be in a slug, so the key is a scope's and slug's alone.
 		const key = `${scope} ${slug}`;
 		if (taken.has(key)) {
-			return path;
+			return true;
 		}
 		taken.add(key);
 	}
-	return undefined;
+	return false;
 }
 
 /**
@@ -133,27 +109,28 @@ function duplicateSlugIn(pattern: Pattern): string | undefined {
  * slug has a slug of its own in its scope.
  *
  * @remarks
- * Never throws. A pattern that breaks a rule comes back as one issue, at
- * the first place it breaks one. The pattern, its sizes, gauges,
- * measurements, formulas, yarns and pieces share one scope; each piece's
- * segments have one of their own, and so do the ring markers, clips and
- * stitch holders each piece places. A slug names one use of a marker or
- * holder, so one taken off and placed again needs a new slug.
+ * Never throws. A pattern that breaks any of the rules comes back as one
+ * `format/rules` issue for the whole pattern, which doesn't say where or
+ * which rule, as {@link read} does for a document of the wrong shape. The
+ * pattern, its sizes, gauges, measurements, formulas, yarns and pieces
+ * share one scope; each piece's segments have one of their own, and so do
+ * the ring markers, clips and stitch holders each piece places. A slug
+ * names one use of a marker or holder, so one taken off and placed again
+ * needs a new slug.
  *
  * @param pattern - A pattern, as {@link read} returns it.
  * @returns The pattern, as a {@link CheckedPattern}, or the issue saying
- * which rule it breaks.
+ * that it breaks a rule.
  */
 export function check(pattern: Pattern): CheckResult {
-	const duplicate = duplicateSlugIn(pattern);
-	if (duplicate !== undefined) {
+	if (hasDuplicateSlug(pattern)) {
 		return {
 			ok: false,
 			issues: [
 				{
-					rule: "slugs/duplicate",
-					message: "Another definition already has this slug.",
-					path: duplicate,
+					rule: "format/rules",
+					message: "The pattern breaks a rule of the format.",
+					path: "",
 				},
 			],
 		};

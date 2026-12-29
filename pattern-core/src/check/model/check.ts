@@ -10,9 +10,9 @@ declare const CHECKED: unique symbol;
 
 /** The rules {@link check} checks a pattern by, each named `category/rule`. */
 export const CHECK_RULES = [
-	// Two definitions that must have slugs of their own have the same one, so
-	// a reference to it could mean either.
-	"slugs/duplicate",
+	// The pattern breaks a rule of the format that its shape can't say, such
+	// as two definitions that must have slugs of their own having the same one.
+	"format/rules",
 ] as const;
 
 /** One of the {@link CHECK_RULES}. */
