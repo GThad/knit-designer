@@ -1,19 +1,6 @@
 import { fc } from "@fast-check/vitest";
 import type { Expression, Pattern } from "../../../../src/index.ts";
 import {
-	LENGTH_UNITS,
-	MAX_AMOUNT,
-} from "../../../../src/model/schema/common.ts";
-import {
-	GAUGE_QUANTITIES,
-	MAX_EXPRESSION_NUMBER,
-	ROUNDING_DIRECTIONS,
-} from "../../../../src/model/schema/expressions.ts";
-import {
-	METRIC_NEEDLE_SIZES,
-	US_NEEDLE_SIZES,
-} from "../../../../src/model/schema/pattern.ts";
-import {
 	hasNodes,
 	type LabelledPattern,
 	labelled,
@@ -21,12 +8,18 @@ import {
 } from "./labels.ts";
 import {
 	AMOUNTS,
+	DIRECTIONS,
+	GAUGES,
 	LABELS,
+	LENGTHS,
 	lInstructionsWith,
 	lPiecesOf,
 	NUMBERS,
 	PATTERNS,
+	QUANTITIES,
 	SLUGS,
+	WHOLE_AMOUNTS,
+	WHOLE_NUMBERS,
 } from "./patterns.ts";
 
 // Arbitraries for evaluating: patterns whose expressions can be evaluated, in
@@ -61,30 +54,8 @@ const EXPRESSION_ONEOF_CONSTRAINTS = {
 	maxDepth: 4,
 } as const satisfies fc.OneOfConstraints;
 
-/** Whole numbers an expression can be. */
-const WHOLE_NUMBERS = fc.integer({
-	min: -MAX_EXPRESSION_NUMBER,
-	max: MAX_EXPRESSION_NUMBER,
-});
-
-/** Whole numbers `round` can round to a multiple of. */
-const WHOLE_AMOUNTS = fc.integer({ min: 1, max: MAX_AMOUNT });
-
-/** The directions `round` rounds in. */
-const DIRECTIONS = fc.constantFrom(...ROUNDING_DIRECTIONS);
-
 /** Numbers in an expression: whole ones, and any the format allows. */
 const EXPRESSION_NUMBERS = fc.oneof(WHOLE_NUMBERS, NUMBERS);
-
-const LENGTHS = fc.record({
-	value: AMOUNTS,
-	unit: fc.constantFrom(...LENGTH_UNITS),
-});
-
-const NEEDLES = fc.oneof(
-	fc.record({ us: fc.constantFrom(...US_NEEDLE_SIZES) }),
-	fc.record({ metric: fc.constantFrom(...METRIC_NEEDLE_SIZES) }),
-);
 
 /**
  * Slugs for a pattern's expressions to refer to. A pattern without sizes has
@@ -127,7 +98,7 @@ function expressionsOver({
 		leaves.push(
 			fc.record({
 				gauge: fc.constantFrom(...gauges),
-				of: fc.constantFrom(...GAUGE_QUANTITIES),
+				of: QUANTITIES,
 			}),
 		);
 	}
@@ -186,15 +157,7 @@ function definitionsOf(references: References) {
 		),
 		gauges: fc.tuple(
 			...references.gauges.map((slug) =>
-				fc.record({
-					slug: fc.constant(slug),
-					label: LABELS,
-					needle: NEEDLES,
-					stitches: AMOUNTS,
-					width: LENGTHS,
-					rows: AMOUNTS,
-					height: LENGTHS,
-				}),
+				GAUGES.map((gauge) => ({ ...gauge, slug })),
 			),
 		),
 		measurements: fc.tuple(
@@ -368,6 +331,4 @@ export {
 	PATTERNS_WITH_A_PER_SIZE,
 	PATTERNS_WITH_AN_UNDEFINED_SLUG,
 	PATTERNS_WITH_TWO_EXPRESSIONS,
-	WHOLE_AMOUNTS,
-	WHOLE_NUMBERS,
 };

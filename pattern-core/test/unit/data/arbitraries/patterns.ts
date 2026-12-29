@@ -3,7 +3,9 @@ import {
 	INDENTS as ALLOWED_INDENTS,
 	type Expression,
 	FORMAT_VERSION,
+	type Gauge,
 	type Indent,
+	type Length,
 	type Operation,
 	type OperationTimes,
 	type Pattern,
@@ -41,6 +43,7 @@ import {
 	type LabelledPattern,
 	labelled,
 	unwrapped,
+	withoutLabels,
 } from "./labels.ts";
 import { stringsUpTo } from "./strings.ts";
 
@@ -148,8 +151,17 @@ const NUMBERS = fc.double({
 	noNaN: true,
 });
 
+/** Whole numbers an expression can be. */
+const WHOLE_NUMBERS = fc.integer({
+	min: -MAX_EXPRESSION_NUMBER,
+	max: MAX_EXPRESSION_NUMBER,
+});
+
 /** Lengths' values, gauges' stitches and rows, and the multiples `round` rounds to. */
 const AMOUNTS = fc.double({ min: MIN_AMOUNT, max: MAX_AMOUNT, noNaN: true });
+
+/** Whole amounts, such as the whole multiples `round` can round to. */
+const WHOLE_AMOUNTS = fc.integer({ min: 1, max: MAX_AMOUNT });
 
 const L_AMOUNTS = labelled(AMOUNTS, "amount");
 
@@ -225,6 +237,30 @@ const L_NEEDLES = labelled(
 	),
 	"needle",
 );
+
+/** What of a gauge a reference to it is: its stitches, rows, width or height. */
+const QUANTITIES = fc.constantFrom(...GAUGE_QUANTITIES);
+
+const L_QUANTITIES = labelled(QUANTITIES, "choice");
+
+/** The directions `round` rounds in. */
+const DIRECTIONS = fc.constantFrom(...ROUNDING_DIRECTIONS);
+
+const L_DIRECTIONS = labelled(DIRECTIONS, "choice");
+
+const L_GAUGES = lObjectOf({
+	slug: L_SLUGS,
+	label: L_LABELS,
+	needle: L_NEEDLES,
+	stitches: L_AMOUNTS,
+	width: L_LENGTHS,
+	rows: L_AMOUNTS,
+	height: L_LENGTHS,
+});
+
+const LENGTHS = L_LENGTHS.map((length) => withoutLabels<Length>(length));
+
+const GAUGES = L_GAUGES.map((gauge) => withoutLabels<Gauge>(gauge));
 
 /** A stretch's ends: a marker's slug, or null for the edge's start or end. */
 const STRETCH_ENDS = fc.option(SLUGS);
@@ -329,7 +365,7 @@ const { expression: L_EXPRESSIONS, rowEntry: L_ROW_ENTRIES } =
 				fc.record({ perSize: lRecordOf(tie("expression")) }),
 				fc.record({ formula: L_SLUGS }),
 				fc.record({ measurement: L_SLUGS }),
-				fc.record({ gauge: L_SLUGS, of: lChoiceOf(GAUGE_QUANTITIES) }),
+				fc.record({ gauge: L_SLUGS, of: L_QUANTITIES }),
 				fc.record({ add: lPairOf(tie("expression")) }),
 				fc.record({ subtract: lPairOf(tie("expression")) }),
 				fc.record({ multiply: lPairOf(tie("expression")) }),
@@ -337,7 +373,7 @@ const { expression: L_EXPRESSIONS, rowEntry: L_ROW_ENTRIES } =
 				fc.record({
 					round: tie("expression"),
 					to: L_AMOUNTS,
-					direction: lChoiceOf(ROUNDING_DIRECTIONS),
+					direction: L_DIRECTIONS,
 				}),
 			),
 			"expression",
@@ -382,17 +418,7 @@ export const L_PATTERNS: fc.Arbitrary<LabelledPattern> = fc
 				measurements: lRecordOf(L_LENGTHS),
 			}),
 		),
-		gauges: lListOf(
-			lObjectOf({
-				slug: L_SLUGS,
-				label: L_LABELS,
-				needle: L_NEEDLES,
-				stitches: L_AMOUNTS,
-				width: L_LENGTHS,
-				rows: L_AMOUNTS,
-				height: L_LENGTHS,
-			}),
-		),
+		gauges: lListOf(L_GAUGES),
 		measurements: lListOf(L_DEFINITIONS),
 		formulas: lListOf(
 			lObjectOf({ slug: L_SLUGS, label: L_LABELS, expression: L_EXPRESSIONS }),
@@ -428,4 +454,17 @@ export const INDENTS: fc.Arbitrary<Indent> = fc.constantFrom(
 	...ALLOWED_INDENTS,
 );
 
-export { AMOUNTS, LABELS, lInstructionsWith, lPiecesOf, NUMBERS, SLUGS };
+export {
+	AMOUNTS,
+	DIRECTIONS,
+	GAUGES,
+	LABELS,
+	LENGTHS,
+	lInstructionsWith,
+	lPiecesOf,
+	NUMBERS,
+	QUANTITIES,
+	SLUGS,
+	WHOLE_AMOUNTS,
+	WHOLE_NUMBERS,
+};

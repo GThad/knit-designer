@@ -12,9 +12,11 @@ import {
 	PATTERNS_WITH_A_PER_SIZE,
 	PATTERNS_WITH_AN_UNDEFINED_SLUG,
 	PATTERNS_WITH_TWO_EXPRESSIONS,
+} from "../../data/arbitraries/expressions.ts";
+import {
 	WHOLE_AMOUNTS,
 	WHOLE_NUMBERS,
-} from "../../data/arbitraries/expressions.ts";
+} from "../../data/arbitraries/patterns.ts";
 
 /** Millimetres in each unit: 1 in is 25.4 mm by definition. */
 const MILLIMETRES: Readonly<Record<Length["unit"], number>> = {

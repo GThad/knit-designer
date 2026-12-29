@@ -138,6 +138,18 @@ function unwrapped(labelledValue: Labelled<Pattern>): LabelledPattern {
 	return { pattern: value as Pattern, nodes };
 }
 
+/**
+ * A value from labelled arbitraries, with its labels taken out, for
+ * arbitraries of the same values without labels.
+ *
+ * @param labelledValue - A value of an arbitrary built with {@link labelled}.
+ * @returns The value.
+ */
+function withoutLabels<Value>(labelledValue: Labelled<Value>): Value {
+	// Taking the labels out of a Labelled<Value> leaves a Value.
+	return unwrap(labelledValue as Labelled<JsonValue>, [], []) as Value;
+}
+
 /** A pattern's nodes of a kind. */
 function nodesOf(kind: Kind, { nodes }: LabelledPattern): Node[] {
 	return nodes.filter((node) => node.kind === kind);
@@ -155,4 +167,4 @@ function hasNodes(kind: Kind) {
 }
 
 export type { Kind, Labelled, LabelledPattern };
-export { hasNodes, KINDS, labelled, nodesOf, unwrapped };
+export { hasNodes, KINDS, labelled, nodesOf, unwrapped, withoutLabels };
