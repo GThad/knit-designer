@@ -166,8 +166,6 @@ export function createNeedles<Loop>(): Needles<Loop> {
  */
 export function countWorkable<Loop>(needle: Stack<NeedleItem<Loop>>): number {
 	let count = 0;
-	// A loop over the nodes, not itemsOf: counting runs on every pass of a
-	// repeat, and a generator is several times slower.
 	for (let node = needle; node !== undefined; node = node.rest) {
 		count += Number(isWorkable(node.top));
 	}

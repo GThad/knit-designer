@@ -40,15 +40,12 @@ import type {
 // it works. Each step takes the expansion so far and returns a new one.
 
 /** The rules expanding checks, and what each reports. */
-const MESSAGES: Readonly<
-	Record<
-		Extract<
-			ResolveRule,
-			`needles/${string}` | `repeats/${string}` | `markers/${string}`
-		>,
-		string
-	>
-> = {
+const MESSAGES: {
+	readonly [Rule in Extract<
+		ResolveRule,
+		`needles/${string}` | `repeats/${string}` | `markers/${string}`
+	>]: string;
+} = {
 	"needles/too-few-stitches":
 		"A stitch works more stitches than the left needle has before its next marker.",
 	"repeats/never-stops":
@@ -60,7 +57,7 @@ const MESSAGES: Readonly<
 };
 
 /** Opposite sides of the fabric. */
-const OPPOSITE: Readonly<Record<Side, Side>> = { rs: "ws", ws: "rs" };
+const OPPOSITE: { readonly [S in Side]: Side } = { rs: "ws", ws: "rs" };
 
 /** A loop, as expanding sees it: only counted, so every loop is alike. */
 type Loop = true;

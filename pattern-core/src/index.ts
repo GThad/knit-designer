@@ -84,4 +84,4 @@ export type {
 	ResolveRule,
 	Severity,
 } from "./resolve/model/issue.ts";
-export { RESOLVE_RULES } from "./resolve/model/issue.ts";
+export { RESOLVE_RULES, SEVERITIES } from "./resolve/model/issue.ts";

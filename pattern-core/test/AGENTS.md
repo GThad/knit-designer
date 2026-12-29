@@ -6,7 +6,6 @@
   rather than defining their own: arbitraries (`arbitraries/`), the example files
   (`example-files.ts`), and fixed values (`values.ts`): those a given is built around, such as
   `FORMULA`, and hardcoded inputs a property tries first, such as `NEGATIVE_ZERO_PATTERN`.
-  The parts of the small swatch resolving's tests build on are fixed values too, in `swatch.ts`.
 - A test keeps what its then depends on: the value it's about (the `-0` of a negative-zero test)
   and its expected result are written in the test. Data in `unit/data/` is background the then
   is written from, as from a generated input, not a value it must know.

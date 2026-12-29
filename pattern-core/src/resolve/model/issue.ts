@@ -19,8 +19,11 @@ export const RESOLVE_RULES = [
 /** One of the {@link RESOLVE_RULES}. */
 export type ResolveRule = (typeof RESOLVE_RULES)[number];
 
-/** How serious an issue is: errors block what depends on them, warnings never do. */
-export type Severity = "error" | "warning";
+/** How serious an issue can be: errors block what depends on them, warnings never do. */
+export const SEVERITIES = ["error", "warning"] as const;
+
+/** One of the {@link SEVERITIES}. */
+export type Severity = (typeof SEVERITIES)[number];
 
 /**
  * A problem found while resolving a pattern, pointing at where in the pattern

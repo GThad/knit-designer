@@ -1,222 +1,196 @@
-import { describe, expect, it } from "vitest";
-import { expand, type Pattern } from "../../../../src/index.ts";
-import { inSize } from "../../data/sized.ts";
-import {
-	BIND_OFF,
-	CAST_ON,
-	K,
-	KNIT_ACROSS,
-	STOCKINETTE,
-	SWATCH,
-	SWATCH_PIECE,
-} from "../../data/swatch.ts";
+import { it } from "@fast-check/vitest";
+import { describe, expect } from "vitest";
+import { expand, type ResolveIssue } from "../../../../src/index.ts";
+import { WORKABLE_PATTERNS } from "../../data/arbitraries/workable.ts";
+import { BROKEN_ROWS, withPieceOf } from "../../data/broken-rows.ts";
+
+/** What each rule expanding checks reports. */
+const MESSAGES = {
+	"needles/too-few-stitches":
+		"A stitch works more stitches than the left needle has before its next marker.",
+	"repeats/never-stops":
+		"A repeat doesn't come any closer to where it stops, so it would never stop.",
+	"repeats/past-stop":
+		"A repeat goes past where it stops, so it never stops there exactly.",
+	"markers/missing":
+		"A marker is slipped, removed or worked toward where it isn't on the left needle.",
+} as const;
 
 describe("expand", () => {
-	describe("a repeat that doesn't come closer to where it stops", () => {
-		it("stops after one pass and reports that it would never stop", () => {
-			// A make one adds a stitch for each it works, so the left needle
-			// never runs out.
-			const pattern: Pattern = {
-				...SWATCH,
-				pieces: [
-					{
-						...SWATCH_PIECE,
-						segments: [
-							CAST_ON,
-							{
-								...STOCKINETTE,
-								rows: [
-									{
-										operations: [
-											{
-												repeat: [{ stitch: "m1l", yarn: "mc" }],
-												times: { untilRemaining: 0 },
-											},
-											KNIT_ACROSS,
-										],
-										short: false,
-									},
-								],
-							},
-							BIND_OFF,
-						],
-					},
-				],
-			};
-			const sized = inSize(pattern, undefined);
+	// One property for each way a row can't be worked, each in a piece added
+	// to a workable pattern, so its other pieces show expanding carries on.
+	describe.each([
+		[
+			"knits past the end of the needle",
+			BROKEN_ROWS.knitPastTheEnd,
+			"needles/too-few-stitches",
+		],
+		[
+			"decreases past the end of the needle",
+			BROKEN_ROWS.decreasePastTheEnd,
+			"needles/too-few-stitches",
+		],
+		[
+			"slips past the end of the needle",
+			BROKEN_ROWS.slipPastTheEnd,
+			"needles/too-few-stitches",
+		],
+		[
+			"knits into a marker",
+			BROKEN_ROWS.knitIntoMarker,
+			"needles/too-few-stitches",
+		],
+		[
+			"slips a marker as a stitch",
+			BROKEN_ROWS.slipIntoMarker,
+			"needles/too-few-stitches",
+		],
+		[
+			"binds off with no stitch to pass over",
+			BROKEN_ROWS.bindOffFirst,
+			"needles/too-few-stitches",
+		],
+		[
+			"fastens off with nothing on the right needle",
+			BROKEN_ROWS.fastenOffBare,
+			"needles/too-few-stitches",
+		],
+		[
+			"holds more stitches than the needle has",
+			BROKEN_ROWS.holdMoreThanThere,
+			"needles/too-few-stitches",
+		],
+		[
+			"increases until a number of stitches remain",
+			BROKEN_ROWS.increaseUntilRemaining,
+			"repeats/never-stops",
+		],
+		[
+			"increases until a marker",
+			BROKEN_ROWS.increaseUntilMarker,
+			"repeats/never-stops",
+		],
+		[
+			"repeats rows that keep their stitches until a number of stitches",
+			BROKEN_ROWS.keepStitchesUntilStitches,
+			"repeats/never-stops",
+		],
+		[
+			"decreases past the stitches meant to remain",
+			BROKEN_ROWS.decreasePastRemaining,
+			"repeats/past-stop",
+		],
+		[
+			"decreases past the stitches meant to be left before a marker",
+			BROKEN_ROWS.decreasePastMarker,
+			"repeats/past-stop",
+		],
+		[
+			"repeats rows that increase past a number of stitches",
+			BROKEN_ROWS.increasePastStitches,
+			"repeats/past-stop",
+		],
+		[
+			"slips a marker that isn't there",
+			BROKEN_ROWS.slipMissingMarker,
+			"markers/missing",
+		],
+		[
+			"removes a marker that isn't there",
+			BROKEN_ROWS.removeMissingMarker,
+			"markers/missing",
+		],
+		[
+			"repeats until a marker that isn't there",
+			BROKEN_ROWS.repeatUntilMissingMarker,
+			"markers/missing",
+		],
+		[
+			"holds stitches until a marker that isn't there",
+			BROKEN_ROWS.holdUntilMissingMarker,
+			"markers/missing",
+		],
+	] as const)("a pattern with a piece added whose row %s", (_, rows, rule) => {
+		it.prop([WORKABLE_PATTERNS])(
+			`reports ${rule} for the piece's segment, and expands the other pieces as before`,
+			({ pattern }) => {
+				const result = expand(withPieceOf(pattern, rows));
 
-			const expanded = expand(sized);
+				expect({
+					issues: result.issues,
+					pieces: result.pieces.slice(0, -1),
+				}).toEqual({
+					issues: [
+						{
+							severity: "error",
+							rule,
+							message: MESSAGES[rule],
+							piece: pattern.pieces.length,
+							segment: 0,
+						} satisfies ResolveIssue,
+					],
+					pieces: expand(pattern).pieces,
+				});
+			},
+		);
+	});
 
-			expect(expanded.issues).toEqual([
-				{
-					severity: "error",
-					rule: "repeats/never-stops",
-					message:
-						"A repeat doesn't come any closer to where it stops, so it would never stop.",
-					piece: 0,
-					segment: 1,
+	describe.each([
+		["slips", BROKEN_ROWS.slipMissingMarker],
+		["removes", BROKEN_ROWS.removeMissingMarker],
+	] as const)(
+		"a pattern with a piece added that %s a marker that isn't there",
+		(_, rows) => {
+			it.prop([WORKABLE_PATTERNS])(
+				"leaves it out of the row, and works the rest",
+				({ pattern }) => {
+					const result = expand(withPieceOf(pattern, rows));
+
+					expect(
+						result.pieces
+							.at(-1)
+							?.segments.map((segment) =>
+								segment.rows.map(({ operations }) => operations.length),
+							),
+					).toEqual([[3, 0]]);
 				},
-			]);
-		});
+			);
+		},
+	);
+
+	describe("a pattern with a piece added that breaks the same rule in two of its segments", () => {
+		it.prop([WORKABLE_PATTERNS])(
+			"reports it for each segment",
+			({ pattern }) => {
+				const rows = BROKEN_ROWS.slipMissingMarker;
+
+				const result = expand(withPieceOf(pattern, rows, rows));
+
+				expect(
+					result.issues.map(({ rule, segment }) => ({ rule, segment })),
+				).toEqual([
+					{ rule: "markers/missing", segment: 0 },
+					{ rule: "markers/missing", segment: 1 },
+				]);
+			},
+		);
 	});
 
-	describe("a repeat that goes past where it stops", () => {
-		it("stops past it and reports it", () => {
-			// Each k2tog takes 2 of the 4 stitches: 4, 2, then 0, never 1.
-			const pattern: Pattern = {
-				...SWATCH,
-				pieces: [
-					{
-						...SWATCH_PIECE,
-						segments: [
-							CAST_ON,
-							{
-								...STOCKINETTE,
-								rows: [
-									{
-										operations: [
-											{
-												repeat: [{ stitch: "k2tog", yarn: "mc" }],
-												times: { untilRemaining: 1 },
-											},
-										],
-										short: false,
-									},
-								],
-							},
-							BIND_OFF,
-						],
-					},
-				],
-			};
-			const sized = inSize(pattern, undefined);
+	describe("a pattern with a piece added that breaks the same rule in two rows", () => {
+		it.prop([WORKABLE_PATTERNS])(
+			"reports it once for the segment",
+			({ pattern }) => {
+				const rows = [
+					...BROKEN_ROWS.slipMissingMarker,
+					...BROKEN_ROWS.slipMissingMarker,
+				];
 
-			const expanded = expand(sized);
+				const result = expand(withPieceOf(pattern, rows));
 
-			expect(expanded.issues).toEqual([
-				{
-					severity: "error",
-					rule: "repeats/past-stop",
-					message:
-						"A repeat goes past where it stops, so it never stops there exactly.",
-					piece: 0,
-					segment: 1,
-				},
-			]);
-		});
-	});
-
-	describe("a stitch that works more stitches than are left", () => {
-		it("reports too few stitches", () => {
-			const pattern: Pattern = {
-				...SWATCH,
-				pieces: [
-					{
-						...SWATCH_PIECE,
-						segments: [
-							CAST_ON,
-							{
-								...STOCKINETTE,
-								rows: [
-									{
-										operations: [K, K, K, { stitch: "k2tog", yarn: "mc" }],
-										short: false,
-									},
-								],
-							},
-							BIND_OFF,
-						],
-					},
-				],
-			};
-			const sized = inSize(pattern, undefined);
-
-			const expanded = expand(sized);
-
-			expect(expanded.issues).toEqual([
-				{
-					severity: "error",
-					rule: "needles/too-few-stitches",
-					message:
-						"A stitch works more stitches than the left needle has before its next marker.",
-					piece: 0,
-					segment: 1,
-				},
-			]);
-		});
-	});
-
-	describe("a marker slipped where it isn't", () => {
-		it("leaves the slip out and reports the marker missing", () => {
-			const pattern: Pattern = {
-				...SWATCH,
-				pieces: [
-					{
-						...SWATCH_PIECE,
-						segments: [
-							CAST_ON,
-							{
-								...STOCKINETTE,
-								rows: [
-									{ operations: [K, { sm: "mid" }, K, K, K], short: false },
-								],
-							},
-							BIND_OFF,
-						],
-					},
-				],
-			};
-			const sized = inSize(pattern, undefined);
-
-			const expanded = expand(sized);
-
-			expect({
-				operations: expanded.pieces[0]?.segments[1]?.rows[0]?.operations,
-				issues: expanded.issues.map((issue) => issue.rule),
-			}).toEqual({
-				operations: [K, K, K, K],
-				issues: ["markers/missing"],
-			});
-		});
-	});
-
-	describe("a repeat until a marker that isn't on the needle", () => {
-		it("doesn't work it and reports the marker missing", () => {
-			const pattern: Pattern = {
-				...SWATCH,
-				pieces: [
-					{
-						...SWATCH_PIECE,
-						segments: [
-							CAST_ON,
-							{
-								...STOCKINETTE,
-								rows: [
-									{
-										operations: [
-											{ repeat: [K], times: { untilMarker: "mid", before: 0 } },
-											KNIT_ACROSS,
-										],
-										short: false,
-									},
-								],
-							},
-							BIND_OFF,
-						],
-					},
-				],
-			};
-			const sized = inSize(pattern, undefined);
-
-			const expanded = expand(sized);
-
-			expect({
-				operations: expanded.pieces[0]?.segments[1]?.rows[0]?.operations,
-				issues: expanded.issues.map((issue) => issue.rule),
-			}).toEqual({
-				operations: [K, K, K, K],
-				issues: ["markers/missing"],
-			});
-		});
+				expect(result.issues.map(({ rule }) => rule)).toEqual([
+					"markers/missing",
+				]);
+			},
+		);
 	});
 });

@@ -380,5 +380,3 @@ export const BOUNDARY_PATTERNS: readonly Pattern[] = [
 	MOST_PATTERN,
 	patternNestedTo(50),
 ];
-
-export { EMPTY_PATTERN };

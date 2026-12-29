@@ -1,300 +1,138 @@
-import { describe, expect, it } from "vitest";
-import { expand, type Pattern } from "../../../../src/index.ts";
-import { inSize } from "../../data/sized.ts";
+import { it } from "@fast-check/vitest";
+import { describe, expect } from "vitest";
+import { expand, type Side, type SizedPattern } from "../../../../src/index.ts";
 import {
-	BIND_OFF,
-	BO_KWISE,
-	CAST_ON,
-	FASTEN_OFF,
-	K,
-	KNIT_ACROSS,
-	LONG_TAIL_CAST_ON,
-	P,
-	PURL_ACROSS,
-	SLIP_KNOT,
-	STOCKINETTE,
-	SWATCH,
-	SWATCH_PIECE,
-} from "../../data/swatch.ts";
+	SIZED_PATTERNS,
+	withoutCuts,
+	withRepeatsWrittenOut,
+} from "../../data/arbitraries/sized-patterns.ts";
+import { WORKABLE_PATTERNS } from "../../data/arbitraries/workable.ts";
+import { EXAMPLE_FILES } from "../../data/example-files.ts";
+import { inSize } from "../../data/sized.ts";
+
+/** The example files in their one size, for properties to try first. */
+const EXAMPLES = EXAMPLE_FILES.map(({ pattern }): [SizedPattern] => [
+	inSize(pattern, undefined),
+]);
+
+/** Properties that try the example files try 50 generated patterns too. */
+const WITH_EXAMPLES = { examples: EXAMPLES, numRuns: 50 + EXAMPLES.length };
 
 describe("expand", () => {
-	describe("a stockinette swatch", () => {
-		it("writes out every row, its side and the stitches each segment ends with", () => {
-			const sized = inSize(SWATCH, undefined);
+	describe("a pattern whose every row can be worked", () => {
+		it.prop([WORKABLE_PATTERNS])(
+			"writes out each row it works, repeats and all, and each segment's stitches at its end, and finds no issues",
+			({ pattern, expanded }) => {
+				const result = expand(pattern);
 
-			const expanded = expand(sized);
+				expect(result).toEqual(expanded);
+			},
+		);
 
-			// The cast on row is the opposite of the first row; the bind off knits
-			// one, then binds off the 3 left.
-			expect(expanded).toEqual({
-				size: undefined,
-				pieces: [
-					{
-						slug: "swatch",
-						label: "",
-						firstRow: "rs",
-						segments: [
-							{
-								type: "castOn",
-								slug: "cast-on",
-								label: "",
-								rows: [
-									{
-										side: "ws",
-										short: false,
-										operations: [
-											SLIP_KNOT,
-											LONG_TAIL_CAST_ON,
-											LONG_TAIL_CAST_ON,
-											LONG_TAIL_CAST_ON,
-										],
-									},
-								],
-								stitches: 4,
-							},
-							{
-								type: "pattern",
-								slug: "pattern",
-								label: "",
-								rows: [
-									{ side: "rs", short: false, operations: [K, K, K, K] },
-									{ side: "ws", short: false, operations: [P, P, P, P] },
-								],
-								stitches: 4,
-							},
-							{
-								type: "bindOff",
-								slug: "bind-off",
-								label: "",
-								rows: [
-									{
-										side: "rs",
-										short: false,
-										operations: [K, BO_KWISE, BO_KWISE, BO_KWISE, FASTEN_OFF],
-									},
-								],
-								stitches: 0,
-							},
-						],
-					},
-				],
-				finishing: [],
-				issues: [],
-			});
-		});
+		it.prop([WORKABLE_PATTERNS.map(({ pattern }) => pattern)], WITH_EXAMPLES)(
+			"finds no issues",
+			(pattern) => {
+				const result = expand(pattern);
+
+				expect(result.issues).toEqual([]);
+			},
+		);
 	});
 
-	describe("an operation repeat until a number of stitches remain", () => {
-		it("works it until that many are left on the left needle", () => {
-			const pattern: Pattern = {
-				...SWATCH,
-				pieces: [
-					{
-						...SWATCH_PIECE,
-						segments: [
-							CAST_ON,
-							{
-								...STOCKINETTE,
-								rows: [
-									{
-										operations: [
-											{ repeat: [K], times: { untilRemaining: 1 } },
-											P,
-										],
-										short: false,
-									},
-								],
-							},
-							BIND_OFF,
-						],
-					},
-				],
-			};
-			const sized = inSize(pattern, undefined);
+	describe("any pattern", () => {
+		it.prop([SIZED_PATTERNS], WITH_EXAMPLES)(
+			"expands as it would with every repeat of a number of times written out that many times",
+			(pattern) => {
+				const result = expand(pattern);
 
-			const expanded = expand(sized);
+				expect(result).toEqual(expand(withRepeatsWrittenOut(pattern)));
+			},
+		);
 
-			expect(expanded.pieces[0]?.segments[1]?.rows[0]?.operations).toEqual([
-				K,
-				K,
-				K,
-				P,
-			]);
-		});
-	});
+		it.prop([SIZED_PATTERNS])(
+			"expands as it would without its cuts",
+			(pattern) => {
+				const result = expand(pattern);
 
-	describe("an operation repeat until a marker", () => {
-		it("works it until that many are left before the marker, then slips it", () => {
-			const pattern: Pattern = {
-				...SWATCH,
-				pieces: [
-					{
-						...SWATCH_PIECE,
-						segments: [
-							CAST_ON,
-							{
-								...STOCKINETTE,
-								rows: [
-									// Places a marker after 2 stitches, then knits back to it.
-									{
-										operations: [
-											K,
-											K,
-											{ pm: { slug: "mid", label: "" } },
-											K,
-											K,
-										],
-										short: false,
-									},
-									{
-										operations: [
-											{ repeat: [P], times: { untilMarker: "mid", before: 0 } },
-											{ sm: "mid" },
-											PURL_ACROSS,
-										],
-										short: false,
-									},
-								],
-							},
-							BIND_OFF,
-						],
-					},
-				],
-			};
-			const sized = inSize(pattern, undefined);
+				expect(result).toEqual(expand(withoutCuts(pattern)));
+			},
+		);
 
-			const expanded = expand(sized);
+		it.prop([SIZED_PATTERNS], WITH_EXAMPLES)(
+			"keeps its size, its finishing, and its pieces and segments, in order",
+			(pattern) => {
+				const result = expand(pattern);
 
-			expect(expanded.pieces[0]?.segments[1]?.rows[1]?.operations).toEqual([
-				P,
-				P,
-				{ sm: "mid" },
-				P,
-				P,
-			]);
-		});
-	});
+				expect({
+					size: result.size,
+					finishing: result.finishing,
+					pieces: result.pieces.map(({ segments, ...piece }) => ({
+						...piece,
+						segments: segments.map(({ type, slug, label }) => ({
+							type,
+							slug,
+							label,
+						})),
+					})),
+				}).toEqual({
+					size: pattern.size,
+					finishing: pattern.finishing,
+					pieces: pattern.pieces.map(({ segments, ...piece }) => ({
+						...piece,
+						segments: segments.map(({ type, slug, label }) => ({
+							type,
+							slug,
+							label,
+						})),
+					})),
+				});
+			},
+		);
 
-	describe("a row repeat until a number of stitches", () => {
-		it("works its rows until the needles hold that many", () => {
-			const pattern: Pattern = {
-				...SWATCH,
-				pieces: [
-					{
-						...SWATCH_PIECE,
-						segments: [
-							CAST_ON,
-							{
-								...STOCKINETTE,
-								rows: [
-									{
-										repeat: [
-											{
-												operations: [
-													K,
-													{ stitch: "m1l", yarn: "mc" },
-													KNIT_ACROSS,
-												],
-												short: false,
-											},
-										],
-										times: { untilStitches: 6 },
-									},
-								],
-							},
-							BIND_OFF,
-						],
-					},
-				],
-			};
-			const sized = inSize(pattern, undefined);
+		it.prop([SIZED_PATTERNS], WITH_EXAMPLES)(
+			"works each piece's rows on alternate sides, the first on the opposite of its first row",
+			(pattern) => {
+				const result = expand(pattern);
 
-			const expanded = expand(sized);
+				const opposite: { readonly [S in Side]: Side } = { rs: "ws", ws: "rs" };
+				expect(
+					result.pieces.map((piece) =>
+						piece.segments
+							.flatMap((segment) => segment.rows)
+							.map(({ side }) => side),
+					),
+				).toEqual(
+					result.pieces.map((piece) =>
+						piece.segments
+							.flatMap((segment) => segment.rows)
+							.map((_, row) => {
+								if (row % 2 === 0) {
+									return opposite[piece.firstRow];
+								}
+								return piece.firstRow;
+							}),
+					),
+				);
+			},
+		);
 
-			// 4 stitches, then 5, then 6: two rows of one increase each.
-			expect(
-				expanded.pieces[0]?.segments[1]?.rows.map(
-					(row) => row.operations.length,
-				),
-			).toEqual([5, 6]);
-		});
-	});
+		it.prop([SIZED_PATTERNS])(
+			"reports each rule at most once in a segment, each issue an error at a segment the pattern has",
+			(pattern) => {
+				const result = expand(pattern);
 
-	describe("a hold until a number of stitches remain", () => {
-		it("writes out how many stitches it moves", () => {
-			const pattern: Pattern = {
-				...SWATCH,
-				pieces: [
-					{
-						...SWATCH_PIECE,
-						segments: [
-							CAST_ON,
-							{
-								...STOCKINETTE,
-								rows: [
-									{
-										operations: [
-											{
-												hold: { slug: "rest", label: "" },
-												stitches: { untilRemaining: 1 },
-											},
-											K,
-										],
-										short: false,
-									},
-								],
-							},
-							BIND_OFF,
-						],
-					},
-				],
-			};
-			const sized = inSize(pattern, undefined);
-
-			const expanded = expand(sized);
-
-			expect(expanded.pieces[0]?.segments[1]?.rows[0]?.operations).toEqual([
-				{ hold: { slug: "rest", label: "" }, stitches: 3 },
-				K,
-			]);
-		});
-	});
-
-	describe("a short row", () => {
-		it("leaves the stitches it doesn't work on the needles", () => {
-			const pattern: Pattern = {
-				...SWATCH,
-				pieces: [
-					{
-						...SWATCH_PIECE,
-						segments: [
-							CAST_ON,
-							{
-								...STOCKINETTE,
-								rows: [
-									{ operations: [K, K], short: true },
-									{ operations: [P, P], short: false },
-								],
-							},
-							BIND_OFF,
-						],
-					},
-				],
-			};
-			const sized = inSize(pattern, undefined);
-
-			const expanded = expand(sized);
-
-			expect(expanded.pieces[0]?.segments[1]).toEqual({
-				type: "pattern",
-				slug: "pattern",
-				label: "",
-				rows: [
-					{ side: "rs", short: true, operations: [K, K] },
-					{ side: "ws", short: false, operations: [P, P] },
-				],
-				stitches: 4,
-			});
-		});
+				const places = result.issues.map(
+					({ rule, piece, segment }) => `${piece} ${segment} ${rule}`,
+				);
+				expect({
+					unique: new Set(places).size === places.length,
+					errors: result.issues.every(({ severity }) => severity === "error"),
+					inPattern: result.issues.every(
+						({ piece, segment }) =>
+							pattern.pieces[piece]?.segments[segment] !== undefined,
+					),
+				}).toEqual({ unique: true, errors: true, inPattern: true });
+			},
+		);
 	});
 });
