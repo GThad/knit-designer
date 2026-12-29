@@ -43,30 +43,31 @@ function wholeNumberFrom(minimum: number) {
 }
 
 /**
- * The expressions other than a number and `perSize`, which every count and
- * length can be: references, arithmetic and rounding.
+ * The expressions a count can be besides its number: a `perSize` of counts,
+ * whose definition is `perSize`, arithmetic that keeps whole numbers whole,
+ * and rounding. Anything else, such as a formula, a gauge or a division, can
+ * evaluate to a fraction, so a count holds it only inside a `round`, which
+ * says which way to round it.
  */
-const EXPRESSION_REFERENCES = [
-	Type.Ref("formulaReference"),
-	Type.Ref("measurementReference"),
-	Type.Ref("gaugeReference"),
-	Type.Ref("add"),
-	Type.Ref("subtract"),
-	Type.Ref("multiply"),
-	Type.Ref("divide"),
-	Type.Ref("round"),
-] as const;
+function countExpressions<PerSize extends string>(perSize: PerSize) {
+	return [
+		Type.Ref(perSize),
+		Type.Ref("countAdd"),
+		Type.Ref("countSubtract"),
+		Type.Ref("countMultiply"),
+		Type.Ref("round"),
+	] as const;
+}
 
 /**
  * A count that can be 0, such as how many times a repeat runs: a whole
- * number, or an expression that evaluates to one. Its number, and each
- * size's number in a `perSize`, must be whole; what the rest evaluates to
- * can only be checked once it is evaluated.
+ * number, or an expression that can only evaluate to one. Arithmetic in a
+ * count works on counts, so it stays whole; whether it is in range can only
+ * be checked once it is evaluated.
  */
 const COUNT = Type.Union([
 	wholeNumberFrom(0),
-	Type.Ref("countPerSize"),
-	...EXPRESSION_REFERENCES,
+	...countExpressions("countPerSize"),
 ]);
 
 /** What a gauge reference takes from its gauge. */
@@ -86,17 +87,24 @@ export const ROUNDING_DIRECTIONS = ["nearest", "up", "down"] as const;
 export const EXPRESSION = Type.Union([
 	NUMBER,
 	Type.Ref("perSize"),
-	...EXPRESSION_REFERENCES,
+	Type.Ref("formulaReference"),
+	Type.Ref("measurementReference"),
+	Type.Ref("gaugeReference"),
+	Type.Ref("add"),
+	Type.Ref("subtract"),
+	Type.Ref("multiply"),
+	Type.Ref("divide"),
+	Type.Ref("round"),
 ]);
 
 /**
  * A count of at least 1, such as how many stitches to pick up: as a
- * {@link COUNT}, but its numbers are at least 1.
+ * {@link COUNT}, but its number, and each size's in a `perSize`, is at
+ * least 1.
  */
 export const POSITIVE_COUNT = Type.Union([
 	wholeNumberFrom(1),
-	Type.Ref("positiveCountPerSize"),
-	...EXPRESSION_REFERENCES,
+	...countExpressions("positiveCountPerSize"),
 ]);
 
 /**
@@ -140,6 +148,11 @@ export const EXPRESSION_DEFINITIONS = {
 		{ perSize: Type.Record(SLUG, POSITIVE_COUNT, RECORD) },
 		CLOSED,
 	),
+	// Arithmetic in a count's place, on counts. Its operands can be 0 even
+	// in a count of at least 1, as in 0 + 1.
+	countAdd: Type.Object({ add: Type.Tuple([COUNT, COUNT]) }, CLOSED),
+	countSubtract: Type.Object({ subtract: Type.Tuple([COUNT, COUNT]) }, CLOSED),
+	countMultiply: Type.Object({ multiply: Type.Tuple([COUNT, COUNT]) }, CLOSED),
 	formulaReference: Type.Object({ formula: SLUG }, CLOSED),
 	measurementReference: Type.Object({ measurement: SLUG }, CLOSED),
 	gaugeReference: Type.Object(

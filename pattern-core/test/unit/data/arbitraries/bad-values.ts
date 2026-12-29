@@ -140,11 +140,26 @@ const NON_NUMBER_UNION_VALUES = fc.oneof(
 );
 
 /**
+ * Expressions that can evaluate to a fraction, so are counts only inside a
+ * `round`: references, a division, and a perSize of any expression. Each is
+ * otherwise valid, so only its place is wrong.
+ */
+const NON_COUNT_EXPRESSIONS: fc.Arbitrary<JsonValue> = fc.constantFrom(
+	{ formula: "a" },
+	{ measurement: "a" },
+	...GAUGE_QUANTITIES.map((of) => ({ gauge: "a", of })),
+	{ divide: [4, 2] },
+	{ perSize: { a: { formula: "a" } } },
+);
+
+/**
  * Values a count, of at least `min`, can't be: a number that isn't a whole
- * number from `min`, an object of no expression, or a value that is neither.
+ * number from `min`, an expression that isn't a count, an object of no
+ * expression, or a value that is neither.
  */
 function nonCountsFrom(min: number): fc.Arbitrary<JsonValue> {
 	return fc.oneof(
+		NON_COUNT_EXPRESSIONS,
 		UNKNOWN_OBJECTS,
 		numbersNotWholeFrom(min, MAX_EXPRESSION_NUMBER),
 		otherThan((value) => isObject(value) || typeof value === "number"),

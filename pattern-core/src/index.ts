@@ -23,6 +23,7 @@ export { write } from "./file/write.ts";
 export type { DeepReadonly, Infer } from "./model/schema/pattern.ts";
 export { FORMAT_VERSION } from "./model/schema/pattern.ts";
 export type {
+	Count,
 	EdgeName,
 	EdgeStretch,
 	Expression,

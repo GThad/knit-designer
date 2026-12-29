@@ -1,6 +1,7 @@
 import { fc } from "@fast-check/vitest";
 import {
 	INDENTS as ALLOWED_INDENTS,
+	type Count,
 	type Expression,
 	FORMAT_VERSION,
 	type Indent,
@@ -58,8 +59,8 @@ type RowTimes = Extract<RowEntry, { repeat: unknown }>["times"];
 /** The arbitraries that refer to each other: expressions, operations and row entries contain themselves. */
 interface Recursive {
 	readonly expression: Labelled<Expression>;
-	readonly count: Labelled<Expression>;
-	readonly positiveCount: Labelled<Expression>;
+	readonly count: Labelled<Count>;
+	readonly positiveCount: Labelled<Count>;
 	readonly operationTimes: Labelled<OperationTimes>;
 	readonly heldStitches: Labelled<OperationTimes>;
 	readonly operation: Labelled<Operation>;
@@ -269,27 +270,27 @@ const L_WORK_STITCHES = lObjectOf({
 	yarn: L_SLUGS,
 });
 
+/** Rounding, which an expression and a count alike can be, of any expression. */
+function lRounds(tie: fc.LetrecTypedTie<Recursive & Record<string, unknown>>) {
+	return fc.record({
+		round: tie("expression"),
+		to: L_MULTIPLES,
+		direction: lChoiceOf(ROUNDING_DIRECTIONS),
+	});
+}
+
 /**
- * The expressions other than a number and perSize, which counts and lengths
- * alike can be: references, arithmetic and rounding, whose operands are any
- * expression.
+ * The expressions a count can be besides its number and perSize: arithmetic
+ * on counts, and rounding.
  */
-function expressionReferences(
+function lCountExpressions(
 	tie: fc.LetrecTypedTie<Recursive & Record<string, unknown>>,
 ) {
 	return [
-		fc.record({ formula: L_SLUGS }),
-		fc.record({ measurement: L_SLUGS }),
-		fc.record({ gauge: L_SLUGS, of: lChoiceOf(GAUGE_QUANTITIES) }),
-		fc.record({ add: lPairOf(tie("expression")) }),
-		fc.record({ subtract: lPairOf(tie("expression")) }),
-		fc.record({ multiply: lPairOf(tie("expression")) }),
-		fc.record({ divide: lPairOf(tie("expression")) }),
-		fc.record({
-			round: tie("expression"),
-			to: L_MULTIPLES,
-			direction: lChoiceOf(ROUNDING_DIRECTIONS),
-		}),
+		fc.record({ add: lPairOf(tie("count")) }),
+		fc.record({ subtract: lPairOf(tie("count")) }),
+		fc.record({ multiply: lPairOf(tie("count")) }),
+		lRounds(tie),
 	] as const;
 }
 
@@ -302,18 +303,25 @@ const { expression: L_EXPRESSIONS, rowEntry: L_ROW_ENTRIES } = fc.letrec<
 			RECURSIVE_ONEOF_CONSTRAINTS,
 			NUMBERS,
 			fc.record({ perSize: lRecordOf(tie("expression")) }),
-			...expressionReferences(tie),
+			fc.record({ formula: L_SLUGS }),
+			fc.record({ measurement: L_SLUGS }),
+			fc.record({ gauge: L_SLUGS, of: lChoiceOf(GAUGE_QUANTITIES) }),
+			fc.record({ add: lPairOf(tie("expression")) }),
+			fc.record({ subtract: lPairOf(tie("expression")) }),
+			fc.record({ multiply: lPairOf(tie("expression")) }),
+			fc.record({ divide: lPairOf(tie("expression")) }),
+			lRounds(tie),
 		),
 		"expression",
 	),
-	// A count is an expression whose number, and each size's number in a
-	// perSize, is whole.
+	// A count is whole: its number, each size's number in a perSize, and its
+	// arithmetic's operands. Any other expression is in it only inside a round.
 	count: labelled(
 		fc.oneof(
 			RECURSIVE_ONEOF_CONSTRAINTS,
 			wholeNumbersFrom(0),
 			fc.record({ perSize: lRecordOf(tie("count")) }),
-			...expressionReferences(tie),
+			...lCountExpressions(tie),
 		),
 		"count",
 	),
@@ -322,12 +330,12 @@ const { expression: L_EXPRESSIONS, rowEntry: L_ROW_ENTRIES } = fc.letrec<
 			RECURSIVE_ONEOF_CONSTRAINTS,
 			wholeNumbersFrom(1),
 			fc.record({ perSize: lRecordOf(tie("positiveCount")) }),
-			...expressionReferences(tie),
+			...lCountExpressions(tie),
 		),
 		"positive-count",
 	),
 	// Times, a repeat's or a hold's, contain no times of their own, only
-	// expressions, whose union limits the depth, so the times' variants are
+	// counts, whose union limits the depth, so the times' variants are
 	// equally likely at any depth. The same goes for a row repeat's times.
 	operationTimes: labelled(
 		fc.oneof(
