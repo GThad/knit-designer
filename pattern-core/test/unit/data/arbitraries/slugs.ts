@@ -42,40 +42,51 @@ type Placement = (typeof PLACEMENTS)[number];
 type DefinitionKind =
 	(typeof DEFINITION_LISTS)[number] | "segments" | Placement;
 
-/** Every pair of `kinds`, the earlier first, a kind paired with itself but `except` included. */
-function pairsOf<Kind>(
-	kinds: readonly Kind[],
-	ordered: boolean,
-	except?: Kind,
-): (readonly [Kind, Kind])[] {
-	return kinds.flatMap((earlier, index) => {
-		let laters = kinds.slice(index);
-		if (ordered) {
-			laters = [...kinds];
-		}
-		return laters
-			.filter((later) => later !== except)
-			.map((later) => [earlier, later] as const);
-	});
-}
-
 /**
- * Every pair of definition lists, the earlier first, a list paired with
- * itself included: there is only one pattern, so it isn't.
+ * What a scope's slugs are: the pattern's and its definition lists', a
+ * piece's segments', or the ring markers', clips' and stitch holders' a
+ * piece places.
  */
-const DEFINITION_LIST_PAIRS = pairsOf(DEFINITION_LISTS, false, "pattern");
-
-/**
- * Every pair of placements, in either order, as a piece's rows can place
- * them in either.
- */
-const PLACEMENT_PAIRS = pairsOf(PLACEMENTS, true);
+type ScopeKind = "pattern" | "segments" | "placements";
 
 /** A definition's slug: what kind of definition it is, and where. */
 interface Slugged {
 	readonly kind: DefinitionKind;
 	readonly path: Path;
 }
+
+/** Slugs that must each be unique among them. */
+interface Scope {
+	readonly kind: ScopeKind;
+	/** In the order check takes them. */
+	readonly slugs: readonly Slugged[];
+}
+
+/**
+ * Every pair of definition lists, the earlier first, a list paired with
+ * itself included: there is only one pattern, so it isn't.
+ */
+const DEFINITION_LIST_PAIRS = DEFINITION_LISTS.flatMap((earlier, index) =>
+	DEFINITION_LISTS.slice(index)
+		.filter((later) => later !== "pattern")
+		.map((later) => [earlier, later] as const),
+);
+
+/**
+ * Every pair of placements, in either order, as a piece's rows can place
+ * them in either.
+ */
+const PLACEMENT_PAIRS = PLACEMENTS.flatMap((earlier) =>
+	PLACEMENTS.map((later) => [earlier, later] as const),
+);
+
+/** Every pair of kinds of scope but the pattern's with itself, of which there is one. */
+const SCOPE_PAIRS = (["pattern", "segments", "placements"] as const).flatMap(
+	(from, index, kinds) =>
+		kinds
+			.filter((to) => index > 0 || to !== "pattern")
+			.map((to) => [from, to] as const),
+);
 
 /** A copy of the slug at `from` onto the definition whose slug is at `to`. */
 interface SlugCopy {
@@ -85,9 +96,6 @@ interface SlugCopy {
 
 /** Makes the copies of slugs a pattern allows for, to modify it by one. */
 type Copies = (pattern: Pattern) => readonly SlugCopy[];
-
-/** Gives a pattern's scopes of one kind: a list of slugs that must be unique in each. */
-type Scopes = (pattern: Pattern) => readonly (readonly Slugged[])[];
 
 /** The value at `path` in `value`. */
 function valueAt(value: JsonValue, path: Path): JsonValue {
@@ -103,31 +111,6 @@ function valueAt(value: JsonValue, path: Path): JsonValue {
 function slugAt(pattern: Pattern, path: Path): string {
 	// A slug path leads to a slug.
 	return valueAt(pattern, path) as string;
-}
-
-/** The pattern's slug and its definition lists', in one scope. */
-function topLevelScopes(pattern: Pattern): Slugged[][] {
-	return [
-		DEFINITION_LISTS.flatMap((kind): Slugged[] => {
-			if (kind === "pattern") {
-				return [{ kind, path: ["slug"] }];
-			}
-			return pattern[kind].map((_, index) => ({
-				kind,
-				path: [kind, index, "slug"],
-			}));
-		}),
-	];
-}
-
-/** Each piece's segments' slugs, a scope for each piece. */
-function segmentScopes(pattern: Pattern): Slugged[][] {
-	return pattern.pieces.map((piece, index) =>
-		piece.segments.map((_, segment) => ({
-			kind: "segments",
-			path: ["pieces", index, "segments", segment, "slug"],
-		})),
-	);
 }
 
 /** The placements in `value`, at `path`, in order. */
@@ -149,30 +132,59 @@ function placementsIn(value: JsonValue, path: Path): Slugged[] {
 	});
 }
 
-/** The slugs of the placements in each piece's rows, a scope for each piece. */
-function placementScopes(pattern: Pattern): Slugged[][] {
-	return pattern.pieces.map((piece, index) =>
-		placementsIn(piece.segments, ["pieces", index, "segments"]),
+/** Every scope in a pattern: the pattern's, then each piece's segments' and placements'. */
+function scopesIn(pattern: Pattern): Scope[] {
+	return [
+		{
+			kind: "pattern",
+			slugs: DEFINITION_LISTS.flatMap((kind): Slugged[] => {
+				if (kind === "pattern") {
+					return [{ kind, path: ["slug"] }];
+				}
+				return pattern[kind].map((_, index) => ({
+					kind,
+					path: [kind, index, "slug"],
+				}));
+			}),
+		},
+		...pattern.pieces.flatMap((piece, index): Scope[] => [
+			{
+				kind: "segments",
+				slugs: piece.segments.map((_, segment) => ({
+					kind: "segments",
+					path: ["pieces", index, "segments", segment, "slug"],
+				})),
+			},
+			{
+				kind: "placements",
+				slugs: placementsIn(piece.segments, ["pieces", index, "segments"]),
+			},
+		]),
+	];
+}
+
+/** Every slug in a pattern's scopes. */
+function slugsIn(pattern: Pattern): Set<string> {
+	return new Set(
+		scopesIn(pattern).flatMap(({ slugs }) =>
+			slugs.map(({ path }) => slugAt(pattern, path)),
+		),
 	);
 }
 
 /**
  * Copies of the slug of a definition of kind `earlier` onto one of kind
- * `later` after it in a scope of `scopes`, which makes the later one's slug
- * taken.
+ * `later` after it in the same scope, which makes the later one's slug
+ * taken twice.
  */
-function earlierSlugCopies(
-	scopes: Scopes,
-	earlier: DefinitionKind,
-	later: DefinitionKind,
-): Copies {
+function copiesWithin(earlier: DefinitionKind, later: DefinitionKind): Copies {
 	return (pattern) =>
-		scopes(pattern).flatMap((scope) =>
-			scope.flatMap((to, index) => {
+		scopesIn(pattern).flatMap(({ slugs }) =>
+			slugs.flatMap((to, index) => {
 				if (to.kind !== later) {
 					return [];
 				}
-				return scope
+				return slugs
 					.slice(0, index)
 					.filter((from) => from.kind === earlier)
 					.map((from) => ({ from: from.path, to: to.path }));
@@ -181,96 +193,31 @@ function earlierSlugCopies(
 }
 
 /**
- * Copies onto a definition in a scope of `scopes` of a slug at one of the
- * paths `froms` gives for that scope, which no other definition in the
- * scope has, so that the scope's slugs stay unique.
+ * Copies of the slug of a definition in a scope of kind `from` onto one in
+ * another scope, of kind `to`, that has no definition of that slug, so that
+ * every scope's slugs stay unique.
  */
-function slugCopiesFrom(
-	scopes: Scopes,
-	froms: (pattern: Pattern, scope: number) => readonly Path[],
-): Copies {
-	return (pattern) =>
-		scopes(pattern).flatMap((scope, index) =>
-			scope.flatMap(({ path: to }) =>
-				froms(pattern, index)
-					.filter((from) =>
-						scope.every(
-							({ path: other }) =>
-								other === to ||
-								slugAt(pattern, other) !== slugAt(pattern, from),
-						),
-					)
-					.map((from) => ({ from, to })),
-			),
-		);
-}
-
-/** The slugs in the scopes of `scopes` but one, the one at `except`. */
-function slugsOutside(scopes: Scopes) {
-	return (pattern: Pattern, except: number): Path[] =>
-		scopes(pattern)
-			.filter((_, index) => index !== except)
-			.flat()
-			.map(({ path }) => path);
-}
-
-/** The pattern's slug and its definition lists' slugs. */
-function topLevelSlugs(pattern: Pattern): Path[] {
-	return topLevelScopes(pattern)
-		.flat()
-		.map(({ path }) => path);
-}
-
-/** Copies of a segment's slug onto a segment of another piece. */
-function otherPieceSegmentSlugCopies(pattern: Pattern): readonly SlugCopy[] {
-	return slugCopiesFrom(segmentScopes, slugsOutside(segmentScopes))(pattern);
-}
-
-/** Copies of the slug of the pattern or one of its definition lists' onto a segment. */
-function topLevelSlugCopiesOntoSegments(pattern: Pattern): readonly SlugCopy[] {
-	return slugCopiesFrom(segmentScopes, topLevelSlugs)(pattern);
-}
-
-/** Copies of a placement's slug onto a placement in another piece. */
-function otherPiecePlacementSlugCopies(pattern: Pattern): readonly SlugCopy[] {
-	return slugCopiesFrom(
-		placementScopes,
-		slugsOutside(placementScopes),
-	)(pattern);
-}
-
-/**
- * Copies onto a placement of the slug of the pattern, one of its definition
- * lists' or a segment of the placement's piece.
- */
-function otherScopeSlugCopiesOntoPlacements(
-	pattern: Pattern,
-): readonly SlugCopy[] {
-	return slugCopiesFrom(placementScopes, (_, piece) => [
-		...topLevelSlugs(pattern),
-		...(segmentScopes(pattern)[piece] ?? []).map(({ path }) => path),
-	])(pattern);
-}
-
-/** Copies of a slug onto a later definition of the same kind in the same scope. */
-function earlierTopLevelSlugCopies(
-	earlier: DefinitionKind,
-	later: DefinitionKind,
-): Copies {
-	return earlierSlugCopies(topLevelScopes, earlier, later);
-}
-
-/** Copies of a segment's slug onto a later segment of the same piece. */
-function earlierSegmentSlugCopies(pattern: Pattern): readonly SlugCopy[] {
-	return earlierSlugCopies(segmentScopes, "segments", "segments")(pattern);
-}
-
-/** Copies of a placement's slug of kind `earlier` onto a later one of kind `later` in the same piece. */
-function earlierPlacementSlugCopies(
-	earlier: Placement,
-	later: Placement,
-): Copies {
-	return earlierSlugCopies(placementScopes, earlier, later);
+function copiesAcross(from: ScopeKind, to: ScopeKind): Copies {
+	return (pattern) => {
+		const scopes = scopesIn(pattern);
+		return scopes
+			.filter((target) => target.kind === to)
+			.flatMap((target) => {
+				const taken = new Set(
+					target.slugs.map(({ path }) => slugAt(pattern, path)),
+				);
+				return scopes
+					.filter((source) => source !== target && source.kind === from)
+					.flatMap(({ slugs }) => slugs)
+					.filter(({ path }) => !taken.has(slugAt(pattern, path)))
+					.flatMap((source) =>
+						target.slugs.map((each) => ({
+							from: source.path,
+							to: each.path,
+						})),
+					);
+			});
+	};
 }
 
 /** Whether a pattern allows for any of the copies `copies` makes. */
@@ -310,25 +257,15 @@ function freshSlug(slug: string, taken: ReadonlySet<string>): string {
 	return `${stem}-${number}`;
 }
 
-/** Every scope in a pattern. */
-function scopesIn(pattern: Pattern): Slugged[][] {
-	return [
-		...topLevelScopes(pattern),
-		...segmentScopes(pattern),
-		...placementScopes(pattern),
-	];
-}
-
 /**
  * A pattern with each slug unique in its scope: a slug already taken in its
  * scope is renamed with {@link freshSlug}, to a slug taken in none.
  */
 function withUniqueSlugs(pattern: Pattern): Pattern {
-	const scopes = scopesIn(pattern);
-	const used = new Set(scopes.flat().map(({ path }) => slugAt(pattern, path)));
-	const renamings = scopes.flatMap((scope) => {
+	const used = slugsIn(pattern);
+	const renamings = scopesIn(pattern).flatMap(({ slugs }) => {
 		const taken = new Set<string>();
-		return scope.flatMap(({ path }) => {
+		return slugs.flatMap(({ path }) => {
 			const slug = slugAt(pattern, path);
 			if (!taken.has(slug)) {
 				taken.add(slug);
@@ -353,20 +290,14 @@ const UNIQUE_SLUG_PATTERNS: fc.Arbitrary<Pattern> =
 
 export type { Placement };
 export {
+	copiesAcross,
+	copiesWithin,
 	DEFINITION_LIST_PAIRS,
-	earlierPlacementSlugCopies,
-	earlierSegmentSlugCopies,
-	earlierTopLevelSlugCopies,
 	freshSlug,
 	hasSlugCopies,
-	otherPiecePlacementSlugCopies,
-	otherPieceSegmentSlugCopies,
-	otherScopeSlugCopiesOntoPlacements,
 	PLACEMENT_PAIRS,
-	placementScopes,
-	slugAt,
-	topLevelSlugCopiesOntoSegments,
+	SCOPE_PAIRS,
+	slugsIn,
 	UNIQUE_SLUG_PATTERNS,
-	valueAt,
 	withSlugCopied,
 };

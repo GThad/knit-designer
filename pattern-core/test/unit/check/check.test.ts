@@ -3,18 +3,14 @@ import { describe, expect } from "vitest";
 import { type CheckResult, check, type Pattern } from "../../../src/index.ts";
 import type { Path } from "../data/arbitraries/modifiers.ts";
 import { PATTERNS } from "../data/arbitraries/patterns.ts";
-import { hasSegments, withPlacements } from "../data/arbitraries/placements.ts";
+import { withPlacements } from "../data/arbitraries/placements.ts";
 import {
+	copiesAcross,
+	copiesWithin,
 	DEFINITION_LIST_PAIRS,
-	earlierPlacementSlugCopies,
-	earlierSegmentSlugCopies,
-	earlierTopLevelSlugCopies,
 	hasSlugCopies,
-	otherPiecePlacementSlugCopies,
-	otherPieceSegmentSlugCopies,
-	otherScopeSlugCopiesOntoPlacements,
 	PLACEMENT_PAIRS,
-	topLevelSlugCopiesOntoSegments,
+	SCOPE_PAIRS,
 	UNIQUE_SLUG_PATTERNS,
 	withSlugCopied,
 } from "../data/arbitraries/slugs.ts";
@@ -58,7 +54,7 @@ describe("check", () => {
 	describe.each(DEFINITION_LIST_PAIRS)(
 		"a pattern with a definition in %s whose slug one in %s, after it, has too",
 		(earlier, later) => {
-			const copies = earlierTopLevelSlugCopies(earlier, later);
+			const copies = copiesWithin(earlier, later);
 			it.prop([
 				UNIQUE_SLUG_PATTERNS.filter(hasSlugCopies(copies)).chain(
 					withSlugCopied(copies),
@@ -75,10 +71,11 @@ describe("check", () => {
 	);
 
 	describe("a pattern with two segments of one piece of the same slug", () => {
+		const copies = copiesWithin("segments", "segments");
 		it.prop([
-			UNIQUE_SLUG_PATTERNS.filter(
-				hasSlugCopies(earlierSegmentSlugCopies),
-			).chain(withSlugCopied(earlierSegmentSlugCopies)),
+			UNIQUE_SLUG_PATTERNS.filter(hasSlugCopies(copies)).chain(
+				withSlugCopied(copies),
+			),
 		])(
 			"reports the slug taken twice, at the later segment",
 			({ document, path }) => {
@@ -91,14 +88,13 @@ describe("check", () => {
 
 	// One property for each pair of the kinds of definition a piece's rows
 	// place, in either order. Few generated pieces place two given kinds, so
-	// each pattern has the two added to one piece, anywhere in its rows.
+	// each pattern has the two added to each piece, anywhere in its rows.
 	describe.each(PLACEMENT_PAIRS)(
 		'a pattern placing a "%s" whose slug a "%s" placed after it in the same piece has too',
 		(earlier, later) => {
-			const copies = earlierPlacementSlugCopies(earlier, later);
+			const copies = copiesWithin(earlier, later);
 			it.prop([
-				UNIQUE_SLUG_PATTERNS.filter(hasSegments)
-					.chain(withPlacements([earlier, later]))
+				UNIQUE_SLUG_PATTERNS.chain(withPlacements([earlier, later]))
 					.filter(hasSlugCopies(copies))
 					.chain(withSlugCopied(copies)),
 			])(
@@ -112,43 +108,24 @@ describe("check", () => {
 		},
 	);
 
-	// Slugs in different scopes can be the same: those of segments and
-	// placements in different pieces, and those of a piece's segments, its
-	// placements and the pattern's definitions.
-	describe.each([
-		[
-			"a segment of the same slug as a segment of another piece",
-			UNIQUE_SLUG_PATTERNS.filter(
-				hasSlugCopies(otherPieceSegmentSlugCopies),
-			).chain(withSlugCopied(otherPieceSegmentSlugCopies)),
-		],
-		[
-			"a segment of the same slug as the pattern or one of its definitions",
-			UNIQUE_SLUG_PATTERNS.filter(
-				hasSlugCopies(topLevelSlugCopiesOntoSegments),
-			).chain(withSlugCopied(topLevelSlugCopiesOntoSegments)),
-		],
-		[
-			"a ring marker, clip or stitch holder of the same slug as one placed in another piece",
-			UNIQUE_SLUG_PATTERNS.filter(hasSegments)
-				.chain(withPlacements(["pm"]))
-				.filter(hasSlugCopies(otherPiecePlacementSlugCopies))
-				.chain(withSlugCopied(otherPiecePlacementSlugCopies)),
-		],
-		[
-			"a ring marker, clip or stitch holder of the same slug as the pattern, one of its definitions or a segment of its piece",
-			UNIQUE_SLUG_PATTERNS.filter(hasSegments)
-				.chain(withPlacements(["pm"]))
-				.filter(hasSlugCopies(otherScopeSlugCopiesOntoPlacements))
-				.chain(withSlugCopied(otherScopeSlugCopiesOntoPlacements)),
-		],
-	] as const)("a pattern with %s", (_, patterns) => {
-		it.prop([patterns])("passes it as it is", ({ document }) => {
-			const result = check(document as Pattern);
+	// Slugs in different scopes can be the same. One property for each pair
+	// of kinds of scope, so every pair is tried on every run; each pattern has
+	// a ring marker added to each piece, for its placements' scope to have one.
+	describe.each(SCOPE_PAIRS)(
+		"a pattern with a slug from a scope of %s on a definition in another, of %s",
+		(from, to) => {
+			const copies = copiesAcross(from, to);
+			it.prop([
+				UNIQUE_SLUG_PATTERNS.chain(withPlacements(["pm"]))
+					.filter(hasSlugCopies(copies))
+					.chain(withSlugCopied(copies)),
+			])("passes it as it is", ({ document }) => {
+				const result = check(document as Pattern);
 
-			expect(result).toEqual({ ok: true, pattern: document });
-		});
-	});
+				expect(result).toEqual({ ok: true, pattern: document });
+			});
+		},
+	);
 
 	describe("any pattern of the format's shape", () => {
 		it.prop([PATTERNS])(
