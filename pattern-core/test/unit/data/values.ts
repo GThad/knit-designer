@@ -1,14 +1,9 @@
 import {
 	FORMAT_VERSION,
 	type Formula,
-	type Gauge,
 	type Operation,
 	type Pattern,
-	type Piece,
 	type RowEntry,
-	type Seam,
-	type Segment,
-	type Size,
 } from "../../../src/index.ts";
 
 // Fixed values: hardcoded parts of a pattern that tests build givens from,
@@ -18,24 +13,8 @@ import {
 // sure to reach them, so these state them exactly, written out rather than
 // imported from the schema so that a reader can check them.
 
-/**
- * A longest slug, of 500 characters: `character` 500 times, so that each
- * definition of a pattern can have one of its own.
- */
-function longestSlug(character: string): string {
-	return character.repeat(500);
-}
-
-/** The longest slug the definitions of each kind in the longest pattern have. */
-const LONGEST_SLUGS = {
-	pattern: longestSlug("a"),
-	size: longestSlug("b"),
-	gauge: longestSlug("c"),
-	measurement: longestSlug("d"),
-	formula: longestSlug("e"),
-	yarn: longestSlug("f"),
-	piece: longestSlug("g"),
-} as const;
+/** The longest slug: 500 characters. */
+const LONGEST_SLUG = "a".repeat(500);
 
 /**
  * The longest label: 2,000 characters, each of two UTF-16 code units, so
@@ -46,30 +25,25 @@ const LONGEST_LABEL = "😀".repeat(2000);
 /** The longest description: 300,000 characters of two code units each. */
 const LONGEST_DESCRIPTION = "😀".repeat(300_000);
 
-/**
- * A list of `count` items: `items`, then `filler` of each other item's
- * number, from 1, for the rest.
- */
+/** A list of `count` items: `items`, then `filler` for every other item. */
 function filledTo<Item>(
 	count: number,
 	items: readonly Item[],
-	filler: (number: number) => Item,
+	filler: Item,
 ): Item[] {
 	return [
 		...items,
-		...Array.from({ length: count - items.length }, (_, index) =>
-			filler(index + 1),
-		),
+		...Array.from({ length: count - items.length }, () => filler),
 	];
 }
 
 /**
  * A record of `count` entries, each `value`: the first under the longest
- * measurement's slug, the rest under `m1`, `m2` and so on.
+ * slug, the rest under `m1`, `m2` and so on.
  */
 function recordOf<Value>(count: number, value: Value): Record<string, Value> {
 	return Object.fromEntries([
-		[LONGEST_SLUGS.measurement, value],
+		[LONGEST_SLUG, value],
 		...Array.from({ length: count - 1 }, (_, index) => [
 			`m${index + 1}`,
 			value,
@@ -101,7 +75,7 @@ const EMPTY_PATTERN: Pattern = {
 
 /**
  * A pattern with one of every object, each value in it at its least: slugs
- * of one character, each definition's its own, empty text, empty records and lists inside them, lengths
+ * of one character, empty text, empty records and lists inside them, lengths
  * of 0.01, gauge stitches and rows of 1, a multiple to round to of 1, counts
  * of 0 and, where they can't be 0, 1, an inset of 1 and an expression number
  * of -1,000,000.
@@ -111,10 +85,10 @@ const LEAST_PATTERN: Pattern = {
 	slug: "a",
 	label: "",
 	description: "",
-	sizes: [{ slug: "b", label: "", measurements: {} }],
+	sizes: [{ slug: "a", label: "", measurements: {} }],
 	gauges: [
 		{
-			slug: "c",
+			slug: "a",
 			label: "",
 			needle: { us: "0000" },
 			stitches: 1,
@@ -123,10 +97,10 @@ const LEAST_PATTERN: Pattern = {
 			height: { value: 0.01, unit: "mm" },
 		},
 	],
-	measurements: [{ slug: "d", label: "" }],
+	measurements: [{ slug: "a", label: "" }],
 	formulas: [
 		{
-			slug: "e",
+			slug: "a",
 			label: "",
 			expression: {
 				round: { perSize: {} },
@@ -134,13 +108,13 @@ const LEAST_PATTERN: Pattern = {
 				direction: "down",
 			},
 		},
-		{ slug: "f", label: "", expression: -1_000_000 },
+		{ slug: "b", label: "", expression: -1_000_000 },
 	],
 	construction: "flat",
-	yarns: [{ slug: "g", label: "", color: "" }],
+	yarns: [{ slug: "a", label: "", color: "" }],
 	pieces: [
 		{
-			slug: "h",
+			slug: "a",
 			label: "",
 			firstRow: "rs",
 			segments: [
@@ -156,13 +130,13 @@ const LEAST_PATTERN: Pattern = {
 								{ hold: { slug: "a", label: "" }, stitches: 1 },
 								{
 									pickUp: {
-										piece: "h",
+										piece: "a",
 										edge: "left",
 										from: null,
 										to: null,
 										reversed: false,
 									},
-									with: { stitch: "k", yarn: "g" },
+									with: { stitch: "k", yarn: "a" },
 									stitches: 1,
 								},
 							],
@@ -178,10 +152,10 @@ const LEAST_PATTERN: Pattern = {
 	finishing: [
 		{
 			seam: [
-				{ piece: "h", edge: "left", from: null, to: null, reversed: false },
-				{ piece: "h", edge: "right", from: null, to: null, reversed: false },
+				{ piece: "a", edge: "left", from: null, to: null, reversed: false },
+				{ piece: "a", edge: "right", from: null, to: null, reversed: false },
 			],
-			yarn: "g",
+			yarn: "a",
 			method: "mattress-stitch",
 			inset: 1,
 		},
@@ -199,25 +173,25 @@ const LEAST_PATTERN: Pattern = {
  */
 const MOST_PATTERN: Pattern = {
 	version: FORMAT_VERSION,
-	slug: LONGEST_SLUGS.pattern,
+	slug: LONGEST_SLUG,
 	label: LONGEST_LABEL,
 	description: LONGEST_DESCRIPTION,
-	sizes: filledTo<Size>(
+	sizes: filledTo(
 		1000,
 		[
 			{
-				slug: LONGEST_SLUGS.size,
+				slug: LONGEST_SLUG,
 				label: LONGEST_LABEL,
 				measurements: recordOf(1000, { value: 100_000, unit: "in" }),
 			},
 		],
-		(number) => ({ slug: `size-${number}`, label: "", measurements: {} }),
+		{ slug: "a", label: "", measurements: {} },
 	),
-	gauges: filledTo<Gauge>(
+	gauges: filledTo(
 		1000,
 		[
 			{
-				slug: LONGEST_SLUGS.gauge,
+				slug: LONGEST_SLUG,
 				label: LONGEST_LABEL,
 				needle: { metric: "25mm" },
 				stitches: 100_000,
@@ -226,26 +200,25 @@ const MOST_PATTERN: Pattern = {
 				height: { value: 100_000, unit: "in" },
 			},
 		],
-		(number) => ({
-			slug: `gauge-${number}`,
+		{
+			slug: "a",
 			label: "",
 			needle: { us: "50" },
 			stitches: 1,
 			width: { value: 1, unit: "cm" },
 			rows: 1,
 			height: { value: 1, unit: "cm" },
-		}),
+		},
 	),
-	measurements: filledTo(
-		1000,
-		[{ slug: LONGEST_SLUGS.measurement, label: LONGEST_LABEL }],
-		(number) => ({ slug: `measurement-${number}`, label: "" }),
-	),
-	formulas: filledTo<Formula>(
+	measurements: filledTo(1000, [{ slug: LONGEST_SLUG, label: LONGEST_LABEL }], {
+		slug: "a",
+		label: "",
+	}),
+	formulas: filledTo(
 		1000,
 		[
 			{
-				slug: LONGEST_SLUGS.formula,
+				slug: LONGEST_SLUG,
 				label: LONGEST_LABEL,
 				expression: {
 					round: { perSize: recordOf(1000, 1_000_000) },
@@ -254,31 +227,27 @@ const MOST_PATTERN: Pattern = {
 				},
 			},
 		],
-		(number) => ({
-			slug: `formula-${number}`,
-			label: "",
-			expression: 1_000_000,
-		}),
+		{ slug: "a", label: "", expression: 1_000_000 },
 	),
 	construction: "flat",
 	yarns: filledTo(
 		1000,
-		[{ slug: LONGEST_SLUGS.yarn, label: LONGEST_LABEL, color: LONGEST_LABEL }],
-		(number) => ({ slug: `yarn-${number}`, label: "", color: "" }),
+		[{ slug: LONGEST_SLUG, label: LONGEST_LABEL, color: LONGEST_LABEL }],
+		{ slug: "a", label: "", color: "" },
 	),
-	pieces: filledTo<Piece>(
+	pieces: filledTo(
 		1000,
 		[
 			{
-				slug: LONGEST_SLUGS.piece,
+				slug: LONGEST_SLUG,
 				label: LONGEST_LABEL,
 				firstRow: "ws",
-				segments: filledTo<Segment>(
+				segments: filledTo(
 					1000,
 					[
 						{
 							type: "pattern",
-							slug: longestSlug("a"),
+							slug: LONGEST_SLUG,
 							label: LONGEST_LABEL,
 							rows: filledTo<RowEntry>(
 								10_000,
@@ -288,65 +257,55 @@ const MOST_PATTERN: Pattern = {
 											10_000,
 											[
 												{
-													repeat: filledTo<Operation>(10_000, [], () => KNIT),
+													repeat: filledTo(10_000, [], KNIT),
 													times: 1_000_000,
 												},
 											],
-											() => KNIT,
+											KNIT,
 										),
 										short: false,
 									},
 									{
-										repeat: filledTo<RowEntry>(10_000, [], () => EMPTY_ROW),
+										repeat: filledTo(10_000, [], EMPTY_ROW),
 										times: 1_000_000,
 									},
 								],
-								() => EMPTY_ROW,
+								EMPTY_ROW,
 							),
 						},
 					],
-					(number) => ({
-						type: "bindOff",
-						slug: `segment-${number}`,
-						label: "",
-						rows: [],
-					}),
+					{ type: "bindOff", slug: "a", label: "", rows: [] },
 				),
 			},
 		],
-		(number) => ({
-			slug: `piece-${number}`,
-			label: "",
-			firstRow: "rs",
-			segments: [],
-		}),
+		{ slug: "a", label: "", firstRow: "rs", segments: [] },
 	),
-	finishing: filledTo<Seam>(
+	finishing: filledTo(
 		1000,
 		[
 			{
 				seam: [
 					{
-						piece: LONGEST_SLUGS.piece,
+						piece: LONGEST_SLUG,
 						edge: "top",
-						from: longestSlug("a"),
-						to: longestSlug("a"),
+						from: LONGEST_SLUG,
+						to: LONGEST_SLUG,
 						reversed: true,
 					},
 					{
-						piece: LONGEST_SLUGS.piece,
+						piece: LONGEST_SLUG,
 						edge: "bottom",
-						from: longestSlug("a"),
-						to: longestSlug("a"),
+						from: LONGEST_SLUG,
+						to: LONGEST_SLUG,
 						reversed: true,
 					},
 				],
-				yarn: LONGEST_SLUGS.yarn,
+				yarn: LONGEST_SLUG,
 				method: "mattress-stitch",
 				inset: 1000,
 			},
 		],
-		() => ({
+		{
 			seam: [
 				{ piece: "a", edge: "left", from: null, to: null, reversed: false },
 				{ piece: "a", edge: "right", from: null, to: null, reversed: false },
@@ -354,7 +313,7 @@ const MOST_PATTERN: Pattern = {
 			yarn: "a",
 			method: "mattress-stitch",
 			inset: 1,
-		}),
+		},
 	),
 };
 

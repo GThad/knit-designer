@@ -12,11 +12,6 @@ export const READ_RULES = [
 	"format/shape",
 	// The file is of a format version this library doesn't read.
 	"format/version",
-	// Two definitions the pattern refers to by slug have the same one, so a
-	// reference to it could mean either: two of the pattern's sizes,
-	// measurements, gauges, formulas, yarns and pieces, or the pattern and one
-	// of them, or two segments of one piece.
-	"format/duplicate-slug",
 ] as const;
 
 /** One of the {@link READ_RULES}. */

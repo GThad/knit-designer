@@ -12,56 +12,6 @@ import { isObject, nestsDeeperThan } from "./utils.ts";
 const DECODER = new TextDecoder("utf-8", { fatal: true });
 
 /**
- * The lists of a pattern's definitions that share its slugs with it and with
- * its pieces, in the schema's order.
- */
-const TOP_LEVEL_LISTS = [
-	"sizes",
-	"gauges",
-	"measurements",
-	"formulas",
-	"yarns",
-] as const;
-
-/**
- * Where the first slug in `pattern` that an earlier definition already has
- * is, as a JSON Pointer, or undefined when every slug is its own.
- *
- * @remarks
- * The pattern, its sizes, gauges, measurements, formulas, yarns and pieces
- * share one set of slugs, and each piece's segments have their own. Markers
- * and stitch holders aren't checked: one can be placed again under a slug
- * once it's taken off. Definitions are taken in the schema's order of the
- * pattern's properties, whatever order the file has them in, and a piece's
- * segments right after the piece.
- */
-function duplicateSlugIn(pattern: Pattern): string | undefined {
-	const taken = new Set([pattern.slug]);
-	for (const list of TOP_LEVEL_LISTS) {
-		for (const [index, { slug }] of pattern[list].entries()) {
-			if (taken.has(slug)) {
-				return `/${list}/${index}/slug`;
-			}
-			taken.add(slug);
-		}
-	}
-	for (const [index, piece] of pattern.pieces.entries()) {
-		if (taken.has(piece.slug)) {
-			return `/pieces/${index}/slug`;
-		}
-		taken.add(piece.slug);
-		const segments = new Set<string>();
-		for (const [segment, { slug }] of piece.segments.entries()) {
-			if (segments.has(slug)) {
-				return `/pieces/${index}/segments/${segment}/slug`;
-			}
-			segments.add(slug);
-		}
-	}
-	return undefined;
-}
-
-/**
  * Reads a pattern file into a pattern, checking that it is one.
  *
  * @remarks
@@ -72,10 +22,7 @@ function duplicateSlugIn(pattern: Pattern): string | undefined {
  * is reported as one `format/shape` issue for the whole file, which doesn't
  * say where or why. That includes a value outside the format's bounds, such
  * as a length of 0 or a label too long, and a document that nests arrays
- * and objects too deeply. A pattern of the right shape in which two
- * definitions share a slug, where the format requires each to have its own,
- * is reported as one `format/duplicate-slug` issue, at the first slug that
- * was already taken. A negative zero in the file is read as 0.
+ * and objects too deeply. A negative zero in the file is read as 0.
  *
  * @param bytes - The file's contents.
  * @returns The pattern, or the issue saying why the file isn't one this
@@ -163,23 +110,12 @@ export function read(bytes: Uint8Array): ReadResult {
 	// value, which repeats the one above and on some values that don't match
 	// throws a TypeError instead of saying so. It returns a value of the same
 	// shape, so still a pattern.
-	const pattern = DecodeUnsafe(
-		PATTERN_SCHEMA.$defs,
-		PATTERN_SCHEMA,
-		value,
-	) as Pattern;
-	const duplicate = duplicateSlugIn(pattern);
-	if (duplicate !== undefined) {
-		return {
-			ok: false,
-			issues: [
-				{
-					rule: "format/duplicate-slug",
-					message: "Another definition already has this slug.",
-					path: duplicate,
-				},
-			],
-		};
-	}
-	return { ok: true, pattern };
+	return {
+		ok: true,
+		pattern: DecodeUnsafe(
+			PATTERN_SCHEMA.$defs,
+			PATTERN_SCHEMA,
+			value,
+		) as Pattern,
+	};
 }

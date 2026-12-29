@@ -284,6 +284,7 @@ function withAnyValue(document: JsonValue): fc.Arbitrary<Modified> {
 export type { Modified, Path };
 export {
 	hasRecords,
+	modified,
 	modifiedAt,
 	replacingBy,
 	UNKNOWN_KEYS,
