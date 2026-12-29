@@ -2,6 +2,7 @@ import { fc, it } from "@fast-check/vitest";
 import { describe, expect } from "vitest";
 import {
 	FORMAT_VERSION,
+	type Pattern,
 	type ReadIssue,
 	type ReadResult,
 	read,
@@ -23,6 +24,15 @@ import {
 	OTHER_VERSIONS,
 	PATTERNS,
 } from "../data/arbitraries/patterns.ts";
+import {
+	DEFINITION_LIST_PAIRS,
+	earlierSegmentSlugCopies,
+	earlierSlugCopies,
+	hasSlugCopies,
+	otherPieceSegmentSlugCopies,
+	topLevelSlugCopiesOntoSegments,
+	withSlugCopied,
+} from "../data/arbitraries/slugs.ts";
 import { SPELLED_PATTERNS } from "../data/arbitraries/spellings.ts";
 import { NON_JSON_STRINGS } from "../data/arbitraries/strings.ts";
 import { EXAMPLE_FILE_PATTERNS } from "../data/example-files.ts";
@@ -41,6 +51,23 @@ const NOT_A_PATTERN = {
 		},
 	],
 } as const satisfies ReadResult;
+
+/**
+ * What read returns for a pattern with a slug taken twice, the later
+ * definition's at `path`, which is a JSON Pointer or a matcher of one.
+ */
+function slugTakenTwiceAt(path: unknown) {
+	return {
+		ok: false,
+		issues: [
+			{
+				rule: "format/duplicate-slug",
+				message: "Another definition already has this slug.",
+				path,
+			},
+		],
+	} as const;
+}
 
 /** The issues read reports: none for a pattern it reads. */
 function issuesOf(result: ReadResult): readonly ReadIssue[] {
@@ -276,22 +303,100 @@ describe("read", () => {
 		},
 	);
 
+	// One property for each pair of the lists whose definitions share slugs,
+	// so every pair is tried on every run.
+	describe.each(DEFINITION_LIST_PAIRS)(
+		"a pattern with a definition in %s whose slug one in %s, after it, has too",
+		(earlier, later) => {
+			const copies = earlierSlugCopies(earlier, later);
+			it.prop([
+				PATTERNS.filter(hasSlugCopies(copies)).chain(withSlugCopied(copies)),
+			])(
+				"reports the slug taken twice, at the later definition",
+				({ document, path }) => {
+					const bytes = bytesOf(JSON.stringify(document));
+
+					const result = read(bytes);
+
+					expect(result).toEqual(slugTakenTwiceAt(`/${path.join("/")}`));
+				},
+			);
+		},
+	);
+
+	describe("a pattern with two segments of one piece of the same slug", () => {
+		it.prop([
+			PATTERNS.filter(hasSlugCopies(earlierSegmentSlugCopies)).chain(
+				withSlugCopied(earlierSegmentSlugCopies),
+			),
+		])(
+			"reports the slug taken twice, at the later segment",
+			({ document, path }) => {
+				const bytes = bytesOf(JSON.stringify(document));
+
+				const result = read(bytes);
+
+				expect(result).toEqual(slugTakenTwiceAt(`/${path.join("/")}`));
+			},
+		);
+	});
+
+	describe("a pattern with a segment of the same slug as a segment of another piece", () => {
+		it.prop([
+			PATTERNS.filter(hasSlugCopies(otherPieceSegmentSlugCopies)).chain(
+				withSlugCopied(otherPieceSegmentSlugCopies),
+			),
+		])("reads it", ({ document }) => {
+			const bytes = bytesOf(JSON.stringify(document));
+
+			const result = read(bytes);
+
+			expect(result).toEqual({
+				ok: true,
+				pattern: normalized(document as Pattern),
+			});
+		});
+	});
+
+	describe("a pattern with a segment of the same slug as the pattern or one of its definitions", () => {
+		it.prop([
+			PATTERNS.filter(hasSlugCopies(topLevelSlugCopiesOntoSegments)).chain(
+				withSlugCopied(topLevelSlugCopiesOntoSegments),
+			),
+		])("reads it", ({ document }) => {
+			const bytes = bytesOf(JSON.stringify(document));
+
+			const result = read(bytes);
+
+			expect(result).toEqual({
+				ok: true,
+				pattern: normalized(document as Pattern),
+			});
+		});
+	});
+
 	describe("a pattern with any value inside it replaced by any JSON value", () => {
 		// Replacing the whole pattern or its version can make it of another
-		// version, which a test above covers, so the value is any other one.
+		// version, which a test above covers, so the value is any other one. A
+		// value replaced by a slug, or by definitions, can take a slug twice,
+		// at the replaced value or at a definition after it.
 		it.prop([
 			PATTERNS.chain(withAnyValue).filter(
 				({ path }) =>
 					path.length > 1 || (path.length === 1 && path[0] !== "version"),
 			),
 		])(
-			"reads it, or reports the wrong shape for the whole file, without throwing",
+			"reads it, or reports the wrong shape for the whole file or a slug taken twice, without throwing",
 			({ document }) => {
 				const bytes = bytesOf(JSON.stringify(document));
 
 				const result = read(bytes);
 
-				expect([[], NOT_A_PATTERN.issues]).toContainEqual(issuesOf(result));
+				expect([
+					[],
+					NOT_A_PATTERN.issues,
+					slugTakenTwiceAt(expect.any(String)).issues,
+				]).toContainEqual(issuesOf(result));
 			},
 		);
 	});

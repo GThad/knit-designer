@@ -43,6 +43,7 @@ import {
 	labelled,
 	unwrapped,
 } from "./labels.ts";
+import { withUniqueSlugs } from "./slugs.ts";
 import { stringsUpTo } from "./strings.ts";
 
 // Arbitraries: generators of test data for property-based tests. PATTERNS
@@ -399,7 +400,8 @@ const { expression: L_EXPRESSIONS, rowEntry: L_ROW_ENTRIES } = fc.letrec<
 
 /**
  * Any pattern the format allows, with its values labelled, and where in it
- * each value of a kind is.
+ * each value of a kind is. Its definitions' slugs are unique where the
+ * format requires them to be (slugs.ts).
  */
 export const L_PATTERNS: fc.Arbitrary<LabelledPattern> = fc
 	.record({
@@ -457,7 +459,8 @@ export const L_PATTERNS: fc.Arbitrary<LabelledPattern> = fc
 			}),
 		),
 	})
-	.map(unwrapped);
+	.map(unwrapped)
+	.map(withUniqueSlugs);
 
 /** Any pattern the format allows, with every object's keys in schema order. */
 export const PATTERNS: fc.Arbitrary<Pattern> = L_PATTERNS.map(
