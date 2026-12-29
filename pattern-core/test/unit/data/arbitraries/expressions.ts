@@ -130,7 +130,7 @@ function checked(pattern: Pattern): CheckedPattern {
 	const result = check(pattern);
 	if (!result.ok) {
 		throw new Error(
-			`Test data that check doesn't pass: ${result.issues[0]?.path}`,
+			`Test data that check doesn't pass: ${result.issues[0]?.message}`,
 		);
 	}
 	return result.pattern;

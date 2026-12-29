@@ -10,23 +10,10 @@ declare const CHECKED: unique symbol;
 
 /** The rules {@link check} checks a pattern by, each named `category/rule`. */
 export const CHECK_RULES = [
-	// Two definitions that must have slugs of their own have the same one, so
-	// a reference to it could mean either.
-	"slugs/duplicate",
-	// An expression refers to a formula, measurement or gauge the pattern
-	// doesn't define.
-	"references/undefined",
-	// An expression in a formula refers to a formula that refers back to it,
-	// directly or through others, so none of them can be worked out.
-	"references/loop",
-	// A perSize has no entry for one of the pattern's sizes.
-	"perSize/missing",
-	// A perSize has an entry for a size the pattern doesn't have.
-	"perSize/undefined",
-	// A size doesn't give one of the measurements the pattern defines.
-	"measurements/missing",
-	// A size gives a measurement the pattern doesn't define.
-	"measurements/undefined",
+	// The pattern breaks a rule of the format that its shape can't say, such
+	// as two definitions that must have slugs of their own having the same
+	// one, or a reference that leads nowhere.
+	"format/rules",
 ] as const;
 
 /** One of the {@link CHECK_RULES}. */

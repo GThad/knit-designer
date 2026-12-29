@@ -27,20 +27,18 @@ const INVALID: EvaluateResult = {
  * becomes the whole number it comes to.
  *
  * @remarks
- * Never throws. A size that isn't one of the pattern's, given for a pattern
- * without sizes or not given for one with them, is an issue for the whole
- * pattern, as the size isn't in it. Otherwise, a pattern that can't be
- * evaluated in the size comes back as one `evaluation/invalid` issue for the
- * whole pattern, which doesn't say where or why: a count's expression can't
- * be evaluated, as when it adds a count and a length, divides by zero or
- * rounds a length (see `expressionEvaluatorFor`), or a count comes to less
- * than it can be, or more than 1,000,000. A count can be 0 but for the
- * stitches held or picked up and an `untilStitches`, which are at least 1.
- * Only the counts in the pieces are worked out, and only what they refer
- * to. Every reference in them leads somewhere, as {@link check} passes
- * only such patterns, but a pattern without sizes has no measurements to
- * give and no size for a perSize, so a count that uses either can't be
- * evaluated.
+ * Never throws. A pattern that can't be evaluated in the size comes back as
+ * one `evaluation/invalid` issue for the whole pattern, which doesn't say
+ * where or why: the size isn't one of the pattern's (or is given for a
+ * pattern without sizes, or not given for one with them), a count's
+ * expression can't be evaluated (see `expressionEvaluatorFor`), or a count
+ * comes to less than it can be, or more than 1,000,000. A count can be 0
+ * but for the stitches held or picked up and an `untilStitches`, which are
+ * at least 1. Only the counts in the pieces are worked out, and only what
+ * they refer to. Every reference in them leads somewhere, as {@link check}
+ * passes only such patterns, but a pattern without sizes has no
+ * measurements to give and no size for a perSize, so a count that uses
+ * either can't be evaluated.
  *
  * Each formula is evaluated at most once. A repeat's stop condition, such as
  * `untilRemaining`, keeps its kind, with its count worked out: when it stops
@@ -56,29 +54,8 @@ export function evaluate(
 	size: string | undefined,
 ): EvaluateResult {
 	const sized = pattern.sizes.find((entry) => entry.slug === size);
-	if (sized === undefined && size !== undefined) {
-		return {
-			ok: false,
-			issues: [
-				{
-					rule: "size/unknown",
-					message: `The pattern has no size "${size}".`,
-					path: "",
-				},
-			],
-		};
-	}
-	if (sized === undefined && pattern.sizes.length > 0) {
-		return {
-			ok: false,
-			issues: [
-				{
-					rule: "size/missing",
-					message: "Give one of the pattern's sizes to evaluate it in.",
-					path: "",
-				},
-			],
-		};
+	if (sized === undefined && (size !== undefined || pattern.sizes.length > 0)) {
+		return INVALID;
 	}
 	const evaluateExpression = expressionEvaluatorFor(pattern, size);
 	let valid = true;

@@ -3,6 +3,7 @@ import type { Pattern } from "../../../../src/index.ts";
 import { MAX_SLUG_LENGTH } from "../../../../src/model/schema/common.ts";
 import { isObject, type JsonValue } from "./json.ts";
 import {
+	isRecordAt,
 	type Modified,
 	modified,
 	modifiedAt,
@@ -10,17 +11,16 @@ import {
 	replacingBy,
 	valueAt,
 } from "./modifiers.ts";
-import { PATTERNS } from "./patterns.ts";
 
 // The slugs of a pattern's definitions, which the format requires to be
 // unique in their scope: the pattern's, its sizes', gauges', measurements',
 // formulas', yarns' and pieces' across all of them; each piece's segments'
 // within it; and the ring markers, clips and stitch holders each piece's
 // rows place, within it. check checks them; read doesn't, so PATTERNS can
-// take a slug twice, and UNIQUE_SLUG_PATTERNS are PATTERNS with a slug
-// already taken in its scope renamed. The modifiers here copy one
-// definition's slug onto another, making it taken twice or, between scopes,
-// not; placements.ts adds placements to a pattern's rows.
+// take a slug twice, and withUniqueSlugs renames each slug already taken in
+// its scope. The modifiers here copy one definition's slug onto another,
+// making it taken twice or, between scopes, not, and rename the references
+// to it with it; placements.ts adds placements to a pattern's rows.
 
 /** The pattern itself, and the lists of definitions that share its slugs, in the schema's order. */
 const DEFINITION_LISTS = [
@@ -89,10 +89,81 @@ const SCOPE_PAIRS = (["pattern", "segments", "placements"] as const).flatMap(
 			.map((to) => [from, to] as const),
 );
 
-/** A copy of the slug at `from` onto the definition whose slug is at `to`. */
+/**
+ * A copy of the slug at `from` onto the definition whose slug is at `to`,
+ * of kind `kind`.
+ */
 interface SlugCopy {
 	readonly from: Path;
 	readonly to: Path;
+	readonly kind: DefinitionKind;
+}
+
+/**
+ * The keys of the expressions that refer to a kind of definition by slug,
+ * and the records keyed by them.
+ */
+const REFERENCES_TO: {
+	readonly [Kind in DefinitionKind]?: {
+		readonly expression?: string;
+		readonly record?: string;
+	};
+} = {
+	sizes: { record: "perSize" },
+	measurements: { expression: "measurement", record: "measurements" },
+	gauges: { expression: "gauge" },
+	formulas: { expression: "formula" },
+};
+
+/** A definition's slug changed: what kind of definition it is, and its slug before and after. */
+interface Renaming {
+	readonly kind: DefinitionKind;
+	readonly from: string;
+	readonly to: string;
+}
+
+/**
+ * `value` with each reference by slug to the definition `renaming` renames
+ * made to its new slug, the keys of the records keyed by its kind included.
+ * `record` is the key of the record `value` is, if it is one.
+ */
+function withReferencesRenamed(
+	value: JsonValue,
+	renaming: Renaming,
+	record?: string,
+): JsonValue {
+	const { kind, from, to } = renaming;
+	if (Array.isArray(value)) {
+		return value.map((item: JsonValue) =>
+			withReferencesRenamed(item, renaming),
+		);
+	}
+	if (!isObject(value)) {
+		return value;
+	}
+	const references = REFERENCES_TO[kind];
+	// Object.fromEntries makes every key its own, even `__proto__`.
+	return Object.fromEntries(
+		Object.entries(value).map(([key, item]) => {
+			if (record !== undefined) {
+				// A record's entries: its keys are slugs, its values expressions or
+				// lengths.
+				let renamedKey = key;
+				if (record === references?.record && key === from) {
+					renamedKey = to;
+				}
+				return [renamedKey, withReferencesRenamed(item, renaming)];
+			}
+			if (key === references?.expression && item === from) {
+				return [key, to];
+			}
+			let inner: string | undefined;
+			if (isRecordAt(key, item, false)) {
+				inner = key;
+			}
+			return [key, withReferencesRenamed(item, renaming, inner)];
+		}),
+	);
 }
 
 /** Makes the copies of slugs a pattern allows for, to modify it by one. */
@@ -180,7 +251,7 @@ function copiesWithin(earlier: DefinitionKind, later: DefinitionKind): Copies {
 				return slugs
 					.slice(0, index)
 					.filter((from) => from.kind === earlier)
-					.map((from) => ({ from: from.path, to: to.path }));
+					.map((from) => ({ from: from.path, to: to.path, kind: to.kind }));
 			}),
 		);
 }
@@ -207,6 +278,7 @@ function copiesAcross(from: ScopeKind, to: ScopeKind): Copies {
 						target.slugs.map((each) => ({
 							from: source.path,
 							to: each.path,
+							kind: each.kind,
 						})),
 					);
 			});
@@ -220,17 +292,23 @@ function hasSlugCopies(copies: Copies) {
 
 /**
  * The pattern with one of the copies `copies` makes, which it must allow
- * for, done: the path is the slug's that was copied onto.
+ * for, done: the path is the slug's that was copied onto. The references to
+ * the definition copied onto are renamed with it, so a pattern whose
+ * references all lead somewhere still has them lead somewhere.
  */
 function withSlugCopied(copies: Copies) {
 	return (pattern: Pattern): fc.Arbitrary<Modified> =>
-		fc
-			.constantFrom(...copies(pattern))
-			.chain(({ from, to }) =>
-				modifiedAt(pattern, [{ path: to }], () =>
-					fc.constant(replacingBy(slugAt(pattern, from))),
-				),
+		fc.constantFrom(...copies(pattern)).chain(({ from, to, kind }) => {
+			const slug = slugAt(pattern, from);
+			const renamed = withReferencesRenamed(pattern, {
+				kind,
+				from: slugAt(pattern, to),
+				to: slug,
+			});
+			return modifiedAt(renamed, [{ path: to }], () =>
+				fc.constant(replacingBy(slug)),
 			);
+		});
 }
 
 /** The `-`s a slug cut short can end in, which a slug can't. */
@@ -277,13 +355,6 @@ function withUniqueSlugs(pattern: Pattern): Pattern {
 	) as Pattern;
 }
 
-/**
- * Any pattern the format allows whose slugs are each unique in their scope:
- * what check passes, if its references also lead somewhere.
- */
-const UNIQUE_SLUG_PATTERNS: fc.Arbitrary<Pattern> =
-	PATTERNS.map(withUniqueSlugs);
-
 export type { Placement };
 export {
 	copiesAcross,
@@ -294,7 +365,6 @@ export {
 	PLACEMENT_PAIRS,
 	SCOPE_PAIRS,
 	slugsIn,
-	UNIQUE_SLUG_PATTERNS,
 	withSlugCopied,
 	withUniqueSlugs,
 };

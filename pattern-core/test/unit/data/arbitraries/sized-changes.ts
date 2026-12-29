@@ -127,23 +127,20 @@ function withUnusedFormula(expression: Expression) {
 }
 
 /**
- * A pattern and a size it doesn't have: a slug none of its sizes has, often
- * `constructor`.
+ * A pattern and a size it doesn't have: a slug none of its sizes has, or,
+ * for a pattern with sizes, `undefined`.
  */
 const PATTERNS_AND_SIZES_THEY_LACK: fc.Arbitrary<{
 	readonly pattern: CheckedPattern;
-	readonly size: string;
-}> = L_PATTERNS_IN_A_SIZE.chain((given) =>
-	fc.record({
-		pattern: fc.constant(given.pattern),
-		size: slugsOutside(given.pattern.sizes.map(({ slug }) => slug)),
-	}),
-);
-
-/** A pattern with sizes, in one of them. */
-const L_PATTERNS_WITH_SIZES = L_PATTERNS_IN_A_SIZE.filter(
-	({ pattern }) => pattern.sizes.length > 0,
-);
+	readonly size: string | undefined;
+}> = L_PATTERNS_IN_A_SIZE.chain((given) => {
+	const others = slugsOutside(given.pattern.sizes.map(({ slug }) => slug));
+	let sizes: fc.Arbitrary<string | undefined> = others;
+	if (given.pattern.sizes.length > 0) {
+		sizes = fc.option(others, { nil: undefined });
+	}
+	return fc.record({ pattern: fc.constant(given.pattern), size: sizes });
+});
 
 /**
  * The counts in a pattern's pieces labelled one of `kinds`, and, if `parent`
@@ -183,7 +180,6 @@ function withCount(count: Count, kinds: readonly Kind[], parent?: string) {
 
 export {
 	countsAt,
-	L_PATTERNS_WITH_SIZES,
 	PATTERNS_AND_SIZES_THEY_LACK,
 	PATTERNS_WITH_A_LOOP_OF_FORMULAS,
 	PATTERNS_WITH_A_MEASUREMENT_NO_SIZE_GIVES,

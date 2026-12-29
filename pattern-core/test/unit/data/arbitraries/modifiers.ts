@@ -295,6 +295,7 @@ export type { Modified, Path };
 
 export {
 	hasRecords,
+	isRecordAt,
 	modified,
 	modifiedAt,
 	replacingBy,

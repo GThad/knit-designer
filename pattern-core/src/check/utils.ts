@@ -1,40 +1,29 @@
 import type { Operation, RowEntry } from "../model/schema/types.ts";
-import type { Located } from "./model/located.ts";
 
 // Walking a piece's rows, for the checks that look at what is in them.
 
 /**
- * Every operation in `operations`, at `path`, in document order: those in an
- * operation repeat come before the repeat, whose `times` follow them.
+ * Every operation in `operations`, in document order: those in an operation
+ * repeat come before the repeat.
  */
-export function operationsIn(
-	operations: readonly Operation[],
-	path: string,
-): Located<Operation>[] {
-	return operations.flatMap((operation, index) => {
-		const at = `${path}/${index}`;
-		const here = { value: operation, path: at };
+export function operationsIn(operations: readonly Operation[]): Operation[] {
+	return operations.flatMap((operation) => {
 		if ("repeat" in operation) {
-			return [...operationsIn(operation.repeat, `${at}/repeat`), here];
+			return [...operationsIn(operation.repeat), operation];
 		}
-		return [here];
+		return [operation];
 	});
 }
 
 /**
- * Every row entry in `entries`, at `path`, in document order: those in a row
- * repeat come before the repeat, whose `times` follow them.
+ * Every row entry in `entries`, in document order: those in a row repeat
+ * come before the repeat.
  */
-export function rowEntriesIn(
-	entries: readonly RowEntry[],
-	path: string,
-): Located<RowEntry>[] {
-	return entries.flatMap((entry, index) => {
-		const at = `${path}/${index}`;
-		const here = { value: entry, path: at };
+export function rowEntriesIn(entries: readonly RowEntry[]): RowEntry[] {
+	return entries.flatMap((entry) => {
 		if ("repeat" in entry) {
-			return [...rowEntriesIn(entry.repeat, `${at}/repeat`), here];
+			return [...rowEntriesIn(entry.repeat), entry];
 		}
-		return [here];
+		return [entry];
 	});
 }
