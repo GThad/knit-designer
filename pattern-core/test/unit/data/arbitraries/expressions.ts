@@ -32,12 +32,14 @@ import {
 	WHOLE_NUMBERS,
 	wholeNumbersFrom,
 } from "./patterns.ts";
-import { withUniqueSlugs } from "./slugs.ts";
+import { slugsIn, withUniqueSlugs } from "./slugs.ts";
 
 // Arbitraries for evaluating: patterns check passes, in one of their sizes.
 // Every reference in their expressions resolves: to one of the pattern's
-// sizes, measurements, gauges or formulas, and a formula refers only to
-// formulas before it, so none refers to itself. They aren't realistic:
+// sizes, measurements, gauges or formulas, and each size gives every
+// measurement. A formula refers only to formulas made before it, so none
+// refers back to itself, though the pattern lists them in any order. A
+// pattern without sizes has no measurements. They aren't realistic:
 // counts and lengths mix freely, and numbers are anything the format allows,
 // so they reach every kind of expression evaluating has, at any depth, and
 // an expression can come to a quantity no count can be. The counts in their
@@ -144,6 +146,11 @@ function slugsOutside(slugs: readonly string[]): fc.Arbitrary<string> {
 		.filter((slug) => !slugs.includes(slug));
 }
 
+/** A slug none of a pattern's definitions has, often `constructor`. */
+function freeSlugsIn(pattern: Pattern): fc.Arbitrary<string> {
+	return slugsOutside([...slugsIn(pattern)]);
+}
+
 /** Expressions that refer only to `references`, of every kind there is. */
 function expressionsOver({
 	sizes,
@@ -234,7 +241,7 @@ function countsOver(
 }
 
 /**
- * The parts of a pattern that `references` names: its sizes, each defining
+ * The parts of a pattern that `references` names: its sizes, each giving
  * every measurement, its gauges, its measurements and its formulas.
  */
 function definitionsOf(references: References) {
@@ -265,18 +272,24 @@ function definitionsOf(references: References) {
 				fc.record({ slug: fc.constant(slug), label: LABELS }),
 			),
 		),
-		formulas: fc.tuple(
-			...references.formulas.map((slug, index) =>
-				fc.record({
-					slug: fc.constant(slug),
-					label: LABELS,
-					expression: expressionsOver({
-						...references,
-						formulas: references.formulas.slice(0, index),
+		// Each formula refers only to those before it in `references`, so
+		// none refers back to itself, and the pattern lists them in any order.
+		formulas: fc
+			.tuple(
+				...references.formulas.map((slug, index) =>
+					fc.record({
+						slug: fc.constant(slug),
+						label: LABELS,
+						expression: expressionsOver({
+							...references,
+							formulas: references.formulas.slice(0, index),
+						}),
 					}),
-				}),
+				),
+			)
+			.chain((formulas) =>
+				fc.shuffledSubarray(formulas, { minLength: formulas.length }),
 			),
-		),
 	});
 }
 
@@ -328,45 +341,64 @@ function countsOf(given: LabelledPattern): Node[] {
 	return [...nodesOf("count", given), ...nodesOf("positive-count", given)];
 }
 
+/** Makes the counts of at least `least` a pattern's pieces have, from the slugs they can refer to. */
+type CountsOver = (
+	references: References,
+	least: number,
+) => fc.Arbitrary<Count>;
+
 /**
  * Patterns whose expressions all resolve, in one of their sizes, with at
- * least one count. Each count in their pieces is labelled `count` or
- * `positive-count` ({@link countsOf}); nothing else is labelled. The parts
- * expressions don't refer to come from {@link PATTERNS}.
+ * least one count, their formulas in any order. Each count in their pieces
+ * is one `counts` makes, and is labelled `count` or `positive-count`
+ * ({@link countsOf}); nothing else is labelled. The parts expressions don't
+ * refer to come from {@link PATTERNS}.
  */
-const L_PATTERNS_IN_A_SIZE: fc.Arbitrary<SizedGiven> = fc
-	.tuple(PATTERNS, REFERENCES)
-	// The pattern's own slug is in the same scope as its definitions'.
-	.filter(([base, references]) =>
-		Object.values(references).every((slugs) => !slugs.includes(base.slug)),
-	)
-	.chain(([base, references]) =>
+function lPatternsWithCounts(counts: CountsOver): fc.Arbitrary<SizedGiven> {
+	return (
 		fc
-			.record({
-				definitions: definitionsOf(references),
-				size: sizeOf(references),
-				pieces: lPiecesOf(
-					lInstructionsWith({
-						expression: () =>
-							labelled(expressionsOver(references), "expression"),
-						count: () => labelled(countsOver(references, 0), "count"),
-						positiveCount: () =>
-							labelled(countsOver(references, 1), "positive-count"),
-					}).rowEntry,
-				),
-			})
-			.map(({ definitions, size, pieces }) => {
-				const { pattern, nodes } = unwrapped({
-					...base,
-					...definitions,
-					pieces,
-				});
-				// Renaming the yarns', pieces', segments' and placements' slugs
-				// leaves the references and the counts as they are.
-				return { pattern: checked(withUniqueSlugs(pattern)), nodes, size };
-			}),
-	)
-	.filter((given) => countsOf(given).length > 0);
+			.tuple(PATTERNS, REFERENCES)
+			// The pattern's own slug is in the same scope as its definitions'.
+			.filter(([base, references]) =>
+				Object.values(references).every((slugs) => !slugs.includes(base.slug)),
+			)
+			.chain(([base, references]) =>
+				fc
+					.record({
+						definitions: definitionsOf(references),
+						size: sizeOf(references),
+						pieces: lPiecesOf(
+							lInstructionsWith({
+								expression: () =>
+									labelled(expressionsOver(references), "expression"),
+								count: () => labelled(counts(references, 0), "count"),
+								positiveCount: () =>
+									labelled(counts(references, 1), "positive-count"),
+							}).rowEntry,
+						),
+					})
+					.map(({ definitions, size, pieces }) => {
+						const { pattern, nodes } = unwrapped({
+							...base,
+							...definitions,
+							pieces,
+						});
+						// Renaming the yarns', pieces', segments' and placements' slugs
+						// leaves the references and the counts as they are.
+						return { pattern: checked(withUniqueSlugs(pattern)), nodes, size };
+					}),
+			)
+			.filter((given) => countsOf(given).length > 0)
+	);
+}
+
+/**
+ * Patterns whose expressions all resolve, in one of their sizes, with at
+ * least one count, as {@link lPatternsWithCounts} makes them. The counts
+ * in their pieces are ones evaluating works out ({@link countsOver}).
+ */
+const L_PATTERNS_IN_A_SIZE: fc.Arbitrary<SizedGiven> =
+	lPatternsWithCounts(countsOver);
 
 /** A pattern in one of its sizes, and two expressions its references resolve in. */
 const PATTERNS_WITH_TWO_EXPRESSIONS = L_PATTERNS_IN_A_SIZE.chain((given) =>
@@ -433,14 +465,18 @@ const FLOATING_POINT_MULTIPLES = fc.record({
 	direction: DIRECTIONS,
 });
 
-export type { SizedGiven };
+export type { References, SizedGiven };
 export {
+	COUNT_ONEOF_CONSTRAINTS,
 	checked,
 	countsOf,
 	EXPRESSION_NUMBERS,
+	expressionsOver,
 	FLOATING_POINT_MULTIPLES,
+	freeSlugsIn,
 	L_PATTERNS_IN_A_SIZE,
 	LENGTHS,
+	lPatternsWithCounts,
 	PATTERNS_WITH_A_FORMULA,
 	PATTERNS_WITH_A_GAUGE,
 	PATTERNS_WITH_A_PER_SIZE,

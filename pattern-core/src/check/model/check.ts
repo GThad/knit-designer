@@ -11,7 +11,8 @@ declare const CHECKED: unique symbol;
 /** The rules {@link check} checks a pattern by, each named `category/rule`. */
 export const CHECK_RULES = [
 	// The pattern breaks a rule of the format that its shape can't say, such
-	// as two definitions that must have slugs of their own having the same one.
+	// as two definitions that must have slugs of their own having the same
+	// one, or a reference that leads nowhere.
 	"format/rules",
 ] as const;
 
@@ -21,7 +22,8 @@ export type CheckRule = (typeof CHECK_RULES)[number];
 /**
  * A pattern that {@link check} found nothing wrong with: of the format's
  * shape, as {@link read} returns it, and keeping the rules a shape can't
- * say, such as each definition having a slug of its own.
+ * say, such as each definition having a slug of its own and each reference
+ * in its expressions leading to something it defines.
  *
  * @remarks
  * Only `check` makes one, so code that takes one, such as evaluating a

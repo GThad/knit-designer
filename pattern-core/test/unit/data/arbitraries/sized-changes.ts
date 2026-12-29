@@ -7,6 +7,7 @@ import type {
 } from "../../../../src/index.ts";
 import {
 	checked,
+	freeSlugsIn,
 	L_PATTERNS_IN_A_SIZE,
 	LENGTHS,
 	type SizedGiven,
@@ -15,55 +16,62 @@ import {
 import { isObject, type JsonValue } from "./json.ts";
 import { type Kind, type Node, nodesOf } from "./labels.ts";
 import { modifiedAt, replacingBy, valueAt } from "./modifiers.ts";
-import { slugsIn } from "./slugs.ts";
 
 // Patterns in one of their sizes, from L_PATTERNS_IN_A_SIZE, changed in one
-// place: most so that evaluating them fails, by a reference that doesn't
-// resolve, a loop of formulas, a size they don't have or a count that can't
-// be, and one so that it doesn't, by a formula nothing refers to.
+// place: most so that evaluating them fails, by a size they don't have or a
+// count that can't be, and one so that it doesn't, by a formula nothing
+// refers to. The rest have a reference that doesn't resolve or a loop of
+// formulas, which check doesn't pass, for evaluating expressions on their
+// own.
 
-/** A slug none of a pattern's definitions has. */
-function freeSlugsIn(pattern: Pattern): fc.Arbitrary<string> {
-	return slugsOutside([...slugsIn(pattern)]);
+/** A pattern, which check need not pass, in one of its sizes. */
+interface UncheckedGiven {
+	readonly pattern: Pattern;
+	/** One of the pattern's size slugs, or `undefined` if it has none. */
+	readonly size: string | undefined;
 }
 
 /**
  * A pattern in one of its sizes with a measurement added that it defines
  * and none of its sizes gives, and the measurement's slug.
  */
-const PATTERNS_WITH_A_MEASUREMENT_NO_SIZE_GIVES = L_PATTERNS_IN_A_SIZE.chain(
-	(given) =>
-		freeSlugsIn(given.pattern).map((slug) => ({
-			given: {
-				...given,
-				pattern: checked({
-					...given.pattern,
-					measurements: [...given.pattern.measurements, { slug, label: "" }],
-				}),
+const PATTERNS_WITH_A_MEASUREMENT_NO_SIZE_GIVES: fc.Arbitrary<{
+	readonly given: UncheckedGiven;
+	readonly slug: string;
+}> = L_PATTERNS_IN_A_SIZE.chain((given) =>
+	freeSlugsIn(given.pattern).map((slug) => ({
+		given: {
+			...given,
+			pattern: {
+				...given.pattern,
+				measurements: [...given.pattern.measurements, { slug, label: "" }],
 			},
-			slug,
-		})),
+		},
+		slug,
+	})),
 );
 
 /**
  * A pattern in one of its sizes with a measurement that each of its sizes
  * gives and it doesn't define, and the measurement's slug.
  */
-const PATTERNS_WITH_A_MEASUREMENT_THEY_DONT_DEFINE = L_PATTERNS_IN_A_SIZE.chain(
-	(given) =>
-		fc.tuple(freeSlugsIn(given.pattern), LENGTHS).map(([slug, length]) => ({
-			given: {
-				...given,
-				pattern: checked({
-					...given.pattern,
-					sizes: given.pattern.sizes.map((entry) => ({
-						...entry,
-						measurements: { ...entry.measurements, [slug]: length },
-					})),
-				}),
+const PATTERNS_WITH_A_MEASUREMENT_THEY_DONT_DEFINE: fc.Arbitrary<{
+	readonly given: UncheckedGiven;
+	readonly slug: string;
+}> = L_PATTERNS_IN_A_SIZE.chain((given) =>
+	fc.tuple(freeSlugsIn(given.pattern), LENGTHS).map(([slug, length]) => ({
+		given: {
+			...given,
+			pattern: {
+				...given.pattern,
+				sizes: given.pattern.sizes.map((entry) => ({
+					...entry,
+					measurements: { ...entry.measurements, [slug]: length },
+				})),
 			},
-			slug,
-		})),
+		},
+		slug,
+	})),
 );
 
 /**
@@ -71,13 +79,16 @@ const PATTERNS_WITH_A_MEASUREMENT_THEY_DONT_DEFINE = L_PATTERNS_IN_A_SIZE.chain(
  * round in a loop, and the slug of one of them: a formula that refers to
  * itself, or two that refer to each other.
  */
-const PATTERNS_WITH_A_LOOP_OF_FORMULAS = L_PATTERNS_IN_A_SIZE.chain((given) =>
+const PATTERNS_WITH_A_LOOP_OF_FORMULAS: fc.Arbitrary<{
+	readonly given: UncheckedGiven;
+	readonly slug: string;
+}> = L_PATTERNS_IN_A_SIZE.chain((given) =>
 	fc
 		.uniqueArray(freeSlugsIn(given.pattern), { minLength: 1, maxLength: 2 })
 		.map((slugs) => ({
 			given: {
 				...given,
-				pattern: checked({
+				pattern: {
 					...given.pattern,
 					formulas: [
 						...given.pattern.formulas,
@@ -89,7 +100,7 @@ const PATTERNS_WITH_A_LOOP_OF_FORMULAS = L_PATTERNS_IN_A_SIZE.chain((given) =>
 							},
 						})),
 					],
-				}),
+				},
 			},
 			slug: slugs[0] ?? "",
 		})),
