@@ -75,8 +75,10 @@ const EMPTY_PATTERN: Pattern = {
 
 /**
  * A pattern with one of every object, each value in it at its least: slugs
- * of one character, empty text, empty records and lists inside them, amounts
- * of 0.01, an inset of 1 and an expression number of -1,000,000.
+ * of one character, empty text, empty records and lists inside them, lengths
+ * of 0.01, gauge stitches and rows of 1, a multiple to round to of 1, counts
+ * of 0 and, where they can't be 0, 1, an inset of 1 and an expression number
+ * of -1,000,000.
  */
 const LEAST_PATTERN: Pattern = {
 	version: FORMAT_VERSION,
@@ -89,9 +91,9 @@ const LEAST_PATTERN: Pattern = {
 			slug: "a",
 			label: "",
 			needle: { us: "0000" },
-			stitches: 0.01,
+			stitches: 1,
 			width: { value: 0.01, unit: "mm" },
-			rows: 0.01,
+			rows: 1,
 			height: { value: 0.01, unit: "mm" },
 		},
 	],
@@ -102,7 +104,7 @@ const LEAST_PATTERN: Pattern = {
 			label: "",
 			expression: {
 				round: { perSize: {} },
-				to: 0.01,
+				to: 1,
 				direction: "down",
 			},
 		},
@@ -122,8 +124,26 @@ const LEAST_PATTERN: Pattern = {
 					label: "",
 					rows: [
 						{ operations: [], short: false },
-						{ operations: [{ repeat: [], times: 1 }], short: false },
-						{ repeat: [], times: 1 },
+						{
+							operations: [
+								{ repeat: [], times: 0 },
+								{ hold: { slug: "a", label: "" }, stitches: 1 },
+								{
+									pickUp: {
+										piece: "a",
+										edge: "left",
+										from: null,
+										to: null,
+										reversed: false,
+									},
+									with: { stitch: "k", yarn: "a" },
+									stitches: 1,
+								},
+							],
+							short: false,
+						},
+						{ repeat: [], times: 0 },
+						{ repeat: [], times: { untilStitches: 1 } },
 					],
 				},
 			],
@@ -144,8 +164,9 @@ const LEAST_PATTERN: Pattern = {
 
 /**
  * A pattern with every value at its most: slugs, labels and the description
- * as long as they can be, amounts of 100,000, an inset of 1,000 and
- * expression numbers of 1,000,000, and every list and record as long as it
+ * as long as they can be, lengths, gauge stitches and rows and a multiple
+ * to round to of 100,000, an inset of 1,000, and expression numbers and
+ * counts of 1,000,000, and every list and record as long as it
  * can be. Each list's first item holds the longest lists and text inside
  * it; the rest are as small as they can be, to keep the pattern small enough
  * to read quickly.
@@ -234,12 +255,20 @@ const MOST_PATTERN: Pattern = {
 									{
 										operations: filledTo<Operation>(
 											10_000,
-											[{ repeat: filledTo(10_000, [], KNIT), times: 1 }],
+											[
+												{
+													repeat: filledTo(10_000, [], KNIT),
+													times: 1_000_000,
+												},
+											],
 											KNIT,
 										),
 										short: false,
 									},
-									{ repeat: filledTo(10_000, [], EMPTY_ROW), times: 1 },
+									{
+										repeat: filledTo(10_000, [], EMPTY_ROW),
+										times: 1_000_000,
+									},
 								],
 								EMPTY_ROW,
 							),

@@ -35,9 +35,23 @@ export type Expression =
 	| Infer<"divide">
 	| Infer<"round">;
 
+/**
+ * A count of stitches, rows or repeats: a whole number, or an expression that
+ * can only evaluate to one. An expression that can evaluate to a fraction is
+ * a count only inside a `round`.
+ */
+export type Count =
+	| number
+	| Infer<"countPerSize">
+	| Infer<"positiveCountPerSize">
+	| Infer<"countAdd">
+	| Infer<"countSubtract">
+	| Infer<"countMultiply">
+	| Infer<"round">;
+
 /** How many times an operation repeat runs, or how many stitches to hold. */
 export type OperationTimes =
-	Expression | Infer<"untilRemaining"> | Infer<"untilMarker">;
+	Count | Infer<"untilRemaining"> | Infer<"untilMarker">;
 
 /** Work a stitch in a yarn. */
 export type WorkStitch = Infer<"workStitch">;
