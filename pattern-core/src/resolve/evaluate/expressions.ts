@@ -91,11 +91,25 @@ function gaugeValue(
 	return length(gauge[of]);
 }
 
+/**
+ * A record's own entry for `key`, if it has one. A slug can name a property
+ * every object inherits, such as `constructor`, which isn't an entry.
+ */
+function entryOf<Value>(
+	record: Readonly<Record<string, Value>> | undefined,
+	key: string,
+): Value | undefined {
+	if (record === undefined || !Object.hasOwn(record, key)) {
+		return undefined;
+	}
+	return record[key];
+}
+
 function measurement(
 	measurements: Size["measurements"] | undefined,
 	slug: string,
 ): Quantity {
-	const measured = measurements?.[slug];
+	const measured = entryOf(measurements, slug);
 	if (measured === undefined) {
 		return NOTHING;
 	}
@@ -136,7 +150,7 @@ export function expressionEvaluatorFor(
 			return { value: expression, dimension: 0 };
 		}
 		if ("perSize" in expression) {
-			return quantity(expression.perSize[size ?? ""] ?? 0);
+			return quantity(entryOf(expression.perSize, size ?? "") ?? 0);
 		}
 		if ("formula" in expression) {
 			return formula(expression.formula);

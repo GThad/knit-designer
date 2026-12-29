@@ -75,9 +75,14 @@ const REFERENCES: fc.Arbitrary<References> = fc
 		return references;
 	});
 
-/** Any slug but those in `slugs`. */
+/**
+ * Any slug but those in `slugs`, often `constructor`: a slug every object
+ * has as an inherited property, which a lookup by key can find by mistake.
+ */
 function slugsOutside(slugs: readonly string[]): fc.Arbitrary<string> {
-	return SLUGS.filter((slug) => !slugs.includes(slug));
+	return fc
+		.oneof(SLUGS, fc.constant("constructor"))
+		.filter((slug) => !slugs.includes(slug));
 }
 
 /** Expressions that refer only to `references`, of every kind there is. */
