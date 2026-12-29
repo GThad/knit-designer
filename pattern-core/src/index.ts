@@ -79,9 +79,28 @@ export type {
 	ExpandedRow,
 	ExpandedSegment,
 } from "./resolve/expand/model/expanded.ts";
+export { knit } from "./resolve/knit/knit.ts";
+export type {
+	Clip,
+	Connection,
+	Fabric,
+	FabricPiece,
+	FabricRow,
+	Face,
+	Loop,
+	LoopKind,
+	Through,
+} from "./resolve/knit/model/fabric.ts";
+export type {
+	Knitted,
+	Trace,
+	TracedRow,
+	TraceEvent,
+} from "./resolve/knit/model/trace.ts";
 export type {
 	ResolveIssue,
 	ResolveRule,
 	Severity,
 } from "./resolve/model/issue.ts";
 export { RESOLVE_RULES } from "./resolve/model/issue.ts";
+export type { Mount } from "./resolve/model/motions.ts";
