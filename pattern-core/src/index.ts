@@ -24,6 +24,7 @@ export type { DeepReadonly, Infer } from "./model/schema/pattern.ts";
 export { FORMAT_VERSION } from "./model/schema/pattern.ts";
 export type {
 	Add,
+	Count,
 	Divide,
 	EdgeName,
 	EdgeStretch,

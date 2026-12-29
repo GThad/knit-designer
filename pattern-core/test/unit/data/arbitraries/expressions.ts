@@ -1,34 +1,44 @@
 import { fc } from "@fast-check/vitest";
-import type { Expression, Length, Pattern } from "../../../../src/index.ts";
+import type {
+	Count,
+	Expression,
+	Gauge,
+	Length,
+	Pattern,
+} from "../../../../src/index.ts";
 import { LENGTH_UNITS } from "../../../../src/model/schema/common.ts";
 import {
-	hasNodes,
 	type LabelledPattern,
 	labelled,
+	type Node,
+	nodesOf,
 	unwrapped,
+	withoutLabels,
 } from "./labels.ts";
 import {
 	AMOUNTS,
 	DIRECTIONS,
-	GAUGES,
+	L_GAUGES,
+	L_LENGTHS,
 	LABELS,
-	LENGTHS,
 	lInstructionsWith,
 	lPiecesOf,
+	MULTIPLES,
 	NUMBERS,
 	PATTERNS,
 	QUANTITIES,
 	SLUGS,
-	WHOLE_AMOUNTS,
 	WHOLE_NUMBERS,
+	wholeNumbersFrom,
 } from "./patterns.ts";
 
 // Arbitraries for evaluating: patterns whose expressions can be evaluated, in
 // one of their sizes. Every reference in them resolves: to one of the
 // pattern's sizes, measurements, gauges or formulas, and a formula refers only
 // to formulas before it, so none refers to itself. They aren't realistic:
-// counts and lengths mix freely, and numbers are anything the format allows,
-// so they reach every kind of expression evaluating has, at any depth.
+// inside a round, counts and lengths mix freely, and numbers are anything the
+// format allows, so they reach every kind of expression evaluating has, at
+// any depth. Each count is one the format allows: whole by its shape.
 
 /** The slugs a pattern's expressions can refer to. */
 interface References {
@@ -55,8 +65,21 @@ const EXPRESSION_ONEOF_CONSTRAINTS = {
 	maxDepth: 4,
 } as const satisfies fc.OneOfConstraints;
 
+/**
+ * The constraints of `fc.oneof` for a count, as for an expression but
+ * counting its own depth, so the expressions in its rounds have theirs.
+ */
+const COUNT_ONEOF_CONSTRAINTS = {
+	...EXPRESSION_ONEOF_CONSTRAINTS,
+	depthIdentifier: "count",
+} as const satisfies fc.OneOfConstraints;
+
 /** Numbers in an expression: whole ones, and any the format allows. */
 const EXPRESSION_NUMBERS = fc.oneof(WHOLE_NUMBERS, NUMBERS);
+
+const LENGTHS = L_LENGTHS.map((length) => withoutLabels<Length>(length));
+
+const GAUGES = L_GAUGES.map((gauge) => withoutLabels<Gauge>(gauge));
 
 /**
  * Slugs for a pattern's expressions to refer to. A pattern without sizes has
@@ -130,13 +153,52 @@ function expressionsOver({
 					fc.record({ divide: pairs }),
 					fc.record({
 						round: tie("expression"),
-						to: AMOUNTS,
+						to: MULTIPLES,
 						direction: DIRECTIONS,
 					}),
 				),
 			};
 		},
 	).expression;
+}
+
+/**
+ * Counts that refer only to `references`, of every kind a count can be:
+ * whole numbers of at least `least`, perSizes of counts, arithmetic on
+ * counts, and rounds of any expression.
+ */
+function countsOver(
+	references: References,
+	least: number,
+): fc.Arbitrary<Count> {
+	const rounds = fc.record({
+		round: expressionsOver(references),
+		to: MULTIPLES,
+		direction: DIRECTIONS,
+	});
+	// letrec types its arbitraries only for a type with an index signature.
+	return fc.letrec<{ count: Count } & Record<string, unknown>>((tie) => {
+		const pairs = fc.tuple(tie("count"), tie("count"));
+		const branches: fc.Arbitrary<Count>[] = [];
+		if (references.sizes.length > 0) {
+			const perSize = fc.record(
+				Object.fromEntries(
+					references.sizes.map((size) => [size, tie("count")]),
+				),
+			);
+			branches.push(fc.record({ perSize }));
+		}
+		return {
+			count: fc.oneof(
+				COUNT_ONEOF_CONSTRAINTS,
+				fc.oneof(wholeNumbersFrom(least), rounds),
+				...branches,
+				fc.record({ add: pairs }),
+				fc.record({ subtract: pairs }),
+				fc.record({ multiply: pairs }),
+			),
+		};
+	}).count;
 }
 
 /**
@@ -227,10 +289,18 @@ function perSizesIn(pattern: Pattern) {
 }
 
 /**
+ * The counts in a pattern's pieces: the values labelled `count` or
+ * `positive-count`.
+ */
+function countsOf(given: LabelledPattern): Node[] {
+	return [...nodesOf("count", given), ...nodesOf("positive-count", given)];
+}
+
+/**
  * Patterns whose expressions all resolve, in one of their sizes, with at
- * least one count. Each count in their pieces is an expression labelled
- * `expression`; nothing else is labelled. The parts expressions don't refer
- * to come from {@link PATTERNS}.
+ * least one count. Each count in their pieces is labelled `count` or
+ * `positive-count` ({@link countsOf}); nothing else is labelled. The parts
+ * expressions don't refer to come from {@link PATTERNS}.
  */
 const PATTERNS_IN_A_SIZE: fc.Arbitrary<SizedGiven> = fc
 	.tuple(PATTERNS, REFERENCES)
@@ -240,9 +310,13 @@ const PATTERNS_IN_A_SIZE: fc.Arbitrary<SizedGiven> = fc
 				definitions: definitionsOf(references),
 				size: sizeOf(references),
 				pieces: lPiecesOf(
-					lInstructionsWith(() =>
-						labelled(expressionsOver(references), "expression"),
-					).rowEntry,
+					lInstructionsWith({
+						expression: () =>
+							labelled(expressionsOver(references), "expression"),
+						count: () => labelled(countsOver(references, 0), "count"),
+						positiveCount: () =>
+							labelled(countsOver(references, 1), "positive-count"),
+					}).rowEntry,
 				),
 			})
 			.map(({ definitions, size, pieces }) => ({
@@ -250,7 +324,7 @@ const PATTERNS_IN_A_SIZE: fc.Arbitrary<SizedGiven> = fc
 				size,
 			})),
 	)
-	.filter(hasNodes("expression"));
+	.filter((given) => countsOf(given).length > 0);
 
 /** A pattern in one of its sizes, and two expressions its references resolve in. */
 const PATTERNS_WITH_TWO_EXPRESSIONS = PATTERNS_IN_A_SIZE.chain((given) =>
@@ -422,12 +496,13 @@ const PATTERNS_WITH_AN_UNDEFINED_SLUG = PATTERNS_IN_A_SIZE.chain((given) =>
  */
 const FLOATING_POINT_MULTIPLES = fc.record({
 	multiples: WHOLE_NUMBERS,
-	to: WHOLE_AMOUNTS,
+	to: MULTIPLES,
 	factor: AMOUNTS,
 	direction: DIRECTIONS,
 });
 
 export {
+	countsOf,
 	EXPRESSION_NUMBERS,
 	FLOATING_POINT_MULTIPLES,
 	PATTERNS_IN_A_SIZE,

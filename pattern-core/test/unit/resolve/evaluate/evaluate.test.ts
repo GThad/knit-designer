@@ -6,9 +6,11 @@ import {
 	type Pattern,
 } from "../../../../src/index.ts";
 import { expressionEvaluatorFor } from "../../../../src/resolve/evaluate/expressions.ts";
-import { PATTERNS_IN_A_SIZE } from "../../data/arbitraries/expressions.ts";
+import {
+	countsOf,
+	PATTERNS_IN_A_SIZE,
+} from "../../data/arbitraries/expressions.ts";
 import type { JsonValue } from "../../data/arbitraries/json.ts";
-import { nodesOf } from "../../data/arbitraries/labels.ts";
 import { modified, replacingBy } from "../../data/arbitraries/modifiers.ts";
 
 describe("evaluate", () => {
@@ -18,12 +20,12 @@ describe("evaluate", () => {
 			(given) => {
 				const { pattern, size } = given;
 				const evaluateExpression = expressionEvaluatorFor(pattern, size);
-				const counted = nodesOf("expression", given).reduce<JsonValue>(
+				const counted = countsOf(given).reduce<JsonValue>(
 					(document, { path, value }) =>
 						modified(
 							document,
 							path,
-							// The labelled values are the pattern's expressions.
+							// The labelled values are the pattern's counts.
 							replacingBy(evaluateExpression(value as Expression)),
 						),
 					pattern,

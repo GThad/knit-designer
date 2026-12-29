@@ -1,6 +1,7 @@
 import { fc } from "@fast-check/vitest";
 import {
 	INDENTS as ALLOWED_INDENTS,
+	type Count,
 	type Expression,
 	FORMAT_VERSION,
 	type Gauge,
@@ -43,7 +44,6 @@ import {
 	type LabelledPattern,
 	labelled,
 	unwrapped,
-	withoutLabels,
 } from "./labels.ts";
 import { stringsUpTo } from "./strings.ts";
 
@@ -61,7 +61,10 @@ type RowTimes = Extract<RowEntry, { repeat: unknown }>["times"];
 /** The arbitraries that refer to each other: expressions, operations and row entries contain themselves. */
 interface Recursive {
 	readonly expression: Labelled<Expression>;
+	readonly count: Labelled<Count>;
+	readonly positiveCount: Labelled<Count>;
 	readonly operationTimes: Labelled<OperationTimes>;
+	readonly heldStitches: Labelled<OperationTimes>;
 	readonly operation: Labelled<Operation>;
 	readonly rowEntry: Labelled<RowEntry>;
 	readonly rowTimes: Labelled<RowTimes>;
@@ -151,19 +154,38 @@ const NUMBERS = fc.double({
 	noNaN: true,
 });
 
-/** Whole numbers an expression can be. */
+/** Whole numbers an expression can be, negative ones included. */
 const WHOLE_NUMBERS = fc.integer({
 	min: -MAX_EXPRESSION_NUMBER,
 	max: MAX_EXPRESSION_NUMBER,
 });
 
-/** Lengths' values, gauges' stitches and rows, and the multiples `round` rounds to. */
+/**
+ * Whole numbers a count can be, from `min`, negative zero included where 0
+ * is, which write writes as 0.
+ */
+function wholeNumbersFrom(min: number): fc.Arbitrary<number> {
+	const wholeNumbers = fc.integer({ min, max: MAX_EXPRESSION_NUMBER });
+	if (min > 0) {
+		return wholeNumbers;
+	}
+	return fc.oneof(wholeNumbers, fc.constant(-0));
+}
+
+/** Lengths' values. */
 const AMOUNTS = fc.double({ min: MIN_AMOUNT, max: MAX_AMOUNT, noNaN: true });
 
-/** Whole amounts, such as the whole multiples `round` can round to. */
-const WHOLE_AMOUNTS = fc.integer({ min: 1, max: MAX_AMOUNT });
-
 const L_AMOUNTS = labelled(AMOUNTS, "amount");
+
+/** Gauges' stitches and rows. */
+const GAUGE_COUNTS = fc.double({ min: 1, max: MAX_AMOUNT, noNaN: true });
+
+const L_GAUGE_COUNTS = labelled(GAUGE_COUNTS, "gauge-count");
+
+/** The multiples `round` rounds to. */
+const MULTIPLES = fc.integer({ min: 1, max: MAX_AMOUNT });
+
+const L_MULTIPLES = labelled(MULTIPLES, "multiple");
 
 /** How far in seams are sewn. */
 const INSETS = fc.integer({ min: 1, max: MAX_SEAM_INSET });
@@ -225,7 +247,7 @@ const L_CONSTRUCTIONS = labelled(CONSTRUCTIONS, "constant");
 
 const L_DEFINITIONS = lObjectOf({ slug: L_SLUGS, label: L_LABELS });
 
-const L_LENGTHS = lObjectOf({
+const L_LENGTHS: fc.Arbitrary<Labelled<Length>> = lObjectOf({
 	value: L_AMOUNTS,
 	unit: lChoiceOf(LENGTH_UNITS),
 });
@@ -237,30 +259,6 @@ const L_NEEDLES = labelled(
 	),
 	"needle",
 );
-
-/** What of a gauge a reference to it is: its stitches, rows, width or height. */
-const QUANTITIES = fc.constantFrom(...GAUGE_QUANTITIES);
-
-const L_QUANTITIES = labelled(QUANTITIES, "choice");
-
-/** The directions `round` rounds in. */
-const DIRECTIONS = fc.constantFrom(...ROUNDING_DIRECTIONS);
-
-const L_DIRECTIONS = labelled(DIRECTIONS, "choice");
-
-const L_GAUGES = lObjectOf({
-	slug: L_SLUGS,
-	label: L_LABELS,
-	needle: L_NEEDLES,
-	stitches: L_AMOUNTS,
-	width: L_LENGTHS,
-	rows: L_AMOUNTS,
-	height: L_LENGTHS,
-});
-
-const LENGTHS = L_LENGTHS.map((length) => withoutLabels<Length>(length));
-
-const GAUGES = L_GAUGES.map((gauge) => withoutLabels<Gauge>(gauge));
 
 /** A stretch's ends: a marker's slug, or null for the edge's start or end. */
 const STRETCH_ENDS = fc.option(SLUGS);
@@ -280,31 +278,87 @@ const L_WORK_STITCHES = lObjectOf({
 	yarn: L_SLUGS,
 });
 
+/** What of a gauge a reference to it is: its stitches, rows, width or height. */
+const QUANTITIES = fc.constantFrom(...GAUGE_QUANTITIES);
+
+const L_QUANTITIES = labelled(QUANTITIES, "choice");
+
+/** The directions `round` rounds in. */
+const DIRECTIONS = fc.constantFrom(...ROUNDING_DIRECTIONS);
+
+const L_DIRECTIONS = labelled(DIRECTIONS, "choice");
+
+const L_GAUGES: fc.Arbitrary<Labelled<Gauge>> = lObjectOf({
+	slug: L_SLUGS,
+	label: L_LABELS,
+	needle: L_NEEDLES,
+	stitches: L_GAUGE_COUNTS,
+	width: L_LENGTHS,
+	rows: L_GAUGE_COUNTS,
+	height: L_LENGTHS,
+});
+
 /** The `tie` of the recursive arbitraries' letrec, which refers to one of them by name. */
 type Tie = fc.LetrecTypedTie<Recursive & Record<string, unknown>>;
 
+/** Makes the labelled expressions and counts the instructions have, from `tie`. */
+interface Counts {
+	readonly expression: (tie: Tie) => fc.Arbitrary<Labelled<Expression>>;
+	readonly count: (tie: Tie) => fc.Arbitrary<Labelled<Count>>;
+	readonly positiveCount: (tie: Tie) => fc.Arbitrary<Labelled<Count>>;
+}
+
+/** Rounding, which an expression and a count alike can be, of any expression. */
+function lRounds(tie: Tie) {
+	return fc.record({
+		round: tie("expression"),
+		to: L_MULTIPLES,
+		direction: L_DIRECTIONS,
+	});
+}
+
+/**
+ * The expressions a count can be besides its number and perSize: arithmetic
+ * on counts, and rounding.
+ */
+function lCountExpressions(tie: Tie) {
+	return [
+		fc.record({ add: lPairOf(tie("count")) }),
+		fc.record({ subtract: lPairOf(tie("count")) }),
+		fc.record({ multiply: lPairOf(tie("count")) }),
+		lRounds(tie),
+	] as const;
+}
+
 /**
  * The recursive arbitraries, the instructions of a piece's rows, with the
- * expressions in them from `lExpressionsFrom`.
+ * expressions and counts in them from `counts`.
  *
- * @param lExpressionsFrom - Makes the labelled expressions, from `tie` for
- * expressions that contain expressions.
+ * @param counts - Makes the expressions and counts.
  * @returns The recursive arbitraries, by name.
  */
-function lInstructionsWith(
-	lExpressionsFrom: (tie: Tie) => fc.Arbitrary<Labelled<Expression>>,
-) {
+function lInstructionsWith(counts: Counts) {
 	// letrec types its arbitraries only for a type with an index signature.
 	return fc.letrec<Recursive & Record<string, unknown>>((tie) => ({
-		expression: lExpressionsFrom(tie),
+		expression: counts.expression(tie),
+		count: counts.count(tie),
+		positiveCount: counts.positiveCount(tie),
 		// Times, a repeat's or a hold's, contain no times of their own, only
-		// expressions, whose union limits the depth, so the times' variants are
+		// counts, whose union limits the depth, so the times' variants are
 		// equally likely at any depth. The same goes for a row repeat's times.
 		operationTimes: labelled(
 			fc.oneof(
-				tie("expression"),
-				fc.record({ untilRemaining: tie("expression") }),
-				fc.record({ untilMarker: L_SLUGS, before: tie("expression") }),
+				tie("count"),
+				fc.record({ untilRemaining: tie("count") }),
+				fc.record({ untilMarker: L_SLUGS, before: tie("count") }),
+			),
+			"times",
+		),
+		heldStitches: labelled(
+			fc.oneof(
+				tie("positiveCount"),
+				fc.record({ untilRemaining: tie("count") }),
+				fc.record({ untilMarker: L_SLUGS, before: tie("count") }),
 			),
 			"times",
 		),
@@ -320,12 +374,12 @@ function lInstructionsWith(
 				fc.record({ sm: L_SLUGS }),
 				fc.record({ rm: L_SLUGS }),
 				fc.record({ clip: L_DEFINITIONS }),
-				fc.record({ hold: L_DEFINITIONS, stitches: tie("operationTimes") }),
+				fc.record({ hold: L_DEFINITIONS, stitches: tie("heldStitches") }),
 				fc.record({ resume: L_SLUGS }),
 				fc.record({
 					pickUp: L_EDGE_STRETCHES,
 					with: L_WORK_STITCHES,
-					stitches: tie("expression"),
+					stitches: tie("positiveCount"),
 				}),
 				fc.record({ catch: L_SLUGS }),
 			),
@@ -348,8 +402,8 @@ function lInstructionsWith(
 		),
 		rowTimes: labelled(
 			fc.oneof(
-				tie("expression"),
-				fc.record({ untilStitches: tie("expression") }),
+				tie("count"),
+				fc.record({ untilStitches: tie("positiveCount") }),
 			),
 			"times",
 		),
@@ -357,28 +411,47 @@ function lInstructionsWith(
 }
 
 const { expression: L_EXPRESSIONS, rowEntry: L_ROW_ENTRIES } =
-	lInstructionsWith((tie) =>
-		labelled(
-			fc.oneof(
-				RECURSIVE_ONEOF_CONSTRAINTS,
-				NUMBERS,
-				fc.record({ perSize: lRecordOf(tie("expression")) }),
-				fc.record({ formula: L_SLUGS }),
-				fc.record({ measurement: L_SLUGS }),
-				fc.record({ gauge: L_SLUGS, of: L_QUANTITIES }),
-				fc.record({ add: lPairOf(tie("expression")) }),
-				fc.record({ subtract: lPairOf(tie("expression")) }),
-				fc.record({ multiply: lPairOf(tie("expression")) }),
-				fc.record({ divide: lPairOf(tie("expression")) }),
-				fc.record({
-					round: tie("expression"),
-					to: L_AMOUNTS,
-					direction: L_DIRECTIONS,
-				}),
+	lInstructionsWith({
+		expression: (tie) =>
+			labelled(
+				fc.oneof(
+					RECURSIVE_ONEOF_CONSTRAINTS,
+					NUMBERS,
+					fc.record({ perSize: lRecordOf(tie("expression")) }),
+					fc.record({ formula: L_SLUGS }),
+					fc.record({ measurement: L_SLUGS }),
+					fc.record({ gauge: L_SLUGS, of: L_QUANTITIES }),
+					fc.record({ add: lPairOf(tie("expression")) }),
+					fc.record({ subtract: lPairOf(tie("expression")) }),
+					fc.record({ multiply: lPairOf(tie("expression")) }),
+					fc.record({ divide: lPairOf(tie("expression")) }),
+					lRounds(tie),
+				),
+				"expression",
 			),
-			"expression",
-		),
-	);
+		// A count is whole: its number, each size's number in a perSize, and its
+		// arithmetic's operands. Any other expression is in it only inside a round.
+		count: (tie) =>
+			labelled(
+				fc.oneof(
+					RECURSIVE_ONEOF_CONSTRAINTS,
+					wholeNumbersFrom(0),
+					fc.record({ perSize: lRecordOf(tie("count")) }),
+					...lCountExpressions(tie),
+				),
+				"count",
+			),
+		positiveCount: (tie) =>
+			labelled(
+				fc.oneof(
+					RECURSIVE_ONEOF_CONSTRAINTS,
+					wholeNumbersFrom(1),
+					fc.record({ perSize: lRecordOf(tie("positiveCount")) }),
+					...lCountExpressions(tie),
+				),
+				"positive-count",
+			),
+	});
 
 /** A pattern's pieces, their rows' entries from `lRowEntries`. */
 function lPiecesOf(
@@ -457,14 +530,15 @@ export const INDENTS: fc.Arbitrary<Indent> = fc.constantFrom(
 export {
 	AMOUNTS,
 	DIRECTIONS,
-	GAUGES,
+	L_GAUGES,
+	L_LENGTHS,
 	LABELS,
-	LENGTHS,
 	lInstructionsWith,
 	lPiecesOf,
+	MULTIPLES,
 	NUMBERS,
 	QUANTITIES,
 	SLUGS,
-	WHOLE_AMOUNTS,
 	WHOLE_NUMBERS,
+	wholeNumbersFrom,
 };

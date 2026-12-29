@@ -34,7 +34,6 @@ import {
 	replacingBy,
 	UNKNOWN_KEYS,
 } from "./modifiers.ts";
-import { NUMBERS } from "./patterns.ts";
 import { stringsOfLength } from "./strings.ts";
 
 // Modifiers of a pattern that break the format's schema, for property-based
@@ -92,6 +91,19 @@ function numbersOutside(min: number, max: number): fc.Arbitrary<number> {
 	);
 }
 
+/**
+ * Numbers that aren't whole numbers from `min` to `max`: those outside
+ * them, and fractions between them. A -0 is the whole number 0, so is never
+ * one of them.
+ */
+function numbersNotWholeFrom(min: number, max: number): fc.Arbitrary<number> {
+	return fc
+		.oneof(numbersOutside(min, max), fc.double({ min, max, noNaN: true }))
+		.filter(
+			(number) => !(Number.isInteger(number) && number >= min && number <= max),
+		);
+}
+
 /** Numbers outside an expression's bounds. */
 const OUT_OF_RANGE_EXPRESSION_NUMBERS = numbersOutside(
 	-MAX_EXPRESSION_NUMBER,
@@ -126,6 +138,33 @@ const NON_NUMBER_UNION_VALUES = fc.oneof(
 	OUT_OF_RANGE_EXPRESSION_NUMBERS,
 	otherThan((value) => isObject(value) || typeof value === "number"),
 );
+
+/**
+ * Expressions that can evaluate to a fraction, so are counts only inside a
+ * `round`: references, a division, and a perSize of any expression. Each is
+ * otherwise valid, so only its place is wrong.
+ */
+const NON_COUNT_EXPRESSIONS: fc.Arbitrary<JsonValue> = fc.constantFrom(
+	{ formula: "a" },
+	{ measurement: "a" },
+	...GAUGE_QUANTITIES.map((of) => ({ gauge: "a", of })),
+	{ divide: [4, 2] },
+	{ perSize: { a: { formula: "a" } } },
+);
+
+/**
+ * Values a count, of at least `min`, can't be: a number that isn't a whole
+ * number from `min`, an expression that isn't a count, an object of no
+ * expression, or a value that is neither.
+ */
+function nonCountsFrom(min: number): fc.Arbitrary<JsonValue> {
+	return fc.oneof(
+		NON_COUNT_EXPRESSIONS,
+		UNKNOWN_OBJECTS,
+		numbersNotWholeFrom(min, MAX_EXPRESSION_NUMBER),
+		otherThan((value) => isObject(value) || typeof value === "number"),
+	);
+}
 
 /** An array's items, or none for any other value. */
 function itemsOf(value: JsonValue): readonly JsonValue[] {
@@ -211,10 +250,19 @@ const BAD_VALUES: {
 			numbersOutside(MIN_AMOUNT, MAX_AMOUNT),
 			otherThan((value) => typeof value === "number"),
 		),
+	"gauge-count": () =>
+		fc.oneof(
+			numbersOutside(1, MAX_AMOUNT),
+			otherThan((value) => typeof value === "number"),
+		),
+	multiple: () =>
+		fc.oneof(
+			numbersNotWholeFrom(1, MAX_AMOUNT),
+			otherThan((value) => typeof value === "number"),
+		),
 	inset: () =>
 		fc.oneof(
-			numbersOutside(1, MAX_SEAM_INSET),
-			NUMBERS.filter((number) => !Number.isInteger(number)),
+			numbersNotWholeFrom(1, MAX_SEAM_INSET),
 			otherThan((value) => typeof value === "number"),
 		),
 	choice: () => otherThan((value) => CHOICES.has(value)),
@@ -227,6 +275,8 @@ const BAD_VALUES: {
 		),
 	needle: () => NON_OBJECT_UNION_VALUES,
 	expression: () => NON_NUMBER_UNION_VALUES,
+	count: () => nonCountsFrom(0),
+	"positive-count": () => nonCountsFrom(1),
 	times: () => NON_NUMBER_UNION_VALUES,
 	operation: () =>
 		fc.oneof(

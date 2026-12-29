@@ -13,10 +13,7 @@ import {
 	PATTERNS_WITH_AN_UNDEFINED_SLUG,
 	PATTERNS_WITH_TWO_EXPRESSIONS,
 } from "../../data/arbitraries/expressions.ts";
-import {
-	WHOLE_AMOUNTS,
-	WHOLE_NUMBERS,
-} from "../../data/arbitraries/patterns.ts";
+import { MULTIPLES, WHOLE_NUMBERS } from "../../data/arbitraries/patterns.ts";
 
 /**
  * The largest count a whole multiple is exactly representable near: past it,
@@ -184,7 +181,7 @@ describe("expressionEvaluatorFor", () => {
 	});
 
 	describe("a round to a whole multiple", () => {
-		it.prop([PATTERNS_WITH_TWO_EXPRESSIONS, WHOLE_AMOUNTS])(
+		it.prop([PATTERNS_WITH_TWO_EXPRESSIONS, MULTIPLES])(
 			"counts as a multiple, rounding down no higher than to the nearest, and up one multiple higher at most",
 			({ given: { pattern, size }, first }, to) => {
 				const evaluateExpression = expressionEvaluatorFor(pattern, size);
@@ -206,7 +203,7 @@ describe("expressionEvaluatorFor", () => {
 			},
 		);
 
-		it.prop([PATTERNS_IN_A_SIZE, WHOLE_NUMBERS, WHOLE_AMOUNTS])(
+		it.prop([PATTERNS_IN_A_SIZE, WHOLE_NUMBERS, MULTIPLES])(
 			"of a whole number, rounds down to no more than it, up to no less, and to the nearest within half a multiple",
 			({ pattern, size }, number, to) => {
 				const evaluateExpression = expressionEvaluatorFor(pattern, size);
@@ -225,7 +222,7 @@ describe("expressionEvaluatorFor", () => {
 			},
 		);
 
-		it.prop([PATTERNS_IN_A_SIZE, WHOLE_NUMBERS, WHOLE_AMOUNTS])(
+		it.prop([PATTERNS_IN_A_SIZE, WHOLE_NUMBERS, MULTIPLES])(
 			"rounds a value halfway between two multiples up, when rounding to the nearest",
 			({ pattern, size }, multiples, to) => {
 				const evaluateExpression = expressionEvaluatorFor(pattern, size);

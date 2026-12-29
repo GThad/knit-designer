@@ -1,11 +1,11 @@
 import Type, { type Static, type TCyclic } from "typebox";
 import { Compile, type Validator } from "typebox/compile";
 import {
-	AMOUNT,
 	CLOSED,
 	COMMON_DEFINITIONS,
 	LABEL,
 	LIST,
+	MAX_AMOUNT,
 	RECORD,
 	SLUG,
 } from "./common.ts";
@@ -32,6 +32,11 @@ const MAX_DESCRIPTION_LENGTH = 300_000;
  * expressions inside expressions and repeats inside repeats.
  */
 const MAX_DEPTH = 50;
+
+/**
+ * A gauge's stitches or rows: at least 1, up to {@link MAX_AMOUNT}.
+ */
+const GAUGE_COUNT = Type.Number({ minimum: 1, maximum: MAX_AMOUNT });
 
 /** The US needle sizes the format accepts, smallest first. */
 const US_NEEDLE_SIZES = [
@@ -120,9 +125,11 @@ const DEFINITIONS = {
 				Type.Object({ us: Type.Enum(US_NEEDLE_SIZES) }, CLOSED),
 				Type.Object({ metric: Type.Enum(METRIC_NEEDLE_SIZES) }, CLOSED),
 			]),
-			stitches: AMOUNT,
+			// At least 1, and not only whole: a gauge such as 18.5 stitches in
+			// 10 cm is common.
+			stitches: GAUGE_COUNT,
 			width: Type.Ref("length"),
-			rows: AMOUNT,
+			rows: GAUGE_COUNT,
 			height: Type.Ref("length"),
 		},
 		CLOSED,
