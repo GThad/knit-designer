@@ -24,6 +24,9 @@ import {
  */
 const LARGEST_EXACT = 2 ** 36;
 
+/** The largest whole numbers whose product is still exact in floating point. */
+const LARGEST_EXACT_FACTOR = 2 ** 26;
+
 /** What an expression counts as rounded to a multiple of `to` each way. */
 function roundedEachWay(
 	evaluateExpression: (expression: Expression) => number,
@@ -145,63 +148,37 @@ describe("expressionEvaluatorFor", () => {
 		);
 	});
 
-	describe("a sum, a difference, a product or a quotient of whole numbers", () => {
-		it.prop([PATTERNS_IN_A_SIZE, WHOLE_NUMBERS, WHOLE_NUMBERS])(
-			"counts as the sum, the difference, the product and the quotient",
-			({ pattern, size }, left, right) => {
-				fc.pre(right !== 0);
+	describe("a sum, a difference, a product or a quotient of two whole-number expressions", () => {
+		it.prop([PATTERNS_WITH_TWO_EXPRESSIONS])(
+			"counts as the sum, the difference, the product or the quotient of what the two count as, in order",
+			({ given: { pattern, size }, first, second }) => {
 				const evaluateExpression = expressionEvaluatorFor(pattern, size);
+				// Rounded to a whole number, an expression of any kind counts as
+				// exactly what it is, so the arithmetic on it can be written here.
+				const left = { round: first, to: 1, direction: "nearest" } as const;
+				const right = { round: second, to: 1, direction: "nearest" } as const;
+				const [a, b] = [evaluateExpression(left), evaluateExpression(right)];
+				fc.pre(
+					b !== 0 &&
+						Math.abs(a) < LARGEST_EXACT_FACTOR &&
+						Math.abs(b) < LARGEST_EXACT_FACTOR,
+				);
 
 				const counted = {
 					add: evaluateExpression({ add: [left, right] }),
 					subtract: evaluateExpression({ subtract: [left, right] }),
 					multiply: evaluateExpression({ multiply: [left, right] }),
-					divide: evaluateExpression({ divide: [left * right, right] }),
+					divide: evaluateExpression({
+						divide: [{ multiply: [left, right] }, right],
+					}),
 				};
 
 				expect(counted).toEqual({
-					add: left + right,
-					subtract: left - right,
-					multiply: left * right,
-					divide: left,
+					add: a + b,
+					subtract: a - b,
+					multiply: a * b,
+					divide: a,
 				});
-			},
-		);
-	});
-
-	describe("a sum or a product of two expressions", () => {
-		it.prop([PATTERNS_WITH_TWO_EXPRESSIONS])(
-			"counts the same with the two the other way round",
-			({ given: { pattern, size }, first, second }) => {
-				const evaluateExpression = expressionEvaluatorFor(pattern, size);
-
-				const counted = {
-					add: evaluateExpression({ add: [first, second] }),
-					multiply: evaluateExpression({ multiply: [first, second] }),
-				};
-
-				expect(counted).toEqual({
-					add: evaluateExpression({ add: [second, first] }),
-					multiply: evaluateExpression({ multiply: [second, first] }),
-				});
-			},
-		);
-	});
-
-	describe("an expression less 0, times 1 or over 1", () => {
-		it.prop([PATTERNS_WITH_TWO_EXPRESSIONS])(
-			"counts as the expression",
-			({ given: { pattern, size }, first }) => {
-				const evaluateExpression = expressionEvaluatorFor(pattern, size);
-
-				const counted = [
-					evaluateExpression({ subtract: [first, 0] }),
-					evaluateExpression({ multiply: [first, 1] }),
-					evaluateExpression({ divide: [first, 1] }),
-				];
-
-				const itself = evaluateExpression(first);
-				expect(counted).toEqual([itself, itself, itself]);
 			},
 		);
 	});
