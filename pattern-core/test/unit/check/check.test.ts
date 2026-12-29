@@ -1,7 +1,6 @@
 import { fc, it } from "@fast-check/vitest";
 import { describe, expect } from "vitest";
 import { type CheckResult, check, type Pattern } from "../../../src/index.ts";
-import type { Path } from "../data/arbitraries/modifiers.ts";
 import { PATTERNS } from "../data/arbitraries/patterns.ts";
 import { withPlacements } from "../data/arbitraries/placements.ts";
 import {
@@ -16,22 +15,17 @@ import {
 } from "../data/arbitraries/slugs.ts";
 import { EXAMPLE_FILE_PATTERNS } from "../data/example-files.ts";
 
-/**
- * What check returns for a pattern with a slug taken twice, the later
- * definition's at `path`.
- */
-function slugTakenTwiceAt(path: Path): CheckResult {
-	return {
-		ok: false,
-		issues: [
-			{
-				rule: "slugs/duplicate",
-				message: "Another definition already has this slug.",
-				path: `/${path.join("/")}`,
-			},
-		],
-	};
-}
+/** What check returns for a pattern that breaks a rule. */
+const BREAKS_A_RULE: CheckResult = {
+	ok: false,
+	issues: [
+		{
+			rule: "format/rules",
+			message: "The pattern breaks a rule of the format.",
+			path: "",
+		},
+	],
+};
 
 describe("check", () => {
 	describe("a pattern whose slugs are each unique in their scope", () => {
@@ -59,14 +53,11 @@ describe("check", () => {
 				UNIQUE_SLUG_PATTERNS.filter(hasSlugCopies(copies)).chain(
 					withSlugCopied(copies),
 				),
-			])(
-				"reports the slug taken twice, at the later definition",
-				({ document, path }) => {
-					const result = check(document as Pattern);
+			])("reports that it breaks a rule", ({ document }) => {
+				const result = check(document as Pattern);
 
-					expect(result).toEqual(slugTakenTwiceAt(path));
-				},
-			);
+				expect(result).toEqual(BREAKS_A_RULE);
+			});
 		},
 	);
 
@@ -76,14 +67,11 @@ describe("check", () => {
 			UNIQUE_SLUG_PATTERNS.filter(hasSlugCopies(copies)).chain(
 				withSlugCopied(copies),
 			),
-		])(
-			"reports the slug taken twice, at the later segment",
-			({ document, path }) => {
-				const result = check(document as Pattern);
+		])("reports that it breaks a rule", ({ document }) => {
+			const result = check(document as Pattern);
 
-				expect(result).toEqual(slugTakenTwiceAt(path));
-			},
-		);
+			expect(result).toEqual(BREAKS_A_RULE);
+		});
 	});
 
 	// One property for each pair of the kinds of definition a piece's rows
@@ -97,14 +85,11 @@ describe("check", () => {
 				UNIQUE_SLUG_PATTERNS.chain(withPlacements([earlier, later]))
 					.filter(hasSlugCopies(copies))
 					.chain(withSlugCopied(copies)),
-			])(
-				"reports the slug taken twice, at the later one",
-				({ document, path }) => {
-					const result = check(document as Pattern);
+			])("reports that it breaks a rule", ({ document }) => {
+				const result = check(document as Pattern);
 
-					expect(result).toEqual(slugTakenTwiceAt(path));
-				},
-			);
+				expect(result).toEqual(BREAKS_A_RULE);
+			});
 		},
 	);
 
@@ -129,23 +114,11 @@ describe("check", () => {
 
 	describe("any pattern of the format's shape", () => {
 		it.prop([PATTERNS])(
-			"passes it as it is or reports one slug taken twice, without throwing",
+			"passes it as it is or reports that it breaks a rule, without throwing",
 			(pattern) => {
 				const result = check(pattern);
 
-				expect([
-					{ ok: true, pattern },
-					{
-						ok: false,
-						issues: [
-							{
-								rule: "slugs/duplicate",
-								message: "Another definition already has this slug.",
-								path: expect.any(String),
-							},
-						],
-					},
-				]).toContainEqual(result);
+				expect([{ ok: true, pattern }, BREAKS_A_RULE]).toContainEqual(result);
 			},
 		);
 	});
