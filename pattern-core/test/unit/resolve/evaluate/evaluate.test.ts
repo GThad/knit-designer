@@ -16,8 +16,8 @@ import { hasNodes } from "../../data/arbitraries/labels.ts";
 import { modified, replacingBy } from "../../data/arbitraries/modifiers.ts";
 import {
 	countsAt,
+	L_PATTERNS_WITH_SIZES,
 	PATTERNS_AND_SIZES_THEY_LACK,
-	PATTERNS_WITH_SIZES,
 	withCount,
 	withUnusedFormula,
 } from "../../data/arbitraries/sized-changes.ts";
@@ -105,7 +105,7 @@ describe("evaluate", () => {
 	});
 
 	describe("a pattern with sizes, in none of them", () => {
-		it.prop([PATTERNS_WITH_SIZES])(
+		it.prop([L_PATTERNS_WITH_SIZES])(
 			"reports that a size is needed, for the whole pattern",
 			({ pattern }) => {
 				const result = evaluate(pattern, undefined);

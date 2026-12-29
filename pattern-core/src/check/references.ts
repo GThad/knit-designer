@@ -7,30 +7,12 @@ import type {
 } from "../model/schema/types.ts";
 import type { CheckIssue } from "./model/check.ts";
 import type { Located } from "./model/located.ts";
+import type { Reference, ReferredKind } from "./model/references.ts";
 import { operationsIn, rowEntriesIn } from "./utils.ts";
 
 // Each reference leads to something the pattern defines: the formulas,
 // measurements and gauges expressions refer to, the sizes a perSize has
 // entries for, and the measurements each size gives.
-
-/** The kinds of definition an expression refers to by slug. */
-type ReferredKind = "formula" | "measurement" | "gauge";
-
-/** A reference in an expression, and where it is, as a JSON Pointer. */
-type Reference =
-	| {
-			readonly kind: ReferredKind;
-			readonly slug: string;
-			/** Where the slug is. */
-			readonly path: string;
-	  }
-	| {
-			readonly kind: "perSize";
-			/** The sizes it has entries for, in order. */
-			readonly sizes: readonly string[];
-			/** Where its entries are. */
-			readonly path: string;
-	  };
 
 /**
  * The references in `expression`, at `path`, in document order, those in
@@ -45,10 +27,14 @@ function referencesIn(expression: Expression, path: string): Reference[] {
 		const sizes = Object.keys(expression.perSize);
 		return [
 			{ kind: "perSize", sizes, path: at },
-			...sizes.flatMap((size) =>
+			...sizes.flatMap((size): Reference[] => [
+				{ kind: "perSizeEntry", size, path: `${at}/${size}` },
 				// The key is one of the record's own.
-				referencesIn(expression.perSize[size] as Expression, `${at}/${size}`),
-			),
+				...referencesIn(
+					expression.perSize[size] as Expression,
+					`${at}/${size}`,
+				),
+			]),
 		];
 	}
 	if ("formula" in expression) {
@@ -273,31 +259,29 @@ export function referenceIssuesIn(pattern: Pattern): CheckIssue[] {
 	function issuesWith(reference: Reference): CheckIssue[] {
 		if (reference.kind === "perSize") {
 			const entries = new Set(reference.sizes);
+			return sizes.flatMap((size): CheckIssue[] => {
+				if (entries.has(size)) {
+					return [];
+				}
+				return [
+					{
+						rule: "perSize/missing",
+						message: `This perSize has no entry for the size "${size}".`,
+						path: reference.path,
+					},
+				];
+			});
+		}
+		if (reference.kind === "perSizeEntry") {
+			if (sized.has(reference.size)) {
+				return [];
+			}
 			return [
-				...sizes.flatMap((size): CheckIssue[] => {
-					if (entries.has(size)) {
-						return [];
-					}
-					return [
-						{
-							rule: "perSize/missing",
-							message: `This perSize has no entry for the size "${size}".`,
-							path: reference.path,
-						},
-					];
-				}),
-				...reference.sizes.flatMap((size): CheckIssue[] => {
-					if (sized.has(size)) {
-						return [];
-					}
-					return [
-						{
-							rule: "perSize/undefined",
-							message: `The pattern has no size "${size}".`,
-							path: `${reference.path}/${size}`,
-						},
-					];
-				}),
+				{
+					rule: "perSize/undefined",
+					message: `The pattern has no size "${reference.size}".`,
+					path: reference.path,
+				},
 			];
 		}
 		if (!defined[reference.kind].has(reference.slug)) {

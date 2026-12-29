@@ -141,7 +141,7 @@ const PATTERNS_AND_SIZES_THEY_LACK: fc.Arbitrary<{
 );
 
 /** A pattern with sizes, in one of them. */
-const PATTERNS_WITH_SIZES = L_PATTERNS_IN_A_SIZE.filter(
+const L_PATTERNS_WITH_SIZES = L_PATTERNS_IN_A_SIZE.filter(
 	({ pattern }) => pattern.sizes.length > 0,
 );
 
@@ -183,11 +183,11 @@ function withCount(count: Count, kinds: readonly Kind[], parent?: string) {
 
 export {
 	countsAt,
+	L_PATTERNS_WITH_SIZES,
 	PATTERNS_AND_SIZES_THEY_LACK,
 	PATTERNS_WITH_A_LOOP_OF_FORMULAS,
 	PATTERNS_WITH_A_MEASUREMENT_NO_SIZE_GIVES,
 	PATTERNS_WITH_A_MEASUREMENT_THEY_DONT_DEFINE,
-	PATTERNS_WITH_SIZES,
 	withCount,
 	withUnusedFormula,
 };

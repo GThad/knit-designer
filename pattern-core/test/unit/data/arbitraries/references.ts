@@ -1,4 +1,5 @@
 import { fc } from "@fast-check/vitest";
+import type { ReferredKind } from "../../../../src/check/model/references.ts";
 import type { Count, Expression, Pattern } from "../../../../src/index.ts";
 import {
 	COUNT_ONEOF_CONSTRAINTS,
@@ -17,12 +18,6 @@ import { DIRECTIONS, MULTIPLES, wholeNumbersFrom } from "./patterns.ts";
 // Patterns whose references all lead somewhere, which check passes, with
 // references in their pieces' counts as well as their formulas, and the
 // same patterns with one reference changed so that it leads nowhere.
-
-/** The kinds of definition an expression refers to by slug. */
-const REFERRED_KINDS = ["formula", "measurement", "gauge"] as const;
-
-/** One of the {@link REFERRED_KINDS}. */
-type ReferredKind = (typeof REFERRED_KINDS)[number];
 
 /** A pattern with something put in one place, and where it is. */
 interface Placed {
@@ -311,7 +306,6 @@ export {
 	PATTERNS_WITH_A_PER_SIZE_WITHOUT_A_SIZE,
 	PATTERNS_WITH_A_SIZE_GIVING_AN_UNDEFINED_MEASUREMENT,
 	PATTERNS_WITH_A_SIZE_WITHOUT_A_MEASUREMENT,
-	REFERRED_KINDS,
 	RESOLVING_PATTERNS,
 	withLoopOfFormulas,
 	withUndefinedReference,

@@ -1,5 +1,6 @@
 import { fc, it } from "@fast-check/vitest";
 import { describe, expect } from "vitest";
+import { REFERRED_KINDS } from "../../../src/check/model/references.ts";
 import { type CheckResult, check, type Pattern } from "../../../src/index.ts";
 import type { Path } from "../data/arbitraries/modifiers.ts";
 import { PATTERNS } from "../data/arbitraries/patterns.ts";
@@ -9,7 +10,6 @@ import {
 	PATTERNS_WITH_A_PER_SIZE_WITHOUT_A_SIZE,
 	PATTERNS_WITH_A_SIZE_GIVING_AN_UNDEFINED_MEASUREMENT,
 	PATTERNS_WITH_A_SIZE_WITHOUT_A_MEASUREMENT,
-	REFERRED_KINDS,
 	RESOLVING_PATTERNS,
 	withLoopOfFormulas,
 	withUndefinedReference,
@@ -300,6 +300,7 @@ describe("check", () => {
 						label: "",
 						measurements: { chest: { value: 90, unit: "cm" } },
 					},
+					{ slug: "t", label: "", measurements: {} },
 				],
 				formulas: [
 					{
@@ -323,7 +324,7 @@ describe("check", () => {
 									{
 										repeat: [],
 										times: {
-											round: { perSize: { m: 1 } },
+											round: { perSize: { s: { formula: "gone" }, m: 1 } },
 											to: 1,
 											direction: "nearest",
 										},
@@ -357,8 +358,13 @@ describe("check", () => {
 					},
 					{
 						rule: "perSize/missing",
-						message: 'This perSize has no entry for the size "s".',
+						message: 'This perSize has no entry for the size "t".',
 						path: "/pieces/0/segments/0/rows/0/times/round/perSize",
+					},
+					{
+						rule: "references/undefined",
+						message: 'The pattern defines no formula "gone".',
+						path: "/pieces/0/segments/0/rows/0/times/round/perSize/s/formula",
 					},
 					{
 						rule: "perSize/undefined",
