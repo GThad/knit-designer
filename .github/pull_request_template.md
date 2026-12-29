@@ -1,6 +1,6 @@
 ## Issue
 
-<!-- The issue this PR addresses: "Closes #12" if it finishes the issue, "Part of #12" if more PRs follow. -->
+<!-- The issue this PR addresses: "Closes #12" if it finishes the issue, "Part of #12" if more PRs follow, or why there is none. -->
 
 ## Summary
 
