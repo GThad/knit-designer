@@ -1,12 +1,13 @@
 import { fc } from "@fast-check/vitest";
-import type {
-	Count,
-	Expression,
-	Gauge,
-	Length,
-	Pattern,
+import {
+	type CheckedPattern,
+	type Count,
+	check,
+	type Expression,
+	type Gauge,
+	type Length,
+	type Pattern,
 } from "../../../../src/index.ts";
-import { LENGTH_UNITS } from "../../../../src/model/schema/common.ts";
 import {
 	type LabelledPattern,
 	labelled,
@@ -31,14 +32,18 @@ import {
 	WHOLE_NUMBERS,
 	wholeNumbersFrom,
 } from "./patterns.ts";
+import { withUniqueSlugs } from "./slugs.ts";
 
-// Arbitraries for evaluating: patterns whose expressions can be evaluated, in
-// one of their sizes. Every reference in them resolves: to one of the
-// pattern's sizes, measurements, gauges or formulas, and a formula refers only
-// to formulas before it, so none refers to itself. They aren't realistic:
-// inside a round, counts and lengths mix freely, and numbers are anything the
-// format allows, so they reach every kind of expression evaluating has, at
-// any depth. Each count is one the format allows: whole by its shape.
+// Arbitraries for evaluating: patterns check passes, in one of their sizes.
+// Every reference in their expressions resolves: to one of the pattern's
+// sizes, measurements, gauges or formulas, and a formula refers only to
+// formulas before it, so none refers to itself. They aren't realistic:
+// counts and lengths mix freely, and numbers are anything the format allows,
+// so they reach every kind of expression evaluating has, at any depth, and
+// an expression can come to a quantity no count can be. The counts in their
+// pieces are ones evaluating works out: whole numbers it allows, and
+// perSizes and rounds of them. The rest of the arbitraries here change one
+// thing in such a pattern, to break it or to try a kind of expression.
 
 /** The slugs a pattern's expressions can refer to. */
 interface References {
@@ -51,6 +56,7 @@ interface References {
 
 /** A pattern, with its counts labelled, and one of its sizes. */
 interface SizedGiven extends LabelledPattern {
+	readonly pattern: CheckedPattern;
 	/** One of the pattern's size slugs, or `undefined` if it has none. */
 	readonly size: string | undefined;
 }
@@ -82,22 +88,51 @@ const LENGTHS = L_LENGTHS.map((length) => withoutLabels<Length>(length));
 const GAUGES = L_GAUGES.map((gauge) => withoutLabels<Gauge>(gauge));
 
 /**
- * Slugs for a pattern's expressions to refer to. A pattern without sizes has
- * no measurements, since only a size defines them.
+ * Slugs for a pattern's expressions to refer to, none the same, as a
+ * pattern's definitions' slugs can't be. A pattern without sizes has no
+ * measurements, since only a size defines them.
  */
 const REFERENCES: fc.Arbitrary<References> = fc
-	.record({
-		sizes: fc.uniqueArray(SLUGS, { maxLength: 3 }),
-		measurements: fc.uniqueArray(SLUGS, { maxLength: 3 }),
-		gauges: fc.uniqueArray(SLUGS, { maxLength: 2 }),
-		formulas: fc.uniqueArray(SLUGS, { maxLength: 3 }),
-	})
-	.map((references) => {
-		if (references.sizes.length === 0) {
-			return { ...references, measurements: [] };
-		}
-		return references;
-	});
+	.uniqueArray(SLUGS, { maxLength: 11 })
+	.chain((slugs) =>
+		fc
+			.tuple(
+				fc.nat({ max: Math.min(3, slugs.length) }),
+				fc.nat({ max: 3 }),
+				fc.nat({ max: 2 }),
+			)
+			.map(([sizes, measurements, gauges]) => {
+				const sizeSlugs = slugs.slice(0, sizes);
+				let measurementCount = 0;
+				if (sizes > 0) {
+					measurementCount = measurements;
+				}
+				const rest = slugs.slice(sizes);
+				return {
+					sizes: sizeSlugs,
+					measurements: rest.slice(0, measurementCount),
+					gauges: rest.slice(measurementCount, measurementCount + gauges),
+					formulas: rest.slice(
+						measurementCount + gauges,
+						measurementCount + gauges + 3,
+					),
+				};
+			}),
+	);
+
+/**
+ * The pattern, which must pass check, as the checked pattern check makes of
+ * it: test data that check didn't pass is a mistake in the test data.
+ */
+function checked(pattern: Pattern): CheckedPattern {
+	const result = check(pattern);
+	if (!result.ok) {
+		throw new Error(
+			`Test data that check doesn't pass: ${result.issues[0]?.path}`,
+		);
+	}
+	return result.pattern;
+}
 
 /**
  * Any slug but those in `slugs`, often `constructor`: a slug every object
@@ -163,23 +198,23 @@ function expressionsOver({
 }
 
 /**
- * Counts that refer only to `references`, of every kind a count can be:
- * whole numbers of at least `least`, perSizes of counts, arithmetic on
- * counts, and rounds of any expression.
+ * Counts that evaluating works out, of at least `least`: whole numbers no
+ * more than the most a count can be, perSizes with an entry of them for each
+ * of `references`' sizes, and rounds of them.
  */
 function countsOver(
 	references: References,
 	least: number,
 ): fc.Arbitrary<Count> {
-	const rounds = fc.record({
-		round: expressionsOver(references),
-		to: MULTIPLES,
-		direction: DIRECTIONS,
-	});
 	// letrec types its arbitraries only for a type with an index signature.
 	return fc.letrec<{ count: Count } & Record<string, unknown>>((tie) => {
-		const pairs = fc.tuple(tie("count"), tie("count"));
-		const branches: fc.Arbitrary<Count>[] = [];
+		const branches: fc.Arbitrary<Count>[] = [
+			fc.record({
+				round: tie("count"),
+				to: fc.constant(1),
+				direction: DIRECTIONS,
+			}),
+		];
 		if (references.sizes.length > 0) {
 			const perSize = fc.record(
 				Object.fromEntries(
@@ -191,11 +226,8 @@ function countsOver(
 		return {
 			count: fc.oneof(
 				COUNT_ONEOF_CONSTRAINTS,
-				fc.oneof(wholeNumbersFrom(least), rounds),
+				wholeNumbersFrom(least),
 				...branches,
-				fc.record({ add: pairs }),
-				fc.record({ subtract: pairs }),
-				fc.record({ multiply: pairs }),
 			),
 		};
 	}).count;
@@ -304,6 +336,10 @@ function countsOf(given: LabelledPattern): Node[] {
  */
 const L_PATTERNS_IN_A_SIZE: fc.Arbitrary<SizedGiven> = fc
 	.tuple(PATTERNS, REFERENCES)
+	// The pattern's own slug is in the same scope as its definitions'.
+	.filter(([base, references]) =>
+		Object.values(references).every((slugs) => !slugs.includes(base.slug)),
+	)
 	.chain(([base, references]) =>
 		fc
 			.record({
@@ -319,10 +355,16 @@ const L_PATTERNS_IN_A_SIZE: fc.Arbitrary<SizedGiven> = fc
 					}).rowEntry,
 				),
 			})
-			.map(({ definitions, size, pieces }) => ({
-				...unwrapped({ ...base, ...definitions, pieces }),
-				size,
-			})),
+			.map(({ definitions, size, pieces }) => {
+				const { pattern, nodes } = unwrapped({
+					...base,
+					...definitions,
+					pieces,
+				});
+				// Renaming the yarns', pieces', segments' and placements' slugs
+				// leaves the references and the counts as they are.
+				return { pattern: checked(withUniqueSlugs(pattern)), nodes, size };
+			}),
 	)
 	.filter((given) => countsOf(given).length > 0);
 
@@ -354,116 +396,6 @@ const PATTERNS_WITH_A_FORMULA = L_PATTERNS_IN_A_SIZE.filter(
 		formula: fc.constantFrom(...given.pattern.formulas),
 	}),
 );
-
-/** Millimetres in each unit: 1 in is 25.4 mm by definition. */
-const MILLIMETRES: Readonly<Record<Length["unit"], number>> = {
-	mm: 1,
-	cm: 10,
-	in: 25.4,
-};
-
-/** A pattern in one of its sizes, and two references to the same length in it. */
-interface LengthInTwoUnits {
-	readonly given: SizedGiven;
-	/** A reference to one of the lengths the pattern had. */
-	readonly length: Expression;
-	/** A reference to a measurement of the same length, in another unit. */
-	readonly sameLength: Expression;
-}
-
-/** A length, as an expression that refers to it, and the length itself. */
-interface LengthReference {
-	readonly expression: Expression;
-	readonly length: Length;
-}
-
-/** The lengths a pattern's expressions can refer to in one of its sizes. */
-function lengthsIn({ pattern, size }: SizedGiven): LengthReference[] {
-	const measured = pattern.sizes.find(
-		({ slug }) => slug === size,
-	)?.measurements;
-	return [
-		...Object.entries(measured ?? {}).map(([slug, length]) => ({
-			expression: { measurement: slug },
-			length,
-		})),
-		...pattern.gauges.flatMap((gauge) => [
-			{
-				expression: { gauge: gauge.slug, of: "width" as const },
-				length: gauge.width,
-			},
-			{
-				expression: { gauge: gauge.slug, of: "height" as const },
-				length: gauge.height,
-			},
-		]),
-	];
-}
-
-/** The same length, written in each of the other units. */
-function inAnotherUnit({ value, unit }: Length): fc.Arbitrary<Length> {
-	return fc
-		.constantFrom(...LENGTH_UNITS.filter((other) => other !== unit))
-		.map((other) => ({
-			value: (value * MILLIMETRES[unit]) / MILLIMETRES[other],
-			unit: other,
-		}));
-}
-
-/**
- * A pattern with a measurement added: `inSize` in the given size, and
- * `elsewhere` in its other sizes.
- */
-function withMeasurement(
-	{ pattern, size }: SizedGiven,
-	slug: string,
-	inSize: Length,
-	elsewhere: Length,
-): Pattern {
-	return {
-		...pattern,
-		sizes: pattern.sizes.map((entry) => {
-			if (entry.slug === size) {
-				return {
-					...entry,
-					measurements: { ...entry.measurements, [slug]: inSize },
-				};
-			}
-			return {
-				...entry,
-				measurements: { ...entry.measurements, [slug]: elsewhere },
-			};
-		}),
-		measurements: [...pattern.measurements, { slug, label: "" }],
-	};
-}
-
-/**
- * A pattern in one of its sizes, one of the lengths it has, and a measurement
- * added to it that is the same length in another unit in that size, and any
- * length in its other sizes.
- */
-const PATTERNS_WITH_A_LENGTH_IN_TWO_UNITS: fc.Arbitrary<LengthInTwoUnits> =
-	L_PATTERNS_IN_A_SIZE.filter(
-		(given) => given.size !== undefined && lengthsIn(given).length > 0,
-	).chain((given) =>
-		fc
-			.record({
-				reference: fc.constantFrom(...lengthsIn(given)),
-				slug: slugsOutside(given.pattern.measurements.map(({ slug }) => slug)),
-				otherSizes: LENGTHS,
-			})
-			.chain(({ reference, slug, otherSizes }) =>
-				inAnotherUnit(reference.length).map((sameLength) => ({
-					given: {
-						...given,
-						pattern: withMeasurement(given, slug, sameLength, otherSizes),
-					},
-					length: reference.expression,
-					sameLength: { measurement: slug },
-				})),
-			),
-	);
 
 /** A pattern in one of its sizes, and one of its gauges. */
 const PATTERNS_WITH_A_GAUGE = L_PATTERNS_IN_A_SIZE.filter(
@@ -501,15 +433,18 @@ const FLOATING_POINT_MULTIPLES = fc.record({
 	direction: DIRECTIONS,
 });
 
+export type { SizedGiven };
 export {
+	checked,
 	countsOf,
 	EXPRESSION_NUMBERS,
 	FLOATING_POINT_MULTIPLES,
 	L_PATTERNS_IN_A_SIZE,
+	LENGTHS,
 	PATTERNS_WITH_A_FORMULA,
 	PATTERNS_WITH_A_GAUGE,
-	PATTERNS_WITH_A_LENGTH_IN_TWO_UNITS,
 	PATTERNS_WITH_A_PER_SIZE,
 	PATTERNS_WITH_AN_UNDEFINED_SLUG,
 	PATTERNS_WITH_TWO_EXPRESSIONS,
+	slugsOutside,
 };

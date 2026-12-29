@@ -4,11 +4,12 @@ import type {
 	Length,
 	Pattern,
 	Round,
-	Size,
 } from "../../model/schema/types.ts";
 import type { Arithmetic, Quantity } from "./model/expressions.ts";
 
-// Evaluating expressions in one size: references, units and rounding.
+// Evaluating expressions in one size: references, units and rounding. An
+// expression that can't be evaluated comes to `undefined`, and so does any
+// expression with one in it.
 
 /** Millimetres per unit. */
 const MILLIMETRES: Readonly<Record<Length["unit"], number>> = {
@@ -30,9 +31,6 @@ const ROUNDING = {
 /** How far a quotient may be from a whole number and still count as one. */
 const EPSILON = 1e-9;
 
-/** What a reference that doesn't resolve counts as. */
-const NOTHING: Quantity = { value: 0, dimension: 0 };
-
 function length({ value, unit }: Length): Quantity {
 	return {
 		value: value * MILLIMETRES[unit],
@@ -40,36 +38,80 @@ function length({ value, unit }: Length): Quantity {
 	};
 }
 
-function arithmetic(
+/**
+ * What the two quantities `left` and `right` combine into by `expression`'s
+ * operation, or `undefined` when they can't be: a count and a length added
+ * or subtracted.
+ */
+function combined(
 	expression: Arithmetic,
-	evaluateTerm: (term: Expression) => Quantity,
-): Quantity {
-	function both([left, right]: readonly [Expression, Expression]) {
-		return [evaluateTerm(left), evaluateTerm(right)] as const;
-	}
-	if ("add" in expression) {
-		const [left, right] = both(expression.add);
-		return { value: left.value + right.value, dimension: left.dimension };
-	}
-	if ("subtract" in expression) {
-		const [left, right] = both(expression.subtract);
-		return { value: left.value - right.value, dimension: left.dimension };
-	}
+	left: Quantity,
+	right: Quantity,
+): Quantity | undefined {
 	if ("multiply" in expression) {
-		const [left, right] = both(expression.multiply);
 		return {
 			value: left.value * right.value,
 			dimension: left.dimension + right.dimension,
 		};
 	}
-	const [dividend, divisor] = both(expression.divide);
-	return {
-		value: dividend.value / divisor.value,
-		dimension: dividend.dimension - divisor.dimension,
-	};
+	if ("divide" in expression) {
+		// Dividing by zero comes to a value that isn't finite, which
+		// arithmetic rejects.
+		return {
+			value: left.value / right.value,
+			dimension: left.dimension - right.dimension,
+		};
+	}
+	if (left.dimension !== right.dimension) {
+		return undefined;
+	}
+	if ("add" in expression) {
+		return { value: left.value + right.value, dimension: left.dimension };
+	}
+	return { value: left.value - right.value, dimension: left.dimension };
 }
 
-function round({ to, direction }: Round, rounded: Quantity): Quantity {
+/** The two expressions an arithmetic expression combines, in order. */
+function termsOf(expression: Arithmetic): readonly [Expression, Expression] {
+	if ("add" in expression) {
+		return expression.add;
+	}
+	if ("subtract" in expression) {
+		return expression.subtract;
+	}
+	if ("multiply" in expression) {
+		return expression.multiply;
+	}
+	return expression.divide;
+}
+
+/**
+ * What an arithmetic expression comes to, or `undefined` when a term does,
+ * the terms can't be combined, or the result isn't a finite number.
+ */
+function arithmetic(
+	expression: Arithmetic,
+	evaluateTerm: (term: Expression) => Quantity | undefined,
+): Quantity | undefined {
+	const [left, right] = termsOf(expression).map(evaluateTerm);
+	if (left === undefined || right === undefined) {
+		return undefined;
+	}
+	const result = combined(expression, left, right);
+	if (result === undefined || !Number.isFinite(result.value)) {
+		return undefined;
+	}
+	return result;
+}
+
+/** `rounded` rounded as `round` says, or `undefined` unless it's a count. */
+function round(
+	{ to, direction }: Round,
+	rounded: Quantity | undefined,
+): Quantity | undefined {
+	if (rounded === undefined || rounded.dimension !== 0) {
+		return undefined;
+	}
 	let multiples = rounded.value / to;
 	// Don't let floating-point error push an exact multiple over the edge.
 	if (Math.abs(multiples - Math.round(multiples)) < EPSILON) {
@@ -79,12 +121,9 @@ function round({ to, direction }: Round, rounded: Quantity): Quantity {
 }
 
 function gaugeValue(
-	gauge: Gauge | undefined,
+	gauge: Gauge,
 	of: Extract<Expression, { gauge: string }>["of"],
 ): Quantity {
-	if (gauge === undefined) {
-		return NOTHING;
-	}
 	if (of === "stitches" || of === "rows") {
 		return { value: gauge[of], dimension: 0 };
 	}
@@ -97,69 +136,113 @@ function gaugeValue(
  */
 function entryOf<Value>(
 	record: Readonly<Record<string, Value>> | undefined,
-	key: string,
+	key: string | undefined,
 ): Value | undefined {
-	if (record === undefined || !Object.hasOwn(record, key)) {
+	if (
+		record === undefined ||
+		key === undefined ||
+		!Object.hasOwn(record, key)
+	) {
 		return undefined;
 	}
 	return record[key];
 }
 
-function measurement(
-	measurements: Size["measurements"] | undefined,
-	slug: string,
-): Quantity {
-	const measured = entryOf(measurements, slug);
-	if (measured === undefined) {
-		return NOTHING;
-	}
-	return length(measured);
-}
-
 /**
  * Makes the function that evaluates a pattern's expressions in one size.
+ *
+ * @remarks
+ * An expression can't be evaluated, and comes to `undefined`, when it refers
+ * to a formula, gauge or measurement the pattern doesn't define, a
+ * measurement the size doesn't give, or a formula that refers back to
+ * itself; when it has a `perSize` without an entry for the size; when it
+ * adds or subtracts a count and a length, divides by zero, or rounds
+ * anything but a count; or when a value in it isn't a finite number. Only
+ * what the expression refers to is evaluated: a formula nothing refers to
+ * can't make it fail.
  *
  * @param pattern - The pattern the expressions come from.
  * @param size - One of the pattern's size slugs, or `undefined` for a pattern
  * without sizes.
- * @returns A function from an expression in a count position to the whole
- * number it comes to, rounded to the nearest. It evaluates each formula at
- * most once, however many expressions refer to it.
+ * @returns A function from an expression to the quantity it comes to, or
+ * `undefined` when it can't be evaluated. It evaluates each formula at most
+ * once, however many expressions refer to it.
  */
 export function expressionEvaluatorFor(
 	pattern: Pattern,
 	size: string | undefined,
-): (expression: Expression) => number {
+): (expression: Expression) => Quantity | undefined {
 	const measurements = pattern.sizes.find(
 		(entry) => entry.slug === size,
 	)?.measurements;
+	const measured = new Set(pattern.measurements.map(({ slug }) => slug));
 	const formulas = new Map(
 		pattern.formulas.map((entry) => [entry.slug, entry.expression]),
 	);
-	const gauges = new Map(pattern.gauges.map((gauge) => [gauge.slug, gauge]));
-	const results = new Map<string, Quantity>();
+	const gauges = new Map(pattern.gauges.map((entry) => [entry.slug, entry]));
+	const results = new Map<string, Quantity | undefined>();
+	// The formulas being evaluated, which a formula can't refer back to.
+	const evaluating = new Set<string>();
 
-	function formula(slug: string): Quantity {
-		const result = results.get(slug) ?? quantity(formulas.get(slug) ?? 0);
+	function formula(slug: string): Quantity | undefined {
+		if (results.has(slug)) {
+			return results.get(slug);
+		}
+		const expression = formulas.get(slug);
+		if (expression === undefined || evaluating.has(slug)) {
+			return undefined;
+		}
+		evaluating.add(slug);
+		const result = quantity(expression);
+		evaluating.delete(slug);
 		results.set(slug, result);
 		return result;
 	}
 
-	function quantity(expression: Expression): Quantity {
+	function measurement(slug: string): Quantity | undefined {
+		const value = entryOf(measurements, slug);
+		if (value === undefined || !measured.has(slug)) {
+			return undefined;
+		}
+		return length(value);
+	}
+
+	function perSize(
+		entries: Extract<Expression, { perSize: unknown }>["perSize"],
+	): Quantity | undefined {
+		const entry = entryOf(entries, size);
+		if (entry === undefined) {
+			return undefined;
+		}
+		return quantity(entry);
+	}
+
+	function gauge({
+		gauge: slug,
+		of,
+	}: Extract<Expression, { gauge: string }>): Quantity | undefined {
+		const referred = gauges.get(slug);
+		if (referred === undefined) {
+			return undefined;
+		}
+		return gaugeValue(referred, of);
+	}
+
+	function quantity(expression: Expression): Quantity | undefined {
 		if (typeof expression === "number") {
 			return { value: expression, dimension: 0 };
 		}
 		if ("perSize" in expression) {
-			return quantity(entryOf(expression.perSize, size ?? "") ?? 0);
+			return perSize(expression.perSize);
 		}
 		if ("formula" in expression) {
 			return formula(expression.formula);
 		}
 		if ("measurement" in expression) {
-			return measurement(measurements, expression.measurement);
+			return measurement(expression.measurement);
 		}
 		if ("gauge" in expression) {
-			return gaugeValue(gauges.get(expression.gauge), expression.of);
+			return gauge(expression);
 		}
 		if ("round" in expression) {
 			return round(expression, quantity(expression.round));
@@ -167,5 +250,5 @@ export function expressionEvaluatorFor(
 		return arithmetic(expression, quantity);
 	}
 
-	return (expression) => Math.round(quantity(expression).value);
+	return quantity;
 }

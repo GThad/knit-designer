@@ -35,3 +35,47 @@ export type SizedPattern = Evaluated<Omit<Pattern, "sizes" | "formulas">> & {
 	/** The size, or `undefined` for a pattern without sizes. */
 	readonly size: Size | undefined;
 };
+
+/** The rules {@link evaluate} checks a pattern by, each named `category/rule`. */
+export const EVALUATE_RULES = [
+	// A count the size uses can't be worked out, or comes to a number it
+	// can't be, or the size isn't one of the pattern's.
+	"evaluation/invalid",
+] as const;
+
+/** One of the {@link EVALUATE_RULES}. */
+export type EvaluateRule = (typeof EVALUATE_RULES)[number];
+
+/**
+ * A reason a pattern can't be evaluated in a size.
+ *
+ * @remarks
+ * Every evaluate issue stops the pattern being evaluated, so none has a
+ * severity.
+ */
+export interface EvaluateIssue {
+	/** The rule the pattern breaks. */
+	readonly rule: EvaluateRule;
+	/** What is wrong, for people. */
+	readonly message: string;
+	/** Where it is, as a JSON Pointer into the pattern; the empty string is the whole pattern. */
+	readonly path: string;
+}
+
+/**
+ * The result of evaluating a pattern in a size: the pattern in that size, or
+ * the issues that say why it can't be.
+ */
+export type EvaluateResult =
+	| {
+			/** True: the pattern was evaluated. */
+			readonly ok: true;
+			/** The pattern in the size. */
+			readonly pattern: SizedPattern;
+	  }
+	| {
+			/** False: the pattern can't be evaluated in the size. */
+			readonly ok: false;
+			/** Why not. */
+			readonly issues: readonly EvaluateIssue[];
+	  };

@@ -8,6 +8,7 @@ import {
 	modifiedAt,
 	type Path,
 	replacingBy,
+	valueAt,
 } from "./modifiers.ts";
 import { PATTERNS } from "./patterns.ts";
 
@@ -97,16 +98,6 @@ interface SlugCopy {
 /** Makes the copies of slugs a pattern allows for, to modify it by one. */
 type Copies = (pattern: Pattern) => readonly SlugCopy[];
 
-/** The value at `path` in `value`. */
-function valueAt(value: JsonValue, path: Path): JsonValue {
-	let current: JsonValue = value;
-	for (const key of path) {
-		// A path in a document only goes through its arrays and objects.
-		current = (current as Record<string | number, JsonValue>)[key] as JsonValue;
-	}
-	return current;
-}
-
 /** The slug at `path` in `pattern`. */
 function slugAt(pattern: Pattern, path: Path): string {
 	// A slug path leads to a slug.
@@ -125,7 +116,9 @@ function placementsIn(value: JsonValue, path: Path): Slugged[] {
 	}
 	return Object.entries(value).flatMap(([key, item]) => {
 		const placement = PLACEMENTS.find((each) => each === key);
-		if (placement !== undefined && isObject(item)) {
+		// A perSize's entry for a size named like a placement is an
+		// expression, which has no slug.
+		if (placement !== undefined && isObject(item) && "slug" in item) {
 			return [{ kind: placement, path: [...path, key, "slug"] }];
 		}
 		return placementsIn(item, [...path, key]);
@@ -300,4 +293,5 @@ export {
 	slugsIn,
 	UNIQUE_SLUG_PATTERNS,
 	withSlugCopied,
+	withUniqueSlugs,
 };

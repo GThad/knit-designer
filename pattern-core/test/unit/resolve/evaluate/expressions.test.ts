@@ -8,12 +8,20 @@ import {
 	L_PATTERNS_IN_A_SIZE,
 	PATTERNS_WITH_A_FORMULA,
 	PATTERNS_WITH_A_GAUGE,
-	PATTERNS_WITH_A_LENGTH_IN_TWO_UNITS,
 	PATTERNS_WITH_A_PER_SIZE,
 	PATTERNS_WITH_AN_UNDEFINED_SLUG,
 	PATTERNS_WITH_TWO_EXPRESSIONS,
 } from "../../data/arbitraries/expressions.ts";
 import { MULTIPLES, WHOLE_NUMBERS } from "../../data/arbitraries/patterns.ts";
+import {
+	PATTERNS_WITH_A_LOOP_OF_FORMULAS,
+	PATTERNS_WITH_A_MEASUREMENT_NO_SIZE_GIVES,
+	PATTERNS_WITH_A_MEASUREMENT_THEY_DONT_DEFINE,
+} from "../../data/arbitraries/sized-changes.ts";
+import {
+	PATTERNS_WITH_A_LENGTH,
+	PATTERNS_WITH_A_LENGTH_IN_TWO_UNITS,
+} from "../../data/arbitraries/sized-lengths.ts";
 
 /**
  * The largest count a whole multiple is exactly representable near: past it,
@@ -24,94 +32,103 @@ const LARGEST_EXACT = 2 ** 36;
 /** The largest whole numbers whose product is still exact in floating point. */
 const LARGEST_EXACT_FACTOR = 2 ** 26;
 
-/** What an expression counts as rounded to a multiple of `to` each way. */
+/**
+ * What an expression comes to rounded to a multiple of `to` each way: the
+ * value of each, or `undefined` for one that can't be evaluated.
+ */
 function roundedEachWay(
-	evaluateExpression: (expression: Expression) => number,
+	evaluateExpression: ReturnType<typeof expressionEvaluatorFor>,
 	round: Expression,
 	to: number,
 ) {
 	return {
-		down: evaluateExpression({ round, to, direction: "down" }),
-		nearest: evaluateExpression({ round, to, direction: "nearest" }),
-		up: evaluateExpression({ round, to, direction: "up" }),
+		down: evaluateExpression({ round, to, direction: "down" })?.value,
+		nearest: evaluateExpression({ round, to, direction: "nearest" })?.value,
+		up: evaluateExpression({ round, to, direction: "up" })?.value,
 	};
 }
 
 describe("expressionEvaluatorFor", () => {
-	describe("a whole number", () => {
-		it.prop([L_PATTERNS_IN_A_SIZE, WHOLE_NUMBERS])(
-			"counts as itself",
-			({ pattern, size }, number) => {
-				const evaluateExpression = expressionEvaluatorFor(pattern, size);
-
-				const counted = evaluateExpression(number);
-
-				expect(counted).toBe(number);
-			},
-		);
-	});
-
-	describe("any number", () => {
+	describe("a number", () => {
 		it.prop([L_PATTERNS_IN_A_SIZE, EXPRESSION_NUMBERS])(
-			"counts as a whole number at most a half from it",
+			"comes to itself, as a count",
 			({ pattern, size }, number) => {
 				const evaluateExpression = expressionEvaluatorFor(pattern, size);
 
 				const counted = evaluateExpression(number);
 
-				expect({
-					whole: Number.isInteger(counted),
-					near: Math.abs(counted - number) <= 0.5,
-				}).toEqual({ whole: true, near: true });
+				expect(counted).toEqual({ value: number, dimension: 0 });
 			},
 		);
 	});
 
 	describe("a perSize entry", () => {
 		it.prop([PATTERNS_WITH_A_PER_SIZE])(
-			"counts as its entry for the size",
+			"comes to its entry for the size, whatever its other sizes' entries are",
 			({ given: { pattern, size = "" }, expression }) => {
 				const evaluateExpression = expressionEvaluatorFor(pattern, size);
 				const entry = expression.perSize[size] ?? Number.NaN;
+				// The other sizes' entries can't be evaluated.
+				const others = Object.fromEntries(
+					Object.keys(expression.perSize).map((slug): [string, Expression] => [
+						slug,
+						{ divide: [1, 0] },
+					]),
+				);
 
-				const counted = evaluateExpression(expression);
+				const counted = evaluateExpression({
+					perSize: { ...others, [size]: entry },
+				});
 
-				expect(counted).toBe(evaluateExpression(entry));
+				expect(counted).toEqual(evaluateExpression(entry));
+			},
+		);
+
+		it.prop([L_PATTERNS_IN_A_SIZE])(
+			"can't be evaluated without an entry for the size",
+			({ pattern, size }) => {
+				const evaluateExpression = expressionEvaluatorFor(pattern, size);
+				// An entry for each of the pattern's other sizes.
+				const perSize = Object.fromEntries(
+					pattern.sizes
+						.filter(({ slug }) => slug !== size)
+						.map(({ slug }) => [slug, 1]),
+				);
+
+				const counted = evaluateExpression({ perSize });
+
+				expect(counted).toBeUndefined();
 			},
 		);
 	});
 
 	describe("a reference to a formula", () => {
 		it.prop([PATTERNS_WITH_A_FORMULA])(
-			"counts as the formula's expression",
+			"comes to what the formula's expression comes to",
 			({ given: { pattern, size }, formula }) => {
 				const evaluateExpression = expressionEvaluatorFor(pattern, size);
 
 				const counted = evaluateExpression({ formula: formula.slug });
 
-				expect(counted).toBe(evaluateExpression(formula.expression));
+				expect(counted).toEqual(evaluateExpression(formula.expression));
 			},
 		);
-	});
 
-	describe("a length over the same length in another unit, times a whole number", () => {
-		it.prop([PATTERNS_WITH_A_LENGTH_IN_TWO_UNITS, WHOLE_NUMBERS])(
-			"counts as the whole number",
-			({ given: { pattern, size }, length, sameLength }, number) => {
+		it.prop([PATTERNS_WITH_A_LOOP_OF_FORMULAS])(
+			"can't be evaluated when the formula refers back to itself, directly or through another",
+			({ given: { pattern, size }, slug }) => {
 				const evaluateExpression = expressionEvaluatorFor(pattern, size);
 
-				const counted = evaluateExpression({
-					multiply: [number, { divide: [length, sameLength] }],
-				});
+				const counted = evaluateExpression({ formula: slug });
 
-				expect(counted).toBe(number);
+				expect(counted).toBeUndefined();
 			},
 		);
 	});
 
 	describe("a reference to a gauge", () => {
 		it.prop([PATTERNS_WITH_A_GAUGE])(
-			"counts its stitches and rows as they are",
+			"comes to its stitches and rows as they are",
 			({ given: { pattern, size }, gauge }) => {
 				const evaluateExpression = expressionEvaluatorFor(pattern, size);
 
@@ -121,16 +138,33 @@ describe("expressionEvaluatorFor", () => {
 				};
 
 				expect(counted).toEqual({
-					stitches: evaluateExpression(gauge.stitches),
-					rows: evaluateExpression(gauge.rows),
+					stitches: { value: gauge.stitches, dimension: 0 },
+					rows: { value: gauge.rows, dimension: 0 },
 				});
+			},
+		);
+	});
+
+	describe("a length over the same length in another unit, times a whole number, rounded", () => {
+		it.prop([PATTERNS_WITH_A_LENGTH_IN_TWO_UNITS, WHOLE_NUMBERS])(
+			"comes to the whole number",
+			({ given: { pattern, size }, length, sameLength }, number) => {
+				const evaluateExpression = expressionEvaluatorFor(pattern, size);
+
+				const counted = evaluateExpression({
+					round: { multiply: [number, { divide: [length, sameLength] }] },
+					to: 1,
+					direction: "nearest",
+				});
+
+				expect(counted).toEqual({ value: number, dimension: 0 });
 			},
 		);
 	});
 
 	describe("a reference to something the pattern doesn't define", () => {
 		it.prop([PATTERNS_WITH_AN_UNDEFINED_SLUG])(
-			"counts as 0",
+			"can't be evaluated, whether to a formula, a measurement or a gauge",
 			({ given: { pattern, size }, slug }) => {
 				const evaluateExpression = expressionEvaluatorFor(pattern, size);
 
@@ -140,23 +174,50 @@ describe("expressionEvaluatorFor", () => {
 					evaluateExpression({ gauge: slug, of: "stitches" }),
 				];
 
-				expect(counted).toEqual([0, 0, 0]);
+				expect(counted).toEqual([undefined, undefined, undefined]);
+			},
+		);
+	});
+
+	describe("a reference to a measurement", () => {
+		it.prop([PATTERNS_WITH_A_MEASUREMENT_NO_SIZE_GIVES])(
+			"can't be evaluated when the size doesn't give it",
+			({ given: { pattern, size }, slug }) => {
+				const evaluateExpression = expressionEvaluatorFor(pattern, size);
+
+				const counted = evaluateExpression({ measurement: slug });
+
+				expect(counted).toBeUndefined();
+			},
+		);
+
+		it.prop([PATTERNS_WITH_A_MEASUREMENT_THEY_DONT_DEFINE])(
+			"can't be evaluated when the pattern doesn't define it, though the size gives it",
+			({ given: { pattern, size }, slug }) => {
+				const evaluateExpression = expressionEvaluatorFor(pattern, size);
+
+				const counted = evaluateExpression({ measurement: slug });
+
+				expect(counted).toBeUndefined();
 			},
 		);
 	});
 
 	describe("a sum, a difference, a product or a quotient of two whole-number expressions", () => {
 		it.prop([PATTERNS_WITH_TWO_EXPRESSIONS])(
-			"counts as the sum, the difference, the product or the quotient of what the two count as, in order",
+			"comes to the sum, the difference, the product or the quotient of what the two come to, in order",
 			({ given: { pattern, size }, first, second }) => {
 				const evaluateExpression = expressionEvaluatorFor(pattern, size);
-				// Rounded to a whole number, an expression of any kind counts as
+				// Rounded to a whole number, an expression of any kind comes to
 				// exactly what it is, so the arithmetic on it can be written here.
 				const left = { round: first, to: 1, direction: "nearest" } as const;
 				const right = { round: second, to: 1, direction: "nearest" } as const;
-				const [a, b] = [evaluateExpression(left), evaluateExpression(right)];
+				const a = evaluateExpression(left)?.value ?? 0;
+				const b = evaluateExpression(right)?.value ?? 0;
 				fc.pre(
-					b !== 0 &&
+					evaluateExpression(left) !== undefined &&
+						evaluateExpression(right) !== undefined &&
+						b !== 0 &&
 						Math.abs(a) < LARGEST_EXACT_FACTOR &&
 						Math.abs(b) < LARGEST_EXACT_FACTOR,
 				);
@@ -171,27 +232,142 @@ describe("expressionEvaluatorFor", () => {
 				};
 
 				expect(counted).toEqual({
-					add: a + b,
-					subtract: a - b,
-					multiply: a * b,
-					divide: a,
+					add: { value: a + b, dimension: 0 },
+					subtract: { value: a - b, dimension: 0 },
+					multiply: { value: a * b, dimension: 0 },
+					divide: { value: a, dimension: 0 },
 				});
+			},
+		);
+	});
+
+	describe("a sum or a difference of a count and a length", () => {
+		it.prop([PATTERNS_WITH_A_LENGTH, WHOLE_NUMBERS])(
+			"can't be evaluated, in either order",
+			({ given: { pattern, size }, length }, number) => {
+				const evaluateExpression = expressionEvaluatorFor(pattern, size);
+
+				const counted = [
+					evaluateExpression({ add: [number, length] }),
+					evaluateExpression({ add: [length, number] }),
+					evaluateExpression({ subtract: [number, length] }),
+					evaluateExpression({ subtract: [length, number] }),
+				];
+
+				expect(counted).toEqual([undefined, undefined, undefined, undefined]);
+			},
+		);
+	});
+
+	describe("a sum of two lengths over one of them, rounded", () => {
+		it.prop([PATTERNS_WITH_A_LENGTH])(
+			"comes to 2",
+			({ given: { pattern, size }, length }) => {
+				const evaluateExpression = expressionEvaluatorFor(pattern, size);
+
+				const counted = evaluateExpression({
+					round: { divide: [{ add: [length, length] }, length] },
+					to: 1,
+					direction: "nearest",
+				});
+
+				expect(counted).toEqual({ value: 2, dimension: 0 });
+			},
+		);
+	});
+
+	describe("a quotient by zero", () => {
+		it.prop([PATTERNS_WITH_TWO_EXPRESSIONS])(
+			"can't be evaluated",
+			({ given: { pattern, size }, first }) => {
+				const evaluateExpression = expressionEvaluatorFor(pattern, size);
+
+				const counted = evaluateExpression({ divide: [first, 0] });
+
+				expect(counted).toBeUndefined();
+			},
+		);
+	});
+
+	describe("a quotient too large for a number", () => {
+		it.prop([L_PATTERNS_IN_A_SIZE])(
+			"can't be evaluated",
+			({ pattern, size }) => {
+				const evaluateExpression = expressionEvaluatorFor(pattern, size);
+
+				const counted = evaluateExpression({
+					divide: [1_000_000, Number.MIN_VALUE],
+				});
+
+				expect(counted).toBeUndefined();
+			},
+		);
+	});
+
+	// One property for each kind of expression with another inside it, so each
+	// is tried on every run.
+	describe.each([
+		["a sum", (inner: Expression): Expression => ({ add: [inner, 1] })],
+		["a sum, second", (inner: Expression): Expression => ({ add: [1, inner] })],
+		[
+			"a difference",
+			(inner: Expression): Expression => ({ subtract: [inner, 1] }),
+		],
+		[
+			"a difference, second",
+			(inner: Expression): Expression => ({ subtract: [1, inner] }),
+		],
+		[
+			"a product",
+			(inner: Expression): Expression => ({ multiply: [inner, 1] }),
+		],
+		[
+			"a product, second",
+			(inner: Expression): Expression => ({ multiply: [1, inner] }),
+		],
+		["a quotient", (inner: Expression): Expression => ({ divide: [inner, 1] })],
+		[
+			"a quotient, second",
+			(inner: Expression): Expression => ({ divide: [1, inner] }),
+		],
+		[
+			"a round",
+			(inner: Expression): Expression => ({
+				round: inner,
+				to: 1,
+				direction: "nearest",
+			}),
+		],
+	] as const)("%s of an expression that can't be evaluated", (_, wrapped) => {
+		it.prop([PATTERNS_WITH_AN_UNDEFINED_SLUG])(
+			"can't be evaluated",
+			({ given: { pattern, size }, slug }) => {
+				const evaluateExpression = expressionEvaluatorFor(pattern, size);
+
+				const counted = evaluateExpression(wrapped({ formula: slug }));
+
+				expect(counted).toBeUndefined();
 			},
 		);
 	});
 
 	describe("a round to a whole multiple", () => {
 		it.prop([PATTERNS_WITH_TWO_EXPRESSIONS, MULTIPLES])(
-			"counts as a multiple, rounding down no higher than to the nearest, and up one multiple higher at most",
+			"comes to a multiple, rounding down no higher than to the nearest, and up one multiple higher at most",
 			({ given: { pattern, size }, first }, to) => {
 				const evaluateExpression = expressionEvaluatorFor(pattern, size);
-				fc.pre(Math.abs(evaluateExpression(first)) < LARGEST_EXACT);
-
-				const { down, nearest, up } = roundedEachWay(
-					evaluateExpression,
-					first,
-					to,
+				const value = evaluateExpression(first);
+				fc.pre(
+					value !== undefined &&
+						value.dimension === 0 &&
+						Math.abs(value.value) < LARGEST_EXACT,
 				);
+
+				const {
+					down = 0,
+					nearest = 0,
+					up = 0,
+				} = roundedEachWay(evaluateExpression, first, to);
 
 				expect({
 					multiples: [down, nearest, up].map((counted) =>
@@ -208,11 +384,11 @@ describe("expressionEvaluatorFor", () => {
 			({ pattern, size }, number, to) => {
 				const evaluateExpression = expressionEvaluatorFor(pattern, size);
 
-				const { down, nearest, up } = roundedEachWay(
-					evaluateExpression,
-					number,
-					to,
-				);
+				const {
+					down = 0,
+					nearest = 0,
+					up = 0,
+				} = roundedEachWay(evaluateExpression, number, to);
 
 				expect({
 					down: down <= number,
@@ -233,13 +409,13 @@ describe("expressionEvaluatorFor", () => {
 					direction: "nearest",
 				});
 
-				// Adding 0 makes a -0, from rounding -0.5 multiples up, the 0 it counts as.
-				expect(counted + 0).toBe((multiples + 1) * to);
+				// Adding 0 makes a -0, from rounding -0.5 multiples up, the 0 it comes to.
+				expect((counted?.value ?? Number.NaN) + 0).toBe((multiples + 1) * to);
 			},
 		);
 
 		it.prop([L_PATTERNS_IN_A_SIZE, FLOATING_POINT_MULTIPLES])(
-			"counts a multiple worked out in floating point as that multiple, in any direction",
+			"comes to a multiple worked out in floating point as that multiple, in any direction",
 			({ pattern, size }, { multiples, to, factor, direction }) => {
 				const evaluateExpression = expressionEvaluatorFor(pattern, size);
 				// Multiplying and dividing by the factor can leave the quotient a
@@ -248,7 +424,22 @@ describe("expressionEvaluatorFor", () => {
 
 				const counted = evaluateExpression({ round: quotient, to, direction });
 
-				expect(counted).toBe(multiples * to);
+				expect(counted?.value).toBe(multiples * to);
+			},
+		);
+
+		it.prop([PATTERNS_WITH_A_LENGTH])(
+			"of a length, can't be evaluated",
+			({ given: { pattern, size }, length }) => {
+				const evaluateExpression = expressionEvaluatorFor(pattern, size);
+
+				const counted = evaluateExpression({
+					round: length,
+					to: 1,
+					direction: "nearest",
+				});
+
+				expect(counted).toBeUndefined();
 			},
 		);
 	});

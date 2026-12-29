@@ -63,6 +63,10 @@ export { STITCHES } from "./model/stitches.ts";
 export { evaluate } from "./resolve/evaluate/evaluate.ts";
 export type {
 	Evaluated,
+	EvaluateIssue,
+	EvaluateResult,
+	EvaluateRule,
 	SizedPattern,
 	SizedPiece,
 } from "./resolve/evaluate/model/sized.ts";
+export { EVALUATE_RULES } from "./resolve/evaluate/model/sized.ts";
