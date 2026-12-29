@@ -58,7 +58,10 @@ type RowTimes = Extract<RowEntry, { repeat: unknown }>["times"];
 /** The arbitraries that refer to each other: expressions, operations and row entries contain themselves. */
 interface Recursive {
 	readonly expression: Labelled<Expression>;
+	readonly count: Labelled<Expression>;
+	readonly positiveCount: Labelled<Expression>;
 	readonly operationTimes: Labelled<OperationTimes>;
+	readonly heldStitches: Labelled<OperationTimes>;
 	readonly operation: Labelled<Operation>;
 	readonly rowEntry: Labelled<RowEntry>;
 	readonly rowTimes: Labelled<RowTimes>;
@@ -148,10 +151,32 @@ const NUMBERS = fc.double({
 	noNaN: true,
 });
 
-/** Lengths' values, gauges' stitches and rows, and the multiples `round` rounds to. */
+/**
+ * Whole numbers a count can be, from `min`, negative zero included where 0
+ * is, which write writes as 0.
+ */
+function wholeNumbersFrom(min: number): fc.Arbitrary<number> {
+	const wholeNumbers = fc.integer({ min, max: MAX_EXPRESSION_NUMBER });
+	if (min > 0) {
+		return wholeNumbers;
+	}
+	return fc.oneof(wholeNumbers, fc.constant(-0));
+}
+
+/** Lengths' values. */
 const AMOUNTS = fc.double({ min: MIN_AMOUNT, max: MAX_AMOUNT, noNaN: true });
 
 const L_AMOUNTS = labelled(AMOUNTS, "amount");
+
+/** Gauges' stitches and rows. */
+const GAUGE_COUNTS = fc.double({ min: 1, max: MAX_AMOUNT, noNaN: true });
+
+const L_GAUGE_COUNTS = labelled(GAUGE_COUNTS, "gauge-count");
+
+/** The multiples `round` rounds to. */
+const MULTIPLES = fc.integer({ min: 1, max: MAX_AMOUNT });
+
+const L_MULTIPLES = labelled(MULTIPLES, "multiple");
 
 /** How far in seams are sewn. */
 const INSETS = fc.integer({ min: 1, max: MAX_SEAM_INSET });
@@ -244,6 +269,30 @@ const L_WORK_STITCHES = lObjectOf({
 	yarn: L_SLUGS,
 });
 
+/**
+ * The expressions other than a number and perSize, which counts and lengths
+ * alike can be: references, arithmetic and rounding, whose operands are any
+ * expression.
+ */
+function expressionReferences(
+	tie: fc.LetrecTypedTie<Recursive & Record<string, unknown>>,
+) {
+	return [
+		fc.record({ formula: L_SLUGS }),
+		fc.record({ measurement: L_SLUGS }),
+		fc.record({ gauge: L_SLUGS, of: lChoiceOf(GAUGE_QUANTITIES) }),
+		fc.record({ add: lPairOf(tie("expression")) }),
+		fc.record({ subtract: lPairOf(tie("expression")) }),
+		fc.record({ multiply: lPairOf(tie("expression")) }),
+		fc.record({ divide: lPairOf(tie("expression")) }),
+		fc.record({
+			round: tie("expression"),
+			to: L_MULTIPLES,
+			direction: lChoiceOf(ROUNDING_DIRECTIONS),
+		}),
+	] as const;
+}
+
 // letrec types its arbitraries only for a type with an index signature.
 const { expression: L_EXPRESSIONS, rowEntry: L_ROW_ENTRIES } = fc.letrec<
 	Recursive & Record<string, unknown>
@@ -253,29 +302,46 @@ const { expression: L_EXPRESSIONS, rowEntry: L_ROW_ENTRIES } = fc.letrec<
 			RECURSIVE_ONEOF_CONSTRAINTS,
 			NUMBERS,
 			fc.record({ perSize: lRecordOf(tie("expression")) }),
-			fc.record({ formula: L_SLUGS }),
-			fc.record({ measurement: L_SLUGS }),
-			fc.record({ gauge: L_SLUGS, of: lChoiceOf(GAUGE_QUANTITIES) }),
-			fc.record({ add: lPairOf(tie("expression")) }),
-			fc.record({ subtract: lPairOf(tie("expression")) }),
-			fc.record({ multiply: lPairOf(tie("expression")) }),
-			fc.record({ divide: lPairOf(tie("expression")) }),
-			fc.record({
-				round: tie("expression"),
-				to: L_AMOUNTS,
-				direction: lChoiceOf(ROUNDING_DIRECTIONS),
-			}),
+			...expressionReferences(tie),
 		),
 		"expression",
+	),
+	// A count is an expression whose number, and each size's number in a
+	// perSize, is whole.
+	count: labelled(
+		fc.oneof(
+			RECURSIVE_ONEOF_CONSTRAINTS,
+			wholeNumbersFrom(0),
+			fc.record({ perSize: lRecordOf(tie("count")) }),
+			...expressionReferences(tie),
+		),
+		"count",
+	),
+	positiveCount: labelled(
+		fc.oneof(
+			RECURSIVE_ONEOF_CONSTRAINTS,
+			wholeNumbersFrom(1),
+			fc.record({ perSize: lRecordOf(tie("positiveCount")) }),
+			...expressionReferences(tie),
+		),
+		"positive-count",
 	),
 	// Times, a repeat's or a hold's, contain no times of their own, only
 	// expressions, whose union limits the depth, so the times' variants are
 	// equally likely at any depth. The same goes for a row repeat's times.
 	operationTimes: labelled(
 		fc.oneof(
-			tie("expression"),
-			fc.record({ untilRemaining: tie("expression") }),
-			fc.record({ untilMarker: L_SLUGS, before: tie("expression") }),
+			tie("count"),
+			fc.record({ untilRemaining: tie("count") }),
+			fc.record({ untilMarker: L_SLUGS, before: tie("count") }),
+		),
+		"times",
+	),
+	heldStitches: labelled(
+		fc.oneof(
+			tie("positiveCount"),
+			fc.record({ untilRemaining: tie("count") }),
+			fc.record({ untilMarker: L_SLUGS, before: tie("count") }),
 		),
 		"times",
 	),
@@ -291,12 +357,12 @@ const { expression: L_EXPRESSIONS, rowEntry: L_ROW_ENTRIES } = fc.letrec<
 			fc.record({ sm: L_SLUGS }),
 			fc.record({ rm: L_SLUGS }),
 			fc.record({ clip: L_DEFINITIONS }),
-			fc.record({ hold: L_DEFINITIONS, stitches: tie("operationTimes") }),
+			fc.record({ hold: L_DEFINITIONS, stitches: tie("heldStitches") }),
 			fc.record({ resume: L_SLUGS }),
 			fc.record({
 				pickUp: L_EDGE_STRETCHES,
 				with: L_WORK_STITCHES,
-				stitches: tie("expression"),
+				stitches: tie("positiveCount"),
 			}),
 			fc.record({ catch: L_SLUGS }),
 		),
@@ -318,10 +384,7 @@ const { expression: L_EXPRESSIONS, rowEntry: L_ROW_ENTRIES } = fc.letrec<
 		"row-entry",
 	),
 	rowTimes: labelled(
-		fc.oneof(
-			tie("expression"),
-			fc.record({ untilStitches: tie("expression") }),
-		),
+		fc.oneof(tie("count"), fc.record({ untilStitches: tie("positiveCount") })),
 		"times",
 	),
 }));
@@ -348,9 +411,9 @@ export const L_PATTERNS: fc.Arbitrary<LabelledPattern> = fc
 				slug: L_SLUGS,
 				label: L_LABELS,
 				needle: L_NEEDLES,
-				stitches: L_AMOUNTS,
+				stitches: L_GAUGE_COUNTS,
 				width: L_LENGTHS,
-				rows: L_AMOUNTS,
+				rows: L_GAUGE_COUNTS,
 				height: L_LENGTHS,
 			}),
 		),
@@ -402,5 +465,3 @@ export const OTHER_VERSIONS = JSON_VALUES.filter(
 export const INDENTS: fc.Arbitrary<Indent> = fc.constantFrom(
 	...ALLOWED_INDENTS,
 );
-
-export { NUMBERS };

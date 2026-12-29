@@ -1,7 +1,11 @@
 import Type from "typebox";
 import { STITCHES } from "../stitches.ts";
 import { CLOSED, INSTRUCTION_LIST, SLUG } from "./common.ts";
-import { EXPRESSION, OPERATION_TIMES } from "./expressions.ts";
+import {
+	HELD_STITCHES,
+	OPERATION_TIMES,
+	POSITIVE_COUNT,
+} from "./expressions.ts";
 
 /**
  * An operation: one action in a row, worked in order. Working a stitch is
@@ -40,7 +44,7 @@ export const OPERATION_DEFINITIONS = {
 	removeMarker: Type.Object({ rm: SLUG }, CLOSED),
 	clip: Type.Object({ clip: Type.Ref("definition") }, CLOSED),
 	hold: Type.Object(
-		{ hold: Type.Ref("definition"), stitches: OPERATION_TIMES },
+		{ hold: Type.Ref("definition"), stitches: HELD_STITCHES },
 		CLOSED,
 	),
 	resume: Type.Object({ resume: SLUG }, CLOSED),
@@ -48,7 +52,7 @@ export const OPERATION_DEFINITIONS = {
 		{
 			pickUp: Type.Ref("edgeStretch"),
 			with: Type.Ref("workStitch"),
-			stitches: EXPRESSION,
+			stitches: POSITIVE_COUNT,
 		},
 		CLOSED,
 	),
