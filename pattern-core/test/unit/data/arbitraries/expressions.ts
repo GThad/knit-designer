@@ -283,13 +283,91 @@ const PATTERNS_IN_A_SIZE: fc.Arbitrary<SizedGiven> = fc
 	)
 	.filter(hasNodes("expression"));
 
+/** A pattern in one of its sizes, and two expressions its references resolve in. */
+const PATTERNS_WITH_TWO_EXPRESSIONS = PATTERNS_IN_A_SIZE.chain((given) =>
+	fc.record({
+		given: fc.constant(given),
+		first: expressionsIn(given.pattern),
+		second: expressionsIn(given.pattern),
+	}),
+);
+
+/** A pattern in one of its sizes, and a `perSize` with an entry for each size. */
+const PATTERNS_WITH_A_PER_SIZE = PATTERNS_IN_A_SIZE.filter(
+	({ size }) => size !== undefined,
+).chain((given) =>
+	fc.record({
+		given: fc.constant(given),
+		expression: perSizesIn(given.pattern),
+	}),
+);
+
+/** A pattern in one of its sizes, and one of its formulas. */
+const PATTERNS_WITH_A_FORMULA = PATTERNS_IN_A_SIZE.filter(
+	({ pattern }) => pattern.formulas.length > 0,
+).chain((given) =>
+	fc.record({
+		given: fc.constant(given),
+		formula: fc.constantFrom(...given.pattern.formulas),
+	}),
+);
+
+/** A pattern in one of its sizes, and one of the measurements its sizes define. */
+const PATTERNS_WITH_A_MEASUREMENT = PATTERNS_IN_A_SIZE.filter(
+	({ pattern }) => pattern.measurements.length > 0,
+).chain((given) =>
+	fc.record({
+		given: fc.constant(given),
+		measurement: fc.constantFrom(...given.pattern.measurements),
+	}),
+);
+
+/** A pattern in one of its sizes, and one of its gauges. */
+const PATTERNS_WITH_A_GAUGE = PATTERNS_IN_A_SIZE.filter(
+	({ pattern }) => pattern.gauges.length > 0,
+).chain((given) =>
+	fc.record({
+		given: fc.constant(given),
+		gauge: fc.constantFrom(...given.pattern.gauges),
+	}),
+);
+
+/**
+ * A pattern in one of its sizes, and a slug that none of its formulas,
+ * measurements or gauges has.
+ */
+const PATTERNS_WITH_AN_UNDEFINED_SLUG = PATTERNS_IN_A_SIZE.chain((given) =>
+	fc.record({
+		given: fc.constant(given),
+		slug: slugsOutside([
+			...given.pattern.formulas.map(({ slug }) => slug),
+			...given.pattern.measurements.map(({ slug }) => slug),
+			...given.pattern.gauges.map(({ slug }) => slug),
+		]),
+	}),
+);
+
+/**
+ * A whole multiple of a whole `to`, and a factor to multiply it by and
+ * divide it by again in floating point, in a rounding direction.
+ */
+const FLOATING_POINT_MULTIPLES = fc.record({
+	multiples: WHOLE_NUMBERS,
+	to: WHOLE_AMOUNTS,
+	factor: AMOUNTS,
+	direction: DIRECTIONS,
+});
+
 export {
-	DIRECTIONS,
 	EXPRESSION_NUMBERS,
-	expressionsIn,
+	FLOATING_POINT_MULTIPLES,
 	PATTERNS_IN_A_SIZE,
-	perSizesIn,
-	slugsOutside,
+	PATTERNS_WITH_A_FORMULA,
+	PATTERNS_WITH_A_GAUGE,
+	PATTERNS_WITH_A_MEASUREMENT,
+	PATTERNS_WITH_A_PER_SIZE,
+	PATTERNS_WITH_AN_UNDEFINED_SLUG,
+	PATTERNS_WITH_TWO_EXPRESSIONS,
 	WHOLE_AMOUNTS,
 	WHOLE_NUMBERS,
 };

@@ -3,16 +3,18 @@ import { describe, expect } from "vitest";
 import type { Expression, Length } from "../../../../src/index.ts";
 import { expressionEvaluatorFor } from "../../../../src/resolve/evaluate/expressions.ts";
 import {
-	DIRECTIONS,
 	EXPRESSION_NUMBERS,
-	expressionsIn,
+	FLOATING_POINT_MULTIPLES,
 	PATTERNS_IN_A_SIZE,
-	perSizesIn,
-	slugsOutside,
+	PATTERNS_WITH_A_FORMULA,
+	PATTERNS_WITH_A_GAUGE,
+	PATTERNS_WITH_A_MEASUREMENT,
+	PATTERNS_WITH_A_PER_SIZE,
+	PATTERNS_WITH_AN_UNDEFINED_SLUG,
+	PATTERNS_WITH_TWO_EXPRESSIONS,
 	WHOLE_AMOUNTS,
 	WHOLE_NUMBERS,
 } from "../../data/arbitraries/expressions.ts";
-import { AMOUNTS } from "../../data/arbitraries/patterns.ts";
 
 /** Millimetres in each unit: 1 in is 25.4 mm by definition. */
 const MILLIMETRES: Readonly<Record<Length["unit"], number>> = {
@@ -20,15 +22,6 @@ const MILLIMETRES: Readonly<Record<Length["unit"], number>> = {
 	cm: 10,
 	in: 25.4,
 };
-
-/** A pattern in a size, and two expressions its references resolve in. */
-const WITH_TWO_EXPRESSIONS = PATTERNS_IN_A_SIZE.chain((given) =>
-	fc.record({
-		given: fc.constant(given),
-		first: expressionsIn(given.pattern),
-		second: expressionsIn(given.pattern),
-	}),
-);
 
 /**
  * The largest count a whole multiple is exactly representable near: past it,
@@ -85,15 +78,7 @@ describe("expressionEvaluatorFor", () => {
 	});
 
 	describe("a perSize entry", () => {
-		it.prop([
-			PATTERNS_IN_A_SIZE.filter(({ size }) => size !== undefined).chain(
-				(given) =>
-					fc.record({
-						given: fc.constant(given),
-						expression: perSizesIn(given.pattern),
-					}),
-			),
-		])(
+		it.prop([PATTERNS_WITH_A_PER_SIZE])(
 			"counts as its entry for the size",
 			({ given: { pattern, size = "" }, expression }) => {
 				const evaluateExpression = expressionEvaluatorFor(pattern, size);
@@ -107,16 +92,7 @@ describe("expressionEvaluatorFor", () => {
 	});
 
 	describe("a reference to a formula", () => {
-		it.prop([
-			PATTERNS_IN_A_SIZE.filter(
-				({ pattern }) => pattern.formulas.length > 0,
-			).chain((given) =>
-				fc.record({
-					given: fc.constant(given),
-					formula: fc.constantFrom(...given.pattern.formulas),
-				}),
-			),
-		])(
+		it.prop([PATTERNS_WITH_A_FORMULA])(
 			"counts as the formula's expression",
 			({ given: { pattern, size }, formula }) => {
 				const evaluateExpression = expressionEvaluatorFor(pattern, size);
@@ -129,16 +105,7 @@ describe("expressionEvaluatorFor", () => {
 	});
 
 	describe("a reference to a measurement", () => {
-		it.prop([
-			PATTERNS_IN_A_SIZE.filter(
-				({ pattern }) => pattern.measurements.length > 0,
-			).chain((given) =>
-				fc.record({
-					given: fc.constant(given),
-					measurement: fc.constantFrom(...given.pattern.measurements),
-				}),
-			),
-		])(
+		it.prop([PATTERNS_WITH_A_MEASUREMENT])(
 			"counts as the size's measurement in millimetres",
 			({ given: { pattern, size }, measurement: { slug } }) => {
 				const evaluateExpression = expressionEvaluatorFor(pattern, size);
@@ -153,16 +120,7 @@ describe("expressionEvaluatorFor", () => {
 	});
 
 	describe("a reference to a gauge", () => {
-		it.prop([
-			PATTERNS_IN_A_SIZE.filter(
-				({ pattern }) => pattern.gauges.length > 0,
-			).chain((given) =>
-				fc.record({
-					given: fc.constant(given),
-					gauge: fc.constantFrom(...given.pattern.gauges),
-				}),
-			),
-		])(
+		it.prop([PATTERNS_WITH_A_GAUGE])(
 			"counts its stitches and rows as they are, and its width and height in millimetres",
 			({ given: { pattern, size }, gauge }) => {
 				const evaluateExpression = expressionEvaluatorFor(pattern, size);
@@ -185,28 +143,20 @@ describe("expressionEvaluatorFor", () => {
 	});
 
 	describe("a reference to something the pattern doesn't define", () => {
-		it.prop([
-			PATTERNS_IN_A_SIZE.chain((given) =>
-				fc.record({
-					given: fc.constant(given),
-					slug: slugsOutside([
-						...given.pattern.formulas.map(({ slug }) => slug),
-						...given.pattern.measurements.map(({ slug }) => slug),
-						...given.pattern.gauges.map(({ slug }) => slug),
-					]),
-				}),
-			),
-		])("counts as 0", ({ given: { pattern, size }, slug }) => {
-			const evaluateExpression = expressionEvaluatorFor(pattern, size);
+		it.prop([PATTERNS_WITH_AN_UNDEFINED_SLUG])(
+			"counts as 0",
+			({ given: { pattern, size }, slug }) => {
+				const evaluateExpression = expressionEvaluatorFor(pattern, size);
 
-			const counted = [
-				evaluateExpression({ formula: slug }),
-				evaluateExpression({ measurement: slug }),
-				evaluateExpression({ gauge: slug, of: "stitches" }),
-			];
+				const counted = [
+					evaluateExpression({ formula: slug }),
+					evaluateExpression({ measurement: slug }),
+					evaluateExpression({ gauge: slug, of: "stitches" }),
+				];
 
-			expect(counted).toEqual([0, 0, 0]);
-		});
+				expect(counted).toEqual([0, 0, 0]);
+			},
+		);
 	});
 
 	describe("a sum, a difference, a product or a quotient of whole numbers", () => {
@@ -234,7 +184,7 @@ describe("expressionEvaluatorFor", () => {
 	});
 
 	describe("a sum or a product of two expressions", () => {
-		it.prop([WITH_TWO_EXPRESSIONS])(
+		it.prop([PATTERNS_WITH_TWO_EXPRESSIONS])(
 			"counts the same with the two the other way round",
 			({ given: { pattern, size }, first, second }) => {
 				const evaluateExpression = expressionEvaluatorFor(pattern, size);
@@ -253,7 +203,7 @@ describe("expressionEvaluatorFor", () => {
 	});
 
 	describe("an expression less 0, times 1 or over 1", () => {
-		it.prop([WITH_TWO_EXPRESSIONS])(
+		it.prop([PATTERNS_WITH_TWO_EXPRESSIONS])(
 			"counts as the expression",
 			({ given: { pattern, size }, first }) => {
 				const evaluateExpression = expressionEvaluatorFor(pattern, size);
@@ -271,7 +221,7 @@ describe("expressionEvaluatorFor", () => {
 	});
 
 	describe("a round to a whole multiple", () => {
-		it.prop([WITH_TWO_EXPRESSIONS, WHOLE_AMOUNTS])(
+		it.prop([PATTERNS_WITH_TWO_EXPRESSIONS, WHOLE_AMOUNTS])(
 			"counts as a multiple, rounding down no higher than to the nearest, and up one multiple higher at most",
 			({ given: { pattern, size }, first }, to) => {
 				const evaluateExpression = expressionEvaluatorFor(pattern, size);
@@ -328,15 +278,7 @@ describe("expressionEvaluatorFor", () => {
 			},
 		);
 
-		it.prop([
-			PATTERNS_IN_A_SIZE,
-			fc.record({
-				multiples: WHOLE_NUMBERS,
-				to: WHOLE_AMOUNTS,
-				factor: AMOUNTS,
-				direction: DIRECTIONS,
-			}),
-		])(
+		it.prop([PATTERNS_IN_A_SIZE, FLOATING_POINT_MULTIPLES])(
 			"counts a multiple worked out in floating point as that multiple, in any direction",
 			({ pattern, size }, { multiples, to, factor, direction }) => {
 				const evaluateExpression = expressionEvaluatorFor(pattern, size);
