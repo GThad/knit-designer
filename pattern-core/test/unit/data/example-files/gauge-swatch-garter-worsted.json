@@ -3,7 +3,13 @@
   "slug": "gauge-swatch-garter-worsted",
   "label": "Garter gauge swatch in worsted yarn",
   "description": "A 6 in square of garter stitch, to measure gauge in worsted yarn. Cast on 30 stitches, knit every row for 60 rows (30 ridges), then bind off.",
-  "sizes": [],
+  "sizes": [
+    {
+      "slug": "one-size",
+      "label": "One size",
+      "measurements": {}
+    }
+  ],
   "gauges": [
     {
       "slug": "garter",

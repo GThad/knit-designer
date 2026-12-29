@@ -4,7 +4,13 @@ import type { Infer } from "./pattern.ts";
 // pattern makes a new one.
 
 /** A whole pattern document: a garment's pieces, how they are knit, and how they are finished. */
-export type Pattern = Infer<"pattern">;
+export type Pattern = Omit<Infer<"pattern">, "sizes"> & {
+	/**
+	 * The sizes the pattern comes in, at least one. TypeBox can't infer a
+	 * non-empty list from the schema's `minItems`, so the type says it here.
+	 */
+	readonly sizes: readonly [Size, ...Size[]];
+};
 /** A length with its unit. */
 export type Length = Infer<"length">;
 /** One size the pattern comes in, with its body measurements. */

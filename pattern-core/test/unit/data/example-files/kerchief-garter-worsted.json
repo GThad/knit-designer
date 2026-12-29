@@ -3,7 +3,13 @@
   "slug": "kerchief-garter-worsted",
   "label": "Garter kerchief in worsted yarn",
   "description": "A garter stitch triangle kerchief in worsted yarn, worked from the point up to the long edge, about 90 cm wide and 45 cm deep. Cast on 5 stitches and increase one stitch inside the 2 edge stitches at each end of every right-side row, leaning with the edge, until there are 181 stitches. Knit 4 rows, then bind off along the long edge.",
-  "sizes": [],
+  "sizes": [
+    {
+      "slug": "one-size",
+      "label": "One size",
+      "measurements": {}
+    }
+  ],
   "gauges": [
     {
       "slug": "garter",

@@ -3,7 +3,13 @@
   "slug": "scarf-2x2-rib-worsted",
   "label": "Wide 2x2 rib scarf in worsted yarn",
   "description": "A wide, reversible 2x2 rib scarf in worsted yarn, about 10 in wide and 72 in long, unstretched. Cast on 66 stitches, work k2, p2 rib for 468 rows, then bind off in pattern.",
-  "sizes": [],
+  "sizes": [
+    {
+      "slug": "one-size",
+      "label": "One size",
+      "measurements": {}
+    }
+  ],
   "gauges": [
     {
       "slug": "rib",

@@ -3,7 +3,13 @@
   "slug": "gauge-swatch-1x1-rib-sport",
   "label": "1x1 rib gauge swatch in sport yarn",
   "description": "A 15 cm square of 1x1 rib, unstretched, to measure gauge in sport yarn. Cast on 47 stitches and work 48 rows of k1, p1 rib, starting and ending each right-side row with a knit, then bind off in pattern.",
-  "sizes": [],
+  "sizes": [
+    {
+      "slug": "one-size",
+      "label": "One size",
+      "measurements": {}
+    }
+  ],
   "gauges": [
     {
       "slug": "rib",

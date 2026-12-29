@@ -3,7 +3,13 @@
   "slug": "scarf-block-stripes-dk",
   "label": "Block stripe rib scarf in DK yarn",
   "description": "A 1x1 rib scarf in DK yarn with wide stripes of uneven heights in three colors, about 18 cm wide and 170 cm long. The stripes are 24 rows of A, 8 of B, 4 of C and 8 of B, repeated 11 times, then 24 more rows of A. The yarn of each stripe is cut when the stripe ends, so no strands run up the edge.",
-  "sizes": [],
+  "sizes": [
+    {
+      "slug": "one-size",
+      "label": "One size",
+      "measurements": {}
+    }
+  ],
   "gauges": [
     {
       "slug": "rib",

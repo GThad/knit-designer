@@ -29,32 +29,28 @@ const INVALID: EvaluateResult = {
  * @remarks
  * Never throws. A pattern that can't be evaluated in the size comes back as
  * one `evaluation/invalid` issue for the whole pattern, which doesn't say
- * where or why: the size isn't one of the pattern's (or is given for a
- * pattern without sizes, or not given for one with them), a count's
- * expression can't be evaluated (see `expressionEvaluatorFor`), or a count
- * comes to less than it can be, or more than 1,000,000. A count can be 0
- * but for the stitches held or picked up and an `untilStitches`, which are
- * at least 1. Only the counts in the pieces are worked out, and only what
- * they refer to. Every reference in them leads somewhere, as {@link check}
- * passes only such patterns, but a pattern without sizes has no
- * measurements to give and no size for a perSize, so a count that uses
- * either can't be evaluated.
+ * where or why: the size isn't one of the pattern's, a count's expression
+ * can't be evaluated (see `expressionEvaluatorFor`), or a count comes to
+ * less than it can be, or more than 1,000,000. A count can be 0 but for the
+ * stitches held or picked up and an `untilStitches`, which are at least 1.
+ * Only the counts in the pieces are worked out, and only what they refer
+ * to. Every reference in them leads somewhere, as {@link check} passes only
+ * such patterns.
  *
  * Each formula is evaluated at most once. A repeat's stop condition, such as
  * `untilRemaining`, keeps its kind, with its count worked out: when it stops
  * depends on the needles, which expanding the pattern works out.
  *
  * @param pattern - The pattern, as {@link check} passes it.
- * @param size - One of the pattern's size slugs, or `undefined` for a pattern
- * without sizes.
+ * @param size - One of the pattern's size slugs.
  * @returns The pattern in that size, or the issue saying it can't be.
  */
 export function evaluate(
 	pattern: CheckedPattern,
-	size: string | undefined,
+	size: string,
 ): EvaluateResult {
 	const sized = pattern.sizes.find((entry) => entry.slug === size);
-	if (sized === undefined && (size !== undefined || pattern.sizes.length > 0)) {
+	if (sized === undefined) {
 		return INVALID;
 	}
 	const evaluateExpression = expressionEvaluatorFor(pattern, size);
