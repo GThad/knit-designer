@@ -4,6 +4,7 @@ import {
 	type Operation,
 	type Pattern,
 	type RowEntry,
+	type Size,
 } from "../../../src/index.ts";
 
 // Fixed values: hardcoded parts of a pattern that tests build givens from,
@@ -57,13 +58,19 @@ const KNIT: Operation = { stitch: "k", yarn: "a" };
 /** The row the longest lists of row entries are filled with. */
 const EMPTY_ROW: RowEntry = { operations: [], short: false };
 
-/** A pattern with every list empty: sizes, gauges, pieces and all the rest. */
-const EMPTY_PATTERN: Pattern = {
+/** The one size of a pattern made in one size, for patterns that need no other. */
+const ONE_SIZE: Size = { slug: "one-size", label: "", measurements: {} };
+
+/**
+ * A pattern with every list as short as it can be: its sizes hold one size,
+ * with no measurements, and gauges, pieces and all the rest are empty.
+ */
+const SHORTEST_PATTERN: Pattern = {
 	version: FORMAT_VERSION,
 	slug: "a",
 	label: "",
 	description: "",
-	sizes: [],
+	sizes: [{ slug: "a", label: "", measurements: {} }],
 	gauges: [],
 	measurements: [],
 	formulas: [],
@@ -176,17 +183,14 @@ const MOST_PATTERN: Pattern = {
 	slug: LONGEST_SLUG,
 	label: LONGEST_LABEL,
 	description: LONGEST_DESCRIPTION,
-	sizes: filledTo(
-		1000,
-		[
-			{
-				slug: LONGEST_SLUG,
-				label: LONGEST_LABEL,
-				measurements: recordOf(1000, { value: 100_000, unit: "in" }),
-			},
-		],
-		{ slug: "a", label: "", measurements: {} },
-	),
+	sizes: [
+		{
+			slug: LONGEST_SLUG,
+			label: LONGEST_LABEL,
+			measurements: recordOf(1000, { value: 100_000, unit: "in" }),
+		},
+		...filledTo(999, [], { slug: "a", label: "", measurements: {} }),
+	],
 	gauges: filledTo(
 		1000,
 		[
@@ -332,7 +336,7 @@ export const NEGATIVE_ZERO_PATTERN: Pattern = {
 	slug: "zero",
 	label: "",
 	description: "",
-	sizes: [],
+	sizes: [ONE_SIZE],
 	gauges: [],
 	measurements: [],
 	formulas: [{ ...FORMULA, expression: -0 }],
@@ -343,7 +347,8 @@ export const NEGATIVE_ZERO_PATTERN: Pattern = {
 };
 
 /**
- * A pattern with nothing in it but one formula, whose expression is `1`
+ * A pattern with nothing in it but one size and one formula, whose
+ * expression is `1`
  * rounded again and again, so that the pattern nests `depth` levels deep:
  * the pattern, its formulas and the formula are the first 3, and each round
  * is one more.
@@ -358,7 +363,7 @@ export function patternNestedTo(depth: number): Pattern {
 		slug: "nested",
 		label: "",
 		description: "",
-		sizes: [],
+		sizes: [ONE_SIZE],
 		gauges: [],
 		measurements: [],
 		formulas: [{ ...FORMULA, expression }],
@@ -371,11 +376,11 @@ export function patternNestedTo(depth: number): Pattern {
 
 /**
  * The patterns at the format's bounds, for properties to try first: every
- * list empty, every value at its least, every value at its most, and nested
+ * list as short as it can be, every value at its least, every value at its most, and nested
  * as deeply as the format allows, 50 levels.
  */
 export const BOUNDARY_PATTERNS: readonly Pattern[] = [
-	EMPTY_PATTERN,
+	SHORTEST_PATTERN,
 	LEAST_PATTERN,
 	MOST_PATTERN,
 	patternNestedTo(50),

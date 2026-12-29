@@ -3,7 +3,13 @@
   "slug": "gauge-swatch-stockinette-dk",
   "label": "Stockinette gauge swatch in DK yarn",
   "description": "A 6 in square of stockinette with a garter border, to measure gauge in DK yarn. Cast on 33 stitches, knit 4 rows, work 36 rows of stockinette keeping 3 garter stitches at each edge, then knit 4 rows and bind off.",
-  "sizes": [],
+  "sizes": [
+    {
+      "slug": "one-size",
+      "label": "One size",
+      "measurements": {}
+    }
+  ],
   "gauges": [
     {
       "slug": "stockinette",

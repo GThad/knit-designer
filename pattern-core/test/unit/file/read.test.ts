@@ -11,7 +11,6 @@ import { withBadValue } from "../data/arbitraries/bad-values.ts";
 import { NON_UTF8_FILES } from "../data/arbitraries/files.ts";
 import { hasNodes, KINDS } from "../data/arbitraries/labels.ts";
 import {
-	hasRecords,
 	withAnyValue,
 	withNonSlugKey,
 	withoutProperty,
@@ -246,10 +245,23 @@ describe("read", () => {
 	});
 
 	describe("a pattern with a record key that isn't a slug", () => {
-		it.prop([PATTERNS.filter(hasRecords).chain(withNonSlugKey)])(
+		it.prop([PATTERNS.chain(withNonSlugKey)])(
 			"reports the wrong shape for the whole file, at any depth",
 			({ document }) => {
 				const bytes = bytesOf(JSON.stringify(document));
+
+				const result = read(bytes);
+
+				expect(result).toEqual(NOT_A_PATTERN);
+			},
+		);
+	});
+
+	describe("a pattern without sizes", () => {
+		it.prop([PATTERNS])(
+			"reports the wrong shape for the whole file",
+			(pattern) => {
+				const bytes = bytesOf(JSON.stringify({ ...pattern, sizes: [] }));
 
 				const result = read(bytes);
 

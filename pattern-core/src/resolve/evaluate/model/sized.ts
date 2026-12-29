@@ -32,8 +32,8 @@ export type SizedPiece = Evaluated<Piece>;
  * it, and a formula for a length has no whole number to keep.
  */
 export type SizedPattern = Evaluated<Omit<Pattern, "sizes" | "formulas">> & {
-	/** The size, or `undefined` for a pattern without sizes. */
-	readonly size: Size | undefined;
+	/** The size. */
+	readonly size: Size;
 };
 
 /** The rules {@link evaluate} checks a pattern by, each named `category/rule`. */

@@ -136,13 +136,9 @@ function gaugeValue(
  */
 function entryOf<Value>(
 	record: Readonly<Record<string, Value>> | undefined,
-	key: string | undefined,
+	key: string,
 ): Value | undefined {
-	if (
-		record === undefined ||
-		key === undefined ||
-		!Object.hasOwn(record, key)
-	) {
+	if (record === undefined || !Object.hasOwn(record, key)) {
 		return undefined;
 	}
 	return record[key];
@@ -162,15 +158,14 @@ function entryOf<Value>(
  * can't make it fail.
  *
  * @param pattern - The pattern the expressions come from.
- * @param size - One of the pattern's size slugs, or `undefined` for a pattern
- * without sizes.
+ * @param size - One of the pattern's size slugs.
  * @returns A function from an expression to the quantity it comes to, or
  * `undefined` when it can't be evaluated. It evaluates each formula at most
  * once, however many expressions refer to it.
  */
 export function expressionEvaluatorFor(
 	pattern: Pattern,
-	size: string | undefined,
+	size: string,
 ): (expression: Expression) => Quantity | undefined {
 	const measurements = pattern.sizes.find(
 		(entry) => entry.slug === size,

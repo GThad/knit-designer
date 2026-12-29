@@ -10,6 +10,7 @@ import {
 	lPatternsWithCounts,
 	type References,
 	type SizedGiven,
+	withEachSize,
 } from "./expressions.ts";
 import type { JsonValue } from "./json.ts";
 import { modified, replacingBy } from "./modifiers.ts";
@@ -43,32 +44,25 @@ function countsReferringTo(
 					direction: DIRECTIONS,
 				}),
 			];
-			/** perSizes with an entry for each size from `entries`, if there are sizes. */
-			function perSizesOf(entries: fc.Arbitrary<Count>): fc.Arbitrary<Count>[] {
-				if (references.sizes.length === 0) {
-					return [];
-				}
-				return [
-					fc.record({
-						perSize: fc.record(
-							Object.fromEntries(
-								references.sizes.map((size) => [size, entries]),
-							),
-						),
-					}),
-				];
+			/** perSizes with an entry for each size from `entries`. */
+			function perSizesOf(entries: fc.Arbitrary<Count>): fc.Arbitrary<Count> {
+				return fc.record({
+					perSize: fc.record(
+						Object.fromEntries(references.sizes.map((size) => [size, entries])),
+					),
+				});
 			}
 			return {
 				count: fc.oneof(
 					COUNT_ONEOF_CONSTRAINTS,
 					wholeNumbersFrom(0),
-					...perSizesOf(tie("count")),
+					perSizesOf(tie("count")),
 					...branches,
 				),
 				least: fc.oneof(
 					COUNT_ONEOF_CONSTRAINTS,
 					wholeNumbersFrom(least),
-					...perSizesOf(tie("least")),
+					perSizesOf(tie("least")),
 					...branches,
 				),
 			};
@@ -168,17 +162,16 @@ function withLoopOfFormulas(length: number): fc.Arbitrary<Pattern> {
  * has an entry for each of its sizes but one.
  */
 const PATTERNS_WITH_A_PER_SIZE_WITHOUT_A_SIZE: fc.Arbitrary<Pattern> =
-	L_RESOLVING_PATTERNS.filter(({ pattern }) => pattern.sizes.length > 0).chain(
-		(given) =>
-			fc.constantFrom(...given.pattern.sizes).chain(({ slug: size }) =>
-				withExpression(given, {
-					perSize: Object.fromEntries(
-						given.pattern.sizes
-							.filter(({ slug }) => slug !== size)
-							.map(({ slug }) => [slug, 1]),
-					),
-				}),
-			),
+	L_RESOLVING_PATTERNS.chain((given) =>
+		fc.constantFrom(...given.pattern.sizes).chain(({ slug: size }) =>
+			withExpression(given, {
+				perSize: Object.fromEntries(
+					given.pattern.sizes
+						.filter(({ slug }) => slug !== size)
+						.map(({ slug }) => [slug, 1]),
+				),
+			}),
+		),
 	);
 
 /**
@@ -215,7 +208,7 @@ function withSizeMeasurements(
 			.tuple(fc.nat({ max: pattern.sizes.length - 1 }), change(pattern))
 			.map(([index, changed]) => ({
 				...pattern,
-				sizes: pattern.sizes.map((size, other) => {
+				sizes: withEachSize(pattern.sizes, (size, other) => {
 					if (other !== index) {
 						return size;
 					}
@@ -234,9 +227,7 @@ function withSizeMeasurements(
 /** A pattern with one of its sizes not giving one of its measurements. */
 const PATTERNS_WITH_A_SIZE_WITHOUT_A_MEASUREMENT: fc.Arbitrary<Pattern> =
 	withSizeMeasurements(
-		RESOLVING_PATTERNS.filter(
-			({ sizes, measurements }) => sizes.length > 0 && measurements.length > 0,
-		),
+		RESOLVING_PATTERNS.filter(({ measurements }) => measurements.length > 0),
 		(pattern) =>
 			fc.constantFrom(...pattern.measurements).map(
 				({ slug }) =>
@@ -254,17 +245,12 @@ const PATTERNS_WITH_A_SIZE_WITHOUT_A_MEASUREMENT: fc.Arbitrary<Pattern> =
  * define.
  */
 const PATTERNS_WITH_A_SIZE_GIVING_AN_UNDEFINED_MEASUREMENT: fc.Arbitrary<Pattern> =
-	withSizeMeasurements(
-		RESOLVING_PATTERNS.filter(({ sizes }) => sizes.length > 0),
-		(pattern) =>
-			fc.tuple(freeSlugsIn(pattern), LENGTHS).map(
-				([slug, length]) =>
-					(measurements) =>
-						Object.fromEntries([
-							...Object.entries(measurements),
-							[slug, length],
-						]),
-			),
+	withSizeMeasurements(RESOLVING_PATTERNS, (pattern) =>
+		fc.tuple(freeSlugsIn(pattern), LENGTHS).map(
+			([slug, length]) =>
+				(measurements) =>
+					Object.fromEntries([...Object.entries(measurements), [slug, length]]),
+		),
 	);
 
 export {

@@ -3,7 +3,13 @@
   "slug": "scarf-seed-aran",
   "label": "Seed stitch scarf in aran yarn",
   "description": "A seed stitch scarf in aran yarn, about 20 cm wide and 160 cm long. Cast on 37 stitches, work k1, *p1, k1* on every row for 448 rows, then bind off in pattern.",
-  "sizes": [],
+  "sizes": [
+    {
+      "slug": "one-size",
+      "label": "One size",
+      "measurements": {}
+    }
+  ],
   "gauges": [
     {
       "slug": "seed",

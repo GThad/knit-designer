@@ -65,7 +65,7 @@ describe("expressionEvaluatorFor", () => {
 	describe("a perSize entry", () => {
 		it.prop([PATTERNS_WITH_A_PER_SIZE])(
 			"comes to its entry for the size, whatever its other sizes' entries are",
-			({ given: { pattern, size = "" }, expression }) => {
+			({ given: { pattern, size }, expression }) => {
 				const evaluateExpression = expressionEvaluatorFor(pattern, size);
 				const entry = expression.perSize[size] ?? Number.NaN;
 				// The other sizes' entries can't be evaluated.
