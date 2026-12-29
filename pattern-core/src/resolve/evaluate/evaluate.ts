@@ -35,7 +35,10 @@ const INVALID: EvaluateResult = {
  * comes to less than it can be, or more than 1,000,000. A count can be 0
  * but for the stitches held or picked up and an `untilStitches`, which are
  * at least 1. Only the counts in the pieces are worked out, and only what
- * they refer to.
+ * they refer to. Every reference in them leads somewhere, as {@link check}
+ * passes only such patterns, but a pattern without sizes has no
+ * measurements to give and no size for a perSize, so a count that uses
+ * either can't be evaluated.
  *
  * Each formula is evaluated at most once. A repeat's stop condition, such as
  * `untilRemaining`, keeps its kind, with its count worked out: when it stops

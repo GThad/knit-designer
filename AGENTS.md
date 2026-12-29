@@ -58,9 +58,11 @@ pnpm clean                              # remove node_modules/ and build and tes
   `test`.
 - Commits: no type prefix. A capitalized, imperative subject of 72 characters or fewer with no
   period, a blank line, then a body that says why.
-- Issues: every pull request addresses a GitHub issue; open one first if there isn't one, from
+- Issues: a pull request usually addresses a GitHub issue, opened first if there isn't one, from
   `.github/ISSUE_TEMPLATE/issue.md` (`gh issue create` doesn't apply it), deleting sections that
-  don't apply. Findings you won't act on yet go in an issue too, with their measurements.
+  don't apply. An issue isn't strictly required: a pull request can go without one, such as when
+  the maintainer asks for it directly, and its Issue section then says why there's none. Findings
+  you won't act on yet go in an issue, with their measurements.
 - Labels: every issue gets exactly one of these.
   - `feature`: something a knitter can see or do in the app or with their pattern files, whether
     new or improved.
@@ -74,7 +76,8 @@ pnpm clean                              # remove node_modules/ and build and tes
   - `tooling`: CI, checks, dependencies and package management, scripts, AI workflows and prompts,
     and repository process.
 - Pull requests: one topic each, titled like a commit subject. The description's Issue section
-  says "Closes #12" in the one that finishes the issue, and "Part of #12" in the ones before it.
+  says "Closes #12" in the one that finishes the issue, "Part of #12" in the ones before it, and
+  why there's none in one without an issue.
   The title and description become the squash commit on `main`.
 
 ## Code Conventions
