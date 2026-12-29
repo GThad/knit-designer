@@ -112,7 +112,7 @@ function measurement(
  * number it comes to, rounded to the nearest. It evaluates each formula at
  * most once, however many expressions refer to it.
  */
-export function evaluatorFor(
+export function expressionEvaluatorFor(
 	pattern: Pattern,
 	size: string | undefined,
 ): (expression: Expression) => number {

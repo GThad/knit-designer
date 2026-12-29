@@ -5,7 +5,7 @@ import type {
 	Piece,
 	RowEntry,
 } from "../../model/schema/types.ts";
-import { evaluatorFor } from "./expressions.ts";
+import { expressionEvaluatorFor } from "./expressions.ts";
 import type { Evaluated, SizedPattern } from "./model/sized.ts";
 
 /**
@@ -31,7 +31,7 @@ export function evaluate(
 	pattern: Pattern,
 	size: string | undefined,
 ): SizedPattern {
-	const evaluateExpression = evaluatorFor(pattern, size);
+	const evaluateExpression = expressionEvaluatorFor(pattern, size);
 
 	function evaluateTimes(times: OperationTimes): Evaluated<OperationTimes> {
 		if (typeof times === "object" && "untilRemaining" in times) {
