@@ -5,7 +5,7 @@ import type {
 	Piece,
 	RowEntry,
 } from "../../model/schema/types.ts";
-import { counter } from "./expressions.ts";
+import { evaluatorFor } from "./expressions.ts";
 import type { Evaluated, SizedPattern } from "./model/sized.ts";
 
 /**
@@ -31,16 +31,19 @@ export function evaluate(
 	pattern: Pattern,
 	size: string | undefined,
 ): SizedPattern {
-	const count = counter(pattern, size);
+	const evaluateExpression = evaluatorFor(pattern, size);
 
 	function evaluateTimes(times: OperationTimes): Evaluated<OperationTimes> {
 		if (typeof times === "object" && "untilRemaining" in times) {
-			return { untilRemaining: count(times.untilRemaining) };
+			return { untilRemaining: evaluateExpression(times.untilRemaining) };
 		}
 		if (typeof times === "object" && "untilMarker" in times) {
-			return { untilMarker: times.untilMarker, before: count(times.before) };
+			return {
+				untilMarker: times.untilMarker,
+				before: evaluateExpression(times.before),
+			};
 		}
-		return count(times);
+		return evaluateExpression(times);
 	}
 
 	function evaluateOperation(entry: Operation): Evaluated<Operation> {
@@ -54,7 +57,7 @@ export function evaluate(
 			return { ...entry, stitches: evaluateTimes(entry.stitches) };
 		}
 		if ("pickUp" in entry) {
-			return { ...entry, stitches: count(entry.stitches) };
+			return { ...entry, stitches: evaluateExpression(entry.stitches) };
 		}
 		return entry;
 	}
@@ -69,9 +72,12 @@ export function evaluate(
 		const { times } = entry;
 		const repeat = entry.repeat.map(evaluateRowEntry);
 		if (typeof times === "object" && "untilStitches" in times) {
-			return { repeat, times: { untilStitches: count(times.untilStitches) } };
+			return {
+				repeat,
+				times: { untilStitches: evaluateExpression(times.untilStitches) },
+			};
 		}
-		return { repeat, times: count(times) };
+		return { repeat, times: evaluateExpression(times) };
 	}
 
 	function evaluatePiece(piece: Piece): Evaluated<Piece> {

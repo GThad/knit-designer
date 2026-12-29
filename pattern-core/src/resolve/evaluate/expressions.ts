@@ -103,7 +103,7 @@ function measurement(
 }
 
 /**
- * Makes a function that counts a pattern's expressions in one size.
+ * Makes the function that evaluates a pattern's expressions in one size.
  *
  * @param pattern - The pattern the expressions come from.
  * @param size - One of the pattern's size slugs, or `undefined` for a pattern
@@ -112,7 +112,7 @@ function measurement(
  * number it comes to, rounded to the nearest. It evaluates each formula at
  * most once, however many expressions refer to it.
  */
-export function counter(
+export function evaluatorFor(
 	pattern: Pattern,
 	size: string | undefined,
 ): (expression: Expression) => number {

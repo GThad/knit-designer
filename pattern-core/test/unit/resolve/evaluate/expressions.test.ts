@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { counter } from "../../../../src/resolve/evaluate/expressions.ts";
+import { evaluatorFor } from "../../../../src/resolve/evaluate/expressions.ts";
 import { SIZED_PATTERN } from "../../data/values.ts";
 
-describe("counter", () => {
+describe("evaluatorFor", () => {
 	describe("a number", () => {
 		it("counts as itself", () => {
-			const count = counter(SIZED_PATTERN, "s");
+			const evaluateExpression = evaluatorFor(SIZED_PATTERN, "s");
 
-			const counted = count(7);
+			const counted = evaluateExpression(7);
 
 			expect(counted).toBe(7);
 		});
@@ -18,9 +18,9 @@ describe("counter", () => {
 			["s", 3],
 			["m", 5],
 		])("counts as its value for size %s", (size, value) => {
-			const count = counter(SIZED_PATTERN, size);
+			const evaluateExpression = evaluatorFor(SIZED_PATTERN, size);
 
-			const counted = count({ perSize: { s: 3, m: 5 } });
+			const counted = evaluateExpression({ perSize: { s: 3, m: 5 } });
 
 			expect(counted).toBe(value);
 		});
@@ -37,9 +37,9 @@ describe("counter", () => {
 		])(
 			"converts units, so a length over a length is a count: size %s casts on %i",
 			(size, stitches) => {
-				const count = counter(SIZED_PATTERN, size);
+				const evaluateExpression = evaluatorFor(SIZED_PATTERN, size);
 
-				const counted = count({ formula: "cast-on" });
+				const counted = evaluateExpression({ formula: "cast-on" });
 
 				expect(counted).toBe(stitches);
 			},
@@ -52,9 +52,9 @@ describe("counter", () => {
 			["up", 12],
 			["down", 8],
 		] as const)("rounds 9 to a multiple of 4 %s: %i", (direction, rounded) => {
-			const count = counter(SIZED_PATTERN, "s");
+			const evaluateExpression = evaluatorFor(SIZED_PATTERN, "s");
 
-			const counted = count({ round: 9, to: 4, direction });
+			const counted = evaluateExpression({ round: 9, to: 4, direction });
 
 			expect(counted).toBe(rounded);
 		});
@@ -65,9 +65,9 @@ describe("counter", () => {
 		])(
 			"rounds %i, halfway between multiples of 4, up to %i when rounding to the nearest",
 			(value, rounded) => {
-				const count = counter(SIZED_PATTERN, "s");
+				const evaluateExpression = evaluatorFor(SIZED_PATTERN, "s");
 
-				const counted = count({
+				const counted = evaluateExpression({
 					round: value,
 					to: 4,
 					direction: "nearest",
@@ -78,11 +78,11 @@ describe("counter", () => {
 		);
 
 		it("doesn't let floating-point error move an exact multiple", () => {
-			const count = counter(SIZED_PATTERN, "s");
+			const evaluateExpression = evaluatorFor(SIZED_PATTERN, "s");
 			// 0.3 / 0.1 is 2.9999999999999996 in floating point.
 			const tenths = { divide: [0.3, 0.1] } as const;
 
-			const counted = count({
+			const counted = evaluateExpression({
 				round: tenths,
 				to: 1,
 				direction: "down",
@@ -94,9 +94,9 @@ describe("counter", () => {
 
 	describe("a subtraction", () => {
 		it("subtracts the second operand from the first", () => {
-			const count = counter(SIZED_PATTERN, "s");
+			const evaluateExpression = evaluatorFor(SIZED_PATTERN, "s");
 
-			const counted = count({ subtract: [10, 3] });
+			const counted = evaluateExpression({ subtract: [10, 3] });
 
 			expect(counted).toBe(7);
 		});
