@@ -277,7 +277,10 @@ function withUniqueSlugs(pattern: Pattern): Pattern {
 	) as Pattern;
 }
 
-/** Any pattern the format allows whose slugs are each unique in their scope: what check passes. */
+/**
+ * Any pattern the format allows whose slugs are each unique in their scope:
+ * what check passes, if its references also lead somewhere.
+ */
 const UNIQUE_SLUG_PATTERNS: fc.Arbitrary<Pattern> =
 	PATTERNS.map(withUniqueSlugs);
 

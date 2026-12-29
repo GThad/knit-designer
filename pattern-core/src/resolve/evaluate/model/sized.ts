@@ -38,8 +38,13 @@ export type SizedPattern = Evaluated<Omit<Pattern, "sizes" | "formulas">> & {
 
 /** The rules {@link evaluate} checks a pattern by, each named `category/rule`. */
 export const EVALUATE_RULES = [
+	// The size isn't one of the pattern's, or is given for a pattern without
+	// sizes.
+	"size/unknown",
+	// No size is given for a pattern with sizes.
+	"size/missing",
 	// A count the size uses can't be worked out, or comes to a number it
-	// can't be, or the size isn't one of the pattern's.
+	// can't be.
 	"evaluation/invalid",
 ] as const;
 

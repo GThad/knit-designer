@@ -17,6 +17,7 @@ import { modified, replacingBy } from "../../data/arbitraries/modifiers.ts";
 import {
 	countsAt,
 	PATTERNS_AND_SIZES_THEY_LACK,
+	PATTERNS_WITH_SIZES,
 	withCount,
 	withUnusedFormula,
 } from "../../data/arbitraries/sized-changes.ts";
@@ -85,11 +86,40 @@ describe("evaluate", () => {
 
 	describe("a pattern in a size it doesn't have", () => {
 		it.prop([PATTERNS_AND_SIZES_THEY_LACK])(
-			"reports that it can't be evaluated, for the whole pattern",
+			"reports the size, for the whole pattern",
 			({ pattern, size }) => {
 				const result = evaluate(pattern, size);
 
-				expect(result).toEqual(INVALID);
+				expect(result).toEqual({
+					ok: false,
+					issues: [
+						{
+							rule: "size/unknown",
+							message: `The pattern has no size "${size}".`,
+							path: "",
+						},
+					],
+				});
+			},
+		);
+	});
+
+	describe("a pattern with sizes, in none of them", () => {
+		it.prop([PATTERNS_WITH_SIZES])(
+			"reports that a size is needed, for the whole pattern",
+			({ pattern }) => {
+				const result = evaluate(pattern, undefined);
+
+				expect(result).toEqual({
+					ok: false,
+					issues: [
+						{
+							rule: "size/missing",
+							message: "Give one of the pattern's sizes to evaluate it in.",
+							path: "",
+						},
+					],
+				});
 			},
 		);
 	});

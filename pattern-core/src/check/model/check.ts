@@ -13,6 +13,20 @@ export const CHECK_RULES = [
 	// Two definitions that must have slugs of their own have the same one, so
 	// a reference to it could mean either.
 	"slugs/duplicate",
+	// An expression refers to a formula, measurement or gauge the pattern
+	// doesn't define.
+	"references/undefined",
+	// An expression in a formula refers to a formula that refers back to it,
+	// directly or through others, so none of them can be worked out.
+	"references/loop",
+	// A perSize has no entry for one of the pattern's sizes.
+	"perSize/missing",
+	// A perSize has an entry for a size the pattern doesn't have.
+	"perSize/undefined",
+	// A size doesn't give one of the measurements the pattern defines.
+	"measurements/missing",
+	// A size gives a measurement the pattern doesn't define.
+	"measurements/undefined",
 ] as const;
 
 /** One of the {@link CHECK_RULES}. */
@@ -21,7 +35,8 @@ export type CheckRule = (typeof CHECK_RULES)[number];
 /**
  * A pattern that {@link check} found nothing wrong with: of the format's
  * shape, as {@link read} returns it, and keeping the rules a shape can't
- * say, such as each definition having a slug of its own.
+ * say, such as each definition having a slug of its own and each reference
+ * in its expressions leading to something it defines.
  *
  * @remarks
  * Only `check` makes one, so code that takes one, such as evaluating a
