@@ -5,7 +5,7 @@ import { expressionEvaluatorFor } from "../../../../src/resolve/evaluate/express
 import {
 	EXPRESSION_NUMBERS,
 	FLOATING_POINT_MULTIPLES,
-	PATTERNS_IN_A_SIZE,
+	L_PATTERNS_IN_A_SIZE,
 	PATTERNS_WITH_A_FORMULA,
 	PATTERNS_WITH_A_GAUGE,
 	PATTERNS_WITH_A_LENGTH_IN_TWO_UNITS,
@@ -39,7 +39,7 @@ function roundedEachWay(
 
 describe("expressionEvaluatorFor", () => {
 	describe("a whole number", () => {
-		it.prop([PATTERNS_IN_A_SIZE, WHOLE_NUMBERS])(
+		it.prop([L_PATTERNS_IN_A_SIZE, WHOLE_NUMBERS])(
 			"counts as itself",
 			({ pattern, size }, number) => {
 				const evaluateExpression = expressionEvaluatorFor(pattern, size);
@@ -52,7 +52,7 @@ describe("expressionEvaluatorFor", () => {
 	});
 
 	describe("any number", () => {
-		it.prop([PATTERNS_IN_A_SIZE, EXPRESSION_NUMBERS])(
+		it.prop([L_PATTERNS_IN_A_SIZE, EXPRESSION_NUMBERS])(
 			"counts as a whole number at most a half from it",
 			({ pattern, size }, number) => {
 				const evaluateExpression = expressionEvaluatorFor(pattern, size);
@@ -203,7 +203,7 @@ describe("expressionEvaluatorFor", () => {
 			},
 		);
 
-		it.prop([PATTERNS_IN_A_SIZE, WHOLE_NUMBERS, MULTIPLES])(
+		it.prop([L_PATTERNS_IN_A_SIZE, WHOLE_NUMBERS, MULTIPLES])(
 			"of a whole number, rounds down to no more than it, up to no less, and to the nearest within half a multiple",
 			({ pattern, size }, number, to) => {
 				const evaluateExpression = expressionEvaluatorFor(pattern, size);
@@ -222,7 +222,7 @@ describe("expressionEvaluatorFor", () => {
 			},
 		);
 
-		it.prop([PATTERNS_IN_A_SIZE, WHOLE_NUMBERS, MULTIPLES])(
+		it.prop([L_PATTERNS_IN_A_SIZE, WHOLE_NUMBERS, MULTIPLES])(
 			"rounds a value halfway between two multiples up, when rounding to the nearest",
 			({ pattern, size }, multiples, to) => {
 				const evaluateExpression = expressionEvaluatorFor(pattern, size);
@@ -238,7 +238,7 @@ describe("expressionEvaluatorFor", () => {
 			},
 		);
 
-		it.prop([PATTERNS_IN_A_SIZE, FLOATING_POINT_MULTIPLES])(
+		it.prop([L_PATTERNS_IN_A_SIZE, FLOATING_POINT_MULTIPLES])(
 			"counts a multiple worked out in floating point as that multiple, in any direction",
 			({ pattern, size }, { multiples, to, factor, direction }) => {
 				const evaluateExpression = expressionEvaluatorFor(pattern, size);

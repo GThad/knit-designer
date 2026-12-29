@@ -251,7 +251,7 @@ function definitionsOf(references: References) {
 /**
  * Expressions a pattern's references all resolve in, of every kind there is.
  *
- * @param pattern - A pattern from {@link PATTERNS_IN_A_SIZE}.
+ * @param pattern - A pattern from {@link L_PATTERNS_IN_A_SIZE}.
  * @returns The expressions.
  */
 function expressionsIn(pattern: Pattern): fc.Arbitrary<Expression> {
@@ -275,7 +275,7 @@ function sizeOf({ sizes }: References): fc.Arbitrary<string | undefined> {
  * `perSize` expressions with an entry for each of a pattern's sizes, each an
  * expression its references resolve in.
  *
- * @param pattern - A pattern from {@link PATTERNS_IN_A_SIZE}.
+ * @param pattern - A pattern from {@link L_PATTERNS_IN_A_SIZE}.
  * @returns The expressions.
  */
 function perSizesIn(pattern: Pattern) {
@@ -302,7 +302,7 @@ function countsOf(given: LabelledPattern): Node[] {
  * `positive-count` ({@link countsOf}); nothing else is labelled. The parts
  * expressions don't refer to come from {@link PATTERNS}.
  */
-const PATTERNS_IN_A_SIZE: fc.Arbitrary<SizedGiven> = fc
+const L_PATTERNS_IN_A_SIZE: fc.Arbitrary<SizedGiven> = fc
 	.tuple(PATTERNS, REFERENCES)
 	.chain(([base, references]) =>
 		fc
@@ -327,7 +327,7 @@ const PATTERNS_IN_A_SIZE: fc.Arbitrary<SizedGiven> = fc
 	.filter((given) => countsOf(given).length > 0);
 
 /** A pattern in one of its sizes, and two expressions its references resolve in. */
-const PATTERNS_WITH_TWO_EXPRESSIONS = PATTERNS_IN_A_SIZE.chain((given) =>
+const PATTERNS_WITH_TWO_EXPRESSIONS = L_PATTERNS_IN_A_SIZE.chain((given) =>
 	fc.record({
 		given: fc.constant(given),
 		first: expressionsIn(given.pattern),
@@ -336,7 +336,7 @@ const PATTERNS_WITH_TWO_EXPRESSIONS = PATTERNS_IN_A_SIZE.chain((given) =>
 );
 
 /** A pattern in one of its sizes, and a `perSize` with an entry for each size. */
-const PATTERNS_WITH_A_PER_SIZE = PATTERNS_IN_A_SIZE.filter(
+const PATTERNS_WITH_A_PER_SIZE = L_PATTERNS_IN_A_SIZE.filter(
 	({ size }) => size !== undefined,
 ).chain((given) =>
 	fc.record({
@@ -346,7 +346,7 @@ const PATTERNS_WITH_A_PER_SIZE = PATTERNS_IN_A_SIZE.filter(
 );
 
 /** A pattern in one of its sizes, and one of its formulas. */
-const PATTERNS_WITH_A_FORMULA = PATTERNS_IN_A_SIZE.filter(
+const PATTERNS_WITH_A_FORMULA = L_PATTERNS_IN_A_SIZE.filter(
 	({ pattern }) => pattern.formulas.length > 0,
 ).chain((given) =>
 	fc.record({
@@ -444,7 +444,7 @@ function withMeasurement(
  * length in its other sizes.
  */
 const PATTERNS_WITH_A_LENGTH_IN_TWO_UNITS: fc.Arbitrary<LengthInTwoUnits> =
-	PATTERNS_IN_A_SIZE.filter(
+	L_PATTERNS_IN_A_SIZE.filter(
 		(given) => given.size !== undefined && lengthsIn(given).length > 0,
 	).chain((given) =>
 		fc
@@ -466,7 +466,7 @@ const PATTERNS_WITH_A_LENGTH_IN_TWO_UNITS: fc.Arbitrary<LengthInTwoUnits> =
 	);
 
 /** A pattern in one of its sizes, and one of its gauges. */
-const PATTERNS_WITH_A_GAUGE = PATTERNS_IN_A_SIZE.filter(
+const PATTERNS_WITH_A_GAUGE = L_PATTERNS_IN_A_SIZE.filter(
 	({ pattern }) => pattern.gauges.length > 0,
 ).chain((given) =>
 	fc.record({
@@ -479,7 +479,7 @@ const PATTERNS_WITH_A_GAUGE = PATTERNS_IN_A_SIZE.filter(
  * A pattern in one of its sizes, and a slug that none of its formulas,
  * measurements or gauges has.
  */
-const PATTERNS_WITH_AN_UNDEFINED_SLUG = PATTERNS_IN_A_SIZE.chain((given) =>
+const PATTERNS_WITH_AN_UNDEFINED_SLUG = L_PATTERNS_IN_A_SIZE.chain((given) =>
 	fc.record({
 		given: fc.constant(given),
 		slug: slugsOutside([
@@ -505,7 +505,7 @@ export {
 	countsOf,
 	EXPRESSION_NUMBERS,
 	FLOATING_POINT_MULTIPLES,
-	PATTERNS_IN_A_SIZE,
+	L_PATTERNS_IN_A_SIZE,
 	PATTERNS_WITH_A_FORMULA,
 	PATTERNS_WITH_A_GAUGE,
 	PATTERNS_WITH_A_LENGTH_IN_TWO_UNITS,

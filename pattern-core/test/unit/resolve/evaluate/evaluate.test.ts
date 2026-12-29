@@ -8,14 +8,14 @@ import {
 import { expressionEvaluatorFor } from "../../../../src/resolve/evaluate/expressions.ts";
 import {
 	countsOf,
-	PATTERNS_IN_A_SIZE,
+	L_PATTERNS_IN_A_SIZE,
 } from "../../data/arbitraries/expressions.ts";
 import type { JsonValue } from "../../data/arbitraries/json.ts";
 import { modified, replacingBy } from "../../data/arbitraries/modifiers.ts";
 
 describe("evaluate", () => {
 	describe("a pattern in one of its sizes", () => {
-		it.prop([PATTERNS_IN_A_SIZE])(
+		it.prop([L_PATTERNS_IN_A_SIZE])(
 			"replaces each count in its pieces with the number its expression comes to, and keeps the rest of them",
 			(given) => {
 				const { pattern, size } = given;
@@ -38,7 +38,7 @@ describe("evaluate", () => {
 			},
 		);
 
-		it.prop([PATTERNS_IN_A_SIZE])(
+		it.prop([L_PATTERNS_IN_A_SIZE])(
 			"keeps everything but its pieces, sizes and formulas as it is, with the size's definition",
 			({ pattern, size }) => {
 				const { sizes, formulas: _, pieces: __, ...rest } = pattern;
