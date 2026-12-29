@@ -15,8 +15,8 @@ import type { JsonValue } from "../../data/arbitraries/json.ts";
 import { hasNodes } from "../../data/arbitraries/labels.ts";
 import { modified, replacingBy } from "../../data/arbitraries/modifiers.ts";
 import {
-	countsAt,
 	PATTERNS_AND_SIZES_THEY_LACK,
+	valuesAt,
 	withCount,
 	withUnusedFormula,
 } from "../../data/arbitraries/sized-changes.ts";
@@ -117,16 +117,17 @@ describe("evaluate", () => {
 	});
 
 	// One property for each place a count is at least 1, so each is tried on
-	// every run.
+	// every run. A hold's stitches are replaced whatever they are, a count or
+	// a stop condition, as only one hold in three has a count to replace.
 	describe.each([
-		["stitches held", "hold"],
-		["stitches picked up", "pickUp"],
-		["an untilStitches", "untilStitches"],
-	] as const)("a pattern with a count of 0 for %s", (_, parent) => {
+		["stitches held", ["times"], "hold"],
+		["stitches picked up", ["positive-count"], "pickUp"],
+		["an untilStitches", ["positive-count"], "untilStitches"],
+	] as const)("a pattern with a count of 0 for %s", (_, kinds, parent) => {
 		it.prop([
 			L_PATTERNS_IN_A_SIZE.filter(
-				(given) => countsAt(given, ["positive-count"], parent).length > 0,
-			).chain(withCount({ subtract: [1, 1] }, ["positive-count"], parent)),
+				(given) => valuesAt(given, kinds, parent).length > 0,
+			).chain(withCount({ subtract: [1, 1] }, kinds, parent)),
 		])(
 			"reports that it can't be evaluated, for the whole pattern",
 			({ pattern, size }) => {

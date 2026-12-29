@@ -108,7 +108,9 @@ export const COMMON_DEFINITIONS = {
 	),
 	length: Type.Object(
 		{
+			/** How many of the unit it is. */
 			value: Type.Number({ minimum: MIN_AMOUNT, maximum: MAX_AMOUNT }),
+			/** The unit it's written in. */
 			unit: Type.Enum(LENGTH_UNITS),
 		},
 		CLOSED,
