@@ -11,9 +11,8 @@ A pnpm workspace of these projects:
 pattern-core/            the pattern format and what's derived from it, in pure TypeScript
 knit-designer-desktop/   the Electron app: src/main, src/preload, src/renderer, src/shared
 docs/                    the Starlight docs site: src/content/docs/user/ and .../developer/
-scripts/                 repository tooling: pr-template-check, determine-risk, clean,
-                         biome-plugins
-.github/                 CI workflows, their shared setup action, agent prompts, CODEOWNERS
+scripts/                 repository tooling: pr-template-check, clean, biome-plugins
+.github/                 CI workflows, their shared setup action, agent prompts
 ```
 
 Each project keeps its tests in `test/unit/`, the desktop app also has `test/e2e/`, and
