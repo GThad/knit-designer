@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "slug": "gauge-swatch-garter-worsted",
   "label": "Garter gauge swatch in worsted yarn",
   "description": "A 6 in square of garter stitch, to measure gauge in worsted yarn. Cast on 30 stitches, knit every row for 60 rows (30 ridges), then bind off.",
@@ -15,7 +15,8 @@
       "slug": "garter",
       "label": "Garter stitch, blocked",
       "needle": {
-        "us": "8"
+        "type": "us",
+        "size": "8"
       },
       "stitches": 20,
       "width": {
@@ -51,14 +52,18 @@
           "label": "Long tail cast on",
           "rows": [
             {
+              "type": "row",
               "operations": [
                 {
+                  "type": "work",
                   "stitch": "slip-knot",
                   "yarn": "mc"
                 },
                 {
-                  "repeat": [
+                  "type": "repeat",
+                  "operations": [
                     {
+                      "type": "work",
                       "stitch": "long-tail-cast-on",
                       "yarn": "mc"
                     }
@@ -76,34 +81,43 @@
           "label": "Garter stitch",
           "rows": [
             {
-              "repeat": [
+              "type": "repeat",
+              "rows": [
                 {
+                  "type": "row",
                   "operations": [
                     {
-                      "repeat": [
+                      "type": "repeat",
+                      "operations": [
                         {
+                          "type": "work",
                           "stitch": "k",
                           "yarn": "mc"
                         }
                       ],
                       "times": {
-                        "untilRemaining": 0
+                        "type": "untilRemaining",
+                        "stitches": 0
                       }
                     }
                   ],
                   "short": false
                 },
                 {
+                  "type": "row",
                   "operations": [
                     {
-                      "repeat": [
+                      "type": "repeat",
+                      "operations": [
                         {
+                          "type": "work",
                           "stitch": "k",
                           "yarn": "mc"
                         }
                       ],
                       "times": {
-                        "untilRemaining": 0
+                        "type": "untilRemaining",
+                        "stitches": 0
                       }
                     }
                   ],
@@ -120,23 +134,29 @@
           "label": "Standard bind off",
           "rows": [
             {
+              "type": "row",
               "operations": [
                 {
+                  "type": "work",
                   "stitch": "k",
                   "yarn": "mc"
                 },
                 {
-                  "repeat": [
+                  "type": "repeat",
+                  "operations": [
                     {
+                      "type": "work",
                       "stitch": "bo-kwise",
                       "yarn": "mc"
                     }
                   ],
                   "times": {
-                    "untilRemaining": 0
+                    "type": "untilRemaining",
+                    "stitches": 0
                   }
                 },
                 {
+                  "type": "work",
                   "stitch": "fasten-off",
                   "yarn": "mc"
                 }

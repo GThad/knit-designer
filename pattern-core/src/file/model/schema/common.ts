@@ -8,6 +8,10 @@ import Type from "typebox";
 // Unions are therefore written inline, as constants such as `EXPRESSION` that
 // are unions of references to object definitions.
 //
+// Every union of objects is discriminated: each variant has a `type`, a
+// literal no other variant of the union has, first among its keys. An
+// expression can also be a bare number, which `typeof` tells apart.
+//
 // Property order in each object is the order `write` writes keys in.
 
 /**

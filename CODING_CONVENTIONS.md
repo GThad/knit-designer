@@ -201,8 +201,12 @@ const SEGMENT = Type.Object({ … }, CLOSED);
 ### 5. Let Types and Schemas Enforce the Rules
 
 A closed vocabulary is listed once, its type derived from the list, and any table over it typed by
-it, so a missing entry is a compile error. A fixed number of values is a tuple, not an array. Each
-kind of problem is its own type, with a closed list of the rules it can break. Runtime schemas are
+it, so a missing entry is a compile error. A fixed number of values is a tuple, not an array. A
+union of objects is discriminated: each variant has a tag of its own, and code tells variants apart
+by switching on the tag, with a `default` that checks the switch is exhaustive, so a new variant is
+a compile error wherever it isn't handled. A union may also hold one primitive, such as a number,
+told apart by `typeof` before the switch. Each kind of problem is its own type, with a closed list
+of the rules it can break. Runtime schemas are
 for trust boundaries only (files, IPC, the network, caches), with one definition giving both the
 schema and the type; what the program builds itself has plain types.
 
@@ -217,6 +221,11 @@ const SYMBOLS: Record<string, string> = { k: " ", p: "•" };
 
 // A position is any number of numbers.
 readonly position: number[];
+
+// Variants told apart by which key they have: a new variant compiles fine
+// unhandled, and falls into whichever branch comes last.
+type Operation = { readonly stitch: Stitch } | { readonly repeat: readonly Operation[] };
+if ("repeat" in operation) { … } else { … }
 
 // A problem is any string: the caller can't tell one kind from another.
 readonly issues: readonly string[];
@@ -237,6 +246,18 @@ const SYMBOLS: { readonly [S in Stitch]: string } = { k: " ", p: "•", k2tog: "
 
 // Exactly a row and a column.
 readonly position: readonly [row: number, column: number];
+
+// Each variant tagged, and a switch on the tag: leaving a variant out is a
+// compile error.
+type Operation =
+	| { readonly type: "work"; readonly stitch: Stitch }
+	| { readonly type: "repeat"; readonly operations: readonly Operation[] };
+switch (operation.type) {
+	case "work": …
+	case "repeat": …
+	default:
+		return operation satisfies never;
+}
 
 // Each kind of problem its own type, with a closed list of rules.
 const READ_RULES = ["syntax/encoding", "syntax/json", "format/shape"] as const;
@@ -273,7 +294,7 @@ try {
 // An impossible case: the type already says stitch is one of STITCHES.
 if (!STITCHES.includes(stitch)) throw new Error("unknown stitch");
 
-// An operation meant as { stitch, times } with times: 0 gets an issue for
+// An operation meant as { type: "work", stitch, times } with times: 0 gets an issue for
 // every variant of the union it doesn't match, none of them pointing at times:
 //   "/rows/3/operations/0: must have property repeat"
 //   "/rows/3/operations/0: must have property cut"
@@ -295,7 +316,7 @@ try {
 	return { ok: false, issues: [{ rule: "syntax/json", message: error.message, path: "" }] };
 }
 
-// It has "stitch", so it's meant as a stitch operation; only that
+// Its type is "work", so it's meant as a stitch operation; only that
 // variant's issue is reported, where the mistake is:
 //   "/rows/3/operations/0/times: a stitch is worked at least once; got 0"
 

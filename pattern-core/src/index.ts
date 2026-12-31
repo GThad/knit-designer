@@ -71,11 +71,13 @@ export type {
 	Round,
 	Row,
 	RowEntry,
+	RowTimes,
 	Seam,
 	Segment,
 	SegmentType,
 	Side,
 	Size,
+	StitchInYarn,
 	Subtract,
 	WorkStitch,
 } from "./file/model/schema/types.ts";

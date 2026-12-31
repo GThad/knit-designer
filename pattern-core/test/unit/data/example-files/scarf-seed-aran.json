@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "slug": "scarf-seed-aran",
   "label": "Seed stitch scarf in aran yarn",
   "description": "A seed stitch scarf in aran yarn, about 20 cm wide and 160 cm long. Cast on 37 stitches, work k1, *p1, k1* on every row for 448 rows, then bind off in pattern.",
@@ -15,7 +15,8 @@
       "slug": "seed",
       "label": "Seed stitch, blocked",
       "needle": {
-        "metric": "5mm"
+        "type": "metric",
+        "size": "5mm"
       },
       "stitches": 18,
       "width": {
@@ -51,14 +52,18 @@
           "label": "Long tail cast on",
           "rows": [
             {
+              "type": "row",
               "operations": [
                 {
+                  "type": "work",
                   "stitch": "slip-knot",
                   "yarn": "mc"
                 },
                 {
-                  "repeat": [
+                  "type": "repeat",
+                  "operations": [
                     {
+                      "type": "work",
                       "stitch": "long-tail-cast-on",
                       "yarn": "mc"
                     }
@@ -76,50 +81,63 @@
           "label": "Seed stitch",
           "rows": [
             {
-              "repeat": [
+              "type": "repeat",
+              "rows": [
                 {
+                  "type": "row",
                   "operations": [
                     {
+                      "type": "work",
                       "stitch": "k",
                       "yarn": "mc"
                     },
                     {
-                      "repeat": [
+                      "type": "repeat",
+                      "operations": [
                         {
+                          "type": "work",
                           "stitch": "p",
                           "yarn": "mc"
                         },
                         {
+                          "type": "work",
                           "stitch": "k",
                           "yarn": "mc"
                         }
                       ],
                       "times": {
-                        "untilRemaining": 0
+                        "type": "untilRemaining",
+                        "stitches": 0
                       }
                     }
                   ],
                   "short": false
                 },
                 {
+                  "type": "row",
                   "operations": [
                     {
+                      "type": "work",
                       "stitch": "k",
                       "yarn": "mc"
                     },
                     {
-                      "repeat": [
+                      "type": "repeat",
+                      "operations": [
                         {
+                          "type": "work",
                           "stitch": "p",
                           "yarn": "mc"
                         },
                         {
+                          "type": "work",
                           "stitch": "k",
                           "yarn": "mc"
                         }
                       ],
                       "times": {
-                        "untilRemaining": 0
+                        "type": "untilRemaining",
+                        "stitches": 0
                       }
                     }
                   ],
@@ -136,27 +154,34 @@
           "label": "Bind off in pattern",
           "rows": [
             {
+              "type": "row",
               "operations": [
                 {
+                  "type": "work",
                   "stitch": "k",
                   "yarn": "mc"
                 },
                 {
-                  "repeat": [
+                  "type": "repeat",
+                  "operations": [
                     {
+                      "type": "work",
                       "stitch": "bo-pwise",
                       "yarn": "mc"
                     },
                     {
+                      "type": "work",
                       "stitch": "bo-kwise",
                       "yarn": "mc"
                     }
                   ],
                   "times": {
-                    "untilRemaining": 0
+                    "type": "untilRemaining",
+                    "stitches": 0
                   }
                 },
                 {
+                  "type": "work",
                   "stitch": "fasten-off",
                   "yarn": "mc"
                 }

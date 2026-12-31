@@ -53,10 +53,10 @@ function recordOf<Value>(count: number, value: Value): Record<string, Value> {
 }
 
 /** The work-stitch operation the longest lists of operations are filled with. */
-const KNIT: Operation = { stitch: "k", yarn: "a" };
+const KNIT: Operation = { type: "work", stitch: "k", yarn: "a" };
 
 /** The row the longest lists of row entries are filled with. */
-const EMPTY_ROW: RowEntry = { operations: [], short: false };
+const EMPTY_ROW: RowEntry = { type: "row", operations: [], short: false };
 
 /** The one size of a pattern made in one size, for patterns that need no other. */
 const ONE_SIZE: Size = { slug: "one-size", label: "", measurements: {} };
@@ -97,7 +97,7 @@ const LEAST_PATTERN: Pattern = {
 		{
 			slug: "a",
 			label: "",
-			needle: { us: "0000" },
+			needle: { type: "us", size: "0000" },
 			stitches: 1,
 			width: { value: 0.01, unit: "mm" },
 			rows: 1,
@@ -110,7 +110,8 @@ const LEAST_PATTERN: Pattern = {
 			slug: "a",
 			label: "",
 			expression: {
-				round: { perSize: {} },
+				type: "round",
+				expression: { type: "perSize", values: {} },
 				to: 1,
 				direction: "down",
 			},
@@ -130,13 +131,19 @@ const LEAST_PATTERN: Pattern = {
 					slug: "a",
 					label: "",
 					rows: [
-						{ operations: [], short: false },
+						{ type: "row", operations: [], short: false },
 						{
+							type: "row",
 							operations: [
-								{ repeat: [], times: 0 },
-								{ hold: { slug: "a", label: "" }, stitches: 1 },
+								{ type: "repeat", operations: [], times: 0 },
 								{
-									pickUp: {
+									type: "hold",
+									holder: { slug: "a", label: "" },
+									stitches: 1,
+								},
+								{
+									type: "pickUp",
+									along: {
 										piece: "a",
 										edge: "left",
 										from: null,
@@ -149,8 +156,12 @@ const LEAST_PATTERN: Pattern = {
 							],
 							short: false,
 						},
-						{ repeat: [], times: 0 },
-						{ repeat: [], times: { untilStitches: 1 } },
+						{ type: "repeat", rows: [], times: 0 },
+						{
+							type: "repeat",
+							rows: [],
+							times: { type: "untilStitches", stitches: 1 },
+						},
 					],
 				},
 			],
@@ -197,7 +208,7 @@ const MOST_PATTERN: Pattern = {
 			{
 				slug: LONGEST_SLUG,
 				label: LONGEST_LABEL,
-				needle: { metric: "25mm" },
+				needle: { type: "metric", size: "25mm" },
 				stitches: 100_000,
 				width: { value: 100_000, unit: "in" },
 				rows: 100_000,
@@ -207,7 +218,7 @@ const MOST_PATTERN: Pattern = {
 		{
 			slug: "a",
 			label: "",
-			needle: { us: "50" },
+			needle: { type: "us", size: "50" },
 			stitches: 1,
 			width: { value: 1, unit: "cm" },
 			rows: 1,
@@ -225,7 +236,8 @@ const MOST_PATTERN: Pattern = {
 				slug: LONGEST_SLUG,
 				label: LONGEST_LABEL,
 				expression: {
-					round: { perSize: recordOf(1000, 1_000_000) },
+					type: "round",
+					expression: { type: "perSize", values: recordOf(1000, 1_000_000) },
 					to: 100_000,
 					direction: "up",
 				},
@@ -257,11 +269,13 @@ const MOST_PATTERN: Pattern = {
 								10_000,
 								[
 									{
+										type: "row",
 										operations: filledTo<Operation>(
 											10_000,
 											[
 												{
-													repeat: filledTo(10_000, [], KNIT),
+													type: "repeat",
+													operations: filledTo(10_000, [], KNIT),
 													times: 1_000_000,
 												},
 											],
@@ -270,7 +284,8 @@ const MOST_PATTERN: Pattern = {
 										short: false,
 									},
 									{
-										repeat: filledTo(10_000, [], EMPTY_ROW),
+										type: "repeat",
+										rows: filledTo(10_000, [], EMPTY_ROW),
 										times: 1_000_000,
 									},
 								],
@@ -356,7 +371,7 @@ export const NEGATIVE_ZERO_PATTERN: Pattern = {
 export function patternNestedTo(depth: number): Pattern {
 	let expression: Formula["expression"] = 1;
 	for (let level = 4; level <= depth; level += 1) {
-		expression = { round: expression, to: 1, direction: "nearest" };
+		expression = { type: "round", expression, to: 1, direction: "nearest" };
 	}
 	return {
 		version: FORMAT_VERSION,

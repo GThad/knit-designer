@@ -28,7 +28,10 @@ export type EdgeStretch = Infer<"edgeStretch">;
 /** A seam joining two edge stretches, in a yarn and by a seam method. */
 export type Seam = Infer<"seam">;
 
-/** A count or a length: a number, or an expression that evaluates to one. */
+/**
+ * A count or a length: a number, or an expression that evaluates to one,
+ * told apart by its `type`.
+ */
 export type Expression =
 	| number
 	| Infer<"perSize">
@@ -73,6 +76,9 @@ export type OperationTimes =
 /** Work a stitch in a yarn. */
 export type WorkStitch = Infer<"workStitch">;
 
+/** A stitch and the yarn it is worked in, as a pick-up picks up with. */
+export type StitchInYarn = Infer<"stitchInYarn">;
+
 /** One action in a row: working a stitch, or another operation. */
 export type Operation =
 	| WorkStitch
@@ -91,6 +97,12 @@ export type Row = Infer<"row">;
 
 /** One entry in a segment's rows. */
 export type RowEntry = Row | Infer<"rowRepeat"> | Infer<"cut">;
+
+/**
+ * How many times a row repeat runs: a count, or until the needles hold a
+ * number of stitches.
+ */
+export type RowTimes = Infer<"rowRepeat">["times"];
 
 /** The face of the fabric a row is worked on: right side or wrong side. */
 export type Side = Piece["firstRow"];

@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "slug": "scarf-mosaic-fingering",
   "label": "Garter mosaic scarf in fingering yarn",
   "description": "A garter-based mosaic scarf in fingering yarn, about 6 in wide and 64 in long. Each color works two rows while the other's stitches are slipped, making offset bricks. Both yarns are carried up the edge. Over a multiple of 4 plus 3 stitches, with 4 rows of garter in the main color at each end.",
@@ -15,7 +15,8 @@
       "slug": "mosaic",
       "label": "Garter mosaic, blocked",
       "needle": {
-        "us": "3"
+        "type": "us",
+        "size": "3"
       },
       "stitches": 28,
       "width": {
@@ -56,14 +57,18 @@
           "label": "Long tail cast on",
           "rows": [
             {
+              "type": "row",
               "operations": [
                 {
+                  "type": "work",
                   "stitch": "slip-knot",
                   "yarn": "mc"
                 },
                 {
-                  "repeat": [
+                  "type": "repeat",
+                  "operations": [
                     {
+                      "type": "work",
                       "stitch": "long-tail-cast-on",
                       "yarn": "mc"
                     }
@@ -81,34 +86,43 @@
           "label": "Garter border",
           "rows": [
             {
-              "repeat": [
+              "type": "repeat",
+              "rows": [
                 {
+                  "type": "row",
                   "operations": [
                     {
-                      "repeat": [
+                      "type": "repeat",
+                      "operations": [
                         {
+                          "type": "work",
                           "stitch": "k",
                           "yarn": "mc"
                         }
                       ],
                       "times": {
-                        "untilRemaining": 0
+                        "type": "untilRemaining",
+                        "stitches": 0
                       }
                     }
                   ],
                   "short": false
                 },
                 {
+                  "type": "row",
                   "operations": [
                     {
-                      "repeat": [
+                      "type": "repeat",
+                      "operations": [
                         {
+                          "type": "work",
                           "stitch": "k",
                           "yarn": "mc"
                         }
                       ],
                       "times": {
-                        "untilRemaining": 0
+                        "type": "untilRemaining",
+                        "stitches": 0
                       }
                     }
                   ],
@@ -125,12 +139,16 @@
           "label": "Mosaic",
           "rows": [
             {
-              "repeat": [
+              "type": "repeat",
+              "rows": [
                 {
+                  "type": "row",
                   "operations": [
                     {
-                      "repeat": [
+                      "type": "repeat",
+                      "operations": [
                         {
+                          "type": "work",
                           "stitch": "k",
                           "yarn": "cc"
                         }
@@ -138,14 +156,18 @@
                       "times": 3
                     },
                     {
-                      "repeat": [
+                      "type": "repeat",
+                      "operations": [
                         {
+                          "type": "work",
                           "stitch": "sl1p-wyib",
                           "yarn": "cc"
                         },
                         {
-                          "repeat": [
+                          "type": "repeat",
+                          "operations": [
                             {
+                              "type": "work",
                               "stitch": "k",
                               "yarn": "cc"
                             }
@@ -159,10 +181,13 @@
                   "short": false
                 },
                 {
+                  "type": "row",
                   "operations": [
                     {
-                      "repeat": [
+                      "type": "repeat",
+                      "operations": [
                         {
+                          "type": "work",
                           "stitch": "k",
                           "yarn": "cc"
                         }
@@ -170,14 +195,18 @@
                       "times": 3
                     },
                     {
-                      "repeat": [
+                      "type": "repeat",
+                      "operations": [
                         {
+                          "type": "work",
                           "stitch": "sl1p-wyif",
                           "yarn": "cc"
                         },
                         {
-                          "repeat": [
+                          "type": "repeat",
+                          "operations": [
                             {
+                              "type": "work",
                               "stitch": "k",
                               "yarn": "cc"
                             }
@@ -191,20 +220,26 @@
                   "short": false
                 },
                 {
+                  "type": "row",
                   "operations": [
                     {
+                      "type": "work",
                       "stitch": "k",
                       "yarn": "mc"
                     },
                     {
-                      "repeat": [
+                      "type": "repeat",
+                      "operations": [
                         {
+                          "type": "work",
                           "stitch": "sl1p-wyib",
                           "yarn": "mc"
                         },
                         {
-                          "repeat": [
+                          "type": "repeat",
+                          "operations": [
                             {
+                              "type": "work",
                               "stitch": "k",
                               "yarn": "mc"
                             }
@@ -215,10 +250,12 @@
                       "times": 10
                     },
                     {
+                      "type": "work",
                       "stitch": "sl1p-wyib",
                       "yarn": "mc"
                     },
                     {
+                      "type": "work",
                       "stitch": "k",
                       "yarn": "mc"
                     }
@@ -226,20 +263,26 @@
                   "short": false
                 },
                 {
+                  "type": "row",
                   "operations": [
                     {
+                      "type": "work",
                       "stitch": "k",
                       "yarn": "mc"
                     },
                     {
+                      "type": "work",
                       "stitch": "sl1p-wyif",
                       "yarn": "mc"
                     },
                     {
-                      "repeat": [
+                      "type": "repeat",
+                      "operations": [
                         {
-                          "repeat": [
+                          "type": "repeat",
+                          "operations": [
                             {
+                              "type": "work",
                               "stitch": "k",
                               "yarn": "mc"
                             }
@@ -247,6 +290,7 @@
                           "times": 3
                         },
                         {
+                          "type": "work",
                           "stitch": "sl1p-wyif",
                           "yarn": "mc"
                         }
@@ -254,6 +298,7 @@
                       "times": 10
                     },
                     {
+                      "type": "work",
                       "stitch": "k",
                       "yarn": "mc"
                     }
@@ -264,7 +309,8 @@
               "times": 206
             },
             {
-              "cut": "cc"
+              "type": "cut",
+              "yarn": "cc"
             }
           ]
         },
@@ -274,34 +320,43 @@
           "label": "Garter border",
           "rows": [
             {
-              "repeat": [
+              "type": "repeat",
+              "rows": [
                 {
+                  "type": "row",
                   "operations": [
                     {
-                      "repeat": [
+                      "type": "repeat",
+                      "operations": [
                         {
+                          "type": "work",
                           "stitch": "k",
                           "yarn": "mc"
                         }
                       ],
                       "times": {
-                        "untilRemaining": 0
+                        "type": "untilRemaining",
+                        "stitches": 0
                       }
                     }
                   ],
                   "short": false
                 },
                 {
+                  "type": "row",
                   "operations": [
                     {
-                      "repeat": [
+                      "type": "repeat",
+                      "operations": [
                         {
+                          "type": "work",
                           "stitch": "k",
                           "yarn": "mc"
                         }
                       ],
                       "times": {
-                        "untilRemaining": 0
+                        "type": "untilRemaining",
+                        "stitches": 0
                       }
                     }
                   ],
@@ -318,23 +373,29 @@
           "label": "Standard bind off",
           "rows": [
             {
+              "type": "row",
               "operations": [
                 {
+                  "type": "work",
                   "stitch": "k",
                   "yarn": "mc"
                 },
                 {
-                  "repeat": [
+                  "type": "repeat",
+                  "operations": [
                     {
+                      "type": "work",
                       "stitch": "bo-kwise",
                       "yarn": "mc"
                     }
                   ],
                   "times": {
-                    "untilRemaining": 0
+                    "type": "untilRemaining",
+                    "stitches": 0
                   }
                 },
                 {
+                  "type": "work",
                   "stitch": "fasten-off",
                   "yarn": "mc"
                 }

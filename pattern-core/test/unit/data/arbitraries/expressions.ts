@@ -170,15 +170,26 @@ function expressionsOver({
 }: References): fc.Arbitrary<Expression> {
 	const leaves: fc.Arbitrary<Expression>[] = [EXPRESSION_NUMBERS];
 	if (formulas.length > 0) {
-		leaves.push(fc.record({ formula: fc.constantFrom(...formulas) }));
+		leaves.push(
+			fc.record({
+				type: fc.constant("formula"),
+				slug: fc.constantFrom(...formulas),
+			}),
+		);
 	}
 	if (measurements.length > 0) {
-		leaves.push(fc.record({ measurement: fc.constantFrom(...measurements) }));
+		leaves.push(
+			fc.record({
+				type: fc.constant("measurement"),
+				slug: fc.constantFrom(...measurements),
+			}),
+		);
 	}
 	if (gauges.length > 0) {
 		leaves.push(
 			fc.record({
-				gauge: fc.constantFrom(...gauges),
+				type: fc.constant("gauge"),
+				slug: fc.constantFrom(...gauges),
 				of: QUANTITIES,
 			}),
 		);
@@ -194,13 +205,14 @@ function expressionsOver({
 				expression: fc.oneof(
 					EXPRESSION_ONEOF_CONSTRAINTS,
 					fc.oneof(...leaves),
-					fc.record({ perSize }),
-					fc.record({ add: pairs }),
-					fc.record({ subtract: pairs }),
-					fc.record({ multiply: pairs }),
-					fc.record({ divide: pairs }),
+					fc.record({ type: fc.constant("perSize"), values: perSize }),
+					fc.record({ type: fc.constant("add"), terms: pairs }),
+					fc.record({ type: fc.constant("subtract"), terms: pairs }),
+					fc.record({ type: fc.constant("multiply"), terms: pairs }),
+					fc.record({ type: fc.constant("divide"), terms: pairs }),
 					fc.record({
-						round: tie("expression"),
+						type: fc.constant("round"),
+						expression: tie("expression"),
 						to: MULTIPLES,
 						direction: DIRECTIONS,
 					}),
@@ -229,11 +241,12 @@ function countsOver(
 				COUNT_ONEOF_CONSTRAINTS,
 				wholeNumbersFrom(least),
 				fc.record({
-					round: tie("count"),
+					type: fc.constant("round"),
+					expression: tie("count"),
 					to: fc.constant(1),
 					direction: DIRECTIONS,
 				}),
-				fc.record({ perSize }),
+				fc.record({ type: fc.constant("perSize"), values: perSize }),
 			),
 		};
 	}).count;
@@ -316,7 +329,8 @@ function expressionsIn(pattern: Pattern): fc.Arbitrary<Expression> {
  */
 function perSizesIn(pattern: Pattern) {
 	return fc.record({
-		perSize: fc.record(
+		type: fc.constant("perSize"),
+		values: fc.record(
 			Object.fromEntries(
 				pattern.sizes.map(({ slug }) => [slug, expressionsIn(pattern)]),
 			),

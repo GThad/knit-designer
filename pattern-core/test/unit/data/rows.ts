@@ -21,7 +21,7 @@ const YARN = "mc";
  * @returns The stitch worked in the yarn.
  */
 export function stitch(name: WorkStitch["stitch"]): WorkStitch {
-	return { stitch: name, yarn: YARN };
+	return { type: "work", stitch: name, yarn: YARN };
 }
 
 /**
@@ -31,7 +31,7 @@ export function stitch(name: WorkStitch["stitch"]): WorkStitch {
  * @returns The row.
  */
 export function row(...operations: readonly Evaluated<Operation>[]): SizedRow {
-	return { operations, short: false };
+	return { type: "row", operations, short: false };
 }
 
 /**
@@ -56,7 +56,7 @@ export function castOn(stitches: number): SizedRow {
 export function knitUntil(
 	times: Exclude<Evaluated<OperationTimes>, number>,
 ): Evaluated<Operation> {
-	return { repeat: [stitch("k")], times };
+	return { type: "repeat", operations: [stitch("k")], times };
 }
 
 /**

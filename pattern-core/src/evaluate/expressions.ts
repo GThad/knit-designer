@@ -48,41 +48,32 @@ function combined(
 	left: Quantity,
 	right: Quantity,
 ): Quantity | undefined {
-	if ("multiply" in expression) {
-		return {
-			value: left.value * right.value,
-			dimension: left.dimension + right.dimension,
-		};
+	switch (expression.type) {
+		case "multiply":
+			return {
+				value: left.value * right.value,
+				dimension: left.dimension + right.dimension,
+			};
+		case "divide":
+			// Dividing by zero comes to a value that isn't finite, which
+			// arithmetic rejects.
+			return {
+				value: left.value / right.value,
+				dimension: left.dimension - right.dimension,
+			};
+		case "add":
+			if (left.dimension !== right.dimension) {
+				return undefined;
+			}
+			return { value: left.value + right.value, dimension: left.dimension };
+		case "subtract":
+			if (left.dimension !== right.dimension) {
+				return undefined;
+			}
+			return { value: left.value - right.value, dimension: left.dimension };
+		default:
+			return expression satisfies never;
 	}
-	if ("divide" in expression) {
-		// Dividing by zero comes to a value that isn't finite, which
-		// arithmetic rejects.
-		return {
-			value: left.value / right.value,
-			dimension: left.dimension - right.dimension,
-		};
-	}
-	if (left.dimension !== right.dimension) {
-		return undefined;
-	}
-	if ("add" in expression) {
-		return { value: left.value + right.value, dimension: left.dimension };
-	}
-	return { value: left.value - right.value, dimension: left.dimension };
-}
-
-/** The two expressions an arithmetic expression combines, in order. */
-function termsOf(expression: Arithmetic): readonly [Expression, Expression] {
-	if ("add" in expression) {
-		return expression.add;
-	}
-	if ("subtract" in expression) {
-		return expression.subtract;
-	}
-	if ("multiply" in expression) {
-		return expression.multiply;
-	}
-	return expression.divide;
 }
 
 /**
@@ -93,7 +84,7 @@ function arithmetic(
 	expression: Arithmetic,
 	evaluateTerm: (term: Expression) => Quantity | undefined,
 ): Quantity | undefined {
-	const [left, right] = termsOf(expression).map(evaluateTerm);
+	const [left, right] = expression.terms.map(evaluateTerm);
 	if (left === undefined || right === undefined) {
 		return undefined;
 	}
@@ -122,7 +113,7 @@ function round(
 
 function gaugeValue(
 	gauge: Gauge,
-	of: Extract<Expression, { gauge: string }>["of"],
+	of: Extract<Expression, { type: "gauge" }>["of"],
 ): Quantity {
 	if (of === "stitches" || of === "rows") {
 		return { value: gauge[of], dimension: 0 };
@@ -203,9 +194,9 @@ export function expressionEvaluatorFor(
 	}
 
 	function perSize(
-		entries: Extract<Expression, { perSize: unknown }>["perSize"],
+		values: Extract<Expression, { type: "perSize" }>["values"],
 	): Quantity | undefined {
-		const entry = entryOf(entries, size);
+		const entry = entryOf(values, size);
 		if (entry === undefined) {
 			return undefined;
 		}
@@ -213,9 +204,9 @@ export function expressionEvaluatorFor(
 	}
 
 	function gauge({
-		gauge: slug,
+		slug,
 		of,
-	}: Extract<Expression, { gauge: string }>): Quantity | undefined {
+	}: Extract<Expression, { type: "gauge" }>): Quantity | undefined {
 		const referred = gauges.get(slug);
 		if (referred === undefined) {
 			return undefined;
@@ -227,22 +218,25 @@ export function expressionEvaluatorFor(
 		if (typeof expression === "number") {
 			return { value: expression, dimension: 0 };
 		}
-		if ("perSize" in expression) {
-			return perSize(expression.perSize);
+		switch (expression.type) {
+			case "perSize":
+				return perSize(expression.values);
+			case "formula":
+				return formula(expression.slug);
+			case "measurement":
+				return measurement(expression.slug);
+			case "gauge":
+				return gauge(expression);
+			case "round":
+				return round(expression, quantity(expression.expression));
+			case "add":
+			case "subtract":
+			case "multiply":
+			case "divide":
+				return arithmetic(expression, quantity);
+			default:
+				return expression satisfies never;
 		}
-		if ("formula" in expression) {
-			return formula(expression.formula);
-		}
-		if ("measurement" in expression) {
-			return measurement(expression.measurement);
-		}
-		if ("gauge" in expression) {
-			return gauge(expression);
-		}
-		if ("round" in expression) {
-			return round(expression, quantity(expression.round));
-		}
-		return arithmetic(expression, quantity);
 	}
 
 	return quantity;

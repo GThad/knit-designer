@@ -44,16 +44,16 @@ function lengthsIn({ pattern, size }: SizedGiven): LengthReference[] {
 	)?.measurements;
 	return [
 		...Object.entries(measured ?? {}).map(([slug, length]) => ({
-			expression: { measurement: slug },
+			expression: { type: "measurement", slug } as const,
 			length,
 		})),
 		...pattern.gauges.flatMap((gauge) => [
 			{
-				expression: { gauge: gauge.slug, of: "width" as const },
+				expression: { type: "gauge", slug: gauge.slug, of: "width" } as const,
 				length: gauge.width,
 			},
 			{
-				expression: { gauge: gauge.slug, of: "height" as const },
+				expression: { type: "gauge", slug: gauge.slug, of: "height" } as const,
 				length: gauge.height,
 			},
 		]),
@@ -121,7 +121,7 @@ const PATTERNS_WITH_A_LENGTH_IN_TWO_UNITS: fc.Arbitrary<LengthInTwoUnits> =
 							),
 						},
 						length: reference.expression,
-						sameLength: { measurement: slug },
+						sameLength: { type: "measurement", slug } as const,
 					})),
 				),
 	);

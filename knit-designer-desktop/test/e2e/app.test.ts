@@ -12,7 +12,7 @@ it("opens a window showing the pattern format version", {
 	const app = await electron.launch({ args: [APP_DIR] });
 	try {
 		const window = await app.firstWindow();
-		await expect(window.getByText("Pattern format version 1")).toBeVisible();
+		await expect(window.getByText("Pattern format version 2")).toBeVisible();
 		await expect(window.getByText(APP_VERSION_PATTERN)).toBeVisible();
 	} finally {
 		await app.close();

@@ -30,20 +30,27 @@ function placementsIn(
 	scope: string,
 ): Definition[] {
 	return rowEntriesIn(entries).flatMap((entry) => {
-		if (!("operations" in entry)) {
+		if (entry.type !== "row") {
 			return [];
 		}
 		return operationsIn(entry.operations).flatMap((operation): Definition[] => {
-			if ("pm" in operation) {
-				return [{ slug: operation.pm.slug, scope }];
+			switch (operation.type) {
+				case "pm":
+				case "clip":
+					return [{ slug: operation.marker.slug, scope }];
+				case "hold":
+					return [{ slug: operation.holder.slug, scope }];
+				case "work":
+				case "repeat":
+				case "sm":
+				case "rm":
+				case "resume":
+				case "pickUp":
+				case "catch":
+					return [];
+				default:
+					return operation satisfies never;
 			}
-			if ("clip" in operation) {
-				return [{ slug: operation.clip.slug, scope }];
-			}
-			if ("hold" in operation) {
-				return [{ slug: operation.hold.slug, scope }];
-			}
-			return [];
 		});
 	});
 }

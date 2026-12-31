@@ -136,44 +136,100 @@ export const ROW_TIMES = Type.Union([COUNT, Type.Ref("untilStitches")]);
 /** The definitions of expressions and of the conditions that end repeats. */
 export const EXPRESSION_DEFINITIONS = {
 	perSize: Type.Object(
-		{ perSize: Type.Record(SLUG, EXPRESSION, RECORD) },
+		{
+			type: Type.Literal("perSize"),
+			/** Each size's value, by the size's slug. */
+			values: Type.Record(SLUG, EXPRESSION, RECORD),
+		},
 		CLOSED,
 	),
 	// A perSize in a count's place, whose sizes' values are counts too.
 	countPerSize: Type.Object(
-		{ perSize: Type.Record(SLUG, COUNT, RECORD) },
+		{
+			type: Type.Literal("perSize"),
+			values: Type.Record(SLUG, COUNT, RECORD),
+		},
 		CLOSED,
 	),
 	positiveCountPerSize: Type.Object(
-		{ perSize: Type.Record(SLUG, POSITIVE_COUNT, RECORD) },
+		{
+			type: Type.Literal("perSize"),
+			values: Type.Record(SLUG, POSITIVE_COUNT, RECORD),
+		},
 		CLOSED,
 	),
-	// Arithmetic in a count's place, on counts. Its operands can be 0 even
-	// in a count of at least 1, as in 0 + 1.
-	countAdd: Type.Object({ add: Type.Tuple([COUNT, COUNT]) }, CLOSED),
-	countSubtract: Type.Object({ subtract: Type.Tuple([COUNT, COUNT]) }, CLOSED),
-	countMultiply: Type.Object({ multiply: Type.Tuple([COUNT, COUNT]) }, CLOSED),
-	formulaReference: Type.Object({ formula: SLUG }, CLOSED),
-	measurementReference: Type.Object({ measurement: SLUG }, CLOSED),
+	// Arithmetic in a count's place, on counts. Its terms can be 0 even in a
+	// count of at least 1, as in 0 + 1.
+	countAdd: Type.Object(
+		{ type: Type.Literal("add"), terms: Type.Tuple([COUNT, COUNT]) },
+		CLOSED,
+	),
+	countSubtract: Type.Object(
+		{ type: Type.Literal("subtract"), terms: Type.Tuple([COUNT, COUNT]) },
+		CLOSED,
+	),
+	countMultiply: Type.Object(
+		{ type: Type.Literal("multiply"), terms: Type.Tuple([COUNT, COUNT]) },
+		CLOSED,
+	),
+	formulaReference: Type.Object(
+		{
+			type: Type.Literal("formula"),
+			/** The slug of the formula referred to. */
+			slug: SLUG,
+		},
+		CLOSED,
+	),
+	measurementReference: Type.Object(
+		{
+			type: Type.Literal("measurement"),
+			/** The slug of the measurement referred to. */
+			slug: SLUG,
+		},
+		CLOSED,
+	),
 	gaugeReference: Type.Object(
-		{ gauge: SLUG, of: Type.Enum(GAUGE_QUANTITIES) },
+		{
+			type: Type.Literal("gauge"),
+			/** The slug of the gauge referred to. */
+			slug: SLUG,
+			/** What it takes from the gauge. */
+			of: Type.Enum(GAUGE_QUANTITIES),
+		},
 		CLOSED,
 	),
-	// Arithmetic is binary: each takes exactly two operands, so a
-	// longer sum or product is a tree of them.
-	add: Type.Object({ add: Type.Tuple([EXPRESSION, EXPRESSION]) }, CLOSED),
+	// Arithmetic is binary: each takes exactly two terms, so a longer sum or
+	// product is a tree of them.
+	add: Type.Object(
+		{ type: Type.Literal("add"), terms: Type.Tuple([EXPRESSION, EXPRESSION]) },
+		CLOSED,
+	),
 	subtract: Type.Object(
-		{ subtract: Type.Tuple([EXPRESSION, EXPRESSION]) },
+		{
+			type: Type.Literal("subtract"),
+			terms: Type.Tuple([EXPRESSION, EXPRESSION]),
+		},
 		CLOSED,
 	),
 	multiply: Type.Object(
-		{ multiply: Type.Tuple([EXPRESSION, EXPRESSION]) },
+		{
+			type: Type.Literal("multiply"),
+			terms: Type.Tuple([EXPRESSION, EXPRESSION]),
+		},
 		CLOSED,
 	),
-	divide: Type.Object({ divide: Type.Tuple([EXPRESSION, EXPRESSION]) }, CLOSED),
+	divide: Type.Object(
+		{
+			type: Type.Literal("divide"),
+			terms: Type.Tuple([EXPRESSION, EXPRESSION]),
+		},
+		CLOSED,
+	),
 	round: Type.Object(
 		{
-			round: EXPRESSION,
+			type: Type.Literal("round"),
+			/** The expression rounded. */
+			expression: EXPRESSION,
 			// A whole number: rounding makes a count.
 			to: Type.Integer({ minimum: 1, maximum: MAX_AMOUNT }),
 			direction: Type.Enum(ROUNDING_DIRECTIONS),
@@ -182,15 +238,17 @@ export const EXPRESSION_DEFINITIONS = {
 	),
 	untilRemaining: Type.Object(
 		{
+			type: Type.Literal("untilRemaining"),
 			/** How many stitches are left on the left needle when the repeat stops. */
-			untilRemaining: COUNT,
+			stitches: COUNT,
 		},
 		CLOSED,
 	),
 	untilMarker: Type.Object(
 		{
+			type: Type.Literal("untilMarker"),
 			/** The slug of the ring marker the repeat works toward. */
-			untilMarker: SLUG,
+			marker: SLUG,
 			/** How many stitches are left before the marker when the repeat stops. */
 			before: COUNT,
 		},
@@ -198,8 +256,9 @@ export const EXPRESSION_DEFINITIONS = {
 	),
 	untilStitches: Type.Object(
 		{
+			type: Type.Literal("untilStitches"),
 			/** How many live stitches there are when the repeat stops. */
-			untilStitches: POSITIVE_COUNT,
+			stitches: POSITIVE_COUNT,
 		},
 		CLOSED,
 	),

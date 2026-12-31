@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "slug": "scarf-checkerboard-sport",
   "label": "Stranded checkerboard scarf in sport yarn",
   "description": "A two-color checkerboard scarf in sport yarn, about 16 cm wide and 160 cm long. The checks are 4 stitches by 4 rows, worked in stranded stockinette, so each float runs behind 4 stitches and the wrong side shows the floats. A garter border of 3 stitches at each edge and 6 rows at each end is worked in the main color only.",
@@ -15,7 +15,8 @@
       "slug": "stranded",
       "label": "Stranded stockinette, blocked",
       "needle": {
-        "metric": "3.25mm"
+        "type": "metric",
+        "size": "3.25mm"
       },
       "stitches": 26,
       "width": {
@@ -56,14 +57,18 @@
           "label": "Long tail cast on",
           "rows": [
             {
+              "type": "row",
               "operations": [
                 {
+                  "type": "work",
                   "stitch": "slip-knot",
                   "yarn": "mc"
                 },
                 {
-                  "repeat": [
+                  "type": "repeat",
+                  "operations": [
                     {
+                      "type": "work",
                       "stitch": "long-tail-cast-on",
                       "yarn": "mc"
                     }
@@ -81,34 +86,43 @@
           "label": "Garter border",
           "rows": [
             {
-              "repeat": [
+              "type": "repeat",
+              "rows": [
                 {
+                  "type": "row",
                   "operations": [
                     {
-                      "repeat": [
+                      "type": "repeat",
+                      "operations": [
                         {
+                          "type": "work",
                           "stitch": "k",
                           "yarn": "mc"
                         }
                       ],
                       "times": {
-                        "untilRemaining": 0
+                        "type": "untilRemaining",
+                        "stitches": 0
                       }
                     }
                   ],
                   "short": false
                 },
                 {
+                  "type": "row",
                   "operations": [
                     {
-                      "repeat": [
+                      "type": "repeat",
+                      "operations": [
                         {
+                          "type": "work",
                           "stitch": "k",
                           "yarn": "mc"
                         }
                       ],
                       "times": {
-                        "untilRemaining": 0
+                        "type": "untilRemaining",
+                        "stitches": 0
                       }
                     }
                   ],
@@ -125,14 +139,19 @@
           "label": "Checks",
           "rows": [
             {
-              "repeat": [
+              "type": "repeat",
+              "rows": [
                 {
-                  "repeat": [
+                  "type": "repeat",
+                  "rows": [
                     {
+                      "type": "row",
                       "operations": [
                         {
-                          "repeat": [
+                          "type": "repeat",
+                          "operations": [
                             {
+                              "type": "work",
                               "stitch": "k",
                               "yarn": "mc"
                             }
@@ -140,10 +159,13 @@
                           "times": 3
                         },
                         {
-                          "repeat": [
+                          "type": "repeat",
+                          "operations": [
                             {
-                              "repeat": [
+                              "type": "repeat",
+                              "operations": [
                                 {
+                                  "type": "work",
                                   "stitch": "k",
                                   "yarn": "mc"
                                 }
@@ -151,8 +173,10 @@
                               "times": 4
                             },
                             {
-                              "repeat": [
+                              "type": "repeat",
+                              "operations": [
                                 {
+                                  "type": "work",
                                   "stitch": "k",
                                   "yarn": "cc"
                                 }
@@ -163,8 +187,10 @@
                           "times": 4
                         },
                         {
-                          "repeat": [
+                          "type": "repeat",
+                          "operations": [
                             {
+                              "type": "work",
                               "stitch": "k",
                               "yarn": "mc"
                             }
@@ -172,8 +198,10 @@
                           "times": 4
                         },
                         {
-                          "repeat": [
+                          "type": "repeat",
+                          "operations": [
                             {
+                              "type": "work",
                               "stitch": "k",
                               "yarn": "mc"
                             }
@@ -184,10 +212,13 @@
                       "short": false
                     },
                     {
+                      "type": "row",
                       "operations": [
                         {
-                          "repeat": [
+                          "type": "repeat",
+                          "operations": [
                             {
+                              "type": "work",
                               "stitch": "k",
                               "yarn": "mc"
                             }
@@ -195,10 +226,13 @@
                           "times": 3
                         },
                         {
-                          "repeat": [
+                          "type": "repeat",
+                          "operations": [
                             {
-                              "repeat": [
+                              "type": "repeat",
+                              "operations": [
                                 {
+                                  "type": "work",
                                   "stitch": "p",
                                   "yarn": "mc"
                                 }
@@ -206,8 +240,10 @@
                               "times": 4
                             },
                             {
-                              "repeat": [
+                              "type": "repeat",
+                              "operations": [
                                 {
+                                  "type": "work",
                                   "stitch": "p",
                                   "yarn": "cc"
                                 }
@@ -218,8 +254,10 @@
                           "times": 4
                         },
                         {
-                          "repeat": [
+                          "type": "repeat",
+                          "operations": [
                             {
+                              "type": "work",
                               "stitch": "p",
                               "yarn": "mc"
                             }
@@ -227,8 +265,10 @@
                           "times": 4
                         },
                         {
-                          "repeat": [
+                          "type": "repeat",
+                          "operations": [
                             {
+                              "type": "work",
                               "stitch": "k",
                               "yarn": "mc"
                             }
@@ -242,12 +282,16 @@
                   "times": 2
                 },
                 {
-                  "repeat": [
+                  "type": "repeat",
+                  "rows": [
                     {
+                      "type": "row",
                       "operations": [
                         {
-                          "repeat": [
+                          "type": "repeat",
+                          "operations": [
                             {
+                              "type": "work",
                               "stitch": "k",
                               "yarn": "mc"
                             }
@@ -255,10 +299,13 @@
                           "times": 3
                         },
                         {
-                          "repeat": [
+                          "type": "repeat",
+                          "operations": [
                             {
-                              "repeat": [
+                              "type": "repeat",
+                              "operations": [
                                 {
+                                  "type": "work",
                                   "stitch": "k",
                                   "yarn": "cc"
                                 }
@@ -266,8 +313,10 @@
                               "times": 4
                             },
                             {
-                              "repeat": [
+                              "type": "repeat",
+                              "operations": [
                                 {
+                                  "type": "work",
                                   "stitch": "k",
                                   "yarn": "mc"
                                 }
@@ -278,8 +327,10 @@
                           "times": 4
                         },
                         {
-                          "repeat": [
+                          "type": "repeat",
+                          "operations": [
                             {
+                              "type": "work",
                               "stitch": "k",
                               "yarn": "cc"
                             }
@@ -287,8 +338,10 @@
                           "times": 4
                         },
                         {
-                          "repeat": [
+                          "type": "repeat",
+                          "operations": [
                             {
+                              "type": "work",
                               "stitch": "k",
                               "yarn": "mc"
                             }
@@ -299,10 +352,13 @@
                       "short": false
                     },
                     {
+                      "type": "row",
                       "operations": [
                         {
-                          "repeat": [
+                          "type": "repeat",
+                          "operations": [
                             {
+                              "type": "work",
                               "stitch": "k",
                               "yarn": "mc"
                             }
@@ -310,10 +366,13 @@
                           "times": 3
                         },
                         {
-                          "repeat": [
+                          "type": "repeat",
+                          "operations": [
                             {
-                              "repeat": [
+                              "type": "repeat",
+                              "operations": [
                                 {
+                                  "type": "work",
                                   "stitch": "p",
                                   "yarn": "cc"
                                 }
@@ -321,8 +380,10 @@
                               "times": 4
                             },
                             {
-                              "repeat": [
+                              "type": "repeat",
+                              "operations": [
                                 {
+                                  "type": "work",
                                   "stitch": "p",
                                   "yarn": "mc"
                                 }
@@ -333,8 +394,10 @@
                           "times": 4
                         },
                         {
-                          "repeat": [
+                          "type": "repeat",
+                          "operations": [
                             {
+                              "type": "work",
                               "stitch": "p",
                               "yarn": "cc"
                             }
@@ -342,8 +405,10 @@
                           "times": 4
                         },
                         {
-                          "repeat": [
+                          "type": "repeat",
+                          "operations": [
                             {
+                              "type": "work",
                               "stitch": "k",
                               "yarn": "mc"
                             }
@@ -360,7 +425,8 @@
               "times": 54
             },
             {
-              "cut": "cc"
+              "type": "cut",
+              "yarn": "cc"
             }
           ]
         },
@@ -370,34 +436,43 @@
           "label": "Garter border",
           "rows": [
             {
-              "repeat": [
+              "type": "repeat",
+              "rows": [
                 {
+                  "type": "row",
                   "operations": [
                     {
-                      "repeat": [
+                      "type": "repeat",
+                      "operations": [
                         {
+                          "type": "work",
                           "stitch": "k",
                           "yarn": "mc"
                         }
                       ],
                       "times": {
-                        "untilRemaining": 0
+                        "type": "untilRemaining",
+                        "stitches": 0
                       }
                     }
                   ],
                   "short": false
                 },
                 {
+                  "type": "row",
                   "operations": [
                     {
-                      "repeat": [
+                      "type": "repeat",
+                      "operations": [
                         {
+                          "type": "work",
                           "stitch": "k",
                           "yarn": "mc"
                         }
                       ],
                       "times": {
-                        "untilRemaining": 0
+                        "type": "untilRemaining",
+                        "stitches": 0
                       }
                     }
                   ],
@@ -414,23 +489,29 @@
           "label": "Standard bind off",
           "rows": [
             {
+              "type": "row",
               "operations": [
                 {
+                  "type": "work",
                   "stitch": "k",
                   "yarn": "mc"
                 },
                 {
-                  "repeat": [
+                  "type": "repeat",
+                  "operations": [
                     {
+                      "type": "work",
                       "stitch": "bo-kwise",
                       "yarn": "mc"
                     }
                   ],
                   "times": {
-                    "untilRemaining": 0
+                    "type": "untilRemaining",
+                    "stitches": 0
                   }
                 },
                 {
+                  "type": "work",
                   "stitch": "fasten-off",
                   "yarn": "mc"
                 }

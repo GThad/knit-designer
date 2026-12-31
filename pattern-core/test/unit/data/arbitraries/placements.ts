@@ -11,13 +11,15 @@ import { freshSlug, type Placement, slugsIn } from "./slugs.ts";
 /** The operation that places a `placement` under `slug`. */
 function placing(placement: Placement, slug: string): Operation {
 	const definition = { slug, label: "" };
-	if (placement === "pm") {
-		return { pm: definition };
+	switch (placement) {
+		case "pm":
+		case "clip":
+			return { type: placement, marker: definition };
+		case "hold":
+			return { type: "hold", holder: definition, stitches: 1 };
+		default:
+			return placement satisfies never;
 	}
-	if (placement === "clip") {
-		return { clip: definition };
-	}
-	return { hold: definition, stitches: 1 };
 }
 
 /**
@@ -26,9 +28,17 @@ function placing(placement: Placement, slug: string): Operation {
  */
 function rowEntriesWith(operation: Operation): fc.Arbitrary<RowEntry> {
 	return fc.constantFrom<RowEntry>(
-		{ operations: [operation], short: false },
-		{ repeat: [{ operations: [operation], short: false }], times: 1 },
-		{ operations: [{ repeat: [operation], times: 1 }], short: false },
+		{ type: "row", operations: [operation], short: false },
+		{
+			type: "repeat",
+			rows: [{ type: "row", operations: [operation], short: false }],
+			times: 1,
+		},
+		{
+			type: "row",
+			operations: [{ type: "repeat", operations: [operation], times: 1 }],
+			short: false,
+		},
 	);
 }
 

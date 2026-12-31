@@ -132,10 +132,14 @@ function withStitch(count: Count, stitch: Stitch): Count | undefined {
 function stopOf(
 	stop: Exclude<Evaluated<OperationTimes>, number>,
 ): readonly [Measure, number] {
-	if ("untilRemaining" in stop) {
-		return [({ left }) => loopCount(left), stop.untilRemaining];
+	switch (stop.type) {
+		case "untilRemaining":
+			return [({ left }) => loopCount(left), stop.stitches];
+		case "untilMarker":
+			return [(count) => beforeMarker(count, stop.marker), stop.before];
+		default:
+			return stop satisfies never;
 	}
-	return [(count) => beforeMarker(count, stop.untilMarker), stop.before];
 }
 
 /** Whether `next` is closer to `goal` than `current`, and not past it. */
@@ -201,7 +205,7 @@ function inOrder<Entry>(
 /** Stitches moved to a holder, as many as `stitches` says. */
 function held(
 	count: Count,
-	entry: Extract<Evaluated<Operation>, { hold: unknown }>,
+	entry: Extract<Evaluated<Operation>, { type: "hold" }>,
 ): Count | undefined {
 	let { stitches } = entry;
 	if (typeof stitches !== "number") {
@@ -211,7 +215,7 @@ function held(
 	if (stitches < 0 || loopsAtTip(count.left) < stitches) {
 		return undefined;
 	}
-	const { slug } = entry.hold;
+	const { slug } = entry.holder;
 	const holders = new Map(count.holders);
 	if (stitches > 0) {
 		holders.set(slug, (holders.get(slug) ?? 0) + stitches);
@@ -241,47 +245,50 @@ function workOperation(
 	count: Count,
 	entry: Evaluated<Operation>,
 ): Count | undefined {
-	if ("stitch" in entry) {
-		return withStitch(count, entry.stitch);
-	}
-	if ("repeat" in entry) {
-		const { repeat: body, times } = entry;
-		function once(state: Count): Count | undefined {
-			return inOrder(state, body, workOperation);
+	switch (entry.type) {
+		case "work":
+			return withStitch(count, entry.stitch);
+		case "repeat": {
+			const { operations: body, times } = entry;
+			function once(state: Count): Count | undefined {
+				return inOrder(state, body, workOperation);
+			}
+			if (typeof times === "number") {
+				return repeated(count, times, once);
+			}
+			return until(count, stopOf(times), once);
 		}
-		if (typeof times === "number") {
-			return repeated(count, times, once);
+		case "hold":
+			return held(count, entry);
+		case "pm":
+			return {
+				...count,
+				right: [{ marker: entry.marker.slug }, ...count.right],
+			};
+		case "sm":
+			return marked(count, entry.marker, true);
+		case "rm":
+			return marked(count, entry.marker, false);
+		case "resume": {
+			const holders = new Map(count.holders);
+			holders.delete(entry.holder);
+			const resumed = Array.from(
+				{ length: count.holders.get(entry.holder) ?? 0 },
+				(): Item => "loop",
+			);
+			return { ...count, left: [...resumed, ...count.left], holders };
 		}
-		return until(count, stopOf(times), once);
+		case "pickUp":
+			return repeated(count, entry.stitches, (state) =>
+				withStitch(state, entry.with.stitch),
+			);
+		case "clip":
+		case "catch":
+			// Nothing changes on the needles.
+			return count;
+		default:
+			return entry satisfies never;
 	}
-	if ("hold" in entry) {
-		return held(count, entry);
-	}
-	if ("pm" in entry) {
-		return { ...count, right: [{ marker: entry.pm.slug }, ...count.right] };
-	}
-	if ("sm" in entry) {
-		return marked(count, entry.sm, true);
-	}
-	if ("rm" in entry) {
-		return marked(count, entry.rm, false);
-	}
-	if ("resume" in entry) {
-		const holders = new Map(count.holders);
-		holders.delete(entry.resume);
-		const resumed = Array.from(
-			{ length: count.holders.get(entry.resume) ?? 0 },
-			(): Item => "loop",
-		);
-		return { ...count, left: [...resumed, ...count.left], holders };
-	}
-	if ("pickUp" in entry) {
-		return repeated(count, entry.stitches, (state) =>
-			withStitch(state, entry.with.stitch),
-		);
-	}
-	// A clip or a catch, which changes nothing on the needles.
-	return count;
 }
 
 /** The count once a row entry is worked, if it can be. */
@@ -289,22 +296,27 @@ function workRowEntry(
 	count: Count,
 	entry: Evaluated<RowEntry>,
 ): Count | undefined {
-	if ("cut" in entry) {
-		return count;
+	switch (entry.type) {
+		case "cut":
+			return count;
+		case "row": {
+			const row = inOrder(count, entry.operations, workOperation);
+			// Turning swaps the needles.
+			return row && { ...row, left: row.right, right: row.left };
+		}
+		case "repeat": {
+			const { rows: body, times } = entry;
+			function once(state: Count): Count | undefined {
+				return inOrder(state, body, workRowEntry);
+			}
+			if (typeof times === "number") {
+				return repeated(count, times, once);
+			}
+			return until(count, [liveLoops, times.stitches], once);
+		}
+		default:
+			return entry satisfies never;
 	}
-	if ("operations" in entry) {
-		const row = inOrder(count, entry.operations, workOperation);
-		// Turning swaps the needles.
-		return row && { ...row, left: row.right, right: row.left };
-	}
-	const { repeat: body, times } = entry;
-	function once(state: Count): Count | undefined {
-		return inOrder(state, body, workRowEntry);
-	}
-	if (typeof times === "number") {
-		return repeated(count, times, once);
-	}
-	return until(count, [liveLoops, times.untilStitches], once);
 }
 
 export type { Count };

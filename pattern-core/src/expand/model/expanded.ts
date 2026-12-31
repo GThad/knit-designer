@@ -14,8 +14,10 @@ import type { Side, WorkStitch } from "../../file/model/schema/types.ts";
 
 /** A hold, written out: how many stitches it moves. */
 export interface ExpandedHold {
+	/** The kind of operation. */
+	readonly type: "hold";
 	/** The stitch holder the stitches are moved to. */
-	readonly hold: Infer<"definition">;
+	readonly holder: Infer<"definition">;
 	/** How many stitches are moved. */
 	readonly stitches: number;
 }

@@ -19,7 +19,7 @@ const CAST_ON_THREE = castOn(3);
 /** A row that places a marker after the first stitch: the left needle has 2 loops before it once turned. */
 const MARKED = row(
 	stitch("k"),
-	{ pm: { slug: "m", label: "" } },
+	{ type: "pm", marker: { slug: "m", label: "" } },
 	stitch("k"),
 	stitch("k"),
 );
@@ -35,30 +35,50 @@ export const BROKEN_ROWS = {
 	slipIntoMarker: [MARKED, row(stitch("k"), stitch("k"), stitch("sl1p-wyif"))],
 	bindOffFirst: [row(stitch("bo-kwise"))],
 	fastenOffBare: [row(stitch("fasten-off"))],
-	holdMoreThanThere: [row({ hold: { slug: "h", label: "" }, stitches: 4 })],
+	holdMoreThanThere: [
+		row({ type: "hold", holder: { slug: "h", label: "" }, stitches: 4 }),
+	],
 	increaseUntilRemaining: [
-		row({ repeat: [stitch("m1l")], times: { untilRemaining: 0 } }),
+		row({
+			type: "repeat",
+			operations: [stitch("m1l")],
+			times: { type: "untilRemaining", stitches: 0 },
+		}),
 	],
 	increaseUntilMarker: [
 		MARKED,
-		row({ repeat: [stitch("m1l")], times: { untilMarker: "m", before: 0 } }),
+		row({
+			type: "repeat",
+			operations: [stitch("m1l")],
+			times: { type: "untilMarker", marker: "m", before: 0 },
+		}),
 	],
 	keepStitchesUntilStitches: [
 		{
-			repeat: [row(stitch("k"), stitch("k"), stitch("k"))],
-			times: { untilStitches: 4 },
+			type: "repeat",
+			rows: [row(stitch("k"), stitch("k"), stitch("k"))],
+			times: { type: "untilStitches", stitches: 4 },
 		},
 	],
 	decreasePastRemaining: [
-		row({ repeat: [stitch("k2tog")], times: { untilRemaining: 2 } }),
+		row({
+			type: "repeat",
+			operations: [stitch("k2tog")],
+			times: { type: "untilRemaining", stitches: 2 },
+		}),
 	],
 	decreasePastMarker: [
 		MARKED,
-		row({ repeat: [stitch("k2tog")], times: { untilMarker: "m", before: 1 } }),
+		row({
+			type: "repeat",
+			operations: [stitch("k2tog")],
+			times: { type: "untilMarker", marker: "m", before: 1 },
+		}),
 	],
 	increasePastStitches: [
 		{
-			repeat: [
+			type: "repeat",
+			rows: [
 				row(
 					stitch("k"),
 					stitch("m1l"),
@@ -67,18 +87,23 @@ export const BROKEN_ROWS = {
 					stitch("k"),
 				),
 			],
-			times: { untilStitches: 4 },
+			times: { type: "untilStitches", stitches: 4 },
 		},
 	],
-	slipMissingMarker: [row({ sm: NOWHERE })],
-	removeMissingMarker: [row({ rm: NOWHERE })],
+	slipMissingMarker: [row({ type: "sm", marker: NOWHERE })],
+	removeMissingMarker: [row({ type: "rm", marker: NOWHERE })],
 	repeatUntilMissingMarker: [
-		row({ repeat: [stitch("k")], times: { untilMarker: NOWHERE, before: 0 } }),
+		row({
+			type: "repeat",
+			operations: [stitch("k")],
+			times: { type: "untilMarker", marker: NOWHERE, before: 0 },
+		}),
 	],
 	holdUntilMissingMarker: [
 		row({
-			hold: { slug: "h", label: "" },
-			stitches: { untilMarker: NOWHERE, before: 0 },
+			type: "hold",
+			holder: { slug: "h", label: "" },
+			stitches: { type: "untilMarker", marker: NOWHERE, before: 0 },
 		}),
 	],
 } as const satisfies Readonly<Record<string, readonly Evaluated<RowEntry>[]>>;

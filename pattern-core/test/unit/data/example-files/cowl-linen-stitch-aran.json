@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "slug": "cowl-linen-stitch-aran",
   "label": "Linen stitch cowl in aran yarn",
   "description": "A linen stitch cowl in aran yarn, about 24 in around and 10 in tall. Worked flat as a rectangle, with one stockinette stitch at each edge for seaming, then the side edges are joined with mattress stitch into a tube.",
@@ -15,7 +15,8 @@
       "slug": "linen",
       "label": "Linen stitch, blocked",
       "needle": {
-        "us": "9"
+        "type": "us",
+        "size": "9"
       },
       "stitches": 24,
       "width": {
@@ -51,14 +52,18 @@
           "label": "Long tail cast on",
           "rows": [
             {
+              "type": "row",
               "operations": [
                 {
+                  "type": "work",
                   "stitch": "slip-knot",
                   "yarn": "mc"
                 },
                 {
-                  "repeat": [
+                  "type": "repeat",
+                  "operations": [
                     {
+                      "type": "work",
                       "stitch": "long-tail-cast-on",
                       "yarn": "mc"
                     }
@@ -76,20 +81,26 @@
           "label": "Linen stitch",
           "rows": [
             {
-              "repeat": [
+              "type": "repeat",
+              "rows": [
                 {
+                  "type": "row",
                   "operations": [
                     {
+                      "type": "work",
                       "stitch": "k",
                       "yarn": "mc"
                     },
                     {
-                      "repeat": [
+                      "type": "repeat",
+                      "operations": [
                         {
+                          "type": "work",
                           "stitch": "sl1p-wyif",
                           "yarn": "mc"
                         },
                         {
+                          "type": "work",
                           "stitch": "k",
                           "yarn": "mc"
                         }
@@ -100,10 +111,13 @@
                   "short": false
                 },
                 {
+                  "type": "row",
                   "operations": [
                     {
-                      "repeat": [
+                      "type": "repeat",
+                      "operations": [
                         {
+                          "type": "work",
                           "stitch": "p",
                           "yarn": "mc"
                         }
@@ -111,12 +125,15 @@
                       "times": 2
                     },
                     {
-                      "repeat": [
+                      "type": "repeat",
+                      "operations": [
                         {
+                          "type": "work",
                           "stitch": "sl1p-wyib",
                           "yarn": "mc"
                         },
                         {
+                          "type": "work",
                           "stitch": "p",
                           "yarn": "mc"
                         }
@@ -124,6 +141,7 @@
                       "times": 71
                     },
                     {
+                      "type": "work",
                       "stitch": "p",
                       "yarn": "mc"
                     }
@@ -141,23 +159,29 @@
           "label": "Standard bind off",
           "rows": [
             {
+              "type": "row",
               "operations": [
                 {
+                  "type": "work",
                   "stitch": "k",
                   "yarn": "mc"
                 },
                 {
-                  "repeat": [
+                  "type": "repeat",
+                  "operations": [
                     {
+                      "type": "work",
                       "stitch": "bo-kwise",
                       "yarn": "mc"
                     }
                   ],
                   "times": {
-                    "untilRemaining": 0
+                    "type": "untilRemaining",
+                    "stitches": 0
                   }
                 },
                 {
+                  "type": "work",
                   "stitch": "fasten-off",
                   "yarn": "mc"
                 }

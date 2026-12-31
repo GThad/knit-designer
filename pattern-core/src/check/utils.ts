@@ -8,8 +8,8 @@ import type { Operation, RowEntry } from "../file/model/schema/types.ts";
  */
 export function operationsIn(operations: readonly Operation[]): Operation[] {
 	return operations.flatMap((operation) => {
-		if ("repeat" in operation) {
-			return [...operationsIn(operation.repeat), operation];
+		if (operation.type === "repeat") {
+			return [...operationsIn(operation.operations), operation];
 		}
 		return [operation];
 	});
@@ -21,8 +21,8 @@ export function operationsIn(operations: readonly Operation[]): Operation[] {
  */
 export function rowEntriesIn(entries: readonly RowEntry[]): RowEntry[] {
 	return entries.flatMap((entry) => {
-		if ("repeat" in entry) {
-			return [...rowEntriesIn(entry.repeat), entry];
+		if (entry.type === "repeat") {
+			return [...rowEntriesIn(entry.rows), entry];
 		}
 		return [entry];
 	});

@@ -72,7 +72,7 @@ function rowsOnAlternateSides(piece: SizedPiece) {
 	let rowsBefore = 0;
 	return piece.segments.map((segment) =>
 		segment.rows.flatMap((entry) => {
-			if (!("operations" in entry)) {
+			if (entry.type !== "row") {
 				return [];
 			}
 			let side = piece.firstRow;
@@ -206,8 +206,12 @@ describe("expand", () => {
 			const pattern = patternOf([
 				castOn(10),
 				row(
-					{ repeat: [stitch("k2tog")], times: { untilRemaining: 4 } },
-					knitUntil({ untilRemaining: 0 }),
+					{
+						type: "repeat",
+						operations: [stitch("k2tog")],
+						times: { type: "untilRemaining", stitches: 4 },
+					},
+					knitUntil({ type: "untilRemaining", stitches: 0 }),
 				),
 			]);
 
@@ -235,16 +239,16 @@ describe("expand", () => {
 			const marked = row(
 				stitch("slip-knot"),
 				stitch("long-tail-cast-on"),
-				{ pm: { slug: "m", label: "" } },
+				{ type: "pm", marker: { slug: "m", label: "" } },
 				...Array.from({ length: 4 }, () => stitch("long-tail-cast-on")),
 			);
 			const pattern = patternOf([
 				marked,
 				row(
-					knitUntil({ untilMarker: "m", before: 1 }),
+					knitUntil({ type: "untilMarker", marker: "m", before: 1 }),
 					stitch("p"),
-					{ sm: "m" },
-					knitUntil({ untilRemaining: 0 }),
+					{ type: "sm", marker: "m" },
+					knitUntil({ type: "untilRemaining", stitches: 0 }),
 				),
 			]);
 
@@ -253,7 +257,7 @@ describe("expand", () => {
 			expect(segmentsOf(result)[0]?.[0]?.rows[1]?.operations).toEqual([
 				...Array.from({ length: 3 }, () => stitch("k")),
 				stitch("p"),
-				{ sm: "m" },
+				{ type: "sm", marker: "m" },
 				stitch("k"),
 				stitch("k"),
 			]);
@@ -265,8 +269,14 @@ describe("expand", () => {
 			const pattern = patternOf([
 				castOn(8),
 				{
-					repeat: [row(stitch("k2tog"), knitUntil({ untilRemaining: 0 }))],
-					times: { untilStitches: 5 },
+					type: "repeat",
+					rows: [
+						row(
+							stitch("k2tog"),
+							knitUntil({ type: "untilRemaining", stitches: 0 }),
+						),
+					],
+					times: { type: "untilStitches", stitches: 5 },
 				},
 			]);
 
@@ -293,11 +303,20 @@ describe("expand", () => {
 				[
 					castOn(5),
 					row(
-						{ hold: { slug: "h", label: "" }, stitches: { untilRemaining: 2 } },
-						knitUntil({ untilRemaining: 0 }),
+						{
+							type: "hold",
+							holder: { slug: "h", label: "" },
+							stitches: { type: "untilRemaining", stitches: 2 },
+						},
+						knitUntil({ type: "untilRemaining", stitches: 0 }),
 					),
 				],
-				[row({ resume: "h" }, knitUntil({ untilRemaining: 0 }))],
+				[
+					row(
+						{ type: "resume", holder: "h" },
+						knitUntil({ type: "untilRemaining", stitches: 0 }),
+					),
+				],
 			);
 
 			const result = expand(pattern);
@@ -309,7 +328,11 @@ describe("expand", () => {
 							{},
 							{
 								operations: [
-									{ hold: { slug: "h", label: "" }, stitches: 3 },
+									{
+										type: "hold",
+										holder: { slug: "h", label: "" },
+										stitches: 3,
+									},
 									stitch("k"),
 									stitch("k"),
 								],
@@ -323,7 +346,7 @@ describe("expand", () => {
 						rows: [
 							{
 								operations: [
-									{ resume: "h" },
+									{ type: "resume", holder: "h" },
 									stitch("k"),
 									stitch("k"),
 									stitch("k"),
