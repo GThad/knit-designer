@@ -79,8 +79,8 @@ export interface SchemaNode {
 	readonly $ref?: string;
 	/** An object's properties, in the order their keys are written. */
 	readonly properties?: Readonly<Record<string, SchemaNode>>;
-	/** The keys an object must have. */
-	readonly required?: readonly string[];
+	/** The one value a value can be, such as a variant's tag. */
+	readonly const?: unknown;
 	/** A record's entries, whose keys are data and keep their order. */
 	readonly patternProperties?: Readonly<Record<string, SchemaNode>>;
 	/** A union's variants. */

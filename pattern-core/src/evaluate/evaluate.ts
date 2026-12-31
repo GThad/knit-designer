@@ -6,6 +6,7 @@ import type {
 	OperationTimes,
 	Piece,
 	RowEntry,
+	RowTimes,
 } from "../file/model/schema/types.ts";
 import { expressionEvaluatorFor } from "./expressions.ts";
 import type { Evaluated, EvaluateResult } from "./model/sized.ts";
@@ -74,50 +75,86 @@ export function evaluate(
 		times: OperationTimes,
 		least: number,
 	): Evaluated<OperationTimes> {
-		if (typeof times === "object" && "untilRemaining" in times) {
-			return { untilRemaining: count(times.untilRemaining, 0) };
+		if (typeof times === "number") {
+			return count(times, least);
 		}
-		if (typeof times === "object" && "untilMarker" in times) {
-			return {
-				untilMarker: times.untilMarker,
-				before: count(times.before, 0),
-			};
+		switch (times.type) {
+			case "untilRemaining":
+				return { ...times, stitches: count(times.stitches, 0) };
+			case "untilMarker":
+				return { ...times, before: count(times.before, 0) };
+			case "perSize":
+			case "add":
+			case "subtract":
+			case "multiply":
+			case "round":
+				return count(times, least);
+			default:
+				return times satisfies never;
 		}
-		return count(times, least);
+	}
+
+	function evaluateRowTimes(times: RowTimes): Evaluated<RowTimes> {
+		if (typeof times === "number") {
+			return count(times, 0);
+		}
+		switch (times.type) {
+			case "untilStitches":
+				return { ...times, stitches: count(times.stitches, 1) };
+			case "perSize":
+			case "add":
+			case "subtract":
+			case "multiply":
+			case "round":
+				return count(times, 0);
+			default:
+				return times satisfies never;
+		}
 	}
 
 	function evaluateOperation(entry: Operation): Evaluated<Operation> {
-		if ("repeat" in entry) {
-			return {
-				repeat: entry.repeat.map(evaluateOperation),
-				times: evaluateTimes(entry.times, 0),
-			};
+		switch (entry.type) {
+			case "repeat":
+				return {
+					...entry,
+					operations: entry.operations.map(evaluateOperation),
+					times: evaluateTimes(entry.times, 0),
+				};
+			case "hold":
+				return { ...entry, stitches: evaluateTimes(entry.stitches, 1) };
+			case "pickUp":
+				return { ...entry, stitches: count(entry.stitches, 1) };
+			case "work":
+			case "pm":
+			case "sm":
+			case "rm":
+			case "clip":
+			case "resume":
+			case "catch":
+				return entry;
+			default:
+				return entry satisfies never;
 		}
-		if ("hold" in entry) {
-			return { ...entry, stitches: evaluateTimes(entry.stitches, 1) };
-		}
-		if ("pickUp" in entry) {
-			return { ...entry, stitches: count(entry.stitches, 1) };
-		}
-		return entry;
 	}
 
 	function evaluateRowEntry(entry: RowEntry): Evaluated<RowEntry> {
-		if ("operations" in entry) {
-			return { ...entry, operations: entry.operations.map(evaluateOperation) };
+		switch (entry.type) {
+			case "row":
+				return {
+					...entry,
+					operations: entry.operations.map(evaluateOperation),
+				};
+			case "repeat":
+				return {
+					...entry,
+					rows: entry.rows.map(evaluateRowEntry),
+					times: evaluateRowTimes(entry.times),
+				};
+			case "cut":
+				return entry;
+			default:
+				return entry satisfies never;
 		}
-		if (!("repeat" in entry)) {
-			return entry;
-		}
-		const { times } = entry;
-		const repeat = entry.repeat.map(evaluateRowEntry);
-		if (typeof times === "object" && "untilStitches" in times) {
-			return {
-				repeat,
-				times: { untilStitches: count(times.untilStitches, 1) },
-			};
-		}
-		return { repeat, times: count(times, 0) };
 	}
 
 	function evaluatePiece(piece: Piece): Evaluated<Piece> {

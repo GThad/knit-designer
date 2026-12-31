@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "slug": "gauge-swatch-seed-bulky",
   "label": "Seed stitch gauge swatch in bulky yarn",
   "description": "A 6 in square of seed stitch, to measure gauge in bulky yarn. Cast on an odd number of stitches, 21, and work k1, *p1, k1* on every row for 36 rows, so knits and purls alternate up each column, then bind off in pattern.",
@@ -15,7 +15,8 @@
       "slug": "seed",
       "label": "Seed stitch, blocked",
       "needle": {
-        "us": "10.5"
+        "type": "us",
+        "size": "10.5"
       },
       "stitches": 14,
       "width": {
@@ -51,14 +52,18 @@
           "label": "Long tail cast on",
           "rows": [
             {
+              "type": "row",
               "operations": [
                 {
+                  "type": "work",
                   "stitch": "slip-knot",
                   "yarn": "mc"
                 },
                 {
-                  "repeat": [
+                  "type": "repeat",
+                  "operations": [
                     {
+                      "type": "work",
                       "stitch": "long-tail-cast-on",
                       "yarn": "mc"
                     }
@@ -76,50 +81,63 @@
           "label": "Seed stitch",
           "rows": [
             {
-              "repeat": [
+              "type": "repeat",
+              "rows": [
                 {
+                  "type": "row",
                   "operations": [
                     {
+                      "type": "work",
                       "stitch": "k",
                       "yarn": "mc"
                     },
                     {
-                      "repeat": [
+                      "type": "repeat",
+                      "operations": [
                         {
+                          "type": "work",
                           "stitch": "p",
                           "yarn": "mc"
                         },
                         {
+                          "type": "work",
                           "stitch": "k",
                           "yarn": "mc"
                         }
                       ],
                       "times": {
-                        "untilRemaining": 0
+                        "type": "untilRemaining",
+                        "stitches": 0
                       }
                     }
                   ],
                   "short": false
                 },
                 {
+                  "type": "row",
                   "operations": [
                     {
+                      "type": "work",
                       "stitch": "k",
                       "yarn": "mc"
                     },
                     {
-                      "repeat": [
+                      "type": "repeat",
+                      "operations": [
                         {
+                          "type": "work",
                           "stitch": "p",
                           "yarn": "mc"
                         },
                         {
+                          "type": "work",
                           "stitch": "k",
                           "yarn": "mc"
                         }
                       ],
                       "times": {
-                        "untilRemaining": 0
+                        "type": "untilRemaining",
+                        "stitches": 0
                       }
                     }
                   ],
@@ -136,27 +154,34 @@
           "label": "Bind off in pattern",
           "rows": [
             {
+              "type": "row",
               "operations": [
                 {
+                  "type": "work",
                   "stitch": "k",
                   "yarn": "mc"
                 },
                 {
-                  "repeat": [
+                  "type": "repeat",
+                  "operations": [
                     {
+                      "type": "work",
                       "stitch": "bo-pwise",
                       "yarn": "mc"
                     },
                     {
+                      "type": "work",
                       "stitch": "bo-kwise",
                       "yarn": "mc"
                     }
                   ],
                   "times": {
-                    "untilRemaining": 0
+                    "type": "untilRemaining",
+                    "stitches": 0
                   }
                 },
                 {
+                  "type": "work",
                   "stitch": "fasten-off",
                   "yarn": "mc"
                 }

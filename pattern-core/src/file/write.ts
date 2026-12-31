@@ -10,34 +10,25 @@ const ENCODER = new TextEncoder();
 const ROOT: SchemaNode = PATTERN_SCHEMA;
 
 /**
- * Why write stopped: in a valid pattern, every object fits a variant of its
- * union and has a schema, so an object that doesn't is a caller's bug.
+ * Why write stopped: in a valid pattern, every object in a union has the tag
+ * of one of its variants, and every object has a schema, so an object that
+ * doesn't is a caller's bug.
  */
 const NOT_A_PATTERN = "write was given a value that isn't a pattern";
 
 /**
- * Whether an object can be an instance of an object schema, judged by its
- * keys alone: it has every required key and no key the schema doesn't name.
- * Enough to tell the variants of the format's unions apart.
+ * The tag an object schema gives its `type`: the variant of a union it
+ * stands for. `undefined` for a schema with no tag.
  */
-function fits(
-	value: Readonly<Record<string, unknown>>,
-	schema: SchemaNode,
-): boolean {
-	const { properties, required = [] } = schema;
-	if (properties === undefined) {
-		return false;
-	}
-	return (
-		required.every((key) => Object.hasOwn(value, key)) &&
-		Object.keys(value).every((key) => Object.hasOwn(properties, key))
-	);
+function tagOf(schema: SchemaNode): unknown {
+	const { type = ANYTHING } = schema.properties ?? {};
+	return type.const;
 }
 
 /**
  * The object schemas a union can be, with unions inside it flattened: a
- * union written inline in another, as an expression in a repeat's times, is
- * one more level of anyOf.
+ * union written inline in another, as a count in a repeat's times, is one
+ * more level of anyOf.
  */
 function variants(schema: SchemaNode): SchemaNode[] {
 	const node = dereference(schema);
@@ -58,7 +49,12 @@ function layOut(value: unknown, schema: SchemaNode): unknown {
 		return value;
 	}
 	if (node.anyOf !== undefined) {
-		const variant = variants(node).find((candidate) => fits(value, candidate));
+		// A union's object variants each have their own tag. Variants that
+		// aren't objects, such as an expression's number, have none.
+		const { type } = value;
+		const variant = variants(node).find(
+			(candidate) => tagOf(candidate) === type,
+		);
 		if (variant === undefined) {
 			throw new Error(NOT_A_PATTERN);
 		}
@@ -74,7 +70,7 @@ function layOut(value: unknown, schema: SchemaNode): unknown {
 		return ordered;
 	}
 	if (node.patternProperties !== undefined) {
-		// A record, such as perSize: its keys are data, so they keep the order
+		// A record, such as a perSize's values: its keys are data, so they keep the order
 		// JavaScript gives them, integer-like keys first and ascending.
 		const [entry = ANYTHING] = Object.values(node.patternProperties);
 		return Object.fromEntries(
@@ -91,7 +87,7 @@ function layOut(value: unknown, schema: SchemaNode): unknown {
  * @remarks
  * Every object's keys come in schema order, so the same pattern with the same
  * options always gives the same bytes, and a file `write` wrote reads with
- * {@link read} and writes back unchanged. A record's keys, such as perSize's
+ * {@link read} and writes back unchanged. A record's keys, such as a perSize's
  * sizes, are data and come in JavaScript's order for an object's keys: keys
  * that look like whole numbers, such as a size `36`, first and in ascending
  * order, then the rest in the order they were added, which for a pattern

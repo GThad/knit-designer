@@ -24,6 +24,7 @@ export const SEGMENT_TYPES = [
 export const ROW_DEFINITIONS = {
 	row: Type.Object(
 		{
+			type: Type.Literal("row"),
 			/** The row's operations, in the order worked. */
 			operations: Type.Array(OPERATION, INSTRUCTION_LIST),
 			/** Turned before the end of the needle: a short row. */
@@ -33,8 +34,9 @@ export const ROW_DEFINITIONS = {
 	),
 	rowRepeat: Type.Object(
 		{
+			type: Type.Literal("repeat"),
 			/** The rows repeated, in order. */
-			repeat: Type.Array(ROW_ENTRY, INSTRUCTION_LIST),
+			rows: Type.Array(ROW_ENTRY, INSTRUCTION_LIST),
 			/** How many times they're repeated, or what stops them. */
 			times: ROW_TIMES,
 		},
@@ -45,8 +47,9 @@ export const ROW_DEFINITIONS = {
 	// or carry is the designer's choice.
 	cut: Type.Object(
 		{
+			type: Type.Literal("cut"),
 			/** The slug of the yarn cut. */
-			cut: SLUG,
+			yarn: SLUG,
 		},
 		CLOSED,
 	),

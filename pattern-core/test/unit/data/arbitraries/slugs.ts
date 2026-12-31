@@ -33,8 +33,15 @@ const DEFINITION_LISTS = [
 	"pieces",
 ] as const;
 
-/** The keys of the operations that place a definition: a ring marker, a clip and a stitch holder. */
+/** The tags of the operations that place a definition: a ring marker, a clip and a stitch holder. */
 const PLACEMENTS = ["pm", "clip", "hold"] as const;
+
+/** The key each placement keeps its definition under. */
+const PLACED: { readonly [P in Placement]: string } = {
+	pm: "marker",
+	clip: "marker",
+	hold: "holder",
+};
 
 /** One of the {@link PLACEMENTS}. */
 type Placement = (typeof PLACEMENTS)[number];
@@ -100,8 +107,8 @@ interface SlugCopy {
 }
 
 /**
- * The keys of the expressions that refer to a kind of definition by slug,
- * and the records keyed by them.
+ * The tags of the expressions that refer to a kind of definition by slug,
+ * and the keys of the records keyed by them.
  */
 const REFERENCES_TO: {
 	readonly [Kind in DefinitionKind]?: {
@@ -109,7 +116,7 @@ const REFERENCES_TO: {
 		readonly record?: string;
 	};
 } = {
-	sizes: { record: "perSize" },
+	sizes: { record: "values" },
 	measurements: { expression: "measurement", record: "measurements" },
 	gauges: { expression: "gauge" },
 	formulas: { expression: "formula" },
@@ -142,6 +149,13 @@ function withReferencesRenamed(
 		return value;
 	}
 	const references = REFERENCES_TO[kind];
+	// An expression that refers to the kind of definition renamed, outside a
+	// record, whose keys are slugs.
+	const { type } = value;
+	const isReference =
+		record === undefined &&
+		references?.expression !== undefined &&
+		type === references.expression;
 	// Object.fromEntries makes every key its own, even `__proto__`.
 	return Object.fromEntries(
 		Object.entries(value).map(([key, item]) => {
@@ -154,7 +168,7 @@ function withReferencesRenamed(
 				}
 				return [renamedKey, withReferencesRenamed(item, renaming)];
 			}
-			if (key === references?.expression && item === from) {
+			if (isReference && key === "slug" && item === from) {
 				return [key, to];
 			}
 			let inner: string | undefined;
@@ -185,15 +199,16 @@ function placementsIn(value: JsonValue, path: Path): Slugged[] {
 	if (!isObject(value)) {
 		return [];
 	}
-	return Object.entries(value).flatMap(([key, item]) => {
-		const placement = PLACEMENTS.find((each) => each === key);
-		// A perSize's entry for a size named like a placement is an
-		// expression, which has no slug.
-		if (placement !== undefined && isObject(item) && "slug" in item) {
-			return [{ kind: placement, path: [...path, key, "slug"] }];
-		}
-		return placementsIn(item, [...path, key]);
-	});
+	// No other object in a piece has a placement's tag: a segment's type is
+	// none of them, and a perSize's values are expressions.
+	const { type } = value;
+	const placement = PLACEMENTS.find((each) => each === type);
+	if (placement !== undefined) {
+		return [{ kind: placement, path: [...path, PLACED[placement], "slug"] }];
+	}
+	return Object.entries(value).flatMap(([key, item]) =>
+		placementsIn(item, [...path, key]),
+	);
 }
 
 /** Every scope in a pattern: the pattern's, then each piece's segments' and placements'. */

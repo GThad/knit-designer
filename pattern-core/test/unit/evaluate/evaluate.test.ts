@@ -72,7 +72,9 @@ describe("evaluate", () => {
 
 	describe("a pattern with a formula that can't be evaluated, which nothing refers to", () => {
 		it.prop([
-			L_PATTERNS_IN_A_SIZE.chain(withUnusedFormula({ divide: [1, 0] })),
+			L_PATTERNS_IN_A_SIZE.chain(
+				withUnusedFormula({ type: "divide", terms: [1, 0] }),
+			),
 		])(
 			"evaluates it as it would without the formula",
 			({ given: { pattern, size }, added }) => {
@@ -99,10 +101,15 @@ describe("evaluate", () => {
 	describe.each([
 		[
 			"that can't be worked out",
-			{ round: { divide: [1, 0] }, to: 1, direction: "nearest" },
+			{
+				type: "round",
+				expression: { type: "divide", terms: [1, 0] },
+				to: 1,
+				direction: "nearest",
+			},
 		],
-		["of less than 0", { subtract: [1, 2] }],
-		["of more than 1,000,000", { multiply: [1000, 1001] }],
+		["of less than 0", { type: "subtract", terms: [1, 2] }],
+		["of more than 1,000,000", { type: "multiply", terms: [1000, 1001] }],
 	] as const)("a pattern with a count %s", (_, count) => {
 		it.prop([
 			L_PATTERNS_IN_A_SIZE.chain(withCount(count, ["count", "positive-count"])),
@@ -127,7 +134,7 @@ describe("evaluate", () => {
 		it.prop([
 			L_PATTERNS_IN_A_SIZE.filter(
 				(given) => valuesAt(given, kinds, parent).length > 0,
-			).chain(withCount({ subtract: [1, 1] }, kinds, parent)),
+			).chain(withCount({ type: "subtract", terms: [1, 1] }, kinds, parent)),
 		])(
 			"reports that it can't be evaluated, for the whole pattern",
 			({ pattern, size }) => {

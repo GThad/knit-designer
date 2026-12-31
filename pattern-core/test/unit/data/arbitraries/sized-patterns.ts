@@ -51,12 +51,12 @@ function writtenOutOperations(
 	operations: readonly Evaluated<Operation>[],
 ): readonly Evaluated<Operation>[] {
 	return operations.flatMap((entry) => {
-		if (!("repeat" in entry)) {
+		if (entry.type !== "repeat") {
 			return [entry];
 		}
-		const body = writtenOutOperations(entry.repeat);
+		const body = writtenOutOperations(entry.operations);
 		if (typeof entry.times !== "number") {
-			return [{ ...entry, repeat: body }];
+			return [{ ...entry, operations: body }];
 		}
 		return Array.from({ length: entry.times }, () => body).flat();
 	});
@@ -67,17 +67,23 @@ function writtenOutRows(
 	entries: readonly Evaluated<RowEntry>[],
 ): readonly Evaluated<RowEntry>[] {
 	return entries.flatMap((entry) => {
-		if ("operations" in entry) {
-			return [{ ...entry, operations: writtenOutOperations(entry.operations) }];
+		switch (entry.type) {
+			case "row":
+				return [
+					{ ...entry, operations: writtenOutOperations(entry.operations) },
+				];
+			case "cut":
+				return [entry];
+			case "repeat": {
+				const body = writtenOutRows(entry.rows);
+				if (typeof entry.times !== "number") {
+					return [{ ...entry, rows: body }];
+				}
+				return Array.from({ length: entry.times }, () => body).flat();
+			}
+			default:
+				return entry satisfies never;
 		}
-		if (!("repeat" in entry)) {
-			return [entry];
-		}
-		const body = writtenOutRows(entry.repeat);
-		if (typeof entry.times !== "number") {
-			return [{ ...entry, repeat: body }];
-		}
-		return Array.from({ length: entry.times }, () => body).flat();
 	});
 }
 
@@ -86,13 +92,16 @@ function withoutCutsIn(
 	entries: readonly Evaluated<RowEntry>[],
 ): readonly Evaluated<RowEntry>[] {
 	return entries.flatMap((entry): readonly Evaluated<RowEntry>[] => {
-		if ("cut" in entry) {
-			return [];
+		switch (entry.type) {
+			case "cut":
+				return [];
+			case "repeat":
+				return [{ ...entry, rows: withoutCutsIn(entry.rows) }];
+			case "row":
+				return [entry];
+			default:
+				return entry satisfies never;
 		}
-		if ("repeat" in entry) {
-			return [{ ...entry, repeat: withoutCutsIn(entry.repeat) }];
-		}
-		return [entry];
 	});
 }
 
@@ -146,13 +155,13 @@ function withOutermostStops(
 		return times;
 	}
 	function operation(entry: Evaluated<Operation>): Evaluated<Operation> {
-		if ("repeat" in entry && typeof entry.times !== "number") {
+		if (entry.type === "repeat" && typeof entry.times !== "number") {
 			const times = next();
 			if (times !== undefined) {
 				return { ...entry, times };
 			}
 		}
-		if ("hold" in entry && typeof entry.stitches !== "number") {
+		if (entry.type === "hold" && typeof entry.stitches !== "number") {
 			const stitches = next();
 			if (stitches !== undefined) {
 				return { ...entry, stitches };
@@ -161,10 +170,10 @@ function withOutermostStops(
 		return entry;
 	}
 	function rowEntry(entry: Evaluated<RowEntry>): Evaluated<RowEntry> {
-		if ("operations" in entry) {
+		if (entry.type === "row") {
 			return { ...entry, operations: entry.operations.map(operation) };
 		}
-		if ("repeat" in entry && typeof entry.times !== "number") {
+		if (entry.type === "repeat" && typeof entry.times !== "number") {
 			const times = next();
 			if (times !== undefined) {
 				return { ...entry, times };

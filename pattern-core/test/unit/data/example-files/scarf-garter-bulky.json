@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "slug": "scarf-garter-bulky",
   "label": "Garter scarf in bulky yarn",
   "description": "A plain garter stitch scarf in bulky yarn, about 18 cm wide and 160 cm long. Cast on 26 stitches, knit every row for 448 rows, then bind off.",
@@ -15,7 +15,8 @@
       "slug": "garter",
       "label": "Garter stitch, blocked",
       "needle": {
-        "metric": "6.5mm"
+        "type": "metric",
+        "size": "6.5mm"
       },
       "stitches": 14,
       "width": {
@@ -51,14 +52,18 @@
           "label": "Long tail cast on",
           "rows": [
             {
+              "type": "row",
               "operations": [
                 {
+                  "type": "work",
                   "stitch": "slip-knot",
                   "yarn": "mc"
                 },
                 {
-                  "repeat": [
+                  "type": "repeat",
+                  "operations": [
                     {
+                      "type": "work",
                       "stitch": "long-tail-cast-on",
                       "yarn": "mc"
                     }
@@ -76,34 +81,43 @@
           "label": "Garter stitch",
           "rows": [
             {
-              "repeat": [
+              "type": "repeat",
+              "rows": [
                 {
+                  "type": "row",
                   "operations": [
                     {
-                      "repeat": [
+                      "type": "repeat",
+                      "operations": [
                         {
+                          "type": "work",
                           "stitch": "k",
                           "yarn": "mc"
                         }
                       ],
                       "times": {
-                        "untilRemaining": 0
+                        "type": "untilRemaining",
+                        "stitches": 0
                       }
                     }
                   ],
                   "short": false
                 },
                 {
+                  "type": "row",
                   "operations": [
                     {
-                      "repeat": [
+                      "type": "repeat",
+                      "operations": [
                         {
+                          "type": "work",
                           "stitch": "k",
                           "yarn": "mc"
                         }
                       ],
                       "times": {
-                        "untilRemaining": 0
+                        "type": "untilRemaining",
+                        "stitches": 0
                       }
                     }
                   ],
@@ -120,23 +134,29 @@
           "label": "Standard bind off",
           "rows": [
             {
+              "type": "row",
               "operations": [
                 {
+                  "type": "work",
                   "stitch": "k",
                   "yarn": "mc"
                 },
                 {
-                  "repeat": [
+                  "type": "repeat",
+                  "operations": [
                     {
+                      "type": "work",
                       "stitch": "bo-kwise",
                       "yarn": "mc"
                     }
                   ],
                   "times": {
-                    "untilRemaining": 0
+                    "type": "untilRemaining",
+                    "stitches": 0
                   }
                 },
                 {
+                  "type": "work",
                   "stitch": "fasten-off",
                   "yarn": "mc"
                 }

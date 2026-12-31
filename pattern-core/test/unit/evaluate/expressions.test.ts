@@ -1,7 +1,7 @@
 import { fc, it } from "@fast-check/vitest";
 import { describe, expect } from "vitest";
 import { expressionEvaluatorFor } from "../../../src/evaluate/expressions.ts";
-import type { Expression } from "../../../src/index.ts";
+import type { Expression, Round } from "../../../src/index.ts";
 import {
 	EXPRESSION_NUMBERS,
 	FLOATING_POINT_MULTIPLES,
@@ -38,13 +38,17 @@ const LARGEST_EXACT_FACTOR = 2 ** 26;
  */
 function roundedEachWay(
 	evaluateExpression: ReturnType<typeof expressionEvaluatorFor>,
-	round: Expression,
+	expression: Expression,
 	to: number,
 ) {
+	function rounded(direction: Round["direction"]) {
+		return evaluateExpression({ type: "round", expression, to, direction })
+			?.value;
+	}
 	return {
-		down: evaluateExpression({ round, to, direction: "down" })?.value,
-		nearest: evaluateExpression({ round, to, direction: "nearest" })?.value,
-		up: evaluateExpression({ round, to, direction: "up" })?.value,
+		down: rounded("down"),
+		nearest: rounded("nearest"),
+		up: rounded("up"),
 	};
 }
 
@@ -67,17 +71,18 @@ describe("expressionEvaluatorFor", () => {
 			"comes to its entry for the size, whatever its other sizes' entries are",
 			({ given: { pattern, size }, expression }) => {
 				const evaluateExpression = expressionEvaluatorFor(pattern, size);
-				const entry = expression.perSize[size] ?? Number.NaN;
+				const entry = expression.values[size] ?? Number.NaN;
 				// The other sizes' entries can't be evaluated.
 				const others = Object.fromEntries(
-					Object.keys(expression.perSize).map((slug): [string, Expression] => [
+					Object.keys(expression.values).map((slug): [string, Expression] => [
 						slug,
-						{ divide: [1, 0] },
+						{ type: "divide", terms: [1, 0] },
 					]),
 				);
 
 				const counted = evaluateExpression({
-					perSize: { ...others, [size]: entry },
+					type: "perSize",
+					values: { ...others, [size]: entry },
 				});
 
 				expect(counted).toEqual(evaluateExpression(entry));
@@ -89,13 +94,13 @@ describe("expressionEvaluatorFor", () => {
 			({ pattern, size }) => {
 				const evaluateExpression = expressionEvaluatorFor(pattern, size);
 				// An entry for each of the pattern's other sizes.
-				const perSize = Object.fromEntries(
+				const values = Object.fromEntries(
 					pattern.sizes
 						.filter(({ slug }) => slug !== size)
 						.map(({ slug }) => [slug, 1]),
 				);
 
-				const counted = evaluateExpression({ perSize });
+				const counted = evaluateExpression({ type: "perSize", values });
 
 				expect(counted).toBeUndefined();
 			},
@@ -108,7 +113,10 @@ describe("expressionEvaluatorFor", () => {
 			({ given: { pattern, size }, formula }) => {
 				const evaluateExpression = expressionEvaluatorFor(pattern, size);
 
-				const counted = evaluateExpression({ formula: formula.slug });
+				const counted = evaluateExpression({
+					type: "formula",
+					slug: formula.slug,
+				});
 
 				expect(counted).toEqual(evaluateExpression(formula.expression));
 			},
@@ -119,7 +127,7 @@ describe("expressionEvaluatorFor", () => {
 			({ given: { pattern, size }, slug }) => {
 				const evaluateExpression = expressionEvaluatorFor(pattern, size);
 
-				const counted = evaluateExpression({ formula: slug });
+				const counted = evaluateExpression({ type: "formula", slug });
 
 				expect(counted).toBeUndefined();
 			},
@@ -133,8 +141,16 @@ describe("expressionEvaluatorFor", () => {
 				const evaluateExpression = expressionEvaluatorFor(pattern, size);
 
 				const counted = {
-					stitches: evaluateExpression({ gauge: gauge.slug, of: "stitches" }),
-					rows: evaluateExpression({ gauge: gauge.slug, of: "rows" }),
+					stitches: evaluateExpression({
+						type: "gauge",
+						slug: gauge.slug,
+						of: "stitches",
+					}),
+					rows: evaluateExpression({
+						type: "gauge",
+						slug: gauge.slug,
+						of: "rows",
+					}),
 				};
 
 				expect(counted).toEqual({
@@ -152,7 +168,11 @@ describe("expressionEvaluatorFor", () => {
 				const evaluateExpression = expressionEvaluatorFor(pattern, size);
 
 				const counted = evaluateExpression({
-					round: { multiply: [number, { divide: [length, sameLength] }] },
+					type: "round",
+					expression: {
+						type: "multiply",
+						terms: [number, { type: "divide", terms: [length, sameLength] }],
+					},
 					to: 1,
 					direction: "nearest",
 				});
@@ -169,9 +189,9 @@ describe("expressionEvaluatorFor", () => {
 				const evaluateExpression = expressionEvaluatorFor(pattern, size);
 
 				const counted = [
-					evaluateExpression({ formula: slug }),
-					evaluateExpression({ measurement: slug }),
-					evaluateExpression({ gauge: slug, of: "stitches" }),
+					evaluateExpression({ type: "formula", slug }),
+					evaluateExpression({ type: "measurement", slug }),
+					evaluateExpression({ type: "gauge", slug, of: "stitches" }),
 				];
 
 				expect(counted).toEqual([undefined, undefined, undefined]);
@@ -185,7 +205,7 @@ describe("expressionEvaluatorFor", () => {
 			({ given: { pattern, size }, slug }) => {
 				const evaluateExpression = expressionEvaluatorFor(pattern, size);
 
-				const counted = evaluateExpression({ measurement: slug });
+				const counted = evaluateExpression({ type: "measurement", slug });
 
 				expect(counted).toBeUndefined();
 			},
@@ -196,7 +216,7 @@ describe("expressionEvaluatorFor", () => {
 			({ given: { pattern, size }, slug }) => {
 				const evaluateExpression = expressionEvaluatorFor(pattern, size);
 
-				const counted = evaluateExpression({ measurement: slug });
+				const counted = evaluateExpression({ type: "measurement", slug });
 
 				expect(counted).toBeUndefined();
 			},
@@ -210,8 +230,18 @@ describe("expressionEvaluatorFor", () => {
 				const evaluateExpression = expressionEvaluatorFor(pattern, size);
 				// Rounded to a whole number, an expression of any kind comes to
 				// exactly what it is, so the arithmetic on it can be written here.
-				const left = { round: first, to: 1, direction: "nearest" } as const;
-				const right = { round: second, to: 1, direction: "nearest" } as const;
+				const left = {
+					type: "round",
+					expression: first,
+					to: 1,
+					direction: "nearest",
+				} as const;
+				const right = {
+					type: "round",
+					expression: second,
+					to: 1,
+					direction: "nearest",
+				} as const;
 				const a = evaluateExpression(left)?.value ?? 0;
 				const b = evaluateExpression(right)?.value ?? 0;
 				fc.pre(
@@ -223,11 +253,18 @@ describe("expressionEvaluatorFor", () => {
 				);
 
 				const counted = {
-					add: evaluateExpression({ add: [left, right] }),
-					subtract: evaluateExpression({ subtract: [left, right] }),
-					multiply: evaluateExpression({ multiply: [left, right] }),
+					add: evaluateExpression({ type: "add", terms: [left, right] }),
+					subtract: evaluateExpression({
+						type: "subtract",
+						terms: [left, right],
+					}),
+					multiply: evaluateExpression({
+						type: "multiply",
+						terms: [left, right],
+					}),
 					divide: evaluateExpression({
-						divide: [{ multiply: [left, right] }, right],
+						type: "divide",
+						terms: [{ type: "multiply", terms: [left, right] }, right],
 					}),
 				};
 
@@ -248,10 +285,10 @@ describe("expressionEvaluatorFor", () => {
 				const evaluateExpression = expressionEvaluatorFor(pattern, size);
 
 				const counted = [
-					evaluateExpression({ add: [number, length] }),
-					evaluateExpression({ add: [length, number] }),
-					evaluateExpression({ subtract: [number, length] }),
-					evaluateExpression({ subtract: [length, number] }),
+					evaluateExpression({ type: "add", terms: [number, length] }),
+					evaluateExpression({ type: "add", terms: [length, number] }),
+					evaluateExpression({ type: "subtract", terms: [number, length] }),
+					evaluateExpression({ type: "subtract", terms: [length, number] }),
 				];
 
 				expect(counted).toEqual([undefined, undefined, undefined, undefined]);
@@ -266,7 +303,11 @@ describe("expressionEvaluatorFor", () => {
 				const evaluateExpression = expressionEvaluatorFor(pattern, size);
 
 				const counted = evaluateExpression({
-					round: { divide: [{ add: [length, length] }, length] },
+					type: "round",
+					expression: {
+						type: "divide",
+						terms: [{ type: "add", terms: [length, length] }, length],
+					},
 					to: 1,
 					direction: "nearest",
 				});
@@ -282,7 +323,10 @@ describe("expressionEvaluatorFor", () => {
 			({ given: { pattern, size }, first }) => {
 				const evaluateExpression = expressionEvaluatorFor(pattern, size);
 
-				const counted = evaluateExpression({ divide: [first, 0] });
+				const counted = evaluateExpression({
+					type: "divide",
+					terms: [first, 0],
+				});
 
 				expect(counted).toBeUndefined();
 			},
@@ -296,7 +340,8 @@ describe("expressionEvaluatorFor", () => {
 				const evaluateExpression = expressionEvaluatorFor(pattern, size);
 
 				const counted = evaluateExpression({
-					divide: [1_000_000, Number.MIN_VALUE],
+					type: "divide",
+					terms: [1_000_000, Number.MIN_VALUE],
 				});
 
 				expect(counted).toBeUndefined();
@@ -307,44 +352,39 @@ describe("expressionEvaluatorFor", () => {
 	// One property for each kind of expression with another inside it, so each
 	// is tried on every run.
 	describe.each([
-		["a sum", (inner: Expression): Expression => ({ add: [inner, 1] })],
-		["a sum, second", (inner: Expression): Expression => ({ add: [1, inner] })],
-		[
-			"a difference",
-			(inner: Expression): Expression => ({ subtract: [inner, 1] }),
-		],
-		[
-			"a difference, second",
-			(inner: Expression): Expression => ({ subtract: [1, inner] }),
-		],
-		[
-			"a product",
-			(inner: Expression): Expression => ({ multiply: [inner, 1] }),
-		],
-		[
-			"a product, second",
-			(inner: Expression): Expression => ({ multiply: [1, inner] }),
-		],
-		["a quotient", (inner: Expression): Expression => ({ divide: [inner, 1] })],
-		[
-			"a quotient, second",
-			(inner: Expression): Expression => ({ divide: [1, inner] }),
-		],
-		[
-			"a round",
-			(inner: Expression): Expression => ({
-				round: inner,
-				to: 1,
-				direction: "nearest",
-			}),
-		],
-	] as const)("%s of an expression that can't be evaluated", (_, wrapped) => {
+		["a sum", "add"],
+		["a difference", "subtract"],
+		["a product", "multiply"],
+		["a quotient", "divide"],
+	] as const)("%s with a term that can't be evaluated", (_, type) => {
+		it.prop([PATTERNS_WITH_AN_UNDEFINED_SLUG])(
+			"can't be evaluated, whichever term it is",
+			({ given: { pattern, size }, slug }) => {
+				const evaluateExpression = expressionEvaluatorFor(pattern, size);
+				const term = { type: "formula", slug } as const;
+
+				const counted = [
+					evaluateExpression({ type, terms: [term, 1] }),
+					evaluateExpression({ type, terms: [1, term] }),
+				];
+
+				expect(counted).toEqual([undefined, undefined]);
+			},
+		);
+	});
+
+	describe("a round of an expression that can't be evaluated", () => {
 		it.prop([PATTERNS_WITH_AN_UNDEFINED_SLUG])(
 			"can't be evaluated",
 			({ given: { pattern, size }, slug }) => {
 				const evaluateExpression = expressionEvaluatorFor(pattern, size);
 
-				const counted = evaluateExpression(wrapped({ formula: slug }));
+				const counted = evaluateExpression({
+					type: "round",
+					expression: { type: "formula", slug },
+					to: 1,
+					direction: "nearest",
+				});
 
 				expect(counted).toBeUndefined();
 			},
@@ -404,7 +444,8 @@ describe("expressionEvaluatorFor", () => {
 				const evaluateExpression = expressionEvaluatorFor(pattern, size);
 
 				const counted = evaluateExpression({
-					round: multiples * to + to / 2,
+					type: "round",
+					expression: multiples * to + to / 2,
 					to,
 					direction: "nearest",
 				});
@@ -420,9 +461,17 @@ describe("expressionEvaluatorFor", () => {
 				const evaluateExpression = expressionEvaluatorFor(pattern, size);
 				// Multiplying and dividing by the factor can leave the quotient a
 				// hair off the multiple, as 0.3 / 0.1 is 2.9999999999999996.
-				const quotient = { divide: [multiples * to * factor, factor] } as const;
+				const quotient = {
+					type: "divide",
+					terms: [multiples * to * factor, factor],
+				} as const;
 
-				const counted = evaluateExpression({ round: quotient, to, direction });
+				const counted = evaluateExpression({
+					type: "round",
+					expression: quotient,
+					to,
+					direction,
+				});
 
 				expect(counted?.value).toBe(multiples * to);
 			},
@@ -434,7 +483,8 @@ describe("expressionEvaluatorFor", () => {
 				const evaluateExpression = expressionEvaluatorFor(pattern, size);
 
 				const counted = evaluateExpression({
-					round: length,
+					type: "round",
+					expression: length,
 					to: 1,
 					direction: "nearest",
 				});

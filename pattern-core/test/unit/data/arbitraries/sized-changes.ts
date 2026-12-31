@@ -97,7 +97,8 @@ const PATTERNS_WITH_A_LOOP_OF_FORMULAS: fc.Arbitrary<{
 							slug,
 							label: "",
 							expression: {
-								formula: slugs[(index + 1) % slugs.length] ?? slug,
+								type: "formula" as const,
+								slug: slugs[(index + 1) % slugs.length] ?? slug,
 							},
 						})),
 					],
@@ -140,8 +141,8 @@ const PATTERNS_AND_SIZES_THEY_LACK: fc.Arbitrary<{
 
 /**
  * The values in a pattern's pieces labelled one of `kinds`, and, if `parent`
- * is given, in an object with that key: a `hold`'s or a `pickUp`'s stitches,
- * or an `untilStitches`.
+ * is given, in an object of that tag: a `hold`'s or a `pickUp`'s stitches,
+ * or an `untilStitches`'.
  */
 function valuesAt(
 	given: SizedGiven,
@@ -155,7 +156,11 @@ function valuesAt(
 				return true;
 			}
 			const object = valueAt(given.pattern, path.slice(0, -1));
-			return isObject(object) && parent in object;
+			if (!isObject(object)) {
+				return false;
+			}
+			const { type } = object;
+			return type === parent;
 		});
 }
 

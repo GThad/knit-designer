@@ -25,6 +25,7 @@ const KINDS = [
 	"inset",
 	"choice",
 	"constant",
+	"tag",
 	"stretch-end",
 	"needle",
 	"expression",
@@ -170,5 +171,5 @@ function hasNodes(kind: Kind) {
 		nodesOf(kind, labelledPattern).length > 0;
 }
 
-export type { Kind, Labelled, LabelledPattern, Node };
+export type { Kind, Label, Labelled, LabelledPattern, Node };
 export { hasNodes, KINDS, labelled, nodesOf, unwrapped, withoutLabels };

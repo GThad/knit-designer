@@ -1,9 +1,11 @@
 import type {
 	Count,
 	Expression,
+	Operation,
 	OperationTimes,
 	Pattern,
 	RowEntry,
+	RowTimes,
 } from "../file/model/schema/types.ts";
 import type { Reference, ReferredKind } from "./model/references.ts";
 import { operationsIn, rowEntriesIn } from "./utils.ts";
@@ -20,74 +22,89 @@ function referencesIn(expression: Expression): Reference[] {
 	if (typeof expression === "number") {
 		return [];
 	}
-	if ("perSize" in expression) {
-		const entries = Object.values(expression.perSize);
-		return [
-			{ kind: "perSize", sizes: Object.keys(expression.perSize) },
-			...entries.flatMap(referencesIn),
-		];
+	switch (expression.type) {
+		case "perSize":
+			return [
+				{ kind: "perSize", sizes: Object.keys(expression.values) },
+				...Object.values(expression.values).flatMap(referencesIn),
+			];
+		case "formula":
+		case "measurement":
+		case "gauge":
+			return [{ kind: expression.type, slug: expression.slug }];
+		case "round":
+			return referencesIn(expression.expression);
+		case "add":
+		case "subtract":
+		case "multiply":
+		case "divide":
+			return expression.terms.flatMap(referencesIn);
+		default:
+			return expression satisfies never;
 	}
-	if ("formula" in expression) {
-		return [{ kind: "formula", slug: expression.formula }];
-	}
-	if ("measurement" in expression) {
-		return [{ kind: "measurement", slug: expression.measurement }];
-	}
-	if ("gauge" in expression) {
-		return [{ kind: "gauge", slug: expression.gauge }];
-	}
-	if ("round" in expression) {
-		return referencesIn(expression.round);
-	}
-	if ("add" in expression) {
-		return expression.add.flatMap(referencesIn);
-	}
-	if ("subtract" in expression) {
-		return expression.subtract.flatMap(referencesIn);
-	}
-	if ("multiply" in expression) {
-		return expression.multiply.flatMap(referencesIn);
-	}
-	return expression.divide.flatMap(referencesIn);
 }
 
 /**
  * The count in a repeat's `times` or a hold's `stitches`: the count itself,
  * or the count in its stop condition.
  */
-function countInTimes(
-	times: OperationTimes | Extract<RowEntry, { repeat: unknown }>["times"],
-): Count {
-	if (typeof times === "object" && "untilRemaining" in times) {
-		return times.untilRemaining;
+function countInTimes(times: OperationTimes | RowTimes): Count {
+	if (typeof times === "number") {
+		return times;
 	}
-	if (typeof times === "object" && "untilMarker" in times) {
-		return times.before;
+	switch (times.type) {
+		case "untilRemaining":
+		case "untilStitches":
+			return times.stitches;
+		case "untilMarker":
+			return times.before;
+		case "perSize":
+		case "add":
+		case "subtract":
+		case "multiply":
+		case "round":
+			return times;
+		default:
+			return times satisfies never;
 	}
-	if (typeof times === "object" && "untilStitches" in times) {
-		return times.untilStitches;
-	}
-	return times;
+}
+
+/** The counts in `operations`, those in repeats included. */
+function countsInOperations(operations: readonly Operation[]): Count[] {
+	return operationsIn(operations).flatMap((operation) => {
+		switch (operation.type) {
+			case "repeat":
+				return [countInTimes(operation.times)];
+			case "hold":
+			case "pickUp":
+				return [countInTimes(operation.stitches)];
+			case "work":
+			case "pm":
+			case "sm":
+			case "rm":
+			case "clip":
+			case "resume":
+			case "catch":
+				return [];
+			default:
+				return operation satisfies never;
+		}
+	});
 }
 
 /** The counts in the rows of `entries`. */
 function countsInRows(entries: readonly RowEntry[]): Count[] {
 	return rowEntriesIn(entries).flatMap((entry) => {
-		if ("repeat" in entry) {
-			return [countInTimes(entry.times)];
+		switch (entry.type) {
+			case "repeat":
+				return [countInTimes(entry.times)];
+			case "row":
+				return countsInOperations(entry.operations);
+			case "cut":
+				return [];
+			default:
+				return entry satisfies never;
 		}
-		if (!("operations" in entry)) {
-			return [];
-		}
-		return operationsIn(entry.operations).flatMap((operation) => {
-			if ("repeat" in operation) {
-				return [countInTimes(operation.times)];
-			}
-			if ("hold" in operation || "pickUp" in operation) {
-				return [countInTimes(operation.stitches)];
-			}
-			return [];
-		});
 	});
 }
 

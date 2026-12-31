@@ -22,9 +22,11 @@ import {
 import {
 	MAX_DESCRIPTION_LENGTH,
 	METRIC_NEEDLE_SIZES,
+	PATTERN_SCHEMA,
 	US_NEEDLE_SIZES,
 } from "../../../../src/file/model/schema/pattern.ts";
 import { SEGMENT_TYPES } from "../../../../src/file/model/schema/rows.ts";
+import { isObject as isSchemaObject } from "../../../../src/file/utils.ts";
 import { SEAM_METHODS, STITCHES } from "../../../../src/index.ts";
 import { isObject, JSON_VALUES, type JsonValue } from "./json.ts";
 import { type Kind, type LabelledPattern, nodesOf } from "./labels.ts";
@@ -69,6 +71,33 @@ const CHOICES: ReadonlySet<JsonValue> = new Set([
 	...US_NEEDLE_SIZES,
 	...METRIC_NEEDLE_SIZES,
 ]);
+
+/**
+ * The tags in a schema: the `type` each variant of a union has, which only
+ * that variant's objects can have.
+ */
+function tagsIn(schema: unknown): unknown[] {
+	if (Array.isArray(schema)) {
+		return schema.flatMap(tagsIn);
+	}
+	if (!isSchemaObject(schema)) {
+		return [];
+	}
+	const tags = Object.values(schema).flatMap(tagsIn);
+	const { properties } = schema;
+	if (!isSchemaObject(properties)) {
+		return tags;
+	}
+	const { type } = properties;
+	if (isSchemaObject(type) && Object.hasOwn(type, "const")) {
+		const { const: tag } = type;
+		tags.push(tag);
+	}
+	return tags;
+}
+
+/** Every tag of every variant of the format's unions. */
+const TAGS: ReadonlySet<unknown> = new Set(tagsIn(PATTERN_SCHEMA));
 
 /**
  * Finite numbers below `min` and above `max`, such as the 1e-300 and 1e300
@@ -145,11 +174,11 @@ const NON_NUMBER_UNION_VALUES = fc.oneof(
  * otherwise valid, so only its place is wrong.
  */
 const NON_COUNT_EXPRESSIONS: fc.Arbitrary<JsonValue> = fc.constantFrom(
-	{ formula: "a" },
-	{ measurement: "a" },
-	...GAUGE_QUANTITIES.map((of) => ({ gauge: "a", of })),
-	{ divide: [4, 2] },
-	{ perSize: { a: { formula: "a" } } },
+	{ type: "formula", slug: "a" },
+	{ type: "measurement", slug: "a" },
+	...GAUGE_QUANTITIES.map((of) => ({ type: "gauge", slug: "a", of })),
+	{ type: "divide", terms: [4, 2] },
+	{ type: "perSize", values: { a: { type: "formula", slug: "a" } } },
 );
 
 /**
@@ -267,6 +296,9 @@ const BAD_VALUES: {
 		),
 	choice: () => otherThan((value) => CHOICES.has(value)),
 	constant: () => otherThan((value) => value === "flat"),
+	// Any other tag can be another variant's of the same union, with the same
+	// properties, as `sm` and `rm` are.
+	tag: () => otherThan((value) => TAGS.has(value)),
 	// A stretch's end is a slug or null.
 	"stretch-end": () =>
 		fc.oneof(
@@ -281,7 +313,7 @@ const BAD_VALUES: {
 	operation: () =>
 		fc.oneof(
 			NON_OBJECT_UNION_VALUES,
-			// Both hold and pickUp have stitches, so it is of neither.
+			// An operation's properties without its tag, so it is of no variant.
 			JSON_VALUES.map((stitches): JsonValue => ({ stitches })),
 		),
 	"row-entry": () => NON_OBJECT_UNION_VALUES,

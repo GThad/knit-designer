@@ -18,7 +18,7 @@ import { ROW_DEFINITIONS } from "./rows.ts";
  * The version of the pattern format this library reads and writes. Files of
  * any other version are refused.
  */
-const FORMAT_VERSION = 1;
+const FORMAT_VERSION = 2;
 
 /**
  * The most characters (Unicode code points) a pattern's description has:
@@ -125,8 +125,17 @@ const DEFINITIONS = {
 			// A needle is named in one system: US and metric sizes don't line up
 			// exactly, so naming both could describe two different needles.
 			needle: Type.Union([
-				Type.Object({ us: Type.Enum(US_NEEDLE_SIZES) }, CLOSED),
-				Type.Object({ metric: Type.Enum(METRIC_NEEDLE_SIZES) }, CLOSED),
+				Type.Object(
+					{ type: Type.Literal("us"), size: Type.Enum(US_NEEDLE_SIZES) },
+					CLOSED,
+				),
+				Type.Object(
+					{
+						type: Type.Literal("metric"),
+						size: Type.Enum(METRIC_NEEDLE_SIZES),
+					},
+					CLOSED,
+				),
 			]),
 			// At least 1, and not only whole: a gauge such as 18.5 stitches in
 			// 10 cm is common.

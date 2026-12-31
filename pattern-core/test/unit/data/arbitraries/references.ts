@@ -35,11 +35,12 @@ function countsReferringTo(
 		(tie) => {
 			const pairs = fc.tuple(tie("count"), tie("count"));
 			const branches = [
-				fc.record({ add: pairs }),
-				fc.record({ subtract: pairs }),
-				fc.record({ multiply: pairs }),
+				fc.record({ type: fc.constant("add"), terms: pairs }),
+				fc.record({ type: fc.constant("subtract"), terms: pairs }),
+				fc.record({ type: fc.constant("multiply"), terms: pairs }),
 				fc.record({
-					round: expressionsOver(references),
+					type: fc.constant("round"),
+					expression: expressionsOver(references),
 					to: MULTIPLES,
 					direction: DIRECTIONS,
 				}),
@@ -47,7 +48,8 @@ function countsReferringTo(
 			/** perSizes with an entry for each size from `entries`. */
 			function perSizesOf(entries: fc.Arbitrary<Count>): fc.Arbitrary<Count> {
 				return fc.record({
-					perSize: fc.record(
+					type: fc.constant("perSize"),
+					values: fc.record(
 						Object.fromEntries(references.sizes.map((size) => [size, entries])),
 					),
 				});
@@ -98,7 +100,12 @@ function withExpression(
 		})),
 		...countsOf(given).map(({ path }) => ({
 			path,
-			replacement: { round: expression, to: 1, direction: "nearest" },
+			replacement: {
+				type: "round",
+				expression,
+				to: 1,
+				direction: "nearest",
+			},
 		})),
 	];
 	return fc.constantFrom(...places).map(
@@ -120,11 +127,11 @@ function withExpression(
 function withUndefinedReference(kind: ReferredKind): fc.Arbitrary<Pattern> {
 	return L_RESOLVING_PATTERNS.chain((given) =>
 		freeSlugsIn(given.pattern).chain((slug) => {
-			let reference: Expression = { formula: slug };
+			let reference: Expression = { type: "formula", slug };
 			if (kind === "measurement") {
-				reference = { measurement: slug };
+				reference = { type: "measurement", slug };
 			} else if (kind === "gauge") {
-				reference = { gauge: slug, of: "stitches" };
+				reference = { type: "gauge", slug, of: "stitches" };
 			}
 			return withExpression(given, reference);
 		}),
@@ -150,7 +157,10 @@ function withLoopOfFormulas(length: number): fc.Arbitrary<Pattern> {
 					...slugs.map((slug, index) => ({
 						slug,
 						label: "",
-						expression: { formula: slugs[(index + 1) % length] ?? slug },
+						expression: {
+							type: "formula" as const,
+							slug: slugs[(index + 1) % length] ?? slug,
+						},
 					})),
 				],
 			})),
@@ -165,7 +175,8 @@ const PATTERNS_WITH_A_PER_SIZE_WITHOUT_A_SIZE: fc.Arbitrary<Pattern> =
 	L_RESOLVING_PATTERNS.chain((given) =>
 		fc.constantFrom(...given.pattern.sizes).chain(({ slug: size }) =>
 			withExpression(given, {
-				perSize: Object.fromEntries(
+				type: "perSize",
+				values: Object.fromEntries(
 					given.pattern.sizes
 						.filter(({ slug }) => slug !== size)
 						.map(({ slug }) => [slug, 1]),
@@ -182,7 +193,8 @@ const PATTERNS_WITH_A_PER_SIZE_FOR_A_SIZE_THEY_LACK: fc.Arbitrary<Pattern> =
 	L_RESOLVING_PATTERNS.chain((given) =>
 		freeSlugsIn(given.pattern).chain((size) =>
 			withExpression(given, {
-				perSize: Object.fromEntries([
+				type: "perSize",
+				values: Object.fromEntries([
 					...given.pattern.sizes.map(({ slug }) => [slug, 1]),
 					[size, 1],
 				]),

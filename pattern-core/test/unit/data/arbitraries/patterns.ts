@@ -35,9 +35,20 @@ import {
 	type OperationTimes,
 	type Pattern,
 	type RowEntry,
+	type RowTimes,
 	SEAM_METHODS,
 	STITCHES,
 } from "../../../../src/index.ts";
+import {
+	lChoiceOf,
+	lInstructionListOf,
+	lListOf,
+	lObjectOf,
+	lPairOf,
+	lRecursiveInstructionListOf,
+	lVariantOf,
+	RECURSIVE_ONEOF_CONSTRAINTS,
+} from "./builders.ts";
 import { JSON_VALUES } from "./json.ts";
 import {
 	type Labelled,
@@ -56,8 +67,6 @@ import { stringsUpTo } from "./strings.ts";
 // function that makes one with `l` (`lListOf`); one without has the plain
 // name (`SLUGS`).
 
-type RowTimes = Extract<RowEntry, { repeat: unknown }>["times"];
-
 /** The arbitraries that refer to each other: expressions, operations and row entries contain themselves. */
 interface Recursive {
 	readonly expression: Labelled<Expression>;
@@ -69,45 +78,6 @@ interface Recursive {
 	readonly rowEntry: Labelled<RowEntry>;
 	readonly rowTimes: Labelled<RowTimes>;
 }
-
-/**
- * The depth identifier every recursive value's `fc.oneof` and `fc.array`
- * share, so they count one depth between them and a pattern's nesting stays
- * shallow.
- */
-const DEPTH_IDENTIFIER = "pattern";
-
-/**
- * The constraints of `fc.oneof` for recursive values: the deeper a value is,
- * the more often it is the union's first variant, which doesn't recurse, and
- * from depth 4 always is, so generating a value always ends.
- */
-const RECURSIVE_ONEOF_CONSTRAINTS = {
-	depthIdentifier: DEPTH_IDENTIFIER,
-	depthSize: "small",
-	maxDepth: 4,
-} as const satisfies fc.OneOfConstraints;
-
-/**
- * The constraints of `fc.array` for a pattern's lists: short, so a pattern
- * stays small enough to read in a failure report, so none is as long as the
- * format allows.
- */
-const ARRAY_CONSTRAINTS = {
-	maxLength: 3,
-} as const satisfies fc.ArrayConstraints;
-
-/**
- * The constraints of `fc.array` for the lists inside recursive values, a
- * repeat's and a row's: short, and counting a depth with the recursive
- * values' `fc.oneof`. Only these count one: the lists a row is in count none,
- * or a row's operations would start at the depth where every `fc.oneof` gives
- * its first variant.
- */
-const RECURSIVE_ARRAY_CONSTRAINTS = {
-	...ARRAY_CONSTRAINTS,
-	depthIdentifier: DEPTH_IDENTIFIER,
-} as const satisfies fc.ArrayConstraints;
 
 /**
  * The constraints of `fc.dictionary` for a pattern's records: few keys, and
@@ -192,52 +162,12 @@ const INSETS = fc.integer({ min: 1, max: MAX_SEAM_INSET });
 
 const L_INSETS = labelled(INSETS, "inset");
 
-/** Any one of a vocabulary's values. */
-function lChoiceOf<Value>(values: readonly Value[]) {
-	return labelled(fc.constantFrom(...values), "choice");
-}
-
-/** A list of a pattern's parts, short (`ARRAY_CONSTRAINTS`). */
-function lListOf<Value>(items: fc.Arbitrary<Value>) {
-	return labelled(fc.array(items, ARRAY_CONSTRAINTS), "list");
-}
-
-/** A list of instructions, short (`ARRAY_CONSTRAINTS`). */
-function lInstructionListOf<Value>(items: fc.Arbitrary<Value>) {
-	return labelled(fc.array(items, ARRAY_CONSTRAINTS), "instruction-list");
-}
-
-/**
- * A list of instructions inside a recursive value, short
- * (`RECURSIVE_ARRAY_CONSTRAINTS`).
- */
-function lRecursiveInstructionListOf<Value>(items: fc.Arbitrary<Value>) {
-	return labelled(
-		fc.array(items, RECURSIVE_ARRAY_CONSTRAINTS),
-		"instruction-list",
-	);
-}
-
 /** A record keyed by slugs, with few keys (`DICTIONARY_CONSTRAINTS`). */
 function lRecordOf<Value>(entries: fc.Arbitrary<Value>) {
 	return labelled(
 		fc.dictionary(SLUGS, entries, DICTIONARY_CONSTRAINTS),
 		"record",
 	);
-}
-
-/** An object outside a union, of the properties `model` makes. */
-function lObjectOf<Properties>(
-	model: {
-		readonly [Key in keyof Properties]: fc.Arbitrary<Properties[Key]>;
-	},
-) {
-	return labelled(fc.record(model), "object");
-}
-
-/** A tuple of two items. */
-function lPairOf<Item>(items: fc.Arbitrary<Item>) {
-	return labelled(fc.tuple(items, items), "pair");
 }
 
 /** The one construction the format has. */
@@ -254,8 +184,8 @@ const L_LENGTHS: fc.Arbitrary<Labelled<Length>> = lObjectOf({
 
 const L_NEEDLES = labelled(
 	fc.oneof(
-		fc.record({ us: lChoiceOf(US_NEEDLE_SIZES) }),
-		fc.record({ metric: lChoiceOf(METRIC_NEEDLE_SIZES) }),
+		lVariantOf("us", { size: lChoiceOf(US_NEEDLE_SIZES) }),
+		lVariantOf("metric", { size: lChoiceOf(METRIC_NEEDLE_SIZES) }),
 	),
 	"needle",
 );
@@ -273,7 +203,7 @@ const L_EDGE_STRETCHES = lObjectOf({
 	reversed: L_FLAGS,
 });
 
-const L_WORK_STITCHES = lObjectOf({
+const L_STITCHES_IN_YARN = lObjectOf({
 	stitch: lChoiceOf(STITCHES),
 	yarn: L_SLUGS,
 });
@@ -310,8 +240,8 @@ interface Counts {
 
 /** Rounding, which an expression and a count alike can be, of any expression. */
 function lRounds(tie: Tie) {
-	return fc.record({
-		round: tie("expression"),
+	return lVariantOf("round", {
+		expression: tie("expression"),
 		to: L_MULTIPLES,
 		direction: L_DIRECTIONS,
 	});
@@ -323,9 +253,9 @@ function lRounds(tie: Tie) {
  */
 function lCountExpressions(tie: Tie) {
 	return [
-		fc.record({ add: lPairOf(tie("count")) }),
-		fc.record({ subtract: lPairOf(tie("count")) }),
-		fc.record({ multiply: lPairOf(tie("count")) }),
+		lVariantOf("add", { terms: lPairOf(tie("count")) }),
+		lVariantOf("subtract", { terms: lPairOf(tie("count")) }),
+		lVariantOf("multiply", { terms: lPairOf(tie("count")) }),
 		lRounds(tie),
 	] as const;
 }
@@ -349,61 +279,75 @@ function lInstructionsWith(counts: Counts) {
 		operationTimes: labelled(
 			fc.oneof(
 				tie("count"),
-				fc.record({ untilRemaining: tie("count") }),
-				fc.record({ untilMarker: L_SLUGS, before: tie("count") }),
+				lVariantOf("untilRemaining", { stitches: tie("count") }),
+				lVariantOf("untilMarker", {
+					marker: L_SLUGS,
+					before: tie("count"),
+				}),
 			),
 			"times",
 		),
 		heldStitches: labelled(
 			fc.oneof(
 				tie("positiveCount"),
-				fc.record({ untilRemaining: tie("count") }),
-				fc.record({ untilMarker: L_SLUGS, before: tie("count") }),
+				lVariantOf("untilRemaining", { stitches: tie("count") }),
+				lVariantOf("untilMarker", {
+					marker: L_SLUGS,
+					before: tie("count"),
+				}),
 			),
 			"times",
 		),
 		operation: labelled(
 			fc.oneof(
 				RECURSIVE_ONEOF_CONSTRAINTS,
-				L_WORK_STITCHES,
-				fc.record({
-					repeat: lRecursiveInstructionListOf(tie("operation")),
+				lVariantOf("work", {
+					stitch: lChoiceOf(STITCHES),
+					yarn: L_SLUGS,
+				}),
+				lVariantOf("repeat", {
+					operations: lRecursiveInstructionListOf(tie("operation")),
 					times: tie("operationTimes"),
 				}),
-				fc.record({ pm: L_DEFINITIONS }),
-				fc.record({ sm: L_SLUGS }),
-				fc.record({ rm: L_SLUGS }),
-				fc.record({ clip: L_DEFINITIONS }),
-				fc.record({ hold: L_DEFINITIONS, stitches: tie("heldStitches") }),
-				fc.record({ resume: L_SLUGS }),
-				fc.record({
-					pickUp: L_EDGE_STRETCHES,
-					with: L_WORK_STITCHES,
+				lVariantOf("pm", { marker: L_DEFINITIONS }),
+				lVariantOf("sm", { marker: L_SLUGS }),
+				lVariantOf("rm", { marker: L_SLUGS }),
+				lVariantOf("clip", { marker: L_DEFINITIONS }),
+				lVariantOf("hold", {
+					holder: L_DEFINITIONS,
+					stitches: tie("heldStitches"),
+				}),
+				lVariantOf("resume", { holder: L_SLUGS }),
+				lVariantOf("pickUp", {
+					along: L_EDGE_STRETCHES,
+					with: L_STITCHES_IN_YARN,
 					stitches: tie("positiveCount"),
 				}),
-				fc.record({ catch: L_SLUGS }),
+				lVariantOf("catch", { yarn: L_SLUGS }),
 			),
 			"operation",
 		),
 		rowEntry: labelled(
 			fc.oneof(
 				RECURSIVE_ONEOF_CONSTRAINTS,
-				fc.record({
+				lVariantOf("row", {
 					operations: lRecursiveInstructionListOf(tie("operation")),
 					short: L_FLAGS,
 				}),
-				fc.record({
-					repeat: lRecursiveInstructionListOf(tie("rowEntry")),
+				lVariantOf("repeat", {
+					rows: lRecursiveInstructionListOf(tie("rowEntry")),
 					times: tie("rowTimes"),
 				}),
-				fc.record({ cut: L_SLUGS }),
+				lVariantOf("cut", { yarn: L_SLUGS }),
 			),
 			"row-entry",
 		),
 		rowTimes: labelled(
 			fc.oneof(
 				tie("count"),
-				fc.record({ untilStitches: tie("positiveCount") }),
+				lVariantOf("untilStitches", {
+					stitches: tie("positiveCount"),
+				}),
 			),
 			"times",
 		),
@@ -417,14 +361,22 @@ const { expression: L_EXPRESSIONS, rowEntry: L_ROW_ENTRIES } =
 				fc.oneof(
 					RECURSIVE_ONEOF_CONSTRAINTS,
 					NUMBERS,
-					fc.record({ perSize: lRecordOf(tie("expression")) }),
-					fc.record({ formula: L_SLUGS }),
-					fc.record({ measurement: L_SLUGS }),
-					fc.record({ gauge: L_SLUGS, of: L_QUANTITIES }),
-					fc.record({ add: lPairOf(tie("expression")) }),
-					fc.record({ subtract: lPairOf(tie("expression")) }),
-					fc.record({ multiply: lPairOf(tie("expression")) }),
-					fc.record({ divide: lPairOf(tie("expression")) }),
+					lVariantOf("perSize", {
+						values: lRecordOf(tie("expression")),
+					}),
+					lVariantOf("formula", { slug: L_SLUGS }),
+					lVariantOf("measurement", { slug: L_SLUGS }),
+					lVariantOf("gauge", { slug: L_SLUGS, of: L_QUANTITIES }),
+					lVariantOf("add", { terms: lPairOf(tie("expression")) }),
+					lVariantOf("subtract", {
+						terms: lPairOf(tie("expression")),
+					}),
+					lVariantOf("multiply", {
+						terms: lPairOf(tie("expression")),
+					}),
+					lVariantOf("divide", {
+						terms: lPairOf(tie("expression")),
+					}),
 					lRounds(tie),
 				),
 				"expression",
@@ -436,7 +388,7 @@ const { expression: L_EXPRESSIONS, rowEntry: L_ROW_ENTRIES } =
 				fc.oneof(
 					RECURSIVE_ONEOF_CONSTRAINTS,
 					wholeNumbersFrom(0),
-					fc.record({ perSize: lRecordOf(tie("count")) }),
+					lVariantOf("perSize", { values: lRecordOf(tie("count")) }),
 					...lCountExpressions(tie),
 				),
 				"count",
@@ -446,7 +398,9 @@ const { expression: L_EXPRESSIONS, rowEntry: L_ROW_ENTRIES } =
 				fc.oneof(
 					RECURSIVE_ONEOF_CONSTRAINTS,
 					wholeNumbersFrom(1),
-					fc.record({ perSize: lRecordOf(tie("positiveCount")) }),
+					lVariantOf("perSize", {
+						values: lRecordOf(tie("positiveCount")),
+					}),
 					...lCountExpressions(tie),
 				),
 				"positive-count",

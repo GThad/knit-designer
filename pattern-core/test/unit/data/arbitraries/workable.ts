@@ -57,10 +57,10 @@ const MAX_TIMES = 3;
 
 /** The kinds of operation, a stitch more often than the rest. */
 const OPERATION_KINDS = [
-	"stitch",
-	"stitch",
-	"stitch",
-	"stitch",
+	"work",
+	"work",
+	"work",
+	"work",
 	"pm",
 	"sm",
 	"rm",
@@ -110,7 +110,7 @@ function holdFor(building: Building, count: Count): Evaluated<Operation> {
 	const atTip = loopsAtTip(count.left);
 	const marker = firstMarker(count);
 	const slugs = [...count.holders.keys(), building.fresh()];
-	const hold = { slug: oneOf(building, slugs), label: "" };
+	const holder = { slug: oneOf(building, slugs), label: "" };
 	const stitches = integer(building, 0, atTip);
 	const kinds = (["number", "untilRemaining", "untilMarker"] as const).filter(
 		(each) =>
@@ -120,13 +120,21 @@ function holdFor(building: Building, count: Count): Evaluated<Operation> {
 	const kind = oneOf(building, kinds);
 	if (kind === "untilMarker" && marker !== undefined) {
 		const before = (beforeMarker(count, marker) ?? 0) - stitches;
-		return { hold, stitches: { untilMarker: marker, before } };
+		return {
+			type: "hold",
+			holder,
+			stitches: { type: "untilMarker", marker, before },
+		};
 	}
 	if (kind === "untilRemaining") {
-		const untilRemaining = loopCount(count.left) - stitches;
-		return { hold, stitches: { untilRemaining } };
+		const remaining = loopCount(count.left) - stitches;
+		return {
+			type: "hold",
+			holder,
+			stitches: { type: "untilRemaining", stitches: remaining },
+		};
 	}
-	return { hold, stitches };
+	return { type: "hold", holder, stitches };
 }
 
 /**
@@ -140,7 +148,11 @@ function repeatFor(
 ): Evaluated<Operation> {
 	const body = operationsFor(building, count, depth + 1, MAX_TIMES).entries;
 	const passes = integer(building, 0, MAX_TIMES);
-	const after = workOperation(count, { repeat: body, times: passes });
+	const after = workOperation(count, {
+		type: "repeat",
+		operations: body,
+		times: passes,
+	});
 	const marker = after && firstMarker(after);
 	let kinds: readonly ("number" | "untilRemaining" | "untilMarker")[] = [
 		"number",
@@ -151,15 +163,19 @@ function repeatFor(
 	const kind = oneOf(building, kinds);
 	let times: Evaluated<OperationTimes> = passes;
 	if (kind === "untilRemaining" && after !== undefined) {
-		times = { untilRemaining: loopCount(after.left) };
+		times = { type: "untilRemaining", stitches: loopCount(after.left) };
 	}
 	if (kind === "untilMarker" && after !== undefined && marker !== undefined) {
-		times = { untilMarker: marker, before: beforeMarker(after, marker) ?? 0 };
+		times = {
+			type: "untilMarker",
+			marker,
+			before: beforeMarker(after, marker) ?? 0,
+		};
 	}
-	const entry = { repeat: body, times };
+	const entry = { type: "repeat", operations: body, times } as const;
 	if (workOperation(count, entry) === undefined) {
 		// The body worked once, as it was built: always workable.
-		return { repeat: body, times: 1 };
+		return { type: "repeat", operations: body, times: 1 };
 	}
 	return entry;
 }
@@ -174,34 +190,33 @@ function operationFor(
 	const kind = oneOf(building, kindsFor(count, depth));
 	const [tip] = count.left;
 	switch (kind) {
-		case "stitch": {
+		case "work": {
 			const stitches = STITCHES.filter((stitch) => withStitch(count, stitch));
-			return { stitch: oneOf(building, stitches), yarn };
+			return { type: "work", stitch: oneOf(building, stitches), yarn };
 		}
 		case "pm":
-			return { pm: { slug: building.fresh(), label: "" } };
+			return { type: "pm", marker: { slug: building.fresh(), label: "" } };
 		case "sm":
 		case "rm":
 			if (typeof tip !== "object") {
-				return { catch: yarn };
+				return { type: "catch", yarn };
 			}
-			if (kind === "sm") {
-				return { sm: tip.marker };
-			}
-			return { rm: tip.marker };
+			return { type: kind, marker: tip.marker };
 		case "clip":
-			return { clip: { slug: building.fresh(), label: "" } };
+			return { type: "clip", marker: { slug: building.fresh(), label: "" } };
 		case "catch":
-			return { catch: yarn };
+			return { type: "catch", yarn };
 		case "hold":
 			return holdFor(building, count);
 		case "resume":
 			return {
-				resume: oneOf(building, [...count.holders.keys(), building.fresh()]),
+				type: "resume",
+				holder: oneOf(building, [...count.holders.keys(), building.fresh()]),
 			};
 		case "pickUp":
 			return {
-				pickUp: {
+				type: "pickUp",
+				along: {
 					piece: building.fresh(),
 					edge: oneOf(building, EDGES),
 					from: null,
@@ -251,23 +266,29 @@ function rowFor(building: Building, count: Count): Evaluated<RowEntry> {
 	const marker = firstMarker(built.count);
 	let times: Evaluated<OperationTimes> = loopsAtTip(built.count.left);
 	if (building.stops && marker !== undefined) {
-		times = { untilMarker: marker, before: 0 };
+		times = { type: "untilMarker", marker, before: 0 };
 	} else if (building.stops) {
-		times = { untilRemaining: 0 };
+		times = { type: "untilRemaining", stitches: 0 };
 	}
 	const across: Evaluated<Operation> = {
-		repeat: [{ stitch: "k", yarn: building.yarn }],
+		type: "repeat",
+		operations: [{ type: "work", stitch: "k", yarn: building.yarn }],
 		times,
 	};
 	const knitAcross = workOperation(built.count, across);
 	if (oneOf(building, [false, true]) && knitAcross !== undefined) {
 		return {
+			type: "row",
 			operations: [...built.entries, across],
 			short: knitAcross.left.length > 0,
 		};
 	}
 	// A row turned with loops left to work on the needle is a short row.
-	return { operations: built.entries, short: built.count.left.length > 0 };
+	return {
+		type: "row",
+		operations: built.entries,
+		short: built.count.left.length > 0,
+	};
 }
 
 /**
@@ -281,13 +302,25 @@ function rowRepeatFor(
 ): Evaluated<RowEntry> {
 	const body = rowEntriesFor(building, count, depth + 1, 2).entries;
 	const passes = integer(building, 0, MAX_TIMES);
-	const after = workRowEntry(count, { repeat: body, times: passes });
-	let entry: Evaluated<RowEntry> = { repeat: body, times: passes };
+	const after = workRowEntry(count, {
+		type: "repeat",
+		rows: body,
+		times: passes,
+	});
+	let entry: Evaluated<RowEntry> = {
+		type: "repeat",
+		rows: body,
+		times: passes,
+	};
 	if (building.stops && oneOf(building, [false, true]) && after) {
-		entry = { repeat: body, times: { untilStitches: liveLoops(after) } };
+		entry = {
+			type: "repeat",
+			rows: body,
+			times: { type: "untilStitches", stitches: liveLoops(after) },
+		};
 	}
 	if (workRowEntry(count, entry) === undefined) {
-		return { repeat: body, times: 1 };
+		return { type: "repeat", rows: body, times: 1 };
 	}
 	return entry;
 }
@@ -310,7 +343,7 @@ function rowEntriesFor(
 		const kind = oneOf(building, ["row", "row", "row", "cut", "repeat"]);
 		let entry = rowFor(building, built.count);
 		if (kind === "cut") {
-			entry = { cut: building.yarn };
+			entry = { type: "cut", yarn: building.yarn };
 		}
 		if (kind === "repeat" && depth < MAX_DEPTH) {
 			entry = rowRepeatFor(building, built.count, depth);

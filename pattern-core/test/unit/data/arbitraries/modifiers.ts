@@ -43,8 +43,8 @@ interface Scrambled<Document> {
 	readonly document: Document;
 }
 
-/** The keys of the format's records: perSize, keyed by size, and a size's measurements. */
-const RECORD_KEYS: ReadonlySet<string> = new Set(["perSize", "measurements"]);
+/** The keys of the format's records: a perSize's values, keyed by size, and a size's measurements. */
+const RECORD_KEYS: ReadonlySet<string> = new Set(["values", "measurements"]);
 
 /**
  * Whether the value under `key` is a record: a pattern's `measurements` is
