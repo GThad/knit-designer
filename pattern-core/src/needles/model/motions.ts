@@ -58,3 +58,9 @@ export type Motion =
 				| "pullThrough"
 				| "pickUp";
 	  };
+
+/** The motions that make a loop. */
+export type Making = Extract<
+	Motion["do"],
+	"knit" | "purl" | "slipKnot" | "knitHeld" | "pickUp" | "yarnOver"
+>;

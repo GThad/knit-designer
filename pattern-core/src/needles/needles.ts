@@ -1,5 +1,5 @@
 import type { Side } from "../file/model/schema/types.ts";
-import type { Motion } from "./model/motions.ts";
+import type { Making, Motion } from "./model/motions.ts";
 import type {
 	Movement,
 	NeedleItem,
@@ -121,15 +121,16 @@ export class Needles<Loop> {
 	 * Runs one motion on the needles.
 	 *
 	 * @param motion - The motion.
-	 * @param make - Makes the loop the motion makes, if it makes one.
+	 * @param make - Makes the loop the motion makes, if it makes one, given
+	 * the motion that makes it.
 	 * @returns What the motion did.
 	 */
-	move(motion: Motion, make: (motion: Motion) => Loop): Movement<Loop> {
+	move(motion: Motion, make: (making: Making) => Loop): Movement<Loop> {
 		switch (motion.do) {
 			case "knit":
 			case "purl": {
 				const worked = this.#takeWorkable(motion.loops);
-				const made = make(motion);
+				const made = make(motion.do);
 				this.#right.push({ kind: "loop", loop: made });
 				return {
 					do: "work",
@@ -154,7 +155,7 @@ export class Needles<Loop> {
 			case "knitHeld":
 			case "pickUp":
 			case "yarnOver": {
-				const made = make(motion);
+				const made = make(motion.do);
 				this.#right.push({ kind: "loop", loop: made });
 				return { do: "make", made };
 			}
@@ -168,6 +169,16 @@ export class Needles<Loop> {
 			default:
 				return motion satisfies never;
 		}
+	}
+
+	/**
+	 * Lists what the right needle holds.
+	 *
+	 * @returns Its loops, lifted strands and ring markers, from the end
+	 * farthest from its tip to its tip.
+	 */
+	onRight(): readonly NeedleItem<Loop>[] {
+		return [...this.#right];
 	}
 
 	/**

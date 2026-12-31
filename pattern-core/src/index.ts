@@ -87,3 +87,22 @@ export type { Stitch } from "./file/model/stitches.ts";
 export { STITCHES } from "./file/model/stitches.ts";
 export { read } from "./file/read.ts";
 export { write } from "./file/write.ts";
+export { knit } from "./knit/knit.ts";
+export type {
+	Clip,
+	Connection,
+	Fabric,
+	FabricPiece,
+	FabricRow,
+	Face,
+	Loop,
+	LoopKind,
+	Through,
+} from "./knit/model/fabric.ts";
+export type {
+	Knitted,
+	Trace,
+	TracedRow,
+	TraceEvent,
+} from "./knit/model/trace.ts";
+export type { Mount } from "./needles/model/motions.ts";
